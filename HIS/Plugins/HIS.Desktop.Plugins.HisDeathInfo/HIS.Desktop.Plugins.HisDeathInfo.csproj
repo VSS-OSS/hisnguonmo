@@ -254,6 +254,12 @@
       <Name>HIS.Desktop.Utilities</Name>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HIS.Desktop.Plugins.Library.PrintTreatmentFinish\HIS.Desktop.Plugins.Library.PrintTreatmentFinish.csproj">
+      <Project>{74a53da7-c004-4103-a72c-ca0b57798441}</Project>
+      <Name>HIS.Desktop.Plugins.Library.PrintTreatmentFinish</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>

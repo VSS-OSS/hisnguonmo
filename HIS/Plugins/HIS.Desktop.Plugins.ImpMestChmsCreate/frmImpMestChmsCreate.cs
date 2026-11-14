@@ -837,7 +837,7 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                     if (keyPrintType == 1)
                     {
                         mps000143Key.KEY_NAME_TITLES = "";
-                        MPS.Processor.Mps000143.PDO.Mps000143PDO rdo = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, this.resultMobaSdo.ImpMedicines, this.resultMobaSdo.ImpMaterials, mps000143Key, ConfigApplications.NumberSeperator);
+                        MPS.Processor.Mps000143.PDO.Mps000143PDO rdo = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, this.resultMobaSdo.ImpMedicines, this.resultMobaSdo.ImpMaterials, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                         PrintData(printTypeCode, fileName, rdo, false, inputADO, ref result);
                     }
                     else
@@ -875,7 +875,7 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                         if (_ImpMestMedi_Ts != null && _ImpMestMedi_Ts.Count > 0)
                         {
                             mps000143Key.KEY_NAME_TITLES = "THUỐC THƯỜNG";
-                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_Ts = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_Ts, null, mps000143Key, ConfigApplications.NumberSeperator);
+                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_Ts = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_Ts, null, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                             PrintData(printTypeCode, fileName, rdo_Ts, false, inputADO, ref result);
                         }
                         #endregion
@@ -899,7 +899,7 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                                 }
 
                                 mps000143Key.KEY_NAME_TITLES = "GÂY NGHIỆN, HƯỚNG THẦN";
-                                MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_GNHTs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, DataGroups, null, mps000143Key, ConfigApplications.NumberSeperator);
+                                MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_GNHTs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, DataGroups, null, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                                 PrintData(printTypeCode, fileName, rdo_GNHTs, false, inputADO, ref result);
                             }
                             else
@@ -907,14 +907,14 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                                 if (_ImpMestMedi_GNs != null && _ImpMestMedi_GNs.Count > 0)
                                 {
                                     mps000143Key.KEY_NAME_TITLES = "GÂY NGHIỆN";
-                                    MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_GNs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_GNs, null, mps000143Key, ConfigApplications.NumberSeperator);
+                                    MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_GNs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_GNs, null, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                                     PrintData(printTypeCode, fileName, rdo_GNs, false, inputADO, ref result);
                                 }
 
                                 if (_ImpMestMedi_HTs != null && _ImpMestMedi_HTs.Count > 0)
                                 {
                                     mps000143Key.KEY_NAME_TITLES = "HƯỚNG THẦN";
-                                    MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_HTs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_HTs, null, mps000143Key, ConfigApplications.NumberSeperator);
+                                    MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_HTs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_HTs, null, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                                     PrintData(printTypeCode, fileName, rdo_HTs, false, inputADO, ref result);
                                 }
                             }
@@ -925,7 +925,7 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                         if (_ImpMestMedi_TDs != null && _ImpMestMedi_TDs.Count > 0)
                         {
                             mps000143Key.KEY_NAME_TITLES = "ĐỘC";
-                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_TDs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_TDs, null, mps000143Key, ConfigApplications.NumberSeperator);
+                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_TDs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_TDs, null, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                             PrintData(printTypeCode, fileName, rdo_TDs, false, inputADO, ref result);
                         }
                         #endregion
@@ -934,7 +934,7 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                         if (_ImpMestMedi_PXs != null && _ImpMestMedi_PXs.Count > 0)
                         {
                             mps000143Key.KEY_NAME_TITLES = "PHÓNG XẠ";
-                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_PXs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_PXs, null, mps000143Key, ConfigApplications.NumberSeperator);
+                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_PXs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_PXs, null, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                             PrintData(printTypeCode, fileName, rdo_PXs, false, inputADO, ref result);
                         }
                         #endregion
@@ -943,7 +943,7 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                         if (_ImpMestMedi_Others != null && _ImpMestMedi_Others.Count > 0)
                         {
                             mps000143Key.KEY_NAME_TITLES = "KHÁC";
-                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_Ks = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_Others, null, mps000143Key, ConfigApplications.NumberSeperator);
+                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_Ks = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, _ImpMestMedi_Others, null, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                             PrintData(printTypeCode, fileName, rdo_Ks, false, inputADO, ref result);
                         }
                         #endregion
@@ -952,7 +952,7 @@ namespace HIS.Desktop.Plugins.ImpMestChmsCreate
                         if (this.resultMobaSdo.ImpMaterials != null && this.resultMobaSdo.ImpMaterials.Count > 0)
                         {
                             mps000143Key.KEY_NAME_TITLES = "VẬT TƯ";
-                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_VTs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, null, this.resultMobaSdo.ImpMaterials, mps000143Key, ConfigApplications.NumberSeperator);
+                            MPS.Processor.Mps000143.PDO.Mps000143PDO rdo_VTs = new MPS.Processor.Mps000143.PDO.Mps000143PDO(this.resultMobaSdo.ImpMest, null, this.resultMobaSdo.ImpMaterials, mps000143Key, ConfigApplications.NumberSeperator, null, null);
                             PrintData(printTypeCode, fileName, rdo_VTs, false, inputADO, ref result);
                         }
                         #endregion

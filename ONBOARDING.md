@@ -409,30 +409,21 @@ Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. 
 
 ## 12. Project chưa build được
 
-Build đầy đủ nhánh `Develop` (commit `ccbd5c2`): **86 trên 1.408 project chưa build được**, gồm 36 project HIS và 50 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
+Build đầy đủ nhánh `Develop`: **59 trên 1.408 project chưa build được**, gồm 13 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
 
-### HIS (36 project)
+### HIS (13 project)
 
-**Thiếu tham chiếu thư viện hoặc thiếu file trong `.csproj` (18 project)**: code gọi tới kiểu, namespace mà project chưa tham chiếu.
+**Thiếu tham chiếu thư viện hoặc thiếu khai báo trong `.csproj` (5 project)**: code gọi tới kiểu, namespace mà project chưa tham chiếu.
 
 | Project | Không tìm thấy |
 |---|---|
-| `SdaConfigApp`, `SdaConfigAppUser`, `ServiceMachine`, `PrepareList` | `HIS.Desktop.Utility` |
-| `HisRoleUser` | `HIS.Desktop.Library` |
-| `HisDeathInfo` | `HIS.Desktop.Plugins.Library` |
-| `HIS.UC.PatientPackagePicker` | `HIS.Desktop` |
-| `HisCoTreatmentCreate` | `HIS.Desktop.LocalStorage.ConfigSystem` |
-| `MobaImpMestCreate`, `ApproveAggrExpMest` | `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
-| `DebtManager` | `SdaConfigKey` |
-| `LisDeliveryNoteList` | `Inventec.Desktop.Common.Message` |
-| `SAR.Desktop.Plugins.SarReportTemplate` | `Inventec.Common.Controls.PopupLoader` |
+| `MobaImpMestCreate` | `HIS.Desktop.LocalStorage.SdaConfigKey.Config`, `HisMobaImpMestResultSDO` |
+| `ApproveAggrExpMest` | `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
 | `EmrDocumentType` | namespace `SAR` |
-| `ActiveIngredientAndConflict` | `HIS.UC.ConflictActiveIngredient` |
 | `TrackingCreate` | `HIS.Desktop.Plugins.HisRegimenTemp` |
-| `TreatmentPatientUpdate` | `HIS.Desktop.Plugins.TreatmentPatientUpdate.Config.HisConfigCFG` |
 | `ExportBlood` | Hai phần của `frmExpMestBlood` khai báo lớp cha khác nhau |
 
-**Code lệch với DLL backend hoặc PDO mẫu in (12 project)**: kiểu, trường hoặc hàm tạo trong code khác với DLL đang có.
+**Code lệch với DLL backend hoặc PDO mẫu in (8 project)**: kiểu, trường hoặc hàm tạo trong code khác với DLL đang có.
 
 | Project | Chỗ lệch |
 |---|---|
@@ -442,26 +433,12 @@ Build đầy đủ nhánh `Develop` (commit `ccbd5c2`): **86 trên 1.408 project
 | `HisHeinServiceBhyt` | `HisHeinServiceBhytFilter` không có |
 | `HisMobaImpMestList` | `MOS.Filter.HisMobaImpMestViewFilter` không có |
 | `AggrApprove` | Kiểu danh sách `HIS_EXP_MEST_METY_REQ` không khớp tham số |
-| `ExpMestDepaCreate` | Gán `long?` cho `long` |
-| `ImportRegisterByXml` | `Contains` trên `IEnumerable<long>` với giá trị `long?` |
-| `ImpMestChmsCreate` | `Mps000143PDO` không có hàm tạo 5 tham số |
 | `ExamServiceAdd` | `Mps000071PDO` không có hàm tạo 7 tham số |
-| `RegisterVaccination` | `Mps000178PDO` thiếu tham số `departmentTran` |
 | `UploadFileAUP` | `Inventec.Aup.Client.FileUpload` không có |
 
-**Thiếu file trong repo (6 project)**
+### MPS (46 project)
 
-| Project | File thiếu |
-|---|---|
-| `ManuImpMestEdit` | `Validation\MatchDateValidationRule.cs` |
-| `HisWorkPlace` | `Validation\ValidateBudRelUnitCode.cs` |
-| `TreatmentFunList`, `CompareBhytInfo` | `Properties\Resources.resx` |
-| `HisBidList` | `Resources\hmenu-lock.png` |
-| `ImpMestAggregate` | `Resources\dau_tich_02.jpg` |
-
-### MPS (50 project)
-
-37 project PDO và 13 project processor. Chỉ 8 project nằm trong `MPS\MPS.sln`: `Mps000079.PDO`, `Mps000269.PDO`, `Mps000077`, `Mps000084`, `Mps000127`, `Mps000196`, `Mps000315`, `Mps000361`. 42 project còn lại không có trong `MPS.sln`, là các mẫu in dùng kiểu backend không còn.
+36 project PDO và 10 project processor. Chỉ 4 project nằm trong `MPS\MPS.sln`: `Mps000079.PDO`, `Mps000127`, `Mps000196`, `Mps000315`. 42 project còn lại không có trong `MPS.sln`, là các mẫu in dùng kiểu backend không còn.
 
 | Nguyên nhân | Project |
 |---|---|
@@ -469,9 +446,8 @@ Build đầy đủ nhánh `Develop` (commit `ccbd5c2`): **86 trên 1.408 project
 | Dùng `V_HIS_TRAN_PATI` (không còn) | `Mps000016.PDO`, `Mps000018.PDO`, `Mps000021.PDO`, `Mps000023.PDO`, `Mps000024.PDO`, `Mps000045.PDO`, `Mps000076.PDO`, `Mps000087.PDO`, `Mps000098.PDO` |
 | Dùng view hoặc SDO khác không còn: `V_HIS_EXPE_EXP_MEST`, `V_HIS_EXAM_SERVICE_REQ`, `V_HIS_REHA_SERVICE_REQ`, `V_HIS_AGGR_IMP_MEST`, `V_HIS_BILL`, `V_HIS_MOBA_IMP_MEST`, `V_HIS_MANU_IMP_MEST`, `HisExamServiceReqResultSDO`, `HisExpMestBltySDO` | `Mps000034.PDO`, `Mps000064.PDO`, `Mps000067.PDO`, `Mps000068.PDO`, `Mps000093.PDO`, `Mps000104.PDO`, `Mps000140.PDO`, `Mps000144.PDO`, `Mps000153.PDO`, `Mps000166.PDO` |
 | Thiếu file trong repo | `Mps000017.PDO` (`Mps000017PDO.cs`), `Mps000054.PDO` (`Class1.cs`), `Mps000473` (`Mps000473ExtendSingleKey.cs`), `Mps000035.PDO` và `Mps000422.PDO` (`Properties\Resources.resx`) |
-| Thiếu kiểu ADO trong code | `Mps000127`, `Mps000194`, `Mps000196` (`SurchargeADO`), `Mps000209` (`RoomCounterADO`), `Mps000269.PDO` (`Mps000269ADO`) |
+| Biến hoặc kiểu chưa khai báo trong code | `Mps000127`, `Mps000196` (biến `heinServiceTypeADOs`), `Mps000194` (`SurchargeADO`), `Mps000209` (`RoomCounterADO`), `Mps000480` (`MedicineMaterials`) |
 | Trường không có trong DLL backend | `Mps000012` (`V_HIS_TREATMENT`), `Mps000205` (`V_HIS_EXP_MEST_MEDICINE`), `Mps000382` (`HIS_TREATMENT`) |
-| Thiếu tham chiếu hoặc tên chưa khai báo | `Mps000077` (namespace `PDO`), `Mps000084`, `Mps000361` (`Utilities`), `Mps000480` (`MedicineMaterials`) |
 | Tham chiếu DLL sai đường dẫn | `Mps000315` (`HIS.Desktop.LocalStorage.BackendData.dll`) |
 
 ## 13. Làm việc với Claude Code

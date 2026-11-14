@@ -142,6 +142,7 @@
     <Compile Include="ADO\Transaction1ADO.cs" />
     <Compile Include="ADO\TransactionADO.cs" />
     <Compile Include="Base\ResourceLangManager.cs" />
+    <Compile Include="Config\SdaConfigKey.cs" />
     <Compile Include="Delegate\DelegateUC.cs" />
     <Compile Include="TransactionDebtProcessor.cs" />
     <Compile Include="DebtManager\IDebtManager.cs" />

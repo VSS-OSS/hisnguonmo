@@ -788,7 +788,7 @@ namespace HIS.Desktop.Plugins.ImportRegisterByXml
 
                                     if (currentSdaDistrict != null && currentSdaDistrict.Count > 0)
                                     {
-                                        listCommune = Config.CommuneCFG.SDA_COMMUNEs.Where(o => currentSdaDistrict.Select(s => s.ID).Contains(o.DISTRICT_ID)).ToList();
+                                        listCommune = Config.CommuneCFG.SDA_COMMUNEs.Where(o => o.DISTRICT_ID.HasValue && currentSdaDistrict.Any(s => s.ID == o.DISTRICT_ID.Value)).ToList();
                                     }
                                     else
                                     {
