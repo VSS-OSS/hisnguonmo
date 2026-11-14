@@ -58,7 +58,7 @@ E:\GitLab\
 
 ```bash
 cd hisnguonmo
-git checkout Develop
+git checkout develop
 git checkout -b {TenBan}     # VD: git checkout -b Nampp
 ```
 
