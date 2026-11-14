@@ -154,7 +154,7 @@ git clone https://gitlab.hkpro.vn/linksoft/backend/mos.git D:\linksoft\code\back
 **Lệnh dòng lệnh vào DB** (sau khi mở đường hầm ở mục 5), dùng được cho cả Claude Code trên máy:
 
 ```bash
-sqlplus HIS_RS/HIS_RS@"(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=orcl)))"
+sqlplus HIS_RS/HIS_RS@"(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.168.1.11)(PORT=1521))(CONNECT_DATA=(SID=orcl)))"
 ```
 
 Lệnh SSH vào thẳng máy DB (xem log Oracle, dung lượng đĩa...):
@@ -182,10 +182,12 @@ Khi hỏi mật khẩu, nhập `OracleLinux@@$$890`. Vào Oracle bằng quyền 
 
 ## 5. Mở đường hầm SSH
 
+Đường hầm mở trên chính máy mình hai địa chỉ giống máy chủ, chỉ đổi `192` thành `127`: **`127.168.1.11` là máy DB** (`192.168.1.11`), **`127.168.1.12` là máy APP** (`192.168.1.12`), cổng giữ nguyên. Nhờ vậy không đụng Oracle hay phần mềm khác cài trên máy (vốn dùng `127.0.0.1`). Mọi cấu hình trong tài liệu này đều dùng hai địa chỉ đó.
+
 Chạy trong PowerShell, khi được hỏi `password:` thì nhập `OracleLinux@@$$890`. Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`. **Giữ nguyên cửa sổ** trong lúc làm việc.
 
 ```bash
-ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.0.0.1:1521:192.168.1.11:1521 -L 127.0.0.1:1401:192.168.1.12:1401 -L 127.0.0.1:1405:192.168.1.12:1405 -L 127.0.0.1:1408:192.168.1.12:1408 -L 127.0.0.1:1409:192.168.1.12:1409 -L 127.0.0.1:1410:192.168.1.12:1410 -L 127.0.0.1:1411:192.168.1.12:1411 -L 127.0.0.1:1415:192.168.1.12:1415 -L 127.0.0.1:1430:192.168.1.12:1430 -L 127.0.0.1:1450:192.168.1.12:1450 -L 127.0.0.1:1508:192.168.1.12:1508 root@160.250.26.174
+ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.168.1.11:1521:192.168.1.11:1521 -L 127.168.1.12:1401:192.168.1.12:1401 -L 127.168.1.12:1405:192.168.1.12:1405 -L 127.168.1.12:1408:192.168.1.12:1408 -L 127.168.1.12:1409:192.168.1.12:1409 -L 127.168.1.12:1410:192.168.1.12:1410 -L 127.168.1.12:1411:192.168.1.12:1411 -L 127.168.1.12:1415:192.168.1.12:1415 -L 127.168.1.12:1430:192.168.1.12:1430 -L 127.168.1.12:1450:192.168.1.12:1450 -L 127.168.1.12:1508:192.168.1.12:1508 root@160.250.26.174
 ```
 
 Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. Có thể dùng MobaXterm (mục Tunneling) để khai báo một lần rồi bấm Start.
@@ -194,7 +196,7 @@ Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. 
 
 | Ô | Giá trị |
 |---|---|
-| Hostname | `127.0.0.1` |
+| Hostname | `127.168.1.11` |
 | Port | `1521` |
 | SID | `orcl` |
 | Username / Password | Tên schema / mật khẩu trùng tên schema, ví dụ `HIS_RS` / `HIS_RS` |
@@ -222,16 +224,16 @@ Script ghi 3 file trong `D:\linksoft\code\test\histest\x64`:
 
 | Key | Giá trị |
 |---|---|
-| `ACS_BASE_URI` | `http://localhost:1401/` |
-| `MOS_BASE_URI` | `http://localhost:1408/` |
-| `FSS_BASE_URI` | `http://localhost:1405/` |
-| `SAR_BASE_URI` | `http://localhost:1409/` |
-| `SDA_BASE_URI` | `http://localhost:1410/` |
-| `MRS_BASE_URI` | `http://localhost:1411/` |
-| `EMR_BASE_URI` | `http://localhost:1415/` |
-| `MCH_BASE_URI` | `http://localhost:1450/` |
-| `_EMR_DB_HOST` / `_EMR_DB_PORT` / `_EMR_DB_SERVICE` | `127.0.0.1` / `1521` / `orcl` |
-| `_EMR_WS_URI` | `http://localhost:1430/` |
+| `ACS_BASE_URI` | `http://127.168.1.12:1401/` |
+| `MOS_BASE_URI` | `http://127.168.1.12:1408/` |
+| `FSS_BASE_URI` | `http://127.168.1.12:1405/` |
+| `SAR_BASE_URI` | `http://127.168.1.12:1409/` |
+| `SDA_BASE_URI` | `http://127.168.1.12:1410/` |
+| `MRS_BASE_URI` | `http://127.168.1.12:1411/` |
+| `EMR_BASE_URI` | `http://127.168.1.12:1415/` |
+| `MCH_BASE_URI` | `http://127.168.1.12:1450/` |
+| `_EMR_DB_HOST` / `_EMR_DB_PORT` / `_EMR_DB_SERVICE` | `127.168.1.11` / `1521` / `orcl` |
+| `_EMR_WS_URI` | `http://127.168.1.12:1430/` |
 
 Các key `*_BASE_URI` khác để trống (HKPRO chưa có dịch vụ).
 
