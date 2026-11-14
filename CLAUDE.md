@@ -36,6 +36,8 @@ File `ONBOARDING.md` (gốc repo) có đủ thông tin để chạy, build, kế
 | Nhánh: rẽ `feature/...` từ `Develop`, merge request vào `Develop`; không push thẳng `Develop`/`uat`/`release` | 10 |
 | Project đang build lỗi và lý do | 12 |
 
+Tài liệu mô tả hệ thống (đọc khi cần hiểu luồng chung): `docs/system/` — bắt đầu từ `00-index.md` (đăng nhập và phiên, vòng đời plugin, gọi backend, danh mục API, cache, cấu hình, in ấn, quy ước UI và dữ liệu, ma trận gọi API).
+
 Log HIS phía máy trạm: `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt` (tìm `Loi khi goi API`). Log API nằm trên máy APP (vào bằng Remote Desktop, mục 4).
 
 ---
