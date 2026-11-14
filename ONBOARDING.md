@@ -409,32 +409,34 @@ Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. 
 
 ## 12. Project chưa build được
 
-Build đầy đủ nhánh `Develop`: **59 trên 1.408 project chưa build được**, gồm 13 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
+Build đầy đủ nhánh `Develop`: **56 trên 1.408 project chưa build được**, gồm 10 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
 
-### HIS (13 project)
+### HIS (10 project)
 
-**Thiếu tham chiếu thư viện hoặc thiếu khai báo trong `.csproj` (5 project)**: code gọi tới kiểu, namespace mà project chưa tham chiếu.
+**Dùng kiểu hoặc trường không có trong mã nguồn backend MOS (8 project)**: muốn build được phải viết lại theo backend đang có, hoặc có DLL backend chứa các kiểu này.
 
-| Project | Không tìm thấy |
+| Project | Kiểu, trường không có trong backend |
 |---|---|
-| `MobaImpMestCreate` | `HIS.Desktop.LocalStorage.SdaConfigKey.Config`, `HisMobaImpMestResultSDO` |
-| `ApproveAggrExpMest` | `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
-| `EmrDocumentType` | namespace `SAR` |
-| `TrackingCreate` | `HIS.Desktop.Plugins.HisRegimenTemp` |
-| `ExportBlood` | Hai phần của `frmExpMestBlood` khai báo lớp cha khác nhau |
+| `AggrApprove` | `PRESCRIPTION_ID` của `V_HIS_EXP_MEST_MEDICINE`, `V_HIS_EXP_MEST_MATERIAL`; `PRESCRIPTION_IDs` của filter; tham số `Mps000046PDO` không khớp |
+| `ApproveAggrExpMest` | `V_HIS_AGGR_EXP_MEST`, `V_HIS_PRESCRIPTION_3`, `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
+| `BedAssign` | `HIS_PTTT_GROUP.BED_SERVICE_TYPE_ID`; truyền `L_HIS_TREATMENT_BED_ROOM` vào chỗ nhận `V_HIS_TREATMENT_BED_ROOM` |
+| `ExamServiceAdd` | `ICD_ID` của `V_HIS_SERVICE_REQ`, `HIS_TREATMENT`; `Mps000071PDO` không có hàm tạo 7 tham số |
+| `ExportBlood` | `V_HIS_EXP_MEST_BLTY`; các phần của `frmExpMestBlood` khai báo lớp cha khác nhau (`FormBase` và `Form`) |
+| `HisHeinServiceBhyt` | `HIS_HEIN_SERVICE_BHYT`, `HisHeinServiceBhytFilter` |
+| `HisMobaImpMestList` | `MOS.Filter.HisMobaImpMestViewFilter` |
+| `MobaImpMestCreate` | `HisMobaImpMestResultSDO`, `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
 
-**Code lệch với DLL backend hoặc PDO mẫu in (8 project)**: kiểu, trường hoặc hàm tạo trong code khác với DLL đang có.
+**Code không khớp PDO mẫu in (1 project)**
 
 | Project | Chỗ lệch |
 |---|---|
-| `HIS.UC.FormType` | `THE_BRANCH.BANK_BRANCH_CODE` không có |
-| `BedAssign` | Truyền `L_HIS_TREATMENT_BED_ROOM` vào chỗ nhận `V_HIS_TREATMENT_BED_ROOM` |
-| `MedicalStoreV2` | Truyền `V_HIS_MEDI_RECORD_1` vào chỗ nhận `V_HIS_TREATMENT_9` |
-| `HisHeinServiceBhyt` | `HisHeinServiceBhytFilter` không có |
-| `HisMobaImpMestList` | `MOS.Filter.HisMobaImpMestViewFilter` không có |
-| `AggrApprove` | Kiểu danh sách `HIS_EXP_MEST_METY_REQ` không khớp tham số |
-| `ExamServiceAdd` | `Mps000071PDO` không có hàm tạo 7 tham số |
-| `UploadFileAUP` | `Inventec.Aup.Client.FileUpload` không có |
+| `MedicalStoreV2` | Gọi `Mps000094PDO` với `V_HIS_MEDI_RECORD_1`, trong khi `Mps000094PDO` chỉ có hàm tạo nhận `V_HIS_TREATMENT_9` |
+
+**Thiếu mã nguồn thư viện (1 project)**
+
+| Project | Thiếu |
+|---|---|
+| `UploadFileAUP` | Lớp `Inventec.Aup.Client.FileUpload`: file `Common\Inventec.Aup.Client\Inventec.Aup.Client\FileUpload.cs` có trong repo nhưng chưa nằm trong project `Inventec.Aup.Client` |
 
 ### MPS (46 project)
 
