@@ -56,6 +56,11 @@
     <Exec WorkingDirectory="$(OutDir)" Command="$(PostBuildEvent)" ContinueOnError="WarnAndContinue" />
   </Target>
 
+  <!-- 2d. Copy Local: every project would copy all referenced DLLs (DevExpress, EFMODEL...) into its own bin folder,
+       hundreds of MB per project, tens of GB for a full build. build.ps1 only takes each project's own output,
+       references are resolved from test\histest\x64\ReferencedAssemblies at run time: skip the copy. -->
+  <Target Name="_CopyFilesMarkedCopyLocal" />
+
   <!-- 3. licenses.licx is git-ignored (*.licx) but referenced by many csproj: skip missing ones. -->
   <Target Name="HkproRemoveMissingLicx" AfterTargets="SplitResourcesByCulture">
     <ItemGroup>

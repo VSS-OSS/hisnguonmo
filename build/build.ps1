@@ -30,8 +30,7 @@
 param(
     [string]$Configuration = 'Debug',
     [string]$BaseRuntime = '',          # prebuilt runtime used to seed the run folder (needed only the first time)
-    [ValidateSet('All', 'MpsCore', 'MpsPdo', 'MpsProcessor', 'His')]
-    [string[]]$Stage = @('All'),
+    [string[]]$Stage = @('All'),        # All, MpsCore, MpsPdo, MpsProcessor, His (several: -Stage MpsPdo,His)
     [switch]$SkipBuild,
     [switch]$SkipLayout,
     [int]$MaxCpu = 0,
@@ -40,6 +39,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# "powershell -File ... -Stage a,b" passes one string "a,b": split it here
+$Stage = @($Stage | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$bad = @($Stage | Where-Object { $_ -notin 'All', 'MpsCore', 'MpsPdo', 'MpsProcessor', 'His' })
+if ($bad) { throw "-Stage khong hop le: $($bad -join ', ') (chon: All, MpsCore, MpsPdo, MpsProcessor, His)" }
 $BuildDir = $PSScriptRoot
 $Repo = Split-Path $BuildDir -Parent
 $Root = Split-Path $Repo -Parent
