@@ -389,7 +389,7 @@ Trên GitLab, tạo merge request từ `feature/1234-bed-assign` vào `develop`,
 |---|---|---|
 | `frontend/lib` | `develop` | Push thẳng vào `develop`; không tạo được nhánh mới |
 | `test/histest` | `test` | Push thẳng vào `test`; không tạo được nhánh mới |
-| `frontend/common`, `report/mrs` và các repo còn lại | `develop` | Rẽ nhánh `feature/...`, tạo merge request vào `develop`, gán cho `ls_ngoquanghung` merge |
+| `frontend/common`, `report/mrs` và các repo còn lại | `develop` | Rẽ nhánh `feature/...`, tạo merge request vào `develop`, gán cho `ls_ngoquanghung` hoặc `ls_huynhtrantam` merge |
 
 Tên nhánh ở mọi repo đều viết thường. Với `frontend/lib` và `test/histest`: `git pull` trước khi push, GitLab không cho ghi đè lịch sử (`git push --force`).
 
