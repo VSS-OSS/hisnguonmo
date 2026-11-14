@@ -7,7 +7,7 @@ Toàn bộ mã nguồn nằm trên GitLab **https://gitlab.hkpro.vn/linksoft**. 
 1. Chuẩn bị máy: cài phần mềm, đăng nhập GitLab đổi mật khẩu, cấu hình Git, cài DevExpress (mục 2).
 2. Lấy 5 repo để chạy HIS (mục 3).
 3. Ghi cấu hình địa chỉ API (mục 7).
-4. Mở đường hầm SSH (mục 5), rồi chạy `HIS.exe` (mục 8). **Chưa cần build**: thư mục chạy đã có sẵn bản dựng.
+4. Mở kết nối tới HKPRO (mục 5), rồi chạy `HIS.exe` (mục 8). **Chưa cần build**: thư mục chạy đã có sẵn bản dựng.
 5. Khi bắt đầu sửa code: build đầy đủ một lần (mục 9), sau đó mỗi lần sửa chỉ build project của mình.
 6. Dùng Claude Code để code: cách mở và cách viết yêu cầu ở mục 13.
 
@@ -144,14 +144,14 @@ git clone https://gitlab.hkpro.vn/linksoft/backend/mos.git D:\linksoft\code\back
 
 | Dùng cho | Tài khoản | Mật khẩu |
 |---|---|---|
-| SSH vào máy DB (cũng là tài khoản mở đường hầm ở mục 5) | `root` | `OracleLinux@@$$890` |
+| SSH vào máy DB (cũng là tài khoản của kết nối ở mục 5) | `root` | `OracleLinux@@$$890` |
 | Hệ điều hành máy DB, người dùng chạy Oracle | `oracle` | `Linux##8899Aa@` |
 | Oracle quản trị (`sys as sysdba`) | `sys` | `orcl` |
 | Remote Desktop vào máy APP | `administrator` | `Win6688#@!qaz` |
 
 **Xem log API:** API chạy trên máy APP. Vào máy APP bằng Remote Desktop: mở `mstsc`, Computer `160.250.26.174:33892`, User name `administrator`, mật khẩu `Win6688#@!qaz`.
 
-**Lệnh dòng lệnh vào DB** (sau khi mở đường hầm ở mục 5), dùng được cho cả Claude Code trên máy:
+**Lệnh dòng lệnh vào DB** (khi kết nối ở mục 5 đang mở), dùng được cho cả Claude Code trên máy:
 
 ```bash
 sqlplus HIS_RS/HIS_RS@"(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.168.1.11)(PORT=1521))(CONNECT_DATA=(SID=orcl)))"
@@ -180,17 +180,48 @@ Khi hỏi mật khẩu, nhập `OracleLinux@@$$890`. Vào Oracle bằng quyền 
 | MCH | 1450 |
 | MOS_PACS | 1508 |
 
-## 5. Mở đường hầm SSH
+## 5. Kết nối tới HKPRO
 
-Đường hầm mở trên chính máy mình hai địa chỉ giống máy chủ, chỉ đổi `192` thành `127`: **`127.168.1.11` là máy DB** (`192.168.1.11`), **`127.168.1.12` là máy APP** (`192.168.1.12`), cổng giữ nguyên. Nhờ vậy không đụng Oracle hay phần mềm khác cài trên máy (vốn dùng `127.0.0.1`). Mọi cấu hình trong tài liệu này đều dùng hai địa chỉ đó.
+Máy DB và máy APP nằm sau tường lửa, từ ngoài không vào thẳng được. Máy mình nối tới hai máy đó qua SSH (SSH tunnel). Khi kết nối đang mở, trên máy mình có hai địa chỉ ứng với hai máy chủ: giống địa chỉ máy chủ, chỉ đổi `192` thành `127`, cổng giữ nguyên.
 
-Chạy trong PowerShell, khi được hỏi `password:` thì nhập `OracleLinux@@$$890`. Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`. **Giữ nguyên cửa sổ** trong lúc làm việc.
+| Máy chủ | Địa chỉ trên máy mình | Cổng |
+|---|---|---|
+| DB `192.168.1.11` | **`127.168.1.11`** | `1521` |
+| APP `192.168.1.12` | **`127.168.1.12`** | `1401`, `1405`, `1408`, `1409`, `1410`, `1411`, `1415`, `1430`, `1450`, `1508` |
+
+Mọi cấu hình trong tài liệu này dùng hai địa chỉ đó. Hai địa chỉ này không trùng với `127.0.0.1`, nên không vướng Oracle hay phần mềm khác cài trên máy.
+
+Kết nối phải mở suốt lúc chạy HIS, vào DB hay gọi API. Chọn một trong hai cách.
+
+### Cách 1: chạy file có sẵn (không gõ mật khẩu)
+
+Bấm đúp `D:\linksoft\code\frontend\hisnguonmo\build\ssh-hkpro.cmd`, hoặc chạy trong `D:\linksoft\code\frontend\hisnguonmo`:
+
+```bash
+build\ssh-hkpro.cmd
+```
+
+Cửa sổ **SSH HKPRO** hiện danh sách cổng và trạng thái:
+
+| Dòng trạng thái | Ý nghĩa | Việc cần làm |
+|---|---|---|
+| `■ ĐÃ KẾT NỐI` (xanh) | Đã nối tới HKPRO | Thu nhỏ cửa sổ, giữ nó trong lúc làm việc |
+| `■ ĐÃ CÓ KẾT NỐI ĐANG CHẠY` (vàng) | Máy đang có một kết nối khác | Không cần mở thêm |
+| `■ KẾT NỐI ĐÃ NGẮT` (đỏ) | Rớt mạng hoặc đăng nhập lỗi | Kiểm tra mạng rồi chạy lại file |
+
+Đóng cửa sổ hoặc bấm `Ctrl+C` là ngắt kết nối. File dùng lệnh `ssh` có sẵn của Windows 10/11, không cần cài thêm gì.
+
+### Cách 2: gõ lệnh `ssh` (nhập mật khẩu)
+
+Dùng khi muốn tự chạy lệnh trong terminal. Chạy trong PowerShell, khi được hỏi `password:` thì nhập `OracleLinux@@$$890` (lúc gõ không hiện ký tự). Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`.
 
 ```bash
 ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.168.1.11:1521:192.168.1.11:1521 -L 127.168.1.12:1401:192.168.1.12:1401 -L 127.168.1.12:1405:192.168.1.12:1405 -L 127.168.1.12:1408:192.168.1.12:1408 -L 127.168.1.12:1409:192.168.1.12:1409 -L 127.168.1.12:1410:192.168.1.12:1410 -L 127.168.1.12:1411:192.168.1.12:1411 -L 127.168.1.12:1415:192.168.1.12:1415 -L 127.168.1.12:1430:192.168.1.12:1430 -L 127.168.1.12:1450:192.168.1.12:1450 -L 127.168.1.12:1508:192.168.1.12:1508 root@160.250.26.174
 ```
 
-Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. Có thể dùng MobaXterm (mục Tunneling) để khai báo một lần rồi bấm Start.
+Nhập mật khẩu xong, cửa sổ đứng yên và không hiện gì thêm: đó là đã kết nối, không phải bị treo. Giữ nguyên cửa sổ trong lúc làm việc.
+
+Ai quen PuTTY hoặc MobaXterm thì khai các cổng trong bảng trên vào mục Tunnels của phiên kết nối (máy chủ `160.250.26.174`, cổng `22222`, tài khoản `root`).
 
 ## 6. Kết nối DB (SQL Developer)
 
@@ -202,13 +233,13 @@ Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. 
 | Username / Password | Tên schema / mật khẩu trùng tên schema, ví dụ `HIS_RS` / `HIS_RS` |
 
 Schema đang có dữ liệu: `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`.
-Đang rỗng hoặc chưa có: `EMR_FINAL`, `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS` (chờ HKPRO import).
+Schema rỗng hoặc chưa có: `EMR_FINAL`, `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS`.
 
 ## 7. Cấu hình thư mục chạy
 
 Thư mục chạy là `D:\linksoft\code\test\histest\x64`: đã có sẵn `HIS.exe`, thư viện trong `ReferencedAssemblies`, plugin và mẫu in, nên chạy được ngay sau khi cấu hình, chưa cần build.
 
-Mọi địa chỉ nằm trong một file: `D:\linksoft\code\frontend\hisnguonmo\build\hkpro.endpoints.json`. File đã điền sẵn theo đường hầm ở mục 5, thường không cần sửa. Chạy trong `D:\linksoft\code\frontend\hisnguonmo`:
+Mọi địa chỉ nằm trong một file: `D:\linksoft\code\frontend\hisnguonmo\build\hkpro.endpoints.json`. File đã điền sẵn theo hai địa chỉ ở mục 5, thường không cần sửa. Chạy trong `D:\linksoft\code\frontend\hisnguonmo`:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File build\tao-config.ps1
@@ -241,7 +272,7 @@ Các key `*_BASE_URI` khác để trống (HKPRO chưa có dịch vụ).
 
 ## 8. Chạy
 
-1. Mở đường hầm (mục 5).
+1. Mở kết nối tới HKPRO (mục 5).
 2. Chạy `D:\linksoft\code\test\histest\x64\HIS.exe`, đăng nhập tài khoản quản trị HIS:
 
 | Tên đăng nhập | Mật khẩu |
@@ -371,7 +402,7 @@ Cũng làm theo cách rẽ nhánh `feature/...` từ nhánh làm việc rồi t�
 
 | Lỗi | Nguyên nhân | Trạng thái |
 |---|---|---|
-| Không kết nối được | Chưa mở đường hầm, hoặc cửa sổ SSH đã bị đóng | Mở lại mục 5 |
+| HIS hoặc DB không kết nối được | Chưa mở kết nối tới HKPRO, hoặc cửa sổ SSH HKPRO đã bị đóng | Mở lại theo mục 5 |
 | `git clone` báo `Filename too long` | Chưa bật `core.longpaths` | Chạy lệnh ở mục 2 rồi clone lại |
 
 Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. Tìm dòng `Loi khi goi API` để xem API nào lỗi.
@@ -405,7 +436,7 @@ Các project này vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`.
 | `HisHeinServiceBhyt` | `HIS_HEIN_SERVICE_BHYT` |
 | `HisMobaImpMestList` | `HisMobaImpMestViewFilter` |
 | `MobaImpMestCreate` | `HisMobaImpMestResultSDO` |
-| `MedicalStoreV2` | `V_HIS_MEDI_RECORD_1` (hàm in nay nhận `V_HIS_TREATMENT_9`) |
+| `MedicalStoreV2` | `V_HIS_MEDI_RECORD_1` (hàm in nhận `V_HIS_TREATMENT_9`) |
 
 **Thiếu mã nguồn**: `UploadFileAUP` gọi `Inventec.Aup.Client.FileUpload`, nhưng `FileUpload.cs` trong repo chưa hoàn chỉnh (thiếu `AupConstant.UPLOAD_URI`) và chưa có trong csproj.
 
@@ -413,7 +444,7 @@ Các project này vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`.
 - 42 project không có trong `MPS\MPS.sln`. Đây là mẫu in cũ dùng kiểu đã bỏ (`V_HIS_TRAN_PATI`, `V_HIS_PATY_ALTER_BHYT`...).
 - 3 project trong `MPS.sln`:
   - `Mps000079.PDO` dùng `V_HIS_PATY_ALTER_BHYT`.
-  - `Mps000127` và `Mps000196` dùng biến `heinServiceTypeADOs` chưa khai báo (code viết dở, commit `234cf8c66`).
+  - `Mps000127` và `Mps000196` dùng biến `heinServiceTypeADOs` chưa khai báo.
 
 ## 13. Làm việc với Claude Code
 
@@ -425,7 +456,7 @@ Mở Claude Code trong `D:\linksoft\code\frontend\hisnguonmo` (repo đang sửa)
 Đọc ONBOARDING.md và CLAUDE.md, tóm tắt cách build, chạy HIS và kết nối DB trên máy này.
 ```
 
-Trước khi nhờ Claude vào DB hay gọi API: mở đường hầm SSH (mục 5) và giữ cửa sổ đó.
+Trước khi nhờ Claude vào DB hay gọi API: mở kết nối tới HKPRO (mục 5) và giữ cửa sổ đó.
 
 ### Một yêu cầu tốt gồm
 
@@ -464,7 +495,7 @@ Trình bày thiết kế trước, tôi duyệt rồi mới code.
 **Tra DB:**
 
 ```
-Mở kết nối HIS_RS qua đường hầm (mục 4, 6 trong ONBOARDING.md).
+Vào DB schema HIS_RS (mục 4, 6 trong ONBOARDING.md; kết nối ở mục 5 đang mở).
 Tìm điều trị mã 000123 và các dịch vụ đã chỉ định, chỉ đọc, không sửa dữ liệu.
 ```
 
