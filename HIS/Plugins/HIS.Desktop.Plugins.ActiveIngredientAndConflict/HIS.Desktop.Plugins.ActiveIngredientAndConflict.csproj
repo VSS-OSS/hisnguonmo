@@ -178,7 +178,7 @@
       <Project>{9042ed8e-8113-4241-8112-8f636d0f7d84}</Project>
       <Name>HIS.UC.ActiveIngredent</Name>
     </ProjectReference>
-    <ProjectReference Include="..\..\..\UC\HIS.UC\HIS.UC.ConflictActiveIngredent\HIS.UC.ConflictActiveIngredient.csproj">
+    <ProjectReference Include="..\..\..\UC\HIS.UC.ConflictActiveIngredent\HIS.UC.ConflictActiveIngredient.csproj">
       <Project>{20222101-9588-4f5e-af70-730530c2b49f}</Project>
       <Name>HIS.UC.ConflictActiveIngredient</Name>
     </ProjectReference>

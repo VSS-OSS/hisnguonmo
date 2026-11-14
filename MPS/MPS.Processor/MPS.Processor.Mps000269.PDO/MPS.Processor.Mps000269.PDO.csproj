@@ -54,6 +54,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Mps000269ADO.cs" />
     <Compile Include="Mps000269PDO.cs" />
     <Compile Include="Mps000269PDO__PublicKey.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

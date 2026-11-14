@@ -130,12 +130,28 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Inventec.Common.RichEditor">
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Inventec.Common.String">
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MPS">
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MPS.ProcessorBase">
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="MPS.Processor.Mps000488.PDO">
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="HisCoTreatmentCreateProcessor.cs" />
+    <Compile Include="ValidateMaxlength.cs" />
     <Compile Include="HisCoTreatmentCreate\frmHisCoTreatmentCreate.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -199,6 +215,16 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Resources\Lang.en.resx" />
     <EmbeddedResource Include="Resources\Lang.vi.resx" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\HIS.Desktop.LocalStorage.ConfigSystem\HIS.Desktop.LocalStorage.ConfigSystem.csproj">
+      <Project>{48d25a6a-11bc-4f0f-8dd7-15e03a2bcada}</Project>
+      <Name>HIS.Desktop.LocalStorage.ConfigSystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\HIS.Desktop.LocalStorage.ConfigApplication\HIS.Desktop.LocalStorage.ConfigApplication.csproj">
+      <Project>{3a2c932a-9d3a-483b-89a0-9f9c8225b283}</Project>
+      <Name>HIS.Desktop.LocalStorage.ConfigApplication</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>

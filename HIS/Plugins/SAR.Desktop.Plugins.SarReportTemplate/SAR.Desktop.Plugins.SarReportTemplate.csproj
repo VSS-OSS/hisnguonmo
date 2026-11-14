@@ -327,6 +327,14 @@
   <ItemGroup>
     <None Include="Resources\hmenu-unlock2.gif" />
   </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Inventec.Common.Controls.PopupLoader">
+      <HintPath>..\..\..\..\histest\x64\ReferencedAssemblies\Inventec.Common.Controls.PopupLoader.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Desktop.CustomControl">
+      <HintPath>..\..\..\..\histest\x64\ReferencedAssemblies\Inventec.Desktop.CustomControl.dll</HintPath>
+    </Reference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>echo PREBUILDSTEP for $(ProjectName)

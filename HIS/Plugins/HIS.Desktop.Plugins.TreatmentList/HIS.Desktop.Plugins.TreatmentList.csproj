@@ -269,13 +269,13 @@
       <HintPath>..\..\..\..\LIB\LIS\LIS.Filter.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Web.WebView2.Core">
-      <HintPath>..\..\..\..\..\HISTEST\histest\x64\Microsoft.Web.WebView2.Core.dll</HintPath>
+      <HintPath>..\..\..\..\histest\x64\Microsoft.Web.WebView2.Core.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Web.WebView2.WinForms">
-      <HintPath>..\..\..\..\..\HISTEST\histest\x64\Microsoft.Web.WebView2.WinForms.dll</HintPath>
+      <HintPath>..\..\..\..\histest\x64\Microsoft.Web.WebView2.WinForms.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Web.WebView2.Wpf">
-      <HintPath>..\..\..\..\..\HISTEST\histest\x64\Microsoft.Web.WebView2.Wpf.dll</HintPath>
+      <HintPath>..\..\..\..\histest\x64\Microsoft.Web.WebView2.Wpf.dll</HintPath>
     </Reference>
     <Reference Include="MOS.EFMODEL">
       <HintPath>..\..\..\..\lib\MOS\MOS.EFMODEL.dll</HintPath>
