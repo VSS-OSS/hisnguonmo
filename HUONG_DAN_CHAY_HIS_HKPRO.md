@@ -148,7 +148,7 @@ git clone https://gitlab.hkpro.vn/linksoft/backend/mos.git D:\linksoft\code\back
 | Oracle quản trị (`sys as sysdba`) | `sys` | `orcl` |
 | Remote Desktop vào máy APP | `administrator` | `Win6688#@!qaz` |
 
-**Xem log API:** API chạy trên máy APP. Vào máy APP bằng Remote Desktop (`mstsc`, địa chỉ `160.250.26.174:33892`, tài khoản `administrator`).
+**Xem log API:** API chạy trên máy APP. Vào máy APP bằng Remote Desktop: mở `mstsc`, Computer `160.250.26.174:33892`, User name `administrator`, mật khẩu `Win6688#@!qaz`.
 
 **Lệnh dòng lệnh vào DB** (sau khi mở đường hầm ở mục 5), dùng được cho cả Claude Code trên máy:
 
@@ -161,6 +161,8 @@ Lệnh SSH vào thẳng máy DB (xem log Oracle, dung lượng đĩa...):
 ```bash
 ssh -p 22222 root@160.250.26.174
 ```
+
+Khi hỏi mật khẩu, nhập `OracleLinux@@$$890`. Vào Oracle bằng quyền quản trị (trên máy DB): `su - oracle` rồi `sqlplus sys/orcl as sysdba`.
 
 **Cổng API trên máy APP:**
 
@@ -179,7 +181,7 @@ ssh -p 22222 root@160.250.26.174
 
 ## 5. Mở đường hầm SSH
 
-Chạy trong PowerShell, khi được hỏi thì nhập mật khẩu của `root` (mục 4). Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`. **Giữ nguyên cửa sổ** trong lúc làm việc.
+Chạy trong PowerShell, khi được hỏi `password:` thì nhập `OracleLinux@@$$890`. Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`. **Giữ nguyên cửa sổ** trong lúc làm việc.
 
 ```bash
 ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.0.0.1:1521:192.168.1.11:1521 -L 127.0.0.1:1401:192.168.1.12:1401 -L 127.0.0.1:1405:192.168.1.12:1405 -L 127.0.0.1:1408:192.168.1.12:1408 -L 127.0.0.1:1409:192.168.1.12:1409 -L 127.0.0.1:1410:192.168.1.12:1410 -L 127.0.0.1:1411:192.168.1.12:1411 -L 127.0.0.1:1415:192.168.1.12:1415 -L 127.0.0.1:1430:192.168.1.12:1430 -L 127.0.0.1:1450:192.168.1.12:1450 -L 127.0.0.1:1508:192.168.1.12:1508 root@160.250.26.174
@@ -194,7 +196,7 @@ Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. 
 | Hostname | `127.0.0.1` |
 | Port | `1521` |
 | SID | `orcl` |
-| Username / Password | Tên schema / mật khẩu trùng tên schema (tạm thời) |
+| Username / Password | Tên schema / mật khẩu trùng tên schema, ví dụ `HIS_RS` / `HIS_RS` |
 
 Schema đang có dữ liệu: `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`.
 Đang rỗng hoặc chưa có: `EMR_FINAL`, `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS` (chờ HKPRO import).
