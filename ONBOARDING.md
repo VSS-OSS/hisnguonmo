@@ -409,42 +409,70 @@ Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. 
 
 ## 12. Project chưa build được
 
-Các project này vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`.
+Build đầy đủ nhánh `Develop` (commit `ccbd5c2`): **86 trên 1.408 project chưa build được**, gồm 36 project HIS và 50 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
 
-**Cần DLL backend mới (MOS EFMODEL / SDO / Filter, IMSys.DbConfig)**: code đã dùng trường mới mà DLL hiện có chưa có.
+### HIS (36 project)
 
-| Project | Thiếu |
+**Thiếu tham chiếu thư viện hoặc thiếu file trong `.csproj` (18 project)**: code gọi tới kiểu, namespace mà project chưa tham chiếu.
+
+| Project | Không tìm thấy |
 |---|---|
-| `HIS.UC.FormType` | `THE_BRANCH.BANK_BRANCH_CODE` |
-| `HisExecuteRoom` | `HIS_ROOM.IS_ALLOW_ONLINE_BOOKING`, `V_HIS_EXECUTE_ROOM.IS_ALLOW_ONLINE_BOOKING` |
-| `AssignService` | `AssignServiceSDO.IsConfirmAddAfterBill` |
-| `AssignPrescriptionPK` | `InPatientPresSDO.IsConfirmAddAfterBill`, `OutPatientPresSDO.IsConfirmAddAfterBill` |
-| `BedHistory` | `HisBedServiceReqSDO.IsConfirmAddAfterBill` |
-| `BedAssign` | `HIS_PTTT_GROUP.BED_SERVICE_TYPE_ID` |
-| `TreatmentFinish` | `HisTreatmentFinishSDO.IsConfirmedPayBeforeFinishDebt` |
-| `Transaction` | `HisTreatmentFeeViewFilter.IS_APPROVE_FINISH` |
-| `ScnPersonalHealth` | `IMSys.DbConfig.SCN_RS.dll` |
+| `SdaConfigApp`, `SdaConfigAppUser`, `ServiceMachine`, `PrepareList` | `HIS.Desktop.Utility` |
+| `HisRoleUser` | `HIS.Desktop.Library` |
+| `HisDeathInfo` | `HIS.Desktop.Plugins.Library` |
+| `HIS.UC.PatientPackagePicker` | `HIS.Desktop` |
+| `HisCoTreatmentCreate` | `HIS.Desktop.LocalStorage.ConfigSystem` |
+| `MobaImpMestCreate`, `ApproveAggrExpMest` | `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
+| `DebtManager` | `SdaConfigKey` |
+| `LisDeliveryNoteList` | `Inventec.Desktop.Common.Message` |
+| `SAR.Desktop.Plugins.SarReportTemplate` | `Inventec.Common.Controls.PopupLoader` |
+| `EmrDocumentType` | namespace `SAR` |
+| `ActiveIngredientAndConflict` | `HIS.UC.ConflictActiveIngredient` |
+| `TrackingCreate` | `HIS.Desktop.Plugins.HisRegimenTemp` |
+| `TreatmentPatientUpdate` | `HIS.Desktop.Plugins.TreatmentPatientUpdate.Config.HisConfigCFG` |
+| `ExportBlood` | Hai phần của `frmExpMestBlood` khai báo lớp cha khác nhau |
 
-**Code cũ dùng kiểu / trường backend đã bỏ**: cần viết lại theo backend hiện tại.
+**Code lệch với DLL backend hoặc PDO mẫu in (12 project)**: kiểu, trường hoặc hàm tạo trong code khác với DLL đang có.
 
-| Project | Dùng |
+| Project | Chỗ lệch |
 |---|---|
-| `AggrApprove` | `PRESCRIPTION_ID`, `PRESCRIPTION_IDs` |
-| `ApproveAggrExpMest` | `V_HIS_AGGR_EXP_MEST`, `V_HIS_PRESCRIPTION_3` |
-| `ExamServiceAdd` | `ICD_ID`, hàm tạo cũ của `Mps000071PDO` |
-| `ExportBlood` | `V_HIS_EXP_MEST_BLTY` |
-| `HisHeinServiceBhyt` | `HIS_HEIN_SERVICE_BHYT` |
-| `HisMobaImpMestList` | `HisMobaImpMestViewFilter` |
-| `MobaImpMestCreate` | `HisMobaImpMestResultSDO` |
-| `MedicalStoreV2` | `V_HIS_MEDI_RECORD_1` (hàm in nhận `V_HIS_TREATMENT_9`) |
+| `HIS.UC.FormType` | `THE_BRANCH.BANK_BRANCH_CODE` không có |
+| `BedAssign` | Truyền `L_HIS_TREATMENT_BED_ROOM` vào chỗ nhận `V_HIS_TREATMENT_BED_ROOM` |
+| `MedicalStoreV2` | Truyền `V_HIS_MEDI_RECORD_1` vào chỗ nhận `V_HIS_TREATMENT_9` |
+| `HisHeinServiceBhyt` | `HisHeinServiceBhytFilter` không có |
+| `HisMobaImpMestList` | `MOS.Filter.HisMobaImpMestViewFilter` không có |
+| `AggrApprove` | Kiểu danh sách `HIS_EXP_MEST_METY_REQ` không khớp tham số |
+| `ExpMestDepaCreate` | Gán `long?` cho `long` |
+| `ImportRegisterByXml` | `Contains` trên `IEnumerable<long>` với giá trị `long?` |
+| `ImpMestChmsCreate` | `Mps000143PDO` không có hàm tạo 5 tham số |
+| `ExamServiceAdd` | `Mps000071PDO` không có hàm tạo 7 tham số |
+| `RegisterVaccination` | `Mps000178PDO` thiếu tham số `departmentTran` |
+| `UploadFileAUP` | `Inventec.Aup.Client.FileUpload` không có |
 
-**Thiếu mã nguồn**: `UploadFileAUP` gọi `Inventec.Aup.Client.FileUpload`, nhưng `FileUpload.cs` trong repo chưa hoàn chỉnh (thiếu `AupConstant.UPLOAD_URI`) và chưa có trong csproj.
+**Thiếu file trong repo (6 project)**
 
-**MPS (45 project)**:
-- 42 project không có trong `MPS\MPS.sln`. Đây là mẫu in cũ dùng kiểu đã bỏ (`V_HIS_TRAN_PATI`, `V_HIS_PATY_ALTER_BHYT`...).
-- 3 project trong `MPS.sln`:
-  - `Mps000079.PDO` dùng `V_HIS_PATY_ALTER_BHYT`.
-  - `Mps000127` và `Mps000196` dùng biến `heinServiceTypeADOs` chưa khai báo.
+| Project | File thiếu |
+|---|---|
+| `ManuImpMestEdit` | `Validation\MatchDateValidationRule.cs` |
+| `HisWorkPlace` | `Validation\ValidateBudRelUnitCode.cs` |
+| `TreatmentFunList`, `CompareBhytInfo` | `Properties\Resources.resx` |
+| `HisBidList` | `Resources\hmenu-lock.png` |
+| `ImpMestAggregate` | `Resources\dau_tich_02.jpg` |
+
+### MPS (50 project)
+
+37 project PDO và 13 project processor. Chỉ 8 project nằm trong `MPS\MPS.sln`: `Mps000079.PDO`, `Mps000269.PDO`, `Mps000077`, `Mps000084`, `Mps000127`, `Mps000196`, `Mps000315`, `Mps000361`. 42 project còn lại không có trong `MPS.sln`, là các mẫu in dùng kiểu backend không còn.
+
+| Nguyên nhân | Project |
+|---|---|
+| Dùng `V_HIS_PATY_ALTER_BHYT` (không còn trong backend) | `Mps000002.PDO`, `Mps000003.PDO`, `Mps000013.PDO`, `Mps000032.PDO`, `Mps000043.PDO`, `Mps000051.PDO`, `Mps000052.PDO`, `Mps000060.PDO`, `Mps000066.PDO`, `Mps000075.PDO`, `Mps000079.PDO`, `Mps000080.PDO`, `Mps000082.PDO` |
+| Dùng `V_HIS_TRAN_PATI` (không còn) | `Mps000016.PDO`, `Mps000018.PDO`, `Mps000021.PDO`, `Mps000023.PDO`, `Mps000024.PDO`, `Mps000045.PDO`, `Mps000076.PDO`, `Mps000087.PDO`, `Mps000098.PDO` |
+| Dùng view hoặc SDO khác không còn: `V_HIS_EXPE_EXP_MEST`, `V_HIS_EXAM_SERVICE_REQ`, `V_HIS_REHA_SERVICE_REQ`, `V_HIS_AGGR_IMP_MEST`, `V_HIS_BILL`, `V_HIS_MOBA_IMP_MEST`, `V_HIS_MANU_IMP_MEST`, `HisExamServiceReqResultSDO`, `HisExpMestBltySDO` | `Mps000034.PDO`, `Mps000064.PDO`, `Mps000067.PDO`, `Mps000068.PDO`, `Mps000093.PDO`, `Mps000104.PDO`, `Mps000140.PDO`, `Mps000144.PDO`, `Mps000153.PDO`, `Mps000166.PDO` |
+| Thiếu file trong repo | `Mps000017.PDO` (`Mps000017PDO.cs`), `Mps000054.PDO` (`Class1.cs`), `Mps000473` (`Mps000473ExtendSingleKey.cs`), `Mps000035.PDO` và `Mps000422.PDO` (`Properties\Resources.resx`) |
+| Thiếu kiểu ADO trong code | `Mps000127`, `Mps000194`, `Mps000196` (`SurchargeADO`), `Mps000209` (`RoomCounterADO`), `Mps000269.PDO` (`Mps000269ADO`) |
+| Trường không có trong DLL backend | `Mps000012` (`V_HIS_TREATMENT`), `Mps000205` (`V_HIS_EXP_MEST_MEDICINE`), `Mps000382` (`HIS_TREATMENT`) |
+| Thiếu tham chiếu hoặc tên chưa khai báo | `Mps000077` (namespace `PDO`), `Mps000084`, `Mps000361` (`Utilities`), `Mps000480` (`MedicineMaterials`) |
+| Tham chiếu DLL sai đường dẫn | `Mps000315` (`HIS.Desktop.LocalStorage.BackendData.dll`) |
 
 ## 13. Làm việc với Claude Code
 
