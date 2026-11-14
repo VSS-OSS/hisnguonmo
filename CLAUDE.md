@@ -29,7 +29,7 @@ File `ONBOARDING.md` (gốc repo) có đủ thông tin để chạy, build, kế
 | Cần | Xem mục |
 |---|---|
 | Máy DB/APP, tài khoản SSH, Remote Desktop, `sys` | 4 |
-| Mở đường hầm SSH tới DB và API (bắt buộc trước khi chạy HIS hay vào DB) | 5 |
+| Mở kết nối tới HKPRO: `build\ssh-hkpro.cmd` (bắt buộc trước khi chạy HIS, vào DB hay gọi API); DB ở `127.168.1.11:1521`, API ở `127.168.1.12` | 5 |
 | Kết nối DB (SID `orcl`, schema `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`), lệnh `sqlplus` | 4, 6 |
 | Ghi cấu hình địa chỉ API: `build\tao-config.ps1` | 7 |
 | Build: `build\build.ps1` (cả bộ hoặc `-Stage His -Project <tên project>`) | 9 |
