@@ -290,12 +290,12 @@ feature/1261-sua-loi   ──┘   (gom code)  (bản test)      (bản cài cho
 | Nhánh | Dùng để | Đưa code vào bằng |
 |---|---|---|
 | `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, rẽ từ `Develop` | Người làm tự commit, push |
-| `Develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, Maintainer duyệt và merge |
+| `Develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, anh Hùng duyệt và merge |
 | `uat` | Bản đưa lên môi trường test để kiểm | Merge request `Develop` → `uat` theo đợt |
 | `release` | Bản đã test xong, cài cho viện | Merge request `uat` → `release` khi phát hành |
 | `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, rẽ từ `release` | Merge request vào `release`, rồi merge request `release` → `Develop` |
 
-`Develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request do Maintainer merge.
+`Develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`)**. Tạo merge request xong thì gán (Assignee / Reviewer) cho `ls_ngoquanghung`.
 
 **Làm một việc:**
 
@@ -332,7 +332,7 @@ Trên GitLab, tạo merge request từ `feature/1234-bed-assign` vào `Develop`,
 | `test/histest` | `Test` |
 | Các repo còn lại | `develop` |
 
-Cũng làm theo cách rẽ nhánh `feature/...` từ nhánh làm việc rồi tạo merge request vào nhánh làm việc. Nhánh làm việc chỉ Maintainer merge được.
+Cũng làm theo cách rẽ nhánh `feature/...` từ nhánh làm việc rồi tạo merge request vào nhánh làm việc, gán cho `ls_ngoquanghung` merge.
 
 ### Đẩy file lớn
 
