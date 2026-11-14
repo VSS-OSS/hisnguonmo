@@ -15,10 +15,28 @@
 | VCS | Git (GitLab) |
 | Quy mô | 1001 plugins, 802 MPS processors, 134 UCs, 41 Library plugins |
 
-**3 repos** (PHẢI nằm cùng cấp):
-- `hisnguonmo/` — HIS Desktop chính + Plugins + MPS + UC
-- `lib/` — Backend models (EFMODEL), DevExpress DLLs, Inventec.* pre-built
-- `common/` — Thư viện dùng chung (BHYT, Ký số, WCF, Inventec.Common)
+**Bố cục trên máy** (giống nhóm `gitlab.hkpro.vn/linksoft`, gốc là `D:\linksoft\code`):
+- `frontend/hisnguonmo/` — HIS Desktop chính + Plugins + MPS + UC (repo này, nhánh `Develop`)
+- `frontend/lib/` — Backend models (EFMODEL), DevExpress DLLs, Inventec.* pre-built
+- `frontend/common/` — Thư viện dùng chung (BHYT, Ký số, WCF, Inventec.Common)
+- `test/histest/x64/` — Thư mục chạy `HIS.exe` (ReferencedAssemblies, Plugins, cấu hình)
+- `report/mrs/` — Báo cáo MRS; `backend/<hệ>/` — mã nguồn API (mos, acs, emr, sda, sar, fss, mch...)
+
+### Môi trường HKPRO — ĐỌC `HUONG_DAN_CHAY_HIS_HKPRO.md` TRƯỚC
+
+File `HUONG_DAN_CHAY_HIS_HKPRO.md` (gốc repo) có đủ thông tin để chạy, build, kết nối và xem log:
+
+| Cần | Xem mục |
+|---|---|
+| Máy DB/APP, tài khoản SSH, Remote Desktop, `sys` | 4 |
+| Mở đường hầm SSH tới DB và API (bắt buộc trước khi chạy HIS hay vào DB) | 5 |
+| Kết nối DB (SID `orcl`, schema `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`), lệnh `sqlplus` | 4, 6 |
+| Ghi cấu hình địa chỉ API: `build\tao-config.ps1` | 7 |
+| Build: `build\build.ps1` (cả bộ hoặc `-Stage His -Project <tên project>`) | 9 |
+| Nhánh: rẽ `feature/...` từ `Develop`, merge request vào `Develop`; không push thẳng `Develop`/`uat`/`release` | 10 |
+| Project đang build lỗi và lý do | 12 |
+
+Log HIS phía máy trạm: `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt` (tìm `Loi khi goi API`). Log API nằm trên máy APP (vào bằng Remote Desktop, mục 4).
 
 ---
 

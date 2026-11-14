@@ -134,12 +134,35 @@ git clone https://gitlab.hkpro.vn/linksoft/backend/mos.git D:\linksoft\code\back
 
 ## 4. Hệ thống HKPRO
 
-| Máy | IP nội bộ | Vai trò |
-|---|---|---|
-| DB | `192.168.1.11` | Oracle 12.1.0.2, SID `orcl`, cổng `1521` |
-| APP | `192.168.1.12` | API |
+| Máy | IP nội bộ | Vai trò | Vào từ ngoài |
+|---|---|---|---|
+| DB | `192.168.1.11` | Oracle Linux, Oracle 12.1.0.2, SID `orcl`, cổng `1521` | SSH `160.250.26.174` cổng `22222` |
+| APP | `192.168.1.12` | Windows, chạy API | Remote Desktop `160.250.26.174:33892` |
 
-Hai máy nằm sau tường lửa `160.250.26.174`. Từ ngoài vào bằng đường hầm SSH qua cổng `22222` (dùng tài khoản SSH đã được cung cấp).
+**Tài khoản máy chủ:**
+
+| Dùng cho | Tài khoản | Mật khẩu |
+|---|---|---|
+| SSH vào máy DB (cũng là tài khoản mở đường hầm ở mục 5) | `root` | `OracleLinux@@$$890` |
+| Hệ điều hành máy DB, người dùng chạy Oracle | `oracle` | `Linux##8899Aa@` |
+| Oracle quản trị (`sys as sysdba`) | `sys` | `orcl` |
+| Remote Desktop vào máy APP | `administrator` | `Win6688#@!qaz` |
+
+**Xem log API:** API chạy trên máy APP. Vào máy APP bằng Remote Desktop: mở `mstsc`, Computer `160.250.26.174:33892`, User name `administrator`, mật khẩu `Win6688#@!qaz`.
+
+**Lệnh dòng lệnh vào DB** (sau khi mở đường hầm ở mục 5), dùng được cho cả Claude Code trên máy:
+
+```bash
+sqlplus HIS_RS/HIS_RS@"(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=orcl)))"
+```
+
+Lệnh SSH vào thẳng máy DB (xem log Oracle, dung lượng đĩa...):
+
+```bash
+ssh -p 22222 root@160.250.26.174
+```
+
+Khi hỏi mật khẩu, nhập `OracleLinux@@$$890`. Vào Oracle bằng quyền quản trị (trên máy DB): `su - oracle` rồi `sqlplus sys/orcl as sysdba`.
 
 **Cổng API trên máy APP:**
 
@@ -158,10 +181,10 @@ Hai máy nằm sau tường lửa `160.250.26.174`. Từ ngoài vào bằng đư
 
 ## 5. Mở đường hầm SSH
 
-Chạy trong PowerShell, nhập mật khẩu khi được hỏi. Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`. **Giữ nguyên cửa sổ** trong lúc làm việc.
+Chạy trong PowerShell, khi được hỏi `password:` thì nhập `OracleLinux@@$$890`. Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`. **Giữ nguyên cửa sổ** trong lúc làm việc.
 
 ```bash
-ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.0.0.1:1521:192.168.1.11:1521 -L 127.0.0.1:1401:192.168.1.12:1401 -L 127.0.0.1:1405:192.168.1.12:1405 -L 127.0.0.1:1408:192.168.1.12:1408 -L 127.0.0.1:1409:192.168.1.12:1409 -L 127.0.0.1:1410:192.168.1.12:1410 -L 127.0.0.1:1411:192.168.1.12:1411 -L 127.0.0.1:1415:192.168.1.12:1415 -L 127.0.0.1:1430:192.168.1.12:1430 -L 127.0.0.1:1450:192.168.1.12:1450 -L 127.0.0.1:1508:192.168.1.12:1508 <tài_khoản>@160.250.26.174
+ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.0.0.1:1521:192.168.1.11:1521 -L 127.0.0.1:1401:192.168.1.12:1401 -L 127.0.0.1:1405:192.168.1.12:1405 -L 127.0.0.1:1408:192.168.1.12:1408 -L 127.0.0.1:1409:192.168.1.12:1409 -L 127.0.0.1:1410:192.168.1.12:1410 -L 127.0.0.1:1411:192.168.1.12:1411 -L 127.0.0.1:1415:192.168.1.12:1415 -L 127.0.0.1:1430:192.168.1.12:1430 -L 127.0.0.1:1450:192.168.1.12:1450 -L 127.0.0.1:1508:192.168.1.12:1508 root@160.250.26.174
 ```
 
 Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. Có thể dùng MobaXterm (mục Tunneling) để khai báo một lần rồi bấm Start.
@@ -173,7 +196,7 @@ Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. 
 | Hostname | `127.0.0.1` |
 | Port | `1521` |
 | SID | `orcl` |
-| Username / Password | Tên schema / mật khẩu trùng tên schema (tạm thời) |
+| Username / Password | Tên schema / mật khẩu trùng tên schema, ví dụ `HIS_RS` / `HIS_RS` |
 
 Schema đang có dữ liệu: `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`.
 Đang rỗng hoặc chưa có: `EMR_FINAL`, `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS` (chờ HKPRO import).
@@ -295,7 +318,7 @@ feature/1261-sua-loi   ──┘   (gom code)  (bản test)      (bản cài cho
 | `release` | Bản đã test xong, cài cho viện | Merge request `uat` → `release` khi phát hành |
 | `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, rẽ từ `release` | Merge request vào `release`, rồi merge request `release` → `Develop` |
 
-`Develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**; hai người này quản lý nhánh `uat`, `release`. Các thành viên khác chỉ tạo merge request, gán (Assignee / Reviewer) cho một trong hai người.
+`Develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**; hai người này quản lý nhánh `uat`, `release`. Các thành viên khác chỉ tạo merge request: **Reviewer** gán `ls_huynhtrantam`, **Assignee** gán `ls_ngoquanghung`. Một người vắng thì người kia duyệt và merge; cả hai đều thấy mọi merge request ở mục **Merge requests** của repo.
 
 **Làm một việc:**
 
