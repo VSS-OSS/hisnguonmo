@@ -277,13 +277,65 @@ Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên m�
 
 ## 10. Nhánh và đẩy code
 
+### `frontend/hisnguonmo`
+
+```
+feature/1234-bed-assign ─┐
+feature/1250-in-phieu  ──┼─► Develop ──► uat ──────────► release
+feature/1261-sua-loi   ──┘   (gom code)  (bản test)      (bản cài cho viện)
+     rẽ nhánh từ Develop
+                                hotfix/1270-... rẽ từ release ─► release, rồi về Develop
+```
+
+| Nhánh | Dùng để | Đưa code vào bằng |
+|---|---|---|
+| `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, rẽ từ `Develop` | Người làm tự commit, push |
+| `Develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, Maintainer duyệt và merge |
+| `uat` | Bản đưa lên môi trường test để kiểm | Merge request `Develop` → `uat` theo đợt |
+| `release` | Bản đã test xong, cài cho viện | Merge request `uat` → `release` khi phát hành |
+| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, rẽ từ `release` | Merge request vào `release`, rồi merge request `release` → `Develop` |
+
+`Develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request do Maintainer merge.
+
+**Làm một việc:**
+
+```bash
+git checkout Develop
+```
+
+```bash
+git pull
+```
+
+```bash
+git checkout -b feature/1234-bed-assign
+```
+
+Sửa code, build phần mình sửa (mục 9), chạy thử. Xong thì đẩy nhánh lên:
+
+```bash
+git push -u origin feature/1234-bed-assign
+```
+
+Trên GitLab, tạo merge request từ `feature/1234-bed-assign` vào `Develop`, ghi rõ làm gì và đã kiểm những gì. Trước khi tạo merge request, `git pull origin Develop` vào nhánh của mình để gỡ xung đột trước.
+
+**Trước khi tạo merge request, tự kiểm:**
+- Build được phần mình sửa, không phát sinh lỗi mới.
+- Đã chạy `HIS.exe` thử đúng chức năng sửa.
+- Không commit file cấu hình riêng của máy, `bin\`, `obj\`, `build\logs\`.
+
+### Các repo khác
+
 | Repo | Nhánh làm việc |
 |---|---|
-| `frontend/hisnguonmo`, `frontend/lib`, `frontend/common`, `report/mrs` | `Develop` |
+| `frontend/lib`, `frontend/common`, `report/mrs` | `Develop` |
 | `test/histest` | `Test` |
 | Các repo còn lại | `develop` |
 
-- Mỗi việc một nhánh riêng tách từ nhánh làm việc, xong thì tạo merge request vào nhánh làm việc.
+Cũng làm theo cách rẽ nhánh `feature/...` từ nhánh làm việc rồi tạo merge request vào nhánh làm việc. Nhánh làm việc chỉ Maintainer merge được.
+
+### Đẩy file lớn
+
 - Mỗi lần push nên dưới khoảng 40 MB. Commit nhiều file lớn (DLL, bộ cài) thì chia nhỏ rồi push từng phần; push quá lớn sẽ bị ngắt giữa chừng.
 - File trên 1 GB không push được.
 
