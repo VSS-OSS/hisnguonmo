@@ -1,0 +1,212 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{86709A9C-A149-4EBB-A817-1BF8F4F4BC07}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Inventec.Desktop.LocalStorage.BackendData</RootNamespace>
+    <AssemblyName>Inventec.Desktop.LocalStorage.BackendData</AssemblyName>
+    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ACS.EFMODEL">
+      <HintPath>..\..\..\..\..\RELEASE\ACS\ACS.EFMODEL.dll</HintPath>
+    </Reference>
+    <Reference Include="ACS.Filter">
+      <HintPath>..\..\..\..\..\RELEASE\ACS\ACS.Filter.dll</HintPath>
+    </Reference>
+    <Reference Include="IMSys.DbConfig.ACS_RS">
+      <HintPath>..\..\..\..\..\RELEASE\IMSys.DbConfig\IMSys.DbConfig.ACS_RS\IMSys.DbConfig.ACS_RS.dll</HintPath>
+    </Reference>
+    <Reference Include="IMSys.DbConfig.HIS_RS">
+      <HintPath>..\..\..\..\..\RELEASE\IMSys.DbConfig\IMSys.DbConfig.HIS_RS\IMSys.DbConfig.HIS_RS.dll</HintPath>
+    </Reference>
+    <Reference Include="IMSys.DbConfig.SAR_RS">
+      <HintPath>..\..\..\..\..\RELEASE\IMSys.DbConfig\IMSys.DbConfig.SAR_RS\IMSys.DbConfig.SAR_RS.dll</HintPath>
+    </Reference>
+    <Reference Include="IMSys.DbConfig.SDA_RS">
+      <HintPath>..\..\..\..\..\RELEASE\IMSys.DbConfig\IMSys.DbConfig.SDA_RS\IMSys.DbConfig.SDA_RS.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Common.Adapter">
+      <HintPath>..\..\..\..\..\RELEASE\Inventec.Common\Inventec.Common.Adapter\Inventec.Common.Adapter.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Common.Logging">
+      <HintPath>..\..\..\..\..\RELEASE\Inventec.Common\Inventec.Common.Logging\Inventec.Common.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Common.Repository">
+      <HintPath>..\..\..\..\..\RELEASE\Inventec.Common\Inventec.Common.Repository\Inventec.Common.Repository.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Common.WebApiClient">
+      <HintPath>..\..\..\..\..\RELEASE\Inventec.Common\Inventec.Common.WebApiClient\Inventec.Common.WebApiClient.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Core">
+      <HintPath>..\..\..\..\..\RELEASE\Inventec.Core\Inventec.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="MOS.EFMODEL">
+      <HintPath>..\..\..\..\..\RELEASE\MOS\MOS.EFMODEL.dll</HintPath>
+    </Reference>
+    <Reference Include="MOS.Filter">
+      <HintPath>..\..\..\..\..\RELEASE\MOS\MOS.Filter.dll</HintPath>
+    </Reference>
+    <Reference Include="MOS.LibraryHein.Bhyt">
+      <HintPath>..\..\..\..\..\RELEASE\MOS\MOS.LibraryHein.Bhyt.dll</HintPath>
+    </Reference>
+    <Reference Include="MOS.LibraryHein.Common">
+      <HintPath>..\..\..\..\..\RELEASE\MOS\MOS.LibraryHein.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="MOS.LibraryHein.Factory">
+      <HintPath>..\..\..\..\..\RELEASE\MOS\MOS.LibraryHein.Factory.dll</HintPath>
+    </Reference>
+    <Reference Include="MOS.SDO">
+      <HintPath>..\..\..\..\..\RELEASE\MOS\MOS.SDO.dll</HintPath>
+    </Reference>
+    <Reference Include="MRS.Filter">
+      <HintPath>..\..\..\..\..\RELEASE\MRS\MRS.Filter.dll</HintPath>
+    </Reference>
+    <Reference Include="MRS.SDO">
+      <HintPath>..\..\..\..\..\RELEASE\MRS\MRS.SDO.dll</HintPath>
+    </Reference>
+    <Reference Include="SAR.EFMODEL">
+      <HintPath>..\..\..\..\..\RELEASE\SAR\SAR.EFMODEL.dll</HintPath>
+    </Reference>
+    <Reference Include="SAR.Filter">
+      <HintPath>..\..\..\..\..\RELEASE\SAR\SAR.Filter.dll</HintPath>
+    </Reference>
+    <Reference Include="SDA.EFMODEL">
+      <HintPath>..\..\..\..\..\RELEASE\SDA\SDA.EFMODEL.dll</HintPath>
+    </Reference>
+    <Reference Include="SDA.Filter">
+      <HintPath>..\..\..\..\..\RELEASE\SDA\SDA.Filter.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ADO\AgeADO.cs" />
+    <Compile Include="ADO\DiseaseRelationADO.cs" />
+    <Compile Include="BusinessBase.cs" />
+    <Compile Include="GetDataBehaviorFactory.cs" />
+    <Compile Include="Get\HeinMediOrgGetListBehavior.cs" />
+    <Compile Include="Get\HeinRightRouteTypeGetListBehavior.cs" />
+    <Compile Include="Get\HeinLiveAreaGetListBehavior.cs" />
+    <Compile Include="Get\HisAgeGetListBehavior.cs" />
+    <Compile Include="Get\HisRehaTrainTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisEmergencyWtimeGetListBehavior.cs" />
+    <Compile Include="Get\HisAccountBookGetListBehavior.cs" />
+    <Compile Include="Get\HisWorkPlaceGetListBehavior.cs" />
+    <Compile Include="Get\HisMilitaryRankGetListBehavior.cs" />
+    <Compile Include="Get\HisMaterialTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisTreatmentLogTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisTreatmentTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisTestIndexRangeGetListBehavior.cs" />
+    <Compile Include="Get\HisMedicineTypeAcinGetListBehavior.cs" />
+    <Compile Include="Get\HisExpMestTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisMediStockGetListBehavior.cs" />
+    <Compile Include="Get\HisServiceTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisServSegrGetListBehavior.cs" />
+    <Compile Include="Get\HisServiceGroupGetListBehavior.cs" />
+    <Compile Include="Get\HisServiceGetListBehavior.cs" />
+    <Compile Include="Get\HisServicePackageGetListBehavior.cs" />
+    <Compile Include="Get\HisDiseaseRelationGetListBehavior.cs" />
+    <Compile Include="Get\HisTreatmentResultGetListBehavior.cs" />
+    <Compile Include="Get\HisTreatmentEndTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisExpMestSttGetListBehavior.cs" />
+    <Compile Include="Get\HisMediReactSttGetListBehavior.cs" />
+    <Compile Include="Get\HisMediReactTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisMedicineUseFormGetListBehavior.cs" />
+    <Compile Include="Get\HisGenderGetListBehavior.cs" />
+    <Compile Include="Get\HisServiceReportGetListBehavior.cs" />
+    <Compile Include="Get\HisServiceReqTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisInfusionSttGetListBehavior.cs" />
+    <Compile Include="Get\HisServiceReqSttGetListBehavior.cs" />
+    <Compile Include="Get\HisImpMestTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisServiceRoomGetListBehavior.cs" />
+    <Compile Include="Get\HisServicePatyGetListBehavior.cs" />
+    <Compile Include="Get\HisTranPatiReasonGetListBehavior.cs" />
+    <Compile Include="Get\HisTranPatiTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisTranPatiFormGetListBehavior.cs" />
+    <Compile Include="Get\HisExecuteGroupGetListBehavior.cs" />
+    <Compile Include="Get\HisIcdGetListBehavior.cs" />
+    <Compile Include="Get\HisPatientTypeAllowGetListBehavior.cs" />
+    <Compile Include="Get\HisRoomTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisImpMestSttGetListBehavior.cs" />
+    <Compile Include="Get\HisPatientTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisRoomGetListBehavior.cs" />
+    <Compile Include="Get\HisDeathWithinGetListBehavior.cs" />
+    <Compile Include="Get\HisDeathCauseGetListBehavior.cs" />
+    <Compile Include="Get\SarFormFieldGetListBehavior.cs" />
+    <Compile Include="Get\HisCareerGetListBehavior.cs" />
+    <Compile Include="Get\HisExamServiceTypeGetListBehavior.cs" />
+    <Compile Include="Get\SarRetyFofiGetListBehavior.cs" />
+    <Compile Include="Get\HisKskContractGetListBehavior.cs" />
+    <Compile Include="Get\SarPrintTypeGetListBehavior.cs" />
+    <Compile Include="Get\HisDepartmentGetListBehavior.cs" />
+    <Compile Include="Get\HisExecuteRoomGetListBehavior.cs" />
+    <Compile Include="Get\HisExpMestTemplateGetListBehavior.cs" />
+    <Compile Include="Get\HisBedGetListBehavior.cs" />
+    <Compile Include="Get\HisBedRoomGetListBehavior.cs" />
+    <Compile Include="Get\HisMestPatientTypeGetListBehavior.cs" />
+    <Compile Include="Get\SarReportSttGetListBehavior.cs" />
+    <Compile Include="Get\SarReportTypeGetListBehavior.cs" />
+    <Compile Include="Get\SarReportTemplateGetListBehavior.cs" />
+    <Compile Include="Get\SdaEthnicGetListBehavior.cs" />
+    <Compile Include="Get\SdaProvinceGetListBehavior.cs" />
+    <Compile Include="Get\SdaGroupGetListBehavior.cs" />
+    <Compile Include="Get\SdaNationalGetListBehavior.cs" />
+    <Compile Include="Get\SdaDistrictGetListBehavior.cs" />
+    <Compile Include="Get\SdaCommuneGetListBehavior.cs" />
+    <Compile Include="Get\AcsUserGetListBehavior.cs" />
+    <Compile Include="Get\HisUserRoomGetListBehavior.cs" />
+    <Compile Include="IGetData.cs" />
+    <Compile Include="BackendDataWorker.cs" />
+    <Compile Include="GetData.cs" />
+    <Compile Include="IGetDataT.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Inventec.Desktop.ApiConsumer\Inventec.Desktop.ApiConsumer.csproj">
+      <Project>{861bfedb-026f-4b6f-a3cf-32843ae8c03d}</Project>
+      <Name>Inventec.Desktop.ApiConsumer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Inventec.Desktop.LocalStorage.ConfigSystem\Inventec.Desktop.LocalStorage.ConfigSystem.csproj">
+      <Project>{48d25a6a-11bc-4f0f-8dd7-15e03a2bcada}</Project>
+      <Name>Inventec.Desktop.LocalStorage.ConfigSystem</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

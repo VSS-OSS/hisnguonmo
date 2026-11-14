@@ -1,0 +1,52 @@
+﻿namespace Inventec.Desktop.LibraryMessage
+{
+    public partial class Message
+    {
+        public enum Enum
+        {
+            HeThongTBKQXLYCCuaFrontendThanhCong,
+            HeThongTBKQXLYCCuaFrontendThatBai,
+            HeThongTBXuatHienExceptionChuaKiemDuocSoat,
+            TaiKhoanKhongCoQuyenThucHienChucNang,
+            NguoiDungChuaNhapTaiKhoanDeDangNhap,
+            NguoiDungChuaNhapMatKhauDeDangNhap,
+            NguoiDungDoiMatKhauMatKhauXacNhanKhongChinhXac,
+            TieuDeCuaSoThongBaoLaThongBao,
+            TieuDeCuaSoThongBaoLaCanhBao,
+            TieuDeCuaSoThongBaoLaLoi,
+            PhanMemKhongKetNoiDuocToiMayChuHeThong,
+            HeThongThongBaoTienDoHoanThanhTaiCauHinhHeThong,
+            NguoiDungNhapTaiKhoanHoacMatKhauKhongChinhXacDeDangNhap,
+            HeThongThongBaoMoTaChoWaitDialogForm,
+            HeThongThongBaoTieuDeChoWaitDialogForm,
+            HeThongThongBaoMoTaChoUpdatingDialogForm,
+            NguoiDungNhapSoPhieuDeTaoPhieuThuChiKhongHopLe,
+            NguoiDungNhapPhieuTuDeTaoPhieuThuChiKhongHopLe,
+            HeThongTBCuaSoThongBaoBanCoMuonHuyDuLieuKhong,
+            HeThongTBCuaSoThongBaoBanCoMuonKhoaDuLieuKhong,
+            HeThongTBCuaSoThongBaoBanCoMuonXoaDuLieuKhong,
+            HeThongTBCuaSoThongBaoBanCoMuonDuyetKhoaDuLieuKhong,
+            HeThongTBCuaSoThongBaoBanCoMuonBoDuyetKhoaDuLieuKhong,
+            HeThongTBCuaSoThongBaoBanCoMuonQuyetToanDuLieuKhong,        
+            NguoiDungNhapNguoiDungKhongDuocGanQuyenVaoPhong,
+            TieuDeThongTinHienThiPhanTrang,
+            HeThongTBNguoiDungDaHetPhienLamViecVuiLongDangNhapLai,
+            HeThongTBKetNoiDenMayChuTot,
+            HeThongTBKetNoiDenMayChuKhongTot,
+            HeThongTBKetNoiDenMayChuKhongOnDinh,
+            HeThongTBKetNoiDenMayChuThatBai,
+            HeThongTBCuaSoThongBaoBanCoMuonBoKhoaDuLieuKhong,
+            HeThongTBDuLieuNhapVaoKhongHopLe,
+            NguoiDungNhapNguoiDungDuocCauHinhVaoPhongKhongDuocGanQuyenVuiLongKiemTraLaiCauHinh,
+            ChucNangDangPhatTrienVuiLongThuLaiSau,
+            NguoiDungNhapNguoiDungChuaDuocCauHinhVaoPhongLamViec,
+            NguoiDungNhapDuLieuKhongHopLe,
+            TruongDuLieuBatBuoc,
+            HeThongTBBanQuyenKhongHopLe,
+            HeThongThongBaoKetQuaTraVeCuaBackendKhongHopLe,
+            HeThongThongBaoTieuDeChoWaitDialogFormIsPleaseWaiting,
+            ThongBaoTaiTruocCacDuLieuCauHinhVeMayTram,
+            HeThongTBKhongTimThayPluginsCuaChucNangNay,
+        }
+    }
+}
