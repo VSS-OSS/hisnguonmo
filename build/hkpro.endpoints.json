@@ -1,14 +1,14 @@
 {
   "_ghichu": "Dien dia chi do HKPRO cap (ket thuc bang /). De trong = dich vu chua dung. Chay trong frontend\\hisnguonmo: powershell -ExecutionPolicy Bypass -File build\\tao-config.ps1",
-  "MOS_BASE_URI": "http://localhost:1408/",
-  "ACS_BASE_URI": "http://localhost:1401/",
-  "SDA_BASE_URI": "http://localhost:1410/",
-  "SAR_BASE_URI": "http://localhost:1409/",
-  "FSS_BASE_URI": "http://localhost:1405/",
-  "EMR_BASE_URI": "http://localhost:1415/",
+  "MOS_BASE_URI": "http://127.168.1.12:1408/",
+  "ACS_BASE_URI": "http://127.168.1.12:1401/",
+  "SDA_BASE_URI": "http://127.168.1.12:1410/",
+  "SAR_BASE_URI": "http://127.168.1.12:1409/",
+  "FSS_BASE_URI": "http://127.168.1.12:1405/",
+  "EMR_BASE_URI": "http://127.168.1.12:1415/",
   "LIS_BASE_URI": "",
-  "MRS_BASE_URI": "http://localhost:1411/",
-  "MCH_BASE_URI": "http://localhost:1450/",
+  "MRS_BASE_URI": "http://127.168.1.12:1411/",
+  "MCH_BASE_URI": "http://127.168.1.12:1450/",
   "TYT_BASE_URI": "",
   "SCN_BASE_URI": "",
   "PACS_BASE_URI": "",
@@ -24,8 +24,8 @@
   "HPS_BASE_URI": "",
   "FOLDER_FONT_BASE": "Font",
   "_ghichu_vo_benh_an": "Cac key bat dau bang _EMR_ ghi vao Integrate\\EMR\\ConnectToEMR.exe.config (vo benh an); ACS_BASE_URI, FSS_BASE_URI cung ghi vao HIS.exe.config",
-  "_EMR_DB_HOST": "127.0.0.1",
+  "_EMR_DB_HOST": "127.168.1.11",
   "_EMR_DB_PORT": "1521",
   "_EMR_DB_SERVICE": "orcl",
-  "_EMR_WS_URI": "http://localhost:1430/"
+  "_EMR_WS_URI": "http://127.168.1.12:1430/"
 }

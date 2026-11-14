@@ -61,6 +61,43 @@
        references are resolved from test\histest\x64\ReferencedAssemblies at run time: skip the copy. -->
   <Target Name="_CopyFilesMarkedCopyLocal" />
 
+  <!-- 2e. lc.exe gets every referenced DLL by full path on its command line; with hundreds of references under
+       D:\linksoft\code\... it goes past 32000 characters and fails (MSB6003 "The filename or extension is too long").
+       It only needs the assemblies of the licensed controls: DevExpress DLLs and DLLs named in licenses.licx. -->
+  <Target
+      Name="CompileLicxFiles"
+      Condition="'@(_LicxFile)'!=''"
+      DependsOnTargets="$(CompileLicxFilesDependsOn)"
+      Inputs="$(MSBuildAllProjects);@(_LicxFile);@(ReferencePathWithRefAssemblies);@(ReferenceDependencyPaths)"
+      Outputs="$(IntermediateOutputPath)$(TargetFileName).licenses">
+    <ReadLinesFromFile File="%(_LicxFile.FullPath)">
+      <Output TaskParameter="Lines" ItemName="_HkLicxLine" />
+    </ReadLinesFromFile>
+    <PropertyGroup>
+      <_HkLicxText>@(_HkLicxLine)</_HkLicxText>
+      <LCMSBuildArchitecture Condition="'$(LCMSBuildArchitecture)' == ''">$(PlatformTargetAsMSBuildArchitecture)</LCMSBuildArchitecture>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HkLcRef Include="@(ReferencePathWithRefAssemblies);@(ReferenceDependencyPaths)"
+                Condition="$([System.String]::Copy('%(Filename)').StartsWith('DevExpress.')) or $(_HkLicxText.Contains('%(Filename),'))" />
+    </ItemGroup>
+    <LC
+        Sources="@(_LicxFile)"
+        LicenseTarget="$(TargetFileName)"
+        OutputDirectory="$(IntermediateOutputPath)"
+        OutputLicense="$(IntermediateOutputPath)$(TargetFileName).licenses"
+        ReferencedAssemblies="@(_HkLcRef->Distinct())"
+        NoLogo="$(NoLogo)"
+        ToolPath="$(LCToolPath)"
+        SdkToolsPath="$(TargetFrameworkSDKToolsDirectory)"
+        EnvironmentVariables="$(LCEnvironment)"
+        MSBuildArchitecture="$(LCMSBuildArchitecture)"
+        TargetFrameworkVersion="$(TargetFrameworkVersion)">
+      <Output TaskParameter="OutputLicense" ItemName="CompiledLicenseFile"/>
+      <Output TaskParameter="OutputLicense" ItemName="FileWrites"/>
+    </LC>
+  </Target>
+
   <!-- 3. licenses.licx is git-ignored (*.licx) but referenced by many csproj: skip missing ones. -->
   <Target Name="HkproRemoveMissingLicx" AfterTargets="SplitResourcesByCulture">
     <ItemGroup>
