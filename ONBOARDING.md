@@ -100,23 +100,23 @@ git clone https://gitlab.hkpro.vn/linksoft/tools/dev-tools.git D:\linksoft\code\
 Chạy trong PowerShell. Repo `lib` và `histest` khá lớn (vài GB), lần đầu mất khá lâu.
 
 ```bash
-git clone -b Develop https://gitlab.hkpro.vn/linksoft/frontend/hisnguonmo.git D:\linksoft\code\frontend\hisnguonmo
+git clone -b develop https://gitlab.hkpro.vn/linksoft/frontend/hisnguonmo.git D:\linksoft\code\frontend\hisnguonmo
 ```
 
 ```bash
-git clone -b Develop https://gitlab.hkpro.vn/linksoft/frontend/lib.git D:\linksoft\code\frontend\lib
+git clone -b develop https://gitlab.hkpro.vn/linksoft/frontend/lib.git D:\linksoft\code\frontend\lib
 ```
 
 ```bash
-git clone -b Test https://gitlab.hkpro.vn/linksoft/test/histest.git D:\linksoft\code\test\histest
+git clone -b test https://gitlab.hkpro.vn/linksoft/test/histest.git D:\linksoft\code\test\histest
 ```
 
 ```bash
-git clone -b Develop https://gitlab.hkpro.vn/linksoft/frontend/common.git D:\linksoft\code\frontend\common
+git clone -b develop https://gitlab.hkpro.vn/linksoft/frontend/common.git D:\linksoft\code\frontend\common
 ```
 
 ```bash
-git clone -b Develop https://gitlab.hkpro.vn/linksoft/report/mrs.git D:\linksoft\code\report\mrs
+git clone -b develop https://gitlab.hkpro.vn/linksoft/report/mrs.git D:\linksoft\code\report\mrs
 ```
 
 **Repo khác** (lấy khi cần), cùng một mẫu:
@@ -340,26 +340,26 @@ Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên m�
 
 ```
 feature/1234-bed-assign ─┐
-feature/1250-in-phieu  ──┼─► Develop ──► uat ──────────► release
+feature/1250-in-phieu  ──┼─► develop ──► uat ──────────► release
 feature/1261-sua-loi   ──┘   (gom code)  (bản test)      (bản cài cho viện)
-     rẽ nhánh từ Develop
-                                hotfix/1270-... rẽ từ release ─► release, rồi về Develop
+     rẽ nhánh từ develop
+                                hotfix/1270-... rẽ từ release ─► release, rồi về develop
 ```
 
 | Nhánh | Dùng để | Đưa code vào bằng |
 |---|---|---|
-| `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, rẽ từ `Develop` | Người làm tự commit, push |
-| `Develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, anh Hùng hoặc Tâm duyệt và merge |
-| `uat` | Bản đưa lên môi trường test để kiểm | Merge request `Develop` → `uat` theo đợt |
+| `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, rẽ từ `develop` | Người làm tự commit, push |
+| `develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, anh Hùng hoặc Tâm duyệt và merge |
+| `uat` | Bản đưa lên môi trường test để kiểm | Merge request `develop` → `uat` theo đợt |
 | `release` | Bản đã test xong, cài cho viện | Merge request `uat` → `release` khi phát hành |
-| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, rẽ từ `release` | Merge request vào `release`, rồi merge request `release` → `Develop` |
+| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, rẽ từ `release` | Merge request vào `release`, rồi merge request `release` → `develop` |
 
-`Develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**; hai người này quản lý nhánh `uat`, `release`. Các thành viên khác chỉ tạo merge request: **Reviewer** gán `ls_huynhtrantam`, **Assignee** gán `ls_ngoquanghung`. Một người vắng thì người kia duyệt và merge; cả hai đều thấy mọi merge request ở mục **Merge requests** của repo.
+`develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**; hai người này quản lý nhánh `uat`, `release`. Các thành viên khác chỉ tạo merge request: **Reviewer** gán `ls_huynhtrantam`, **Assignee** gán `ls_ngoquanghung`. Một người vắng thì người kia duyệt và merge; cả hai đều thấy mọi merge request ở mục **Merge requests** của repo.
 
 **Làm một việc:**
 
 ```bash
-git checkout Develop
+git checkout develop
 ```
 
 ```bash
@@ -376,7 +376,7 @@ Sửa code, build phần mình sửa (mục 9), chạy thử. Xong thì đẩy n
 git push -u origin feature/1234-bed-assign
 ```
 
-Trên GitLab, tạo merge request từ `feature/1234-bed-assign` vào `Develop`, ghi rõ làm gì và đã kiểm những gì. Trước khi tạo merge request, `git pull origin Develop` vào nhánh của mình để gỡ xung đột trước.
+Trên GitLab, tạo merge request từ `feature/1234-bed-assign` vào `develop`, ghi rõ làm gì và đã kiểm những gì. Trước khi tạo merge request, `git pull origin develop` vào nhánh của mình để gỡ xung đột trước.
 
 **Trước khi tạo merge request, tự kiểm:**
 - Build được phần mình sửa, không phát sinh lỗi mới.
@@ -385,13 +385,13 @@ Trên GitLab, tạo merge request từ `feature/1234-bed-assign` vào `Develop`,
 
 ### Các repo khác
 
-| Repo | Nhánh làm việc |
-|---|---|
-| `frontend/lib`, `frontend/common`, `report/mrs` | `Develop` |
-| `test/histest` | `Test` |
-| Các repo còn lại | `develop` |
+| Repo | Nhánh làm việc | Cách đẩy code |
+|---|---|---|
+| `frontend/lib` | `develop` | Push thẳng vào `develop`; không tạo được nhánh mới |
+| `test/histest` | `test` | Push thẳng vào `test`; không tạo được nhánh mới |
+| `frontend/common`, `report/mrs` và các repo còn lại | `develop` | Rẽ nhánh `feature/...`, tạo merge request vào `develop`, gán cho `ls_ngoquanghung` merge |
 
-Cũng làm theo cách rẽ nhánh `feature/...` từ nhánh làm việc rồi tạo merge request vào nhánh làm việc, gán cho `ls_ngoquanghung` hoặc `ls_huynhtrantam` merge.
+Tên nhánh ở mọi repo đều viết thường. Với `frontend/lib` và `test/histest`: `git pull` trước khi push, GitLab không cho ghi đè lịch sử (`git push --force`).
 
 ### Đẩy file lớn
 
@@ -404,12 +404,13 @@ Cũng làm theo cách rẽ nhánh `feature/...` từ nhánh làm việc rồi t�
 |---|---|---|
 | HIS hoặc DB không kết nối được | Chưa mở kết nối tới HKPRO, hoặc cửa sổ SSH HKPRO đã bị đóng | Mở lại theo mục 5 |
 | `git clone` báo `Filename too long` | Chưa bật `core.longpaths` | Chạy lệnh ở mục 2 rồi clone lại |
+| `git pull` báo không tìm thấy nhánh `Develop` hoặc `Test` | Bản trên máy còn dùng tên nhánh viết hoa; nhánh chính là `develop`, `test` viết thường | Trong thư mục repo chạy lần lượt `git fetch --prune origin`, `git branch -M Develop develop`, `git branch -u origin/develop develop`. Repo `test\histest` thay `Develop`, `develop` bằng `Test`, `test` |
 
 Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. Tìm dòng `Loi khi goi API` để xem API nào lỗi.
 
 ## 12. Project chưa build được
 
-Build đầy đủ nhánh `Develop`: **56 trên 1.408 project chưa build được**, gồm 10 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
+Build đầy đủ nhánh `develop`: **56 trên 1.408 project chưa build được**, gồm 10 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
 
 ### HIS (10 project)
 
@@ -515,14 +516,14 @@ báo lỗi build nếu có, rồi nhắc tôi chạy HIS.exe để thử.
 **Đẩy code:**
 
 ```
-Tạo nhánh feature/1234-bed-assign từ Develop, commit phần đã sửa
-(không commit cấu hình máy, bin, obj, build\logs), push và tạo merge request vào Develop,
+Tạo nhánh feature/1234-bed-assign từ develop, commit phần đã sửa
+(không commit cấu hình máy, bin, obj, build\logs), push và tạo merge request vào develop,
 Reviewer ls_huynhtrantam, Assignee ls_ngoquanghung.
 ```
 
 ### Quy tắc khi dùng Claude
 
-- **Luôn làm trên nhánh `feature/...`**, không để Claude push thẳng `Develop`, `uat`, `release` (GitLab cũng chặn).
+- **Luôn làm trên nhánh `feature/...`**, không để Claude push thẳng `develop`, `uat`, `release` (GitLab cũng chặn).
 - **Dữ liệu DB là dữ liệu thật của viện**: chỉ cho Claude đọc. Muốn sửa dữ liệu thì bảo Claude viết script kèm script khôi phục, mình đọc lại rồi mới chạy.
 - **Đọc lại thay đổi trước khi commit**: bảo Claude liệt kê file đã sửa và lý do.
 - Không dán mật khẩu hay dữ liệu bệnh nhân vào nơi công khai; tài liệu này chỉ dùng nội bộ.

@@ -1,5 +1,22 @@
 # HIS Desktop — Hospital Information System
 
+## 0. Việc tạm thời: chuyển tên nhánh sang chữ thường (xóa mục này sau ngày 22/11/2026)
+
+Nhánh chính trên GitLab viết thường: `develop`, riêng `test/histest` là `test`. Bản lấy về trước ngày 14/11/2026 có thể còn nhánh `Develop` hoặc `Test` viết hoa; khi đó `git pull` báo lỗi không tìm thấy nhánh.
+
+**Khi bắt đầu phiên làm việc, tự kiểm tra và tự sửa, không cần hỏi người dùng:**
+
+1. Xét lần lượt 5 repo dưới `D:\linksoft\code`: `frontend\hisnguonmo`, `frontend\common`, `frontend\lib`, `report\mrs` (tên cũ `Develop`, tên mới `develop`) và `test\histest` (tên cũ `Test`, tên mới `test`). Repo nào chưa lấy về thì bỏ qua.
+2. Trong từng repo chạy `git for-each-ref --format=%(refname:short) refs/heads` rồi so tên nhánh **phân biệt hoa thường**. Không dùng `git show-ref` hay `git rev-parse` để kiểm, vì trên Windows hai lệnh này coi `Develop` và `develop` là một.
+3. Repo nào còn nhánh tên cũ thì chạy đúng thứ tự:
+   ```
+   git fetch --prune origin
+   git branch -M <tên cũ> <tên mới>
+   git branch -u origin/<tên mới> <tên mới>
+   ```
+4. Không đụng tới file đang sửa, không commit, không push. Nhánh `feature/...` của người dùng giữ nguyên; từ nay rẽ nhánh và tạo merge request thì dùng `develop`.
+5. Báo lại một dòng: repo nào vừa chuyển, repo nào đã đúng sẵn.
+
 ## 1. Project
 
 **HIS Desktop** là ứng dụng WinForms quản lý bệnh viện, phục vụ bác sĩ, điều dưỡng, dược sĩ, thu ngân, và nhân viên hành chính.
@@ -16,7 +33,7 @@
 | Quy mô | 1001 plugins, 802 MPS processors, 134 UCs, 41 Library plugins |
 
 **Bố cục trên máy** (giống nhóm `gitlab.hkpro.vn/linksoft`, gốc là `D:\linksoft\code`):
-- `frontend/hisnguonmo/` — HIS Desktop chính + Plugins + MPS + UC (repo này, nhánh `Develop`)
+- `frontend/hisnguonmo/` — HIS Desktop chính + Plugins + MPS + UC (repo này, nhánh `develop`)
 - `frontend/lib/` — Backend models (EFMODEL), DevExpress DLLs, Inventec.* pre-built
 - `frontend/common/` — Thư viện dùng chung (BHYT, Ký số, WCF, Inventec.Common)
 - `test/histest/x64/` — Thư mục chạy `HIS.exe` (ReferencedAssemblies, Plugins, cấu hình)
@@ -33,7 +50,7 @@ File `ONBOARDING.md` (gốc repo) có đủ thông tin để chạy, build, kế
 | Kết nối DB (SID `orcl`, schema `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`), lệnh `sqlplus` | 4, 6 |
 | Ghi cấu hình địa chỉ API: `build\tao-config.ps1` | 7 |
 | Build: `build\build.ps1` (cả bộ hoặc `-Stage His -Project <tên project>`) | 9 |
-| Nhánh: rẽ `feature/...` từ `Develop`, merge request vào `Develop`; không push thẳng `Develop`/`uat`/`release` | 10 |
+| Nhánh: rẽ `feature/...` từ `develop`, merge request vào `develop`; không push thẳng `develop`/`uat`/`release` | 10 |
 | Project đang build lỗi và lý do | 12 |
 
 Tài liệu mô tả hệ thống (đọc khi cần hiểu luồng chung): `docs/system/` — bắt đầu từ `00-index.md` (đăng nhập và phiên, vòng đời plugin, gọi backend, danh mục API, cache, cấu hình, in ấn, quy ước UI và dữ liệu, ma trận gọi API).
