@@ -164,9 +164,10 @@ if (-not $SkipBuild) {
     Write-Host "MSBuild: $msbuild"
     if ($slnMissing) { Write-Host "HIS.Desktop.sln: bo qua $($slnMissing.Count) project khong co trong repo:" -ForegroundColor Yellow; $slnMissing | ForEach-Object { "   $_" } }
 
-    # assembly search: HintPath -> ReferencedAssemblies -> every lib folder with DLLs
+    # assembly search: HintPath -> ReferencedAssemblies -> run folder -> Plugins\Module -> every lib folder with DLLs.
+    # Plugins\Module: some plugins reference another plugin's DLL (HintPath ..\histest\x64\Plugins\Module\X.dll).
     $libDirs = Get-ChildItem $Lib -Recurse -Filter *.dll -ErrorAction SilentlyContinue | ForEach-Object { $_.DirectoryName } | Sort-Object -Unique
-    $search = @('{CandidateAssemblyFiles}', '{HintPathFromItem}', $RA, $Run, '{TargetFrameworkDirectory}', '{AssemblyFolders}', '{GAC}', '{RawFileName}') + $libDirs
+    $search = @('{CandidateAssemblyFiles}', '{HintPathFromItem}', $RA, $Run, $module, '{TargetFrameworkDirectory}', '{AssemblyFolders}', '{GAC}', '{RawFileName}') + $libDirs
     $rsp = Join-Path $LogDir 'hkpro.rsp'
     @(
         "/p:AssemblySearchPaths=`"$($search -join ';')`""
