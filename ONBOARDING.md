@@ -9,6 +9,7 @@ Toàn bộ mã nguồn nằm trên GitLab **https://gitlab.hkpro.vn/linksoft**. 
 3. Ghi cấu hình địa chỉ API (mục 7).
 4. Mở đường hầm SSH (mục 5), rồi chạy `HIS.exe` (mục 8). **Chưa cần build**: thư mục chạy đã có sẵn bản dựng.
 5. Khi bắt đầu sửa code: build đầy đủ một lần (mục 9), sau đó mỗi lần sửa chỉ build project của mình.
+6. Dùng Claude Code để code: cách mở và cách viết yêu cầu ở mục 13.
 
 ## 1. Bố cục `D:\linksoft\code`
 
@@ -296,6 +297,8 @@ Project build lỗi thì giữ nguyên DLL dựng sẵn.
 
 Nếu `HIS.exe` đang chạy, file bị khoá không chép được (script liệt kê ở cuối). Tắt `HIS.exe` rồi chạy lại với `-SkipBuild`.
 
+Build ghi đè một số file có sẵn trong repo ở `HIS\HIS.Desktop\bin\`. Trước khi commit, trả các file đó về như cũ: `git checkout -- HIS/HIS.Desktop/bin`.
+
 Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên máy mình: không commit lên repo `histest`. Muốn trả `x64` về bản trên GitLab thì chạy trong `D:\linksoft\code\test\histest`: `git checkout -- x64`, rồi chạy lại `build\tao-config.ps1` (mục 7).
 
 ## 10. Nhánh và đẩy code
@@ -409,3 +412,78 @@ Các project này vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`.
 - 3 project trong `MPS.sln`:
   - `Mps000079.PDO` dùng `V_HIS_PATY_ALTER_BHYT`.
   - `Mps000127` và `Mps000196` dùng biến `heinServiceTypeADOs` chưa khai báo (code viết dở, commit `234cf8c66`).
+
+## 13. Làm việc với Claude Code
+
+### Mở đúng chỗ
+
+Mở Claude Code trong `D:\linksoft\code\frontend\hisnguonmo` (repo đang sửa). Claude tự đọc `CLAUDE.md` ở gốc repo, trong đó đã có quy tắc code, cấu trúc plugin và chỉ tới hướng dẫn này. Lần đầu nên bảo Claude:
+
+```
+Đọc ONBOARDING.md và CLAUDE.md, tóm tắt cách build, chạy HIS và kết nối DB trên máy này.
+```
+
+Trước khi nhờ Claude vào DB hay gọi API: mở đường hầm SSH (mục 5) và giữ cửa sổ đó.
+
+### Một yêu cầu tốt gồm
+
+| Phần | Ví dụ |
+|---|---|
+| Mã việc và tên màn hình / plugin | Việc 1234, màn hình "Phân giường" (`HIS.Desktop.Plugins.BedAssign`) |
+| Các bước thao tác để thấy lỗi hoặc dùng chức năng | Chọn khoa Nội, chọn bệnh nhân, bấm "Phân giường" |
+| Hiện tượng: câu báo lỗi, ảnh chụp toàn màn hình, log | Dán câu báo lỗi; đính kèm ảnh; trích dòng trong `test\histest\x64\Logs\LogSystem.txt` |
+| Kết quả mong muốn | Phân giường xong thì danh sách giường cập nhật ngay |
+| Mẫu báo cáo / mẫu phiếu (nếu có) | Mã mẫu in `Mps000123`, file mẫu đính kèm |
+| Giới hạn | Chỉ sửa plugin BedAssign, không đổi API |
+
+Thiếu phần nào thì Claude sẽ phải đoán, dễ sửa sai chỗ.
+
+### Prompt mẫu
+
+**Sửa lỗi:**
+
+```
+Việc 1234 - màn hình Phân giường (HIS.Desktop.Plugins.BedAssign).
+Các bước: chọn khoa Nội, chọn bệnh nhân Nguyễn Văn A, bấm Phân giường.
+Lỗi: báo "Không tìm thấy giường" dù khoa còn giường trống (ảnh đính kèm).
+Log: (dán đoạn trong LogSystem.txt quanh dòng "Loi khi goi API").
+Mong muốn: hiện đủ giường trống của khoa.
+Tìm nguyên nhân trong code và DB trước, trình bày rồi chờ tôi duyệt mới sửa.
+```
+
+**Thêm chức năng:**
+
+```
+Việc 1250 - thêm cột "Người sửa" vào lưới danh sách ở màn hình HisMachine.
+Làm theo quy tắc trong CLAUDE.md (4 cột audit, đa ngôn ngữ vi/en).
+Trình bày thiết kế trước, tôi duyệt rồi mới code.
+```
+
+**Tra DB:**
+
+```
+Mở kết nối HIS_RS qua đường hầm (mục 4, 6 trong ONBOARDING.md).
+Tìm điều trị mã 000123 và các dịch vụ đã chỉ định, chỉ đọc, không sửa dữ liệu.
+```
+
+**Build và chạy thử:**
+
+```
+Build lại plugin HIS.Desktop.Plugins.BedAssign theo mục 9 của ONBOARDING.md,
+báo lỗi build nếu có, rồi nhắc tôi chạy HIS.exe để thử.
+```
+
+**Đẩy code:**
+
+```
+Tạo nhánh feature/1234-bed-assign từ Develop, commit phần đã sửa
+(không commit cấu hình máy, bin, obj, build\logs), push và tạo merge request vào Develop,
+Reviewer ls_huynhtrantam, Assignee ls_ngoquanghung.
+```
+
+### Quy tắc khi dùng Claude
+
+- **Luôn làm trên nhánh `feature/...`**, không để Claude push thẳng `Develop`, `uat`, `release` (GitLab cũng chặn).
+- **Dữ liệu DB là dữ liệu thật của viện**: chỉ cho Claude đọc. Muốn sửa dữ liệu thì bảo Claude viết script kèm script khôi phục, mình đọc lại rồi mới chạy.
+- **Đọc lại thay đổi trước khi commit**: bảo Claude liệt kê file đã sửa và lý do.
+- Không dán mật khẩu hay dữ liệu bệnh nhân vào nơi công khai; tài liệu này chỉ dùng nội bộ.
