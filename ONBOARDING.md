@@ -29,6 +29,7 @@ D:\linksoft\code\                       = gitlab.hkpro.vn/linksoft
 ├── test\
 │   └── histest\        ★ thư mục chạy HIS (x64)
 ├── tools\              gencode, dev-tools
+├── database\           script cập nhật CSDL theo từng hệ, IMSys.DbConfig (hằng số trạng thái, loại phiếu)
 └── document\           tài liệu
 ```
 
@@ -45,7 +46,7 @@ D:\linksoft\code\                       = gitlab.hkpro.vn/linksoft
 | `service` | card, dataextractiontool, emr.signprocessor, his.assignprescription, his.connectemr, log_vplus, pgw, toolkitcccd, wcfcccd |
 | `test` | histest |
 | `tools` | dev-tools, gencode |
-| (thẳng dưới `linksoft`) | document |
+| (thẳng dưới `linksoft`) | database, document |
 
 Các hệ đang chạy ở HKPRO: `backend/acs`, `backend/emr`, `backend/fss`, `backend/mch`, `backend/mos`, `backend/sar`, `backend/sda`.
 
