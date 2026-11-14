@@ -22,9 +22,9 @@
 - `test/histest/x64/` — Thư mục chạy `HIS.exe` (ReferencedAssemblies, Plugins, cấu hình)
 - `report/mrs/` — Báo cáo MRS; `backend/<hệ>/` — mã nguồn API (mos, acs, emr, sda, sar, fss, mch...)
 
-### Môi trường HKPRO — ĐỌC `HUONG_DAN_CHAY_HIS_HKPRO.md` TRƯỚC
+### Môi trường HKPRO — ĐỌC `ONBOARDING.md` TRƯỚC
 
-File `HUONG_DAN_CHAY_HIS_HKPRO.md` (gốc repo) có đủ thông tin để chạy, build, kết nối và xem log:
+File `ONBOARDING.md` (gốc repo) có đủ thông tin để chạy, build, kết nối và xem log:
 
 | Cần | Xem mục |
 |---|---|

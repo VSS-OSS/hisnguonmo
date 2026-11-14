@@ -366,9 +366,6 @@ Cũng làm theo cách rẽ nhánh `feature/...` từ nhánh làm việc rồi t�
 
 | Lỗi | Nguyên nhân | Trạng thái |
 |---|---|---|
-| 18 project HIS và 45 project MPS build lỗi (xem mục 12) | Mã nguồn lệch với DLL backend hoặc code cũ | Đang chạy bằng DLL dựng sẵn |
-| Chức năng LIS, lưu file (FSS) lỗi | HKPRO chưa cài | Chờ HKPRO |
-| Vỏ bệnh án không có dữ liệu / báo thiếu bảng | Schema `EMR_FINAL` chưa được import | Chờ HKPRO |
 | Không kết nối được | Chưa mở đường hầm, hoặc cửa sổ SSH đã bị đóng | Mở lại mục 5 |
 | `git clone` báo `Filename too long` | Chưa bật `core.longpaths` | Chạy lệnh ở mục 2 rồi clone lại |
 
