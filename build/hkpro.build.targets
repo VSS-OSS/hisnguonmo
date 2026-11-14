@@ -1,0 +1,65 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- HkproRA: newest prebuilt DLL set (histest\x64\ReferencedAssemblies). Pass /p:HkproRA=... -->
+
+  <!-- 1. ProjectReference to a .csproj that is not in the repo: fall back to the prebuilt DLL. -->
+  <Target Name="HkproFixMissingProjectRefs" BeforeTargets="AssignProjectConfiguration">
+    <ItemGroup>
+      <_HkMissingPR Include="@(ProjectReference)" Condition="!Exists('%(FullPath)')" />
+      <ProjectReference Remove="@(_HkMissingPR)" />
+      <Reference Include="@(_HkMissingPR->'%(Filename)')" />
+    </ItemGroup>
+  </Target>
+
+  <!-- 2. HintPath choice: keep repo build outputs that exist; otherwise prefer the ReferencedAssemblies copy. -->
+  <Target Name="HkproPreferReferencedAssemblies" BeforeTargets="ResolveAssemblyReferences" Condition="'$(HkproRA)' != ''">
+    <ItemGroup>
+      <Reference Condition="'%(Reference.HintPath)' != ''">
+        <_HkFull>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '%(Reference.HintPath)'))))</_HkFull>
+        <_HkName>$([System.IO.Path]::GetFileName('%(Reference.HintPath)'))</_HkName>
+      </Reference>
+      <Reference Condition="'%(Reference._HkFull)' != '' and !('$([System.String]::Copy(&quot;%(Reference._HkFull)&quot;).ToLowerInvariant().Contains(&quot;\hisnguonmo\&quot;))' == 'True' and Exists('%(Reference._HkFull)')) and Exists('$(HkproRA)\%(Reference._HkName)')">
+        <HintPath>$(HkproRA)\%(Reference._HkName)</HintPath>
+        <!-- the RA copy may carry another version than the one written in Include="X, Version=..." -->
+        <SpecificVersion>False</SpecificVersion>
+      </Reference>
+    </ItemGroup>
+  </Target>
+
+  <!-- 2a. DevExpress 15.2.9 copies kept inside project folders (e.g. Plugins\...\Lib) were damaged by the CRLF->LF commit.
+       DevExpress is installed in the GAC / ReferencedAssemblies: never use a project-local HintPath for it. -->
+  <Target Name="HkproDevExpressFromGac" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="HkproPreferReferencedAssemblies">
+    <ItemGroup>
+      <Reference Condition="$([System.String]::Copy('%(Reference.Identity)').StartsWith('DevExpress.')) and '%(Reference.HintPath)' != '' and !$([System.String]::Copy('%(Reference.HintPath)').StartsWith('$(HkproRA)'))">
+        <HintPath></HintPath>
+        <SpecificVersion>False</SpecificVersion>
+      </Reference>
+    </ItemGroup>
+  </Target>
+
+  <!-- 2b. Newer HIS.UC.* DLLs expose DevExpress TreeList in public API: add the reference when a DevExpress project lacks it (CS0012). -->
+  <Target Name="HkproAddTreeListRef" BeforeTargets="ResolveAssemblyReferences">
+    <PropertyGroup>
+      <_HkRefs>@(Reference)</_HkRefs>
+    </PropertyGroup>
+    <ItemGroup Condition="$(_HkRefs.Contains('DevExpress.XtraEditors')) and !$(_HkRefs.Contains('DevExpress.XtraTreeList'))">
+      <Reference Include="DevExpress.XtraTreeList.v15.2">
+        <Private>False</Private>
+      </Reference>
+    </ItemGroup>
+  </Target>
+
+  <!-- 2c. Post-build xcopy into HIS.Desktop\bin (developer convenience) fails when an optional folder
+       such as bin\Debug\vi does not exist. build.ps1 lays out outputs itself: keep the step, never fail on it. -->
+  <Target Name="PostBuildEvent"
+          Condition="'$(PostBuildEvent)' != '' and ('$(RunPostBuildEvent)' != 'OnOutputUpdated' or '$(_AssemblyTimestampBeforeCompile)' != '$(_AssemblyTimestampAfterCompile)')"
+          DependsOnTargets="$(PostBuildEventDependsOn)">
+    <Exec WorkingDirectory="$(OutDir)" Command="$(PostBuildEvent)" ContinueOnError="WarnAndContinue" />
+  </Target>
+
+  <!-- 3. licenses.licx is git-ignored (*.licx) but referenced by many csproj: skip missing ones. -->
+  <Target Name="HkproRemoveMissingLicx" AfterTargets="SplitResourcesByCulture">
+    <ItemGroup>
+      <_LicxFile Remove="@(_LicxFile)" Condition="!Exists('%(FullPath)')" />
+    </ItemGroup>
+  </Target>
+</Project>

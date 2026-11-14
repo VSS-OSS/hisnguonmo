@@ -1,0 +1,339 @@
+# Lấy code, build và chạy HIS trên hệ thống HKPRO
+
+Toàn bộ mã nguồn nằm trên GitLab **https://gitlab.hkpro.vn/linksoft**. Trên máy, đặt code trong **`D:\linksoft\code`**: mỗi nhóm GitLab là một thư mục, mỗi repo clone vào đúng đường dẫn như trên GitLab.
+
+**Người mới làm theo thứ tự:**
+
+1. Chuẩn bị máy: cài phần mềm, đăng nhập GitLab đổi mật khẩu, cấu hình Git, cài DevExpress (mục 2).
+2. Lấy 5 repo để chạy HIS (mục 3).
+3. Ghi cấu hình địa chỉ API (mục 7).
+4. Mở đường hầm SSH (mục 5), rồi chạy `HIS.exe` (mục 8). **Chưa cần build**: thư mục chạy đã có sẵn bản dựng.
+5. Khi bắt đầu sửa code: build đầy đủ một lần (mục 9), sau đó mỗi lần sửa chỉ build project của mình.
+
+## 1. Bố cục `D:\linksoft\code`
+
+```
+D:\linksoft\code\                       = gitlab.hkpro.vn/linksoft
+├── frontend\
+│   ├── hisnguonmo\     ★ mã nguồn HIS Desktop (plugin, UC, mẫu in MPS)
+│   ├── lib\            ★ thư viện dựng sẵn (DLL)
+│   ├── common\         ★ thư viện dùng chung
+│   ├── yte\            desktop-chc, desktop-hdsd, desktop-test, tools, web
+│   └── ...             các repo frontend khác
+├── backend\            mã nguồn API: mos, acs, emr, sda, sar, fss, mch, lis, ...
+├── report\
+│   ├── mrs\            ★ báo cáo MRS
+│   └── ...
+├── service\            dịch vụ: emr.signprocessor, toolkitcccd, wcfcccd, ...
+├── test\
+│   └── histest\        ★ thư mục chạy HIS (x64)
+├── tools\              gencode, dev-tools
+└── document\           tài liệu
+```
+
+★ là **5 repo cần để build và chạy HIS**: lấy trước. Các repo khác lấy khi cần, vào đúng thư mục nhóm.
+
+**Danh sách repo theo nhóm**
+
+| Nhóm | Repo |
+|---|---|
+| `frontend` | card, common, common-legacy, cpi, das, dhs, dkk, ehr, fe-common, fin, giaoban, his, his4, hisnguonmo, imp, kt, kxn, lib, library, lis, mobile, outsource, school, slgiaoban, sockettest, the, tlk, usercontrol, vgt, vtq |
+| `frontend/yte` | desktop-chc, desktop-hdsd, desktop-test, tools, web |
+| `backend` | acs, acscore, agm, aos, aup, bank, bet, bgw, bos, ccs, cdd, cer, chs, ckt, cms, cos, cpi, cpi_20190708, cpi_new, cps, crm, css, ctt, dbd, dbs, dkk, dkk_new, dll, dms, dss, dws, ehr, eis, emr, emr_v1.77, esq, ets, fgw, fin, fss, hce, hgd, hid, his.desktop.plugins.imphismedistockmety, hsk, hsm, htc, hxt, ifb, inventec.backend, inventec.core, inventec.desktop.core, inventec.netcore, inventec.token, kdt, kgw, ktm, lis, lis.parserinstance, lis_v1.11, lis_v1.7, lms, loc, log, logcore, mch, mos, mos_v1.136, mos_v2.6.2, mpi, msg, msgcore, netcoretemplate, nms, otp, pac, pbs, pgw, plt, pms, pss, rdcache, sar, scn, sda, sda_1.32, sdt, search, service, sms, tcg, tdt, the, ths, tig, tmt, tos, tts, tyt, uas, vdt, vms, vps, vsk, vtq, vva, vxb, vxk, xdt, ydt, ytt, ytt_v1.1.0 |
+| `report` | cps, cpsv2, crs, crsv2, fps, frd, mps, mpsv3, mrs, mrs-legacy, mrsv2, qcs, tableau, xml |
+| `service` | card, dataextractiontool, emr.signprocessor, his.assignprescription, his.connectemr, log_vplus, pgw, toolkitcccd, wcfcccd |
+| `test` | histest |
+| `tools` | dev-tools, gencode |
+| (thẳng dưới `linksoft`) | document |
+
+Các hệ đang chạy ở HKPRO: `backend/acs`, `backend/emr`, `backend/fss`, `backend/mch`, `backend/mos`, `backend/sar`, `backend/sda`.
+
+## 2. Chuẩn bị máy
+
+**Phần mềm:**
+- Git for Windows.
+- **Visual Studio 2019** (có MSBuild) và .NET Framework 4.5 targeting pack: dùng để code, build, debug. Script build ưu tiên MSBuild của VS 2019.
+- **DevExpress 15.2.9**: cài sau khi đã có tài khoản và cấu hình Git (cuối mục này).
+
+**DevExpress 15.2 và Visual Studio:** DevExpress 15.2 chỉ tích hợp vào Visual Studio 2010–2015. Với VS 2019, build và chạy bình thường, vì DLL DevExpress có sẵn trong `test\histest\x64\ReferencedAssemblies`. Nhưng **mở form trong designer** có thể thiếu toolbox DevExpress hoặc thỉnh thoảng lỗi hiển thị. Ai thường xuyên sửa giao diện bằng designer mà gặp lỗi này thì cài thêm **Visual Studio 2015** (cài song song với VS 2019 được) và chỉ dùng VS 2015 để mở designer. Không dùng VS 2017: không hơn VS 2019 ở chỗ nào, mà đã hết được Microsoft hỗ trợ.
+
+**Tài khoản GitLab:** mỗi người một tài khoản, đã có quyền Developer trong nhóm `linksoft`. Đăng nhập lần đầu tại https://gitlab.hkpro.vn, GitLab sẽ bắt đổi mật khẩu. Sau đó, lần clone đầu tiên Git sẽ hỏi tên đăng nhập và mật khẩu mới.
+
+| Họ tên | Tên đăng nhập | Mật khẩu ban đầu |
+|---|---|---|
+| Trần Minh Công | `ls_tranminhcong` | `9dPcpHuDzkrYy8jbiseN` |
+| Đặng Khánh Duy | `ls_dangkhanhduy` | `aE9CRwCkNwPlTntnvpPQ` |
+| Huỳnh Thành Đạt | `ls_huynhthanhdat` | `c7A2JbtRowvEbwAgPf2D` |
+| Đỗ Văn Đạt | `ls_dovandat` | `YtAcIxwFVLVVw1chlcdv` |
+| Hoàng Minh Đức | `ls_hoangminhduc` | `AKoQQRVAfzKr2mRwE4Ai` |
+| Ngô Quang Hùng | `ls_ngoquanghung` | `m0QWMrfTqOu0e9146xJp` |
+| Lê Nguyễn Xuân Huy | `ls_lenguyenxuanhuy` | `d8AlAGGp1kHHncSMVK2w` |
+| Nguyễn Lê Minh Khôi | `ls_nguyenleminhkhoi` | `h4LlA31ikmOnjUg9epqK` |
+| Lê Chí Linh | `ls_lechilinh` | `jNMht5ttOniU2KdnWoAr` |
+| Bùi Hùng Phương | `ls_buihungphuong` | `Aa6OxxFAyFdNIzle7inO` |
+| Huỳnh Trấn Tâm | `ls_huynhtrantam` | `sfANzSqWk6RdbucGR7mQ` |
+| Lưu Ngọc Thảo | `ls_luungocthao` | `CWsiDUkgFwVkWlRxrdWP` |
+| Đặng Quốc Thông | `ls_dangquocthong` | `79C0JcIqJOUOTJz0YxAJ` |
+
+**Cấu hình Git** (chạy một lần):
+
+```bash
+git config --global core.longpaths true
+```
+
+```bash
+git config --global http.postBuffer 1048576000
+```
+
+- `core.longpaths`: một số repo có đường dẫn dài hơn 260 ký tự.
+- `http.postBuffer`: cần khi push file lớn.
+
+**Cài DevExpress 15.2.9:** lấy repo `tools/dev-tools`, giải nén `D:\linksoft\code\tools\dev-tools\DevExpress 15.2.9.rar` rồi chạy bộ cài.
+
+```bash
+git clone https://gitlab.hkpro.vn/linksoft/tools/dev-tools.git D:\linksoft\code\tools\dev-tools
+```
+
+## 3. Lấy 5 repo để chạy HIS
+
+Chạy trong PowerShell. Repo `lib` và `histest` khá lớn (vài GB), lần đầu mất khá lâu.
+
+```bash
+git clone -b Develop https://gitlab.hkpro.vn/linksoft/frontend/hisnguonmo.git D:\linksoft\code\frontend\hisnguonmo
+```
+
+```bash
+git clone -b Develop https://gitlab.hkpro.vn/linksoft/frontend/lib.git D:\linksoft\code\frontend\lib
+```
+
+```bash
+git clone -b Test https://gitlab.hkpro.vn/linksoft/test/histest.git D:\linksoft\code\test\histest
+```
+
+```bash
+git clone -b Develop https://gitlab.hkpro.vn/linksoft/frontend/common.git D:\linksoft\code\frontend\common
+```
+
+```bash
+git clone -b Develop https://gitlab.hkpro.vn/linksoft/report/mrs.git D:\linksoft\code\report\mrs
+```
+
+**Repo khác** (lấy khi cần), cùng một mẫu:
+
+```
+git clone https://gitlab.hkpro.vn/linksoft/<nhóm>/<repo>.git D:\linksoft\code\<nhóm>\<repo>
+```
+
+Ví dụ:
+
+```bash
+git clone https://gitlab.hkpro.vn/linksoft/backend/mos.git D:\linksoft\code\backend\mos
+```
+
+**Cập nhật code mới:** vào thư mục repo rồi chạy `git pull`. Riêng `test\histest` (thư mục chạy, có cấu hình và DLL build trên máy mình): chạy `git checkout -- x64` rồi `git pull`, sau đó chạy lại cấu hình (mục 7) và build (mục 9) nếu cần.
+
+## 4. Hệ thống HKPRO
+
+| Máy | IP nội bộ | Vai trò |
+|---|---|---|
+| DB | `192.168.1.11` | Oracle 12.1.0.2, SID `orcl`, cổng `1521` |
+| APP | `192.168.1.12` | API |
+
+Hai máy nằm sau tường lửa `160.250.26.174`. Từ ngoài vào bằng đường hầm SSH qua cổng `22222` (dùng tài khoản SSH đã được cung cấp).
+
+**Cổng API trên máy APP:**
+
+| Dịch vụ | Cổng |
+|---|---|
+| ACS | 1401 |
+| MOS | 1408 |
+| FSS (lưu file) | 1405 |
+| SAR | 1409 |
+| SDA | 1410 |
+| MRS | 1411 |
+| EMR ký số | 1415 |
+| WS vỏ bệnh án (lưu/lấy file ảnh) | 1430 |
+| MCH | 1450 |
+| MOS_PACS | 1508 |
+
+## 5. Mở đường hầm SSH
+
+Chạy trong PowerShell, nhập mật khẩu khi được hỏi. Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`. **Giữ nguyên cửa sổ** trong lúc làm việc.
+
+```bash
+ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.0.0.1:1521:192.168.1.11:1521 -L 127.0.0.1:1401:192.168.1.12:1401 -L 127.0.0.1:1405:192.168.1.12:1405 -L 127.0.0.1:1408:192.168.1.12:1408 -L 127.0.0.1:1409:192.168.1.12:1409 -L 127.0.0.1:1410:192.168.1.12:1410 -L 127.0.0.1:1411:192.168.1.12:1411 -L 127.0.0.1:1415:192.168.1.12:1415 -L 127.0.0.1:1430:192.168.1.12:1430 -L 127.0.0.1:1450:192.168.1.12:1450 -L 127.0.0.1:1508:192.168.1.12:1508 <tài_khoản>@160.250.26.174
+```
+
+Cửa sổ đứng yên, không báo lỗi tức là đường hầm đã mở. Có thể dùng MobaXterm (mục Tunneling) để khai báo một lần rồi bấm Start.
+
+## 6. Kết nối DB (SQL Developer)
+
+| Ô | Giá trị |
+|---|---|
+| Hostname | `127.0.0.1` |
+| Port | `1521` |
+| SID | `orcl` |
+| Username / Password | Tên schema / mật khẩu trùng tên schema (tạm thời) |
+
+Schema đang có dữ liệu: `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`.
+Đang rỗng hoặc chưa có: `EMR_FINAL`, `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS` (chờ HKPRO import).
+
+## 7. Cấu hình thư mục chạy
+
+Thư mục chạy là `D:\linksoft\code\test\histest\x64`: đã có sẵn `HIS.exe`, thư viện trong `ReferencedAssemblies`, plugin và mẫu in, nên chạy được ngay sau khi cấu hình, chưa cần build.
+
+Mọi địa chỉ nằm trong một file: `D:\linksoft\code\frontend\hisnguonmo\build\hkpro.endpoints.json`. File đã điền sẵn theo đường hầm ở mục 5, thường không cần sửa. Chạy trong `D:\linksoft\code\frontend\hisnguonmo`:
+
+```bash
+powershell -ExecutionPolicy Bypass -File build\tao-config.ps1
+```
+
+Script ghi 3 file trong `D:\linksoft\code\test\histest\x64`:
+
+| File | Nội dung | Lấy từ key |
+|---|---|---|
+| `ConfigSystem.xml` | Địa chỉ các API | `*_BASE_URI` |
+| `HIS.exe.config` | Đăng nhập (ACS), lưu file (FSS) | `ACS_BASE_URI`, `FSS_BASE_URI` |
+| `Integrate\EMR\ConnectToEMR.exe.config` | Vỏ bệnh án: DB và WS lưu/lấy file ảnh | `_EMR_DB_HOST`, `_EMR_DB_PORT`, `_EMR_DB_SERVICE`, `_EMR_WS_URI` |
+
+| Key | Giá trị |
+|---|---|
+| `ACS_BASE_URI` | `http://localhost:1401/` |
+| `MOS_BASE_URI` | `http://localhost:1408/` |
+| `FSS_BASE_URI` | `http://localhost:1405/` |
+| `SAR_BASE_URI` | `http://localhost:1409/` |
+| `SDA_BASE_URI` | `http://localhost:1410/` |
+| `MRS_BASE_URI` | `http://localhost:1411/` |
+| `EMR_BASE_URI` | `http://localhost:1415/` |
+| `MCH_BASE_URI` | `http://localhost:1450/` |
+| `_EMR_DB_HOST` / `_EMR_DB_PORT` / `_EMR_DB_SERVICE` | `127.0.0.1` / `1521` / `orcl` |
+| `_EMR_WS_URI` | `http://localhost:1430/` |
+
+Các key `*_BASE_URI` khác để trống (HKPRO chưa có dịch vụ).
+
+3 file này là cấu hình riêng của máy mình: không commit lên repo `histest`. Sau khi `git pull` repo `histest`, chạy lại `tao-config.ps1`.
+
+## 8. Chạy
+
+1. Mở đường hầm (mục 5).
+2. Chạy `D:\linksoft\code\test\histest\x64\HIS.exe`, đăng nhập tài khoản quản trị HIS:
+
+| Tên đăng nhập | Mật khẩu |
+|---|---|
+| `admin` | `admin1` |
+
+## 9. Build HIS từ mã nguồn
+
+**Lần đầu**: build đầy đủ, chạy trong `D:\linksoft\code\frontend\hisnguonmo` (mất nhiều thời gian vì có hơn 1.000 project):
+
+```bash
+powershell -ExecutionPolicy Bypass -File build\build.ps1
+```
+
+**Các lần sau**: chỉ build phần mình sửa. Ví dụ sửa plugin `HIS.Desktop.Plugins.BedAssign`:
+
+```bash
+powershell -ExecutionPolicy Bypass -File build\build.ps1 -Stage His -Project HIS.Desktop.Plugins.BedAssign
+```
+
+Sửa mẫu in thì build bước MPS tương ứng (ví dụ mẫu in `Mps000123`: `-Stage MpsPdo,MpsProcessor -Project "*Mps000123*"`). Sau khi `git pull` nhiều thay đổi thì build đầy đủ lại.
+
+Script dùng thư viện trong `frontend\lib`, build xong thì chép DLL vào thư mục chạy `test\histest\x64`. Build theo 4 bước, bước sau dùng DLL của bước trước:
+
+| Bước (`-Stage`) | Nội dung | Chép vào `test\histest\x64\` |
+|---|---|---|
+| `MpsCore` | `MPS\MPS`, `MPS\MPS.ProcessorBase` | `ReferencedAssemblies` |
+| `MpsPdo` | Mọi `MPS\**\*.PDO` | `ReferencedAssemblies` |
+| `MpsProcessor` | Các processor còn lại trong `MPS\` | `Plugins\MpsProcessor` |
+| `His` | `HIS\HIS.Desktop.sln` (bỏ qua project có trong `.sln` nhưng không có trong repo) | `Plugins\Module`, `ReferencedAssemblies`, `HIS.exe` |
+
+Mẫu in (MPS) được build trước HIS, vì plugin phải biên dịch với PDO đúng phiên bản trong repo.
+
+`build\hkpro.build.targets` xử lý môi trường mà không sửa csproj:
+- Ưu tiên DLL trong `test\histest\x64\ReferencedAssemblies`.
+- DevExpress luôn lấy từ `ReferencedAssemblies`, không lấy bản trong thư mục project.
+- Chuyển `ProjectReference` hỏng thành tham chiếu DLL.
+- Bỏ qua `licenses.licx` bị thiếu.
+- Lỗi xcopy sau build chỉ là cảnh báo.
+
+Project build lỗi thì giữ nguyên DLL dựng sẵn.
+
+**Tuỳ chọn:**
+
+| Tuỳ chọn | Tác dụng |
+|---|---|
+| `-Stage His` | Chỉ chạy một bước (nhiều bước: `-Stage MpsPdo,His`) |
+| `-Project "HIS.Desktop.Plugins.Camera,*BedAssign*"` | Chỉ build project khớp tên (dùng được `*`) |
+| `-RetryFailed` | Chỉ build lại các project trong `failed-projects.txt` |
+| `-SkipBuild` | Không build, chỉ chép lại output |
+
+**Log** (`D:\linksoft\code\frontend\hisnguonmo\build\logs\`):
+- `errors-<bước>.log`: lỗi của từng bước.
+- `failed-projects.txt`: danh sách project lỗi.
+
+Nếu `HIS.exe` đang chạy, file bị khoá không chép được (script liệt kê ở cuối). Tắt `HIS.exe` rồi chạy lại với `-SkipBuild`.
+
+Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên máy mình: không commit lên repo `histest`. Muốn trả `x64` về bản trên GitLab thì chạy trong `D:\linksoft\code\test\histest`: `git checkout -- x64`, rồi chạy lại `build\tao-config.ps1` (mục 7).
+
+## 10. Nhánh và đẩy code
+
+| Repo | Nhánh làm việc |
+|---|---|
+| `frontend/hisnguonmo`, `frontend/lib`, `frontend/common`, `report/mrs` | `Develop` |
+| `test/histest` | `Test` |
+| Các repo còn lại | `develop` |
+
+- Mỗi việc một nhánh riêng tách từ nhánh làm việc, xong thì tạo merge request vào nhánh làm việc.
+- Mỗi lần push nên dưới khoảng 40 MB. Commit nhiều file lớn (DLL, bộ cài) thì chia nhỏ rồi push từng phần; push quá lớn sẽ bị ngắt giữa chừng.
+- File trên 1 GB không push được.
+
+## 11. Lỗi đã biết
+
+| Lỗi | Nguyên nhân | Trạng thái |
+|---|---|---|
+| 18 project HIS và 45 project MPS build lỗi (xem mục 12) | Mã nguồn lệch với DLL backend hoặc code cũ | Đang chạy bằng DLL dựng sẵn |
+| Chức năng LIS, lưu file (FSS) lỗi | HKPRO chưa cài | Chờ HKPRO |
+| Vỏ bệnh án không có dữ liệu / báo thiếu bảng | Schema `EMR_FINAL` chưa được import | Chờ HKPRO |
+| Không kết nối được | Chưa mở đường hầm, hoặc cửa sổ SSH đã bị đóng | Mở lại mục 5 |
+| `git clone` báo `Filename too long` | Chưa bật `core.longpaths` | Chạy lệnh ở mục 2 rồi clone lại |
+
+Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. Tìm dòng `Loi khi goi API` để xem API nào lỗi.
+
+## 12. Project chưa build được
+
+Các project này vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`.
+
+**Cần DLL backend mới (MOS EFMODEL / SDO / Filter, IMSys.DbConfig)**: code đã dùng trường mới mà DLL hiện có chưa có.
+
+| Project | Thiếu |
+|---|---|
+| `HIS.UC.FormType` | `THE_BRANCH.BANK_BRANCH_CODE` |
+| `HisExecuteRoom` | `HIS_ROOM.IS_ALLOW_ONLINE_BOOKING`, `V_HIS_EXECUTE_ROOM.IS_ALLOW_ONLINE_BOOKING` |
+| `AssignService` | `AssignServiceSDO.IsConfirmAddAfterBill` |
+| `AssignPrescriptionPK` | `InPatientPresSDO.IsConfirmAddAfterBill`, `OutPatientPresSDO.IsConfirmAddAfterBill` |
+| `BedHistory` | `HisBedServiceReqSDO.IsConfirmAddAfterBill` |
+| `BedAssign` | `HIS_PTTT_GROUP.BED_SERVICE_TYPE_ID` |
+| `TreatmentFinish` | `HisTreatmentFinishSDO.IsConfirmedPayBeforeFinishDebt` |
+| `Transaction` | `HisTreatmentFeeViewFilter.IS_APPROVE_FINISH` |
+| `ScnPersonalHealth` | `IMSys.DbConfig.SCN_RS.dll` |
+
+**Code cũ dùng kiểu / trường backend đã bỏ**: cần viết lại theo backend hiện tại.
+
+| Project | Dùng |
+|---|---|
+| `AggrApprove` | `PRESCRIPTION_ID`, `PRESCRIPTION_IDs` |
+| `ApproveAggrExpMest` | `V_HIS_AGGR_EXP_MEST`, `V_HIS_PRESCRIPTION_3` |
+| `ExamServiceAdd` | `ICD_ID`, hàm tạo cũ của `Mps000071PDO` |
+| `ExportBlood` | `V_HIS_EXP_MEST_BLTY` |
+| `HisHeinServiceBhyt` | `HIS_HEIN_SERVICE_BHYT` |
+| `HisMobaImpMestList` | `HisMobaImpMestViewFilter` |
+| `MobaImpMestCreate` | `HisMobaImpMestResultSDO` |
+| `MedicalStoreV2` | `V_HIS_MEDI_RECORD_1` (hàm in nay nhận `V_HIS_TREATMENT_9`) |
+
+**Thiếu mã nguồn**: `UploadFileAUP` gọi `Inventec.Aup.Client.FileUpload`, nhưng `FileUpload.cs` trong repo chưa hoàn chỉnh (thiếu `AupConstant.UPLOAD_URI`) và chưa có trong csproj.
+
+**MPS (45 project)**:
+- 42 project không có trong `MPS\MPS.sln`. Đây là mẫu in cũ dùng kiểu đã bỏ (`V_HIS_TRAN_PATI`, `V_HIS_PATY_ALTER_BHYT`...).
+- 3 project trong `MPS.sln`:
+  - `Mps000079.PDO` dùng `V_HIS_PATY_ALTER_BHYT`.
+  - `Mps000127` và `Mps000196` dùng biến `heinServiceTypeADOs` chưa khai báo (code viết dở, commit `234cf8c66`).
