@@ -316,7 +316,9 @@ Mẫu in (MPS) được build trước HIS, vì plugin phải biên dịch với
 
 Project build lỗi thì giữ nguyên DLL dựng sẵn.
 
-**Build trong Visual Studio:** tệp `Directory.Build.targets` ở gốc repo tự áp dụng các quy tắc trên khi bấm Build trong Visual Studio hoặc gọi MSBuild trực tiếp: mỗi project chỉ ra DLL của chính nó trong `bin` (không chép DevExpress, EFMODEL… theo, tránh đầy ổ đĩa), và build xong tự chép DLL vào đúng chỗ đang có tệp cùng tên trong `test\histestd` để chạy `HIS.exe` là dùng ngay. Không muốn chép vào `x64` thì thêm `/p:HkproLayout=false`. Khi chạy `builduild.ps1`, tệp này không làm gì thêm.
+**Build trong Visual Studio:** tệp `Directory.Build.targets` ở gốc repo tự áp dụng các quy tắc trên khi bấm Build trong Visual Studio hoặc gọi MSBuild trực tiếp: mỗi project chỉ ra DLL của chính nó trong `bin` (không chép DevExpress, EFMODEL… theo, tránh đầy ổ đĩa), và build xong tự chép DLL vào đúng chỗ đang có tệp cùng tên trong `test\histest\x64` để chạy `HIS.exe` là dùng ngay. Không muốn chép vào `x64` thì thêm `/p:HkproLayout=false`. Khi chạy `build\build.ps1`, tệp này không làm gì thêm.
+
+**Debug (F5):** Visual Studio chạy `D:\linksoft\code\test\histest\x64\HIS.exe` (thư mục làm việc là `x64`), không chạy `bin\Debug\HIS.exe` của project vì ở đó không có DevExpress và các thư viện khác. Đặt plugin nào làm Startup Project cũng mở HIS; mở đúng màn của plugin đó trong HIS là dừng được ở breakpoint, vì DLL và `.pdb` vừa build đã được chép vào `x64`. Sau khi `git pull` có thay đổi `Directory.Build.targets`, đóng và mở lại solution để Visual Studio nạp lại.
 
 **Tuỳ chọn:**
 
