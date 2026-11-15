@@ -316,6 +316,8 @@ Mẫu in (MPS) được build trước HIS, vì plugin phải biên dịch với
 
 Project build lỗi thì giữ nguyên DLL dựng sẵn.
 
+**Build trong Visual Studio:** tệp `Directory.Build.targets` ở gốc repo tự áp dụng các quy tắc trên khi bấm Build trong Visual Studio hoặc gọi MSBuild trực tiếp: mỗi project chỉ ra DLL của chính nó trong `bin` (không chép DevExpress, EFMODEL… theo, tránh đầy ổ đĩa), và build xong tự chép DLL vào đúng chỗ đang có tệp cùng tên trong `test\histestd` để chạy `HIS.exe` là dùng ngay. Không muốn chép vào `x64` thì thêm `/p:HkproLayout=false`. Khi chạy `builduild.ps1`, tệp này không làm gì thêm.
+
 **Tuỳ chọn:**
 
 | Tuỳ chọn | Tác dụng |
