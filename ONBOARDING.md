@@ -411,11 +411,13 @@ Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. 
 
 ## 12. Project chưa build được
 
-Build đầy đủ nhánh `develop`: **56 trên 1.408 project chưa build được**, gồm 10 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
+Build đầy đủ nhánh `develop`: **55 trên 1.407 project chưa build được**, gồm 9 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
 
-### HIS (10 project)
+### HIS (9 project)
 
-**Dùng kiểu hoặc trường không có trong mã nguồn backend MOS (8 project)**: muốn build được phải viết lại theo backend đang có, hoặc có DLL backend chứa các kiểu này.
+`ExportBlood` không còn trong `HIS.Desktop.sln`: plugin đã tự tắt (`IsEnable()` trả về `false`) và dùng kiểu, API đã bị bỏ ở backend. Mã nguồn vẫn giữ trong `HIS\Plugins\HIS.Desktop.Plugins.ExportBlood`; màn đang dùng để gắn túi máu cho đơn máu là `BrowseExportTicket`.
+
+**Dùng kiểu hoặc trường không có trong mã nguồn backend MOS (7 project)**: muốn build được phải viết lại theo backend đang có, hoặc có DLL backend chứa các kiểu này.
 
 | Project | Kiểu, trường không có trong backend |
 |---|---|
@@ -423,7 +425,6 @@ Build đầy đủ nhánh `develop`: **56 trên 1.408 project chưa build đư�
 | `ApproveAggrExpMest` | `V_HIS_AGGR_EXP_MEST`, `V_HIS_PRESCRIPTION_3`, `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
 | `BedAssign` | `HIS_PTTT_GROUP.BED_SERVICE_TYPE_ID`; truyền `L_HIS_TREATMENT_BED_ROOM` vào chỗ nhận `V_HIS_TREATMENT_BED_ROOM` |
 | `ExamServiceAdd` | `ICD_ID` của `V_HIS_SERVICE_REQ`, `HIS_TREATMENT`; `Mps000071PDO` không có hàm tạo 7 tham số |
-| `ExportBlood` | `V_HIS_EXP_MEST_BLTY`; các phần của `frmExpMestBlood` khai báo lớp cha khác nhau (`FormBase` và `Form`) |
 | `HisHeinServiceBhyt` | `HIS_HEIN_SERVICE_BHYT`, `HisHeinServiceBhytFilter` |
 | `HisMobaImpMestList` | `MOS.Filter.HisMobaImpMestViewFilter` |
 | `MobaImpMestCreate` | `HisMobaImpMestResultSDO`, `HIS.Desktop.LocalStorage.SdaConfigKey.Config` |
