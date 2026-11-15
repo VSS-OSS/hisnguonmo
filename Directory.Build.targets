@@ -6,6 +6,7 @@
         (trước đây mỗi plugin chép vài trăm MB, build cả bộ lên hàng chục GB).
       - Tìm DLL tham chiếu trong test\histest\x64 (ReferencedAssemblies, thư mục chạy, Plugins\Module).
       - Build xong, chép DLL của project vào đúng chỗ đang có tệp cùng tên trong test\histest\x64 để HIS.exe dùng ngay.
+      - Debug (F5) chạy test\histest\x64\HIS.exe thay cho bin\Debug của project.
     build\build.ps1 đã tự nạp hkpro.build.targets và tự xếp DLL, nên khi chạy qua script tệp này không làm gì thêm.
     Tắt bước chép vào test\histest\x64: thêm /p:HkproLayout=false.
   -->
@@ -22,6 +23,15 @@
   </PropertyGroup>
 
   <Import Project="$(_HkTargets)" Condition="'$(_HkFromScript)' != 'true' and Exists('$(_HkTargets)')" />
+
+  <!-- Debug (F5): chạy HIS.exe trong test\histest\x64, nơi có đủ DLL (Copy Local đã tắt nên bin\Debug của project
+       không còn DevExpress...). Áp cho mọi project, nên đặt plugin nào làm Startup Project cũng mở HIS để debug plugin đó.
+       Ai đã tự đặt StartProgram trong .csproj.user thì giữ nguyên. -->
+  <PropertyGroup Condition="'$(_HkFromScript)' != 'true' and Exists('$(_HkRun)\HIS.exe') and '$(StartProgram)' == ''">
+    <StartAction>Program</StartAction>
+    <StartProgram>$(_HkRun)\HIS.exe</StartProgram>
+    <StartWorkingDirectory>$(_HkRun)</StartWorkingDirectory>
+  </PropertyGroup>
 
   <!-- Chép DLL (và pdb) vừa build vào thư mục chạy, chỉ khi ở đó đã có tệp cùng tên (giống bước xếp của build.ps1). -->
   <Target Name="HkproLayoutToRun" AfterTargets="Build"
