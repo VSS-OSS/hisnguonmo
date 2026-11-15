@@ -19,7 +19,7 @@ D:\linksoft\code\                       = gitlab.hkpro.vn/linksoft
 │   ├── hisnguonmo\     ★ mã nguồn HIS Desktop (plugin, UC, mẫu in MPS)
 │   ├── lib\            ★ thư viện dựng sẵn (DLL)
 │   ├── common\         ★ thư viện dùng chung
-│   ├── yte\            desktop-chc, desktop-hdsd, desktop-test, tools, web
+│   ├── yte\            desktop-chc, desktop-test, tools, web
 │   └── ...             các repo frontend khác
 ├── backend\            mã nguồn API: mos, acs, emr, sda, sar, fss, mch, lis, ...
 ├── report\
@@ -40,7 +40,7 @@ D:\linksoft\code\                       = gitlab.hkpro.vn/linksoft
 | Nhóm | Repo |
 |---|---|
 | `frontend` | card, common, common-legacy, cpi, das, dhs, dkk, ehr, fe-common, fin, giaoban, his, his4, hisnguonmo, imp, kt, kxn, lib, library, lis, mobile, outsource, school, slgiaoban, sockettest, the, tlk, usercontrol, vgt, vtq |
-| `frontend/yte` | desktop-chc, desktop-hdsd, desktop-test, tools, web |
+| `frontend/yte` | desktop-chc, desktop-test, tools, web |
 | `backend` | acs, acscore, agm, aos, aup, bank, bet, bgw, bos, ccs, cdd, cer, chs, ckt, cms, cos, cpi, cpi_20190708, cpi_new, cps, crm, css, ctt, dbd, dbs, dkk, dkk_new, dll, dms, dss, dws, ehr, eis, emr, emr_v1.77, esq, ets, fgw, fin, fss, hce, hgd, hid, his.desktop.plugins.imphismedistockmety, hsk, hsm, htc, hxt, ifb, inventec.backend, inventec.core, inventec.desktop.core, inventec.netcore, inventec.token, kdt, kgw, ktm, lis, lis.parserinstance, lis_v1.11, lis_v1.7, lms, loc, log, logcore, mch, mos, mos_v1.136, mos_v2.6.2, mpi, msg, msgcore, netcoretemplate, nms, otp, pac, pbs, pgw, plt, pms, pss, rdcache, sar, scn, sda, sda_1.32, sdt, search, service, sms, tcg, tdt, the, ths, tig, tmt, tos, tts, tyt, uas, vdt, vms, vps, vsk, vtq, vva, vxb, vxk, xdt, ydt, ytt, ytt_v1.1.0 |
 | `report` | cps, cpsv2, crs, crsv2, fps, frd, mps, mpsv3, mrs, mrs-legacy, mrsv2, qcs, tableau, xml |
 | `service` | card, dataextractiontool, emr.signprocessor, his.assignprescription, his.connectemr, log_vplus, pgw, toolkitcccd, wcfcccd |
