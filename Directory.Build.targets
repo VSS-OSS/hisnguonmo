@@ -1,0 +1,46 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Áp dụng quy tắc build của build\hkpro.build.targets cho mọi project trong repo (HIS, UC, Common, MPS)
+    khi build trong Visual Studio hoặc gọi MSBuild trực tiếp, không qua build\build.ps1:
+      - Tắt Copy Local: mỗi project chỉ ra DLL của chính nó trong bin, không chép DevExpress, EFMODEL... theo
+        (trước đây mỗi plugin chép vài trăm MB, build cả bộ lên hàng chục GB).
+      - Tìm DLL tham chiếu trong test\histest\x64 (ReferencedAssemblies, thư mục chạy, Plugins\Module).
+      - Build xong, chép DLL của project vào đúng chỗ đang có tệp cùng tên trong test\histest\x64 để HIS.exe dùng ngay.
+    build\build.ps1 đã tự nạp hkpro.build.targets và tự xếp DLL, nên khi chạy qua script tệp này không làm gì thêm.
+    Tắt bước chép vào test\histest\x64: thêm /p:HkproLayout=false.
+  -->
+  <PropertyGroup>
+    <_HkTargets>$(MSBuildThisFileDirectory)build\hkpro.build.targets</_HkTargets>
+    <_HkFromScript Condition="$([System.String]::Copy('$(CustomAfterMicrosoftCommonTargets)').EndsWith('hkpro.build.targets'))">true</_HkFromScript>
+    <_HkRun>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\test\histest\x64'))</_HkRun>
+    <HkproRA Condition="'$(HkproRA)' == '' and Exists('$(_HkRun)\ReferencedAssemblies')">$(_HkRun)\ReferencedAssemblies</HkproRA>
+    <HkproLayout Condition="'$(HkproLayout)' == ''">true</HkproLayout>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(_HkFromScript)' != 'true' and Exists('$(_HkRun)')">
+    <AssemblySearchPaths>{CandidateAssemblyFiles};{HintPathFromItem};$(_HkRun)\ReferencedAssemblies;$(_HkRun);$(_HkRun)\Plugins\Module;$(AssemblySearchPaths)</AssemblySearchPaths>
+  </PropertyGroup>
+
+  <Import Project="$(_HkTargets)" Condition="'$(_HkFromScript)' != 'true' and Exists('$(_HkTargets)')" />
+
+  <!-- Chép DLL (và pdb) vừa build vào thư mục chạy, chỉ khi ở đó đã có tệp cùng tên (giống bước xếp của build.ps1). -->
+  <Target Name="HkproLayoutToRun" AfterTargets="Build"
+          Condition="'$(_HkFromScript)' != 'true' and '$(HkproLayout)' == 'true' and Exists('$(_HkRun)') and Exists('$(TargetPath)')">
+    <PropertyGroup>
+      <_HkName>$(TargetFileName)</_HkName>
+      <_HkDst Condition="Exists('$(_HkRun)\Plugins\Module\$(_HkName)')">$(_HkRun)\Plugins\Module</_HkDst>
+      <_HkDst Condition="'$(_HkDst)' == '' and Exists('$(_HkRun)\Plugins\MpsProcessor\$(_HkName)')">$(_HkRun)\Plugins\MpsProcessor</_HkDst>
+      <_HkDst Condition="'$(_HkDst)' == '' and Exists('$(_HkRun)\Plugins\FrdProcessor\$(_HkName)')">$(_HkRun)\Plugins\FrdProcessor</_HkDst>
+      <_HkDst Condition="'$(_HkDst)' == '' and Exists('$(_HkRun)\ReferencedAssemblies\$(_HkName)')">$(_HkRun)\ReferencedAssemblies</_HkDst>
+      <_HkDst Condition="'$(_HkDst)' == '' and Exists('$(_HkRun)\$(_HkName)')">$(_HkRun)</_HkDst>
+      <_HkPdb>$([System.IO.Path]::ChangeExtension('$(TargetPath)', '.pdb'))</_HkPdb>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_HkDst)' != ''">
+      <_HkOut Include="$(TargetPath)" />
+      <_HkOut Include="$(_HkPdb)" Condition="Exists('$(_HkPdb)')" />
+    </ItemGroup>
+    <Copy Condition="'$(_HkDst)' != ''" SourceFiles="@(_HkOut)" DestinationFolder="$(_HkDst)" SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" />
+    <Message Condition="'$(_HkDst)' != ''" Importance="high" Text="hkpro: đã chép $(_HkName) vào $(_HkDst)" />
+    <Message Condition="'$(_HkDst)' == ''" Importance="high" Text="hkpro: $(_HkName) chưa có trong test\histest\x64, không chép (chạy build\build.ps1 -SkipBuild để xếp theo tên)" />
+  </Target>
+</Project>
