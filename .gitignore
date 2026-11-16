@@ -7,3 +7,9 @@ obj/
 *.user
 /HIS/Plugins/HIS.Desktop.Plugins.TreatmentIcdEdit/Properties
 /HIS/Plugins/HIS.Desktop.Plugins.ImportBlood/ADO
+
+# Khoa bi mat: tuyet doi khong commit
+private.txt
+khoa-rieng.txt
+*.pem
+*.pfx
