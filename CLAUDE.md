@@ -50,7 +50,7 @@ File `ONBOARDING.md` (gốc repo) có đủ thông tin để chạy, build, kế
 | Kết nối DB (SID `orcl`, schema `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`), lệnh `sqlplus` | 4, 6 |
 | Ghi cấu hình địa chỉ API: `build\tao-config.ps1` | 7 |
 | Build: `build\build.ps1` (cả bộ hoặc `-Stage His -Project <tên project>`) | 9 |
-| Nhánh: rẽ `feature/...` từ `develop`, merge request vào `develop`; không push thẳng `develop`/`uat`/`release` | 10 |
+| Nhánh: rẽ `feature/...` từ `develop`, merge request vào `develop`; không push thẳng `develop`. Phát hành đánh nhãn, không dùng nhánh `uat`/`release` nữa | 10 |
 | Project đang build lỗi và lý do | 12 |
 
 Tài liệu mô tả hệ thống (đọc khi cần hiểu luồng chung): `docs/system/` — bắt đầu từ `00-index.md` (đăng nhập và phiên, vòng đời plugin, gọi backend, danh mục API, cache, cấu hình, in ấn, quy ước UI và dữ liệu, ma trận gọi API).
