@@ -345,21 +345,27 @@ Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên m�
 
 ```
 feature/1234-bed-assign ─┐
-feature/1250-in-phieu  ──┼─► develop ──► uat ──────────► release
-feature/1261-sua-loi   ──┘   (gom code)  (bản test)      (bản cài cho viện)
+feature/1250-in-phieu  ──┼─► develop ──► build, đẩy DLL sang repo histest
+feature/1261-sua-loi   ──┘   (gom code)   (nơi test, cũng là nguồn phát hành)
      rẽ nhánh từ develop
-                                hotfix/1270-... rẽ từ release ─► release, rồi về develop
+                             hotfix/1270-... rẽ từ nhãn đang chạy ở viện ─► develop
 ```
 
 | Nhánh | Dùng để | Đưa code vào bằng |
 |---|---|---|
 | `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, rẽ từ `develop` | Người làm tự commit, push |
 | `develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, anh Hùng hoặc Tâm duyệt và merge |
-| `uat` | Bản đưa lên môi trường test để kiểm | Merge request `develop` → `uat` theo đợt |
-| `release` | Bản đã test xong, cài cho viện | Merge request `uat` → `release` khi phát hành |
-| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, rẽ từ `release` | Merge request vào `release`, rồi merge request `release` → `develop` |
+| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện | Rẽ từ nhãn viện đang chạy, merge request vào `develop` |
 
-`develop`, `uat`, `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**; hai người này quản lý nhánh `uat`, `release`. Các thành viên khác chỉ tạo merge request: **Reviewer** gán `ls_huynhtrantam`, **Assignee** gán `ls_ngoquanghung`. Một người vắng thì người kia duyệt và merge; cả hai đều thấy mọi merge request ở mục **Merge requests** của repo.
+`develop` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**. Các thành viên khác chỉ tạo merge request: **Reviewer** gán `ls_huynhtrantam`, **Assignee** gán `ls_ngoquanghung`. Một người vắng thì người kia duyệt và merge; cả hai đều thấy mọi merge request ở mục **Merge requests** của repo.
+
+**Không còn nhánh `uat` và `release`** (bỏ ngày 17/11/2026). Vai trò của chúng chuyển sang nơi khác: môi trường test chính là repo `histest`, còn mốc phát hành ghi bằng **nhãn** thay vì nhánh. Nhãn được đánh ngay lúc phát hành nên không có bước nào phải nhớ trước:
+
+```bash
+git tag -a 2026.11.17 -m "Ban phat hanh cho BV Nguyen Tri Phuong" && git push origin 2026.11.17
+```
+
+Có nhãn thì biết viện đang chạy bản nào, lùi lại được, và sửa gấp thì rẽ `hotfix/...` từ đúng nhãn đó thay vì từ `develop` đang có việc dang dở của người khác.
 
 **Làm một việc:**
 
@@ -529,7 +535,7 @@ Reviewer ls_huynhtrantam, Assignee ls_ngoquanghung.
 
 ### Quy tắc khi dùng Claude
 
-- **Luôn làm trên nhánh `feature/...`**, không để Claude push thẳng `develop`, `uat`, `release` (GitLab cũng chặn).
+- **Luôn làm trên nhánh `feature/...`**, không để Claude push thẳng `develop` (GitLab cũng chặn).
 - **Dữ liệu DB là dữ liệu thật của viện**: chỉ cho Claude đọc. Muốn sửa dữ liệu thì bảo Claude viết script kèm script khôi phục, mình đọc lại rồi mới chạy.
 - **Đọc lại thay đổi trước khi commit**: bảo Claude liệt kê file đã sửa và lý do.
 - Không dán mật khẩu hay dữ liệu bệnh nhân vào nơi công khai; tài liệu này chỉ dùng nội bộ.
