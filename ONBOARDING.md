@@ -307,7 +307,7 @@ Script dùng thư viện trong `frontend\lib`, build xong thì chép DLL vào th
 | `MpsCore` | `MPS\MPS`, `MPS\MPS.ProcessorBase` | `ReferencedAssemblies` |
 | `MpsPdo` | Mọi `MPS\**\*.PDO` | `ReferencedAssemblies` |
 | `MpsProcessor` | Các processor còn lại trong `MPS\` | `Plugins\MpsProcessor` |
-| `His` | `HIS\HIS.Desktop.sln` (bỏ qua project có trong `.sln` nhưng không có trong repo) | `Plugins\Module`, `ReferencedAssemblies`, `HIS.exe` |
+| `His` | `HIS\HIS.Desktop.sln` (bỏ qua project có trong `.sln` nhưng không có trong repo) | `Plugins\Module`, `ReferencedAssemblies`, `HIS.exe`; tệp ngôn ngữ `<tên>.resources.dll` vào `vi\`, `en\`, `my\` |
 
 Mẫu in (MPS) được build trước HIS, vì plugin phải biên dịch với PDO đúng phiên bản trong repo.
 

@@ -50,6 +50,11 @@
       <_HkOut Include="$(_HkPdb)" Condition="Exists('$(_HkPdb)')" />
     </ItemGroup>
     <Copy Condition="'$(_HkDst)' != ''" SourceFiles="@(_HkOut)" DestinationFolder="$(_HkDst)" SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" />
+    <!-- Tệp ngôn ngữ (Lang.vi/en/my.resx) chép vào x64\<ngôn ngữ>\, nơi HIS.exe tìm. -->
+    <ItemGroup Condition="'$(_HkDst)' != ''">
+      <_HkRes Include="$(TargetDir)**\$(TargetName).resources.dll" />
+    </ItemGroup>
+    <Copy Condition="'@(_HkRes)' != ''" SourceFiles="@(_HkRes)" DestinationFolder="$(_HkRun)\%(_HkRes.RecursiveDir)" SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" />
     <Message Condition="'$(_HkDst)' != ''" Importance="high" Text="hkpro: đã chép $(_HkName) vào $(_HkDst)" />
     <Message Condition="'$(_HkDst)' == ''" Importance="high" Text="hkpro: $(_HkName) chưa có trong test\histest\x64, không chép (chạy build\build.ps1 -SkipBuild để xếp theo tên)" />
   </Target>

@@ -148,6 +148,12 @@ function Invoke-Layout($csprojs, $label) {
         else { $dst = $RA; $k = 'RA' }
         if (Copy-Output $out $dst) {
             $pdb = [IO.Path]::ChangeExtension($out, '.pdb'); if (Test-Path $pdb) { Copy-Output $pdb $dst | Out-Null }
+            # satellite resources (Lang.vi/en/my.resx) -> <run>\<culture>\, where HIS.exe probes them
+            foreach ($res in Get-ChildItem (Split-Path $out -Parent) -Filter "$asm.resources.dll" -Recurse -Depth 1 -ErrorAction SilentlyContinue | Where-Object { $_.DirectoryName -ne (Split-Path $out -Parent) }) {
+                $cultureDir = Join-Path $Run $res.Directory.Name
+                if (-not (Test-Path $cultureDir)) { New-Item -ItemType Directory $cultureDir | Out-Null }
+                Copy-Output $res.FullName $cultureDir | Out-Null
+            }
             $n[$k]++
         }
     }
