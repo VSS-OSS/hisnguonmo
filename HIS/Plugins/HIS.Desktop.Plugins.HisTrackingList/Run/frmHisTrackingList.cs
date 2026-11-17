@@ -97,6 +97,10 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
         List<DocumentTrackingADO> documentTrackingADOs;
         long ID_Tracking_ClickItem;
         private HashSet<long> trackingIdsWithDrugAnalysis = new HashSet<long>();
+        // Sign status captions cached once per form (used on every grid repaint)
+        private string signStatusSignedText;
+        private string signStatusWaitingText;
+        private string signStatusNotSetText;
         internal List<V_HIS_TRACKING_EXT> vHisTrackingListExt { get; set; } = new List<V_HIS_TRACKING_EXT>();
         List<HIS_DRUG_USE_ANALYSIS> ListDrugUseAnalysis;
         List<V_EMR_DOCUMENT> listEmrDocument = new List<V_EMR_DOCUMENT>();
@@ -507,6 +511,9 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
                 this.layoutControlItem9.Text = Inventec.Common.Resource.Get.Value("frmHisTrackingList.layoutControlItem9.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.lcgEmrDocument.Text = Inventec.Common.Resource.Get.Value("frmHisTrackingList.lcgEmrDocument.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.Text = Inventec.Common.Resource.Get.Value("frmHisTrackingList.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.signStatusSignedText = Inventec.Common.Resource.Get.Value("frmHisTrackingList.SignStatus.Signed", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.signStatusWaitingText = Inventec.Common.Resource.Get.Value("frmHisTrackingList.SignStatus.Waiting", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.signStatusNotSetText = Inventec.Common.Resource.Get.Value("frmHisTrackingList.SignStatus.NotSet", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
             }
             catch (Exception ex)
             {
@@ -667,7 +674,7 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
                     }
                     else if (e.Column.FieldName == "Tracking.EMR_DOCUMENT_STT_NAME_str")
                     {
-                        e.Value = tracking.EMR_DOCUMENT_STT_NAME;
+                        e.Value = GetSignStatusText(tracking);
                     }
                     else if (e.Column.FieldName == "Tracking.CREATOR_NAME")
                     {
@@ -1103,6 +1110,58 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
             if (hasAnalysisInDb || hasAnalysisFromForm)
             {
                 e.Appearance.ForeColor = Color.DeepSkyBlue;
+            }
+
+            if (e.Column == gridColumn15)
+            {
+                SetSignStatusCellColor(rowExt.Tracking, e);
+            }
+        }
+
+        /// <summary>
+        /// Display text for the sign status column: Signed / Waiting for signature / Not set up.
+        /// Rejected keeps the system status name.
+        /// </summary>
+        private string GetSignStatusText(V_HIS_TRACKING tracking)
+        {
+            try
+            {
+                long? sttId = tracking.EMR_DOCUMENT_STT_ID;
+                if (sttId == IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.SIGNING_FINISHED)
+                    return signStatusSignedText;
+                if (sttId == IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.UNSIGN
+                    || sttId == IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.SIGNING)
+                    return signStatusWaitingText;
+                if (sttId == IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.SIGNING_REJECTED)
+                    return tracking.EMR_DOCUMENT_STT_NAME;
+                return signStatusNotSetText;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return tracking.EMR_DOCUMENT_STT_NAME;
+            }
+        }
+
+        /// <summary>
+        /// Colors only the status cell so the drug-analysis row color on other columns is kept.
+        /// </summary>
+        private void SetSignStatusCellColor(V_HIS_TRACKING tracking, RowCellStyleEventArgs e)
+        {
+            try
+            {
+                long? sttId = tracking.EMR_DOCUMENT_STT_ID;
+                if (sttId == IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.SIGNING_FINISHED)
+                    e.Appearance.ForeColor = Color.Green;
+                else if (sttId == IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.UNSIGN
+                    || sttId == IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.SIGNING)
+                    e.Appearance.ForeColor = Color.DarkOrange;
+                else if (sttId != IMSys.DbConfig.HIS_RS.HIS_EMR_DOCUMENT_STT.SIGNING_REJECTED)
+                    e.Appearance.ForeColor = Color.Red;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
             }
         }
 

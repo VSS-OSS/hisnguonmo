@@ -225,4 +225,13 @@
   <data name="UcTrackingListView.SheetNotShown" xml:space="preserve">
     <value>Không hiển thị được tờ điều trị số {0} lúc {1}</value>
   </data>
+  <data name="frmHisTrackingList.SignStatus.Signed" xml:space="preserve">
+    <value>Đã ký</value>
+  </data>
+  <data name="frmHisTrackingList.SignStatus.Waiting" xml:space="preserve">
+    <value>Đang chờ ký</value>
+  </data>
+  <data name="frmHisTrackingList.SignStatus.NotSet" xml:space="preserve">
+    <value>Chưa ký</value>
+  </data>
 </root>
