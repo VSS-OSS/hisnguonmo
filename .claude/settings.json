@@ -86,7 +86,6 @@
       "Edit(**/.vs/**)",
       "Edit(**/packages/**)",
       "Edit(**/Logs/**)",
-      "Edit(**/*.Designer.cs)",
       "Edit(**/*.generated.cs)",
       "Edit(**/*.g.cs)",
       "Read(../histest/**)",
