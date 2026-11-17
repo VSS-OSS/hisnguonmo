@@ -359,13 +359,41 @@ feature/1261-sua-loi   ──┘   (gom code)   (nơi test, cũng là nguồn ph
 
 `develop` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**. Các thành viên khác chỉ tạo merge request: **Reviewer** gán `ls_huynhtrantam`, **Assignee** gán `ls_ngoquanghung`. Một người vắng thì người kia duyệt và merge; cả hai đều thấy mọi merge request ở mục **Merge requests** của repo.
 
-**Không còn nhánh `uat` và `release`** (bỏ ngày 17/11/2026). Vai trò của chúng chuyển sang nơi khác: môi trường test chính là repo `histest`, còn mốc phát hành ghi bằng **nhãn** thay vì nhánh. Nhãn được đánh ngay lúc phát hành nên không có bước nào phải nhớ trước:
+**Không còn nhánh `uat` và `release`** (bỏ ngày 17/11/2026), cũng không còn `master` và `main`. Mỗi repo chỉ một nhánh: `develop`, riêng `histest` là `test`. Vai trò của `uat` và `release` chuyển sang nơi khác: môi trường test chính là repo `histest`, còn mốc phát hành ghi bằng **nhãn**.
+
+### Nhãn phát hành
+
+Nhãn được đánh **ngay lúc phát hành**, không phải một bước chuẩn bị từ trước, nên không có gì để quên. Đánh ở **cả hai repo, cùng một tên**, vì mỗi repo trả lời một câu khác nhau:
+
+| Repo | Nhãn cho biết |
+|---|---|
+| `test/histest` | Viện đang chạy đúng những tệp nào. **Bắt buộc**, vì máy chủ viện lấy theo nhãn này |
+| `frontend/hisnguonmo` | Mã nguồn nào đã dựng ra bản đó, để sau này vá đúng nền viện đang chạy |
+
+Tên nhãn theo ngày phát hành, dạng `yyyy.MM.dd`:
 
 ```bash
-git tag -a 2026.11.17 -m "Ban phat hanh cho BV Nguyen Tri Phuong" && git push origin 2026.11.17
+cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.11.17 -m "Ban phat hanh BV Nguyen Tri Phuong"; git push origin 2026.11.17
 ```
 
-Có nhãn thì biết viện đang chạy bản nào, lùi lại được, và sửa gấp thì rẽ `hotfix/...` từ đúng nhãn đó thay vì từ `develop` đang có việc dang dở của người khác.
+```bash
+cd D:\linksoft\code\test\histest; git tag -a 2026.11.17 -m "Ban phat hanh BV Nguyen Tri Phuong"; git push origin 2026.11.17
+```
+
+Phát hành nhiều lần trong ngày thì thêm hậu tố: `2026.11.17.2`.
+
+**Chỉ Maintainer đánh được nhãn** (anh Hùng, Tâm). Mọi repo đã đặt quy tắc bảo vệ nhãn, thành viên khác không tạo hay xóa nhãn được, để nhãn luôn là mốc tin cậy.
+
+**Dùng nhãn về sau:**
+
+| Cần gì | Lệnh |
+|---|---|
+| Xem viện đang chạy bản nào | `git describe --tags` tại thư mục phát hành trên máy chủ |
+| Xem một bản gồm những gì | `git log 2026.11.10..2026.11.17` |
+| Lùi về bản trước | `git checkout 2026.11.10` |
+| Sửa gấp cho viện | `git checkout -b hotfix/1270-sua-in-phieu 2026.11.17` |
+
+Rẽ `hotfix` từ nhãn chứ không từ `develop`, vì `develop` thường đang có việc dang dở của người khác, kéo xuống viện là thừa và rủi ro. Sửa xong vẫn tạo merge request về `develop` như bình thường.
 
 **Làm một việc:**
 
