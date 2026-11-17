@@ -331,6 +331,9 @@
   <data name="frmServiceReqList.gridColumn_Transaction_TransactionCode.Caption" xml:space="preserve">
     <value>Mã y lệnh</value>
   </data>
+  <data name="frmServiceReqList.gridColumn_ServiceReq_Barcode.Caption" xml:space="preserve">
+    <value>Mã vạch / SID</value>
+  </data>
   <data name="frmServiceReqList.gridColumn_Transaction_TreatmentCode.Caption" xml:space="preserve">
     <value>Mã điều trị</value>
   </data>
