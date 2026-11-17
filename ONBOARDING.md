@@ -233,8 +233,12 @@ Ai quen PuTTY hoặc MobaXterm thì khai các cổng trong bảng trên vào m�
 | SID | `orcl` |
 | Username / Password | Tên schema / mật khẩu trùng tên schema, ví dụ `HIS_RS` / `HIS_RS` |
 
-Schema đang có dữ liệu: `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`.
-Schema rỗng hoặc chưa có: `EMR_FINAL`, `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS`.
+Schema đang có dữ liệu: `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`, `EMR_FINAL`.
+Schema rỗng hoặc chưa có: `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS`.
+
+`EMR_RS` và `EMR_FINAL` là hai hệ khác nhau, đừng nhầm:
+- `EMR_RS`: ký số văn bản (API EMR ở `127.168.1.12:1415`).
+- `EMR_FINAL`: dữ liệu vỏ bệnh án và các phiếu (phiếu chăm sóc, phiếu theo dõi...), đọc ghi bởi phần mềm vỏ bệnh án (`Integrate\EMR`). Trong `EMR_RS` cũng có các bảng phiếu cùng tên nhưng rỗng, dữ liệu thật nằm ở `EMR_FINAL`.
 
 ## 7. Cấu hình thư mục chạy
 
@@ -415,7 +419,17 @@ Sửa code, build phần mình sửa (mục 9), chạy thử. Xong thì đẩy n
 git push -u origin feature/1234-bed-assign
 ```
 
-Trên GitLab, tạo merge request từ `feature/1234-bed-assign` vào `develop`, ghi rõ làm gì và đã kiểm những gì. Trước khi tạo merge request, `git pull origin develop` vào nhánh của mình để gỡ xung đột trước.
+Trước khi đẩy, `git pull origin develop` vào nhánh của mình để gỡ xung đột trước.
+
+Đẩy nhánh và **tạo luôn merge request**, không cần mở trang GitLab (Claude được phép chạy lệnh này, xem `.claude/settings.json`):
+
+```bash
+git push -u origin feature/1234-bed-assign -o merge_request.create -o merge_request.target=develop -o merge_request.assign=ls_ngoquanghung -o merge_request.remove_source_branch -o "merge_request.title=Việc 1234: <mô tả ngắn>" -o "merge_request.description=<đã sửa gì, đã chạy thử những gì>"
+```
+
+Lệnh in ra link merge request vừa tạo. Tùy chọn khi push không gán được Reviewer; người duyệt vẫn thấy mọi merge request trong mục **Merge requests** của repo. Lệnh lỗi hoặc không tạo được merge request thì tạo bằng tay trên GitLab từ `feature/1234-bed-assign` vào `develop`.
+
+Claude của thành viên **không được** push vào `develop`, `test`, push đè (`--force`) hay xóa nhánh trên GitLab; `develop` còn được GitLab bảo vệ nên có lỡ chạy cũng bị từ chối.
 
 **Trước khi tạo merge request, tự kiểm:**
 - Build được phần mình sửa, không phát sinh lỗi mới.
