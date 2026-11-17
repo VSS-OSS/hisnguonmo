@@ -225,4 +225,13 @@
   <data name="UcTrackingListView.SheetNotShown" xml:space="preserve">
     <value>Could not display treatment sheet no. {0} at {1}</value>
   </data>
+  <data name="frmHisTrackingList.SignStatus.Signed" xml:space="preserve">
+    <value>Signed</value>
+  </data>
+  <data name="frmHisTrackingList.SignStatus.Waiting" xml:space="preserve">
+    <value>Waiting for signature</value>
+  </data>
+  <data name="frmHisTrackingList.SignStatus.NotSet" xml:space="preserve">
+    <value>Not signed</value>
+  </data>
 </root>
