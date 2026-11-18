@@ -331,6 +331,9 @@
   <data name="frmServiceReqList.gridColumn_Transaction_TransactionCode.Caption" xml:space="preserve">
     <value>Code</value>
   </data>
+  <data name="frmServiceReqList.gridColumn_ServiceReq_Barcode.Caption" xml:space="preserve">
+    <value>Barcode / SID</value>
+  </data>
   <data name="frmServiceReqList.gridColumn_Transaction_TreatmentCode.Caption" xml:space="preserve">
     <value>Treatment code</value>
   </data>

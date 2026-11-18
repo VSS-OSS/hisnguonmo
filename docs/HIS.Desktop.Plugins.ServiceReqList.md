@@ -26,9 +26,11 @@
 ## 4. UI Layout
 
 ### Grid danh sach y lenh
-Cac cot hien thi chinh (VisibleIndex): STT, Ma y lenh, ..., Loai y lenh (18), **Nguoi yeu cau (18)**, **Nguoi thuc hien (19)**, **Thu ky (20)**, Bua an (21), Nam sinh (22), Gui HT cu (23), Thoi gian tao (24), Nguoi tao (25), Thoi gian sua (26), Nguoi sua (27).
+Cac cot hien thi chinh (VisibleIndex): STT, ..., Ma y lenh (8), **Ma vach / SID (9)**, Ma dieu tri (10), Ma BN (11), Ten BN (12), Loai y lenh (13), Phong thuc hien (14), Phong chi dinh (15), Kham chinh (16), Thoi gian y lenh (17), Ngay du tru (18), **Nguoi yeu cau (19)**, **Nguoi thuc hien (20)**, **Thu ky (21)**, Bua an (22), Nam sinh (23), Gui HT cu (24), Thoi gian tao (25), Nguoi tao (26), Thoi gian sua (27), Nguoi sua (28).
 
 Cot **Thu ky** hien thi truc tiep `SECRETARY_USERNAME` tu V_HIS_SERVICE_REQ — Bound column, chi doc, khong cho sua tren luoi, de trong neu y lenh khong co thu ky.
+
+Cot **Ma vach / SID** (`gridColumn_ServiceReq_Barcode`) hien thi truc tiep `BARCODE` cua HIS_SERVICE_REQ — Bound column, chi doc. Day la SID in tren phieu ket qua xet nghiem labconn (mo ta key `MOS.LIS.LABCONN.IS_USING_SID_INSTEAD_OF_SERVICE_REQ_CODE`: "truong SID (truong BARCODE trong HIS_SERVICE_REQ)"), dung de doi chieu phieu labconn voi dung dot y lenh. `BARCODE` da co san trong `filter.ColumnParams` (che do `IsUseGetDynamic`), che do lay ca ban ghi cung tra ve `BARCODE`.
 
 ## 5. API Endpoints
 
@@ -93,6 +95,7 @@ Quy trinh kiem tra truoc khi in (4 buoc):
 
 | Ngay | Nguoi sua | Mo ta thay doi |
 |------|-----------|-----------------|
+| 17/11/2026 | datht2 | Viec 57949 (BV Nguyen Tri Phuong): them cot "Ma vach / SID" (`gridColumn_ServiceReq_Barcode`, FieldName `BARCODE`) ngay sau cot "Ma y lenh" trong luoi danh sach y lenh, de doi chieu SID in tren phieu ket qua labconn voi dung dot y lenh. Bound column, chi doc, dung chung `repositoryItemTextEdit` voi cot ma y lenh (click van nap chi tiet dong). VisibleIndex cac cot phia sau day len 1. Tieu de 3 ngon ngu vi/en/my, gan trong `SetCaptionByLanguageKey`. Khong sua `filter.ColumnParams` vi `BARCODE` da co san. Khong dung backend, DB. |
 | 06/10/2026 | dangth2 | Viec 55703 (BV Nguyen Tri Phuong): cho phep nguoi cung khoa chi dinh xoa y lenh do nguoi khac chi dinh, bat bang key `MOS.HIS_SERVICE_REQ.ALLOW_DELETE_BY_SAME_REQUEST_DEPARTMENT = 1` (mac dinh tat, giu nguyen nhu cu). Them quy tac cung khoa vao 3 duong xoa: nut Xoa tren luoi (`gridViewServiceReq_CustomRowCellEdit`), menu chuot phai 1 dong (`DeleteCheck`), "Xoa tat ca" khi tich nhieu dong (`PopupMenuProcessorCheck`). Y lenh chi xoa duoc nho quy tac nay phai qua kiem tra van ban EMR (chan neu da ky so / van ban chua ky do nguoi khac tao / khong lay duoc EMR) — file moi `frmServiceReqList__Plus__DeleteSameDepartment.cs`, `Base/SameDepartmentDeleteChecker.cs`; `HisConfigCFG` doc them `MOS.HAS_CONNECTION_EMR`; `RequestUriStore.EMR_DOCUMENT_GET`; 4 thong bao moi `XoaCungKhoa*` (vi/en/my). Can Backend MOS ban co cung key (HisServiceReqTruncateCheck.IsAllow) — Backend cu van chan "Du lieu do nguoi dung khac tao ra". |
 | 21/09/2026 | sinhnt | Viec 3352 (PT-56263): cot "Ngay du tru" (`USE_TIME_STR`) hien them gio phut theo quy uoc `USE_TIME % 1000000 != 0` (helper `FormatUseTimeDisplay`); them `gridViewServiceReq_CustomColumnSort` so theo so `USE_TIME` + `gridColumn12.SortMode = Custom`, noi Width 100 -> 115. Sua loi CO SAN o key in: `dicParam.Add("USE_TIME", ... currentServiceReqPrint.USE_TIME.Value)` nem loi voi y lenh KHONG du tru (USE_TIME null) khien cac key in phia sau (START_TIME_STR...) khong duoc them — doi sang `?? 0`; bo sung key moi `USE_TIME_STR` dang "dd/MM/yyyy HH:mm" cho mau in can gio du tru. |
 | 11/08/2026 | nampp | **Bo sung config gate**: them key `MOS.HIS_TREATMENT.EMERGENCY_CLASSIFY_COLUMN` vao `HisConfigCFG.cs` (+ `IsEmergencyClassifyColumnEnabled`). `= 1` chay cach hien thi moi (nhan mau tren tieu de nhom, khong to mau chu toan luoi); khac `1`/khong khai bao thi GIU NGUYEN Y HET code cu (mau cap cuu to ForeColor toan luoi va uu tien hon mau cam don thuoc tam, khong doi caption nhom). `ApplyEmergencyClassifyBadge` return ngay truoc moi lenh ghi khi key tat; clamp mau 0-255 chi ap dung khi key bat. |
@@ -105,6 +108,13 @@ Quy trinh kiem tra truoc khi in (4 buoc):
 | 01/07/2026 | huannh | YC4: Them cot "So Serial" (`gridColumnSerialNumber`, FieldName `SERIAL_NUMBER`) vao cuoi grid chi tiet thuoc/vat tu `grdViewSereServServiceReq`, chi hien thi khi xem y lenh loai Don dieu tri (`ID__DONDT`) hoac Don tu truc (`ID__DONTT`). Them property `SERIAL_NUMBER` vao `ADO/ListMedicineADO.cs`. Bo sung `SERIAL_NUMBER` vao GroupBy khi gom vat tu trong `FillDataGridDetail` (tu `api/HisExpMestMaterial/Get`) → moi dong vat tu ung dung 1 serial, khong gop sai. Toggle `gridColumnSerialNumber.Visible` theo loai y lenh truoc khi bind (an cho loai OT). Resources cap nhat 3 ngon ngu vi/en/my. |
 
 ## 9. Test Cases
+
+### Cot Ma vach / SID — viec 57949
+- [ ] Mo "Danh sach y lenh", chon benh nhan co nhieu y lenh xet nghiem -> cot "Ma vach / SID" nam ngay sau cot "Ma y lenh", co gia tri cho cac y lenh xet nghiem
+- [ ] Gia tri trung SID in tren phieu ket qua labconn cua dung dot
+- [ ] Chay ca 2 che do `IsUseGetDynamic` bat/tat -> cot deu co du lieu
+- [ ] Doi ngon ngu sang tieng Anh -> tieu de cot "Barcode / SID"
+- [ ] Nguoi dung da luu bo cuc luoi cu (`ModuleDesign\HIS.Desktop.Plugins.ServiceReqList\*.xml`) -> kiem tra cot moi co hien khong
 
 ### Xoa y lenh cung khoa — viec 55703
 - [ ] Key tat (rong/0): nut Xoa, menu Xoa giu nguyen nhu cu (y lenh nguoi khac chi dinh thi tat)

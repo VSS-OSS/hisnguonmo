@@ -302,6 +302,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn2 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.Btn_EvenLog = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.gridColumn_Transaction_TransactionCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.gridColumn_ServiceReq_Barcode = new DevExpress.XtraGrid.Columns.GridColumn();
             this.repositoryItemTextEdit = new DevExpress.XtraEditors.Repository.RepositoryItemTextEdit();
             this.gridColumn_Transaction_TreatmentCode = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn_Transaction_PatientCode = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -2122,6 +2123,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_ServiceReq_Stt,
             this.gridColumn2,
             this.gridColumn_Transaction_TransactionCode,
+            this.gridColumn_ServiceReq_Barcode,
             this.gridColumn_Transaction_TreatmentCode,
             this.gridColumn_Transaction_PatientCode,
             this.gridColumn_Transaction_VirPatientName,
@@ -2391,7 +2393,21 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_TransactionCode.Visible = true;
             this.gridColumn_Transaction_TransactionCode.VisibleIndex = 8;
             this.gridColumn_Transaction_TransactionCode.Width = 110;
-            // 
+            //
+            // gridColumn_ServiceReq_Barcode
+            //
+            this.gridColumn_ServiceReq_Barcode.AppearanceCell.Options.UseTextOptions = true;
+            this.gridColumn_ServiceReq_Barcode.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.gridColumn_ServiceReq_Barcode.Caption = "Mã vạch / SID";
+            this.gridColumn_ServiceReq_Barcode.ColumnEdit = this.repositoryItemTextEdit;
+            this.gridColumn_ServiceReq_Barcode.FieldName = "BARCODE";
+            this.gridColumn_ServiceReq_Barcode.Name = "gridColumn_ServiceReq_Barcode";
+            this.gridColumn_ServiceReq_Barcode.OptionsColumn.AllowEdit = false;
+            this.gridColumn_ServiceReq_Barcode.OptionsColumn.FixedWidth = true;
+            this.gridColumn_ServiceReq_Barcode.Visible = true;
+            this.gridColumn_ServiceReq_Barcode.VisibleIndex = 9;
+            this.gridColumn_ServiceReq_Barcode.Width = 110;
+            //
             // repositoryItemTextEdit
             // 
             this.repositoryItemTextEdit.AutoHeight = false;
@@ -2409,7 +2425,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_TreatmentCode.Name = "gridColumn_Transaction_TreatmentCode";
             this.gridColumn_Transaction_TreatmentCode.OptionsColumn.FixedWidth = true;
             this.gridColumn_Transaction_TreatmentCode.Visible = true;
-            this.gridColumn_Transaction_TreatmentCode.VisibleIndex = 9;
+            this.gridColumn_Transaction_TreatmentCode.VisibleIndex = 10;
             this.gridColumn_Transaction_TreatmentCode.Width = 110;
             // 
             // gridColumn_Transaction_PatientCode
@@ -2421,7 +2437,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_PatientCode.FieldName = "TDL_PATIENT_CODE";
             this.gridColumn_Transaction_PatientCode.Name = "gridColumn_Transaction_PatientCode";
             this.gridColumn_Transaction_PatientCode.Visible = true;
-            this.gridColumn_Transaction_PatientCode.VisibleIndex = 10;
+            this.gridColumn_Transaction_PatientCode.VisibleIndex = 11;
             this.gridColumn_Transaction_PatientCode.Width = 100;
             // 
             // gridColumn_Transaction_VirPatientName
@@ -2433,7 +2449,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_VirPatientName.FieldName = "TDL_PATIENT_NAME";
             this.gridColumn_Transaction_VirPatientName.Name = "gridColumn_Transaction_VirPatientName";
             this.gridColumn_Transaction_VirPatientName.Visible = true;
-            this.gridColumn_Transaction_VirPatientName.VisibleIndex = 11;
+            this.gridColumn_Transaction_VirPatientName.VisibleIndex = 12;
             this.gridColumn_Transaction_VirPatientName.Width = 80;
             // 
             // gridColumn_Transaction_Amount
@@ -2443,7 +2459,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_Amount.Name = "gridColumn_Transaction_Amount";
             this.gridColumn_Transaction_Amount.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_Amount.Visible = true;
-            this.gridColumn_Transaction_Amount.VisibleIndex = 12;
+            this.gridColumn_Transaction_Amount.VisibleIndex = 13;
             this.gridColumn_Transaction_Amount.Width = 65;
             // 
             // gridColumn_Transaction_CashierRoomName
@@ -2453,7 +2469,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_CashierRoomName.Name = "gridColumn_Transaction_CashierRoomName";
             this.gridColumn_Transaction_CashierRoomName.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_CashierRoomName.Visible = true;
-            this.gridColumn_Transaction_CashierRoomName.VisibleIndex = 13;
+            this.gridColumn_Transaction_CashierRoomName.VisibleIndex = 14;
             this.gridColumn_Transaction_CashierRoomName.Width = 112;
             // 
             // gridColumn_Transaction_PayFormName
@@ -2463,7 +2479,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_PayFormName.Name = "gridColumn_Transaction_PayFormName";
             this.gridColumn_Transaction_PayFormName.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_PayFormName.Visible = true;
-            this.gridColumn_Transaction_PayFormName.VisibleIndex = 14;
+            this.gridColumn_Transaction_PayFormName.VisibleIndex = 15;
             this.gridColumn_Transaction_PayFormName.Width = 106;
             // 
             // gridColumn3
@@ -2475,7 +2491,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn3.ToolTip = "Khám chính";
             this.gridColumn3.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn3.Visible = true;
-            this.gridColumn3.VisibleIndex = 15;
+            this.gridColumn3.VisibleIndex = 16;
             this.gridColumn3.Width = 65;
             // 
             // gridColumn_Transaction_Dob
@@ -2488,7 +2504,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_Dob.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_Dob.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn_Transaction_Dob.Visible = true;
-            this.gridColumn_Transaction_Dob.VisibleIndex = 16;
+            this.gridColumn_Transaction_Dob.VisibleIndex = 17;
             this.gridColumn_Transaction_Dob.Width = 120;
             // 
             // gridColumn12
@@ -2502,7 +2518,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn12.SortMode = DevExpress.XtraGrid.ColumnSortMode.Custom;
             this.gridColumn12.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn12.Visible = true;
-            this.gridColumn12.VisibleIndex = 17;
+            this.gridColumn12.VisibleIndex = 18;
             this.gridColumn12.Width = 115;
             // 
             // gridColumn_Request_Username
@@ -2513,7 +2529,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Request_Username.OptionsColumn.AllowEdit = false;
             this.gridColumn_Request_Username.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn_Request_Username.Visible = true;
-            this.gridColumn_Request_Username.VisibleIndex = 18;
+            this.gridColumn_Request_Username.VisibleIndex = 19;
             this.gridColumn_Request_Username.Width = 120;
             // 
             // gridColumn_Execute_Username
@@ -2526,7 +2542,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Execute_Username.OptionsColumn.AllowEdit = false;
             this.gridColumn_Execute_Username.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn_Execute_Username.Visible = true;
-            this.gridColumn_Execute_Username.VisibleIndex = 19;
+            this.gridColumn_Execute_Username.VisibleIndex = 20;
             this.gridColumn_Execute_Username.Width = 120;
             // 
             // gridColumn_Secretary_Username
@@ -2538,7 +2554,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Secretary_Username.Name = "gridColumn_Secretary_Username";
             this.gridColumn_Secretary_Username.OptionsColumn.AllowEdit = false;
             this.gridColumn_Secretary_Username.Visible = true;
-            this.gridColumn_Secretary_Username.VisibleIndex = 20;
+            this.gridColumn_Secretary_Username.VisibleIndex = 21;
             this.gridColumn_Secretary_Username.Width = 120;
             // 
             // grdColRationTime
@@ -2548,7 +2564,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.grdColRationTime.Name = "grdColRationTime";
             this.grdColRationTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grdColRationTime.Visible = true;
-            this.grdColRationTime.VisibleIndex = 21;
+            this.grdColRationTime.VisibleIndex = 22;
             this.grdColRationTime.Width = 70;
             // 
             // gridColumn_Transaction_GenderName
@@ -2563,7 +2579,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_GenderName.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_GenderName.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn_Transaction_GenderName.Visible = true;
-            this.gridColumn_Transaction_GenderName.VisibleIndex = 22;
+            this.gridColumn_Transaction_GenderName.VisibleIndex = 23;
             this.gridColumn_Transaction_GenderName.Width = 45;
             // 
             // Gc_HisSendOldSystem
@@ -2573,7 +2589,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.Gc_HisSendOldSystem.Name = "Gc_HisSendOldSystem";
             this.Gc_HisSendOldSystem.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.Gc_HisSendOldSystem.Visible = true;
-            this.Gc_HisSendOldSystem.VisibleIndex = 23;
+            this.Gc_HisSendOldSystem.VisibleIndex = 24;
             this.Gc_HisSendOldSystem.Width = 55;
             // 
             // gridColumn_Transaction_CreateTime
@@ -2588,7 +2604,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_CreateTime.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_CreateTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn_Transaction_CreateTime.Visible = true;
-            this.gridColumn_Transaction_CreateTime.VisibleIndex = 24;
+            this.gridColumn_Transaction_CreateTime.VisibleIndex = 25;
             this.gridColumn_Transaction_CreateTime.Width = 120;
             // 
             // gridColumn_Transaction_Creator
@@ -2600,7 +2616,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_Creator.Name = "gridColumn_Transaction_Creator";
             this.gridColumn_Transaction_Creator.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_Creator.Visible = true;
-            this.gridColumn_Transaction_Creator.VisibleIndex = 25;
+            this.gridColumn_Transaction_Creator.VisibleIndex = 26;
             // 
             // gridColumn_Transaction_ModifyTime
             // 
@@ -2614,7 +2630,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_ModifyTime.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_ModifyTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn_Transaction_ModifyTime.Visible = true;
-            this.gridColumn_Transaction_ModifyTime.VisibleIndex = 26;
+            this.gridColumn_Transaction_ModifyTime.VisibleIndex = 27;
             this.gridColumn_Transaction_ModifyTime.Width = 120;
             // 
             // gridColumn_Transaction_Modifier
@@ -2626,7 +2642,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.gridColumn_Transaction_Modifier.Name = "gridColumn_Transaction_Modifier";
             this.gridColumn_Transaction_Modifier.OptionsColumn.AllowEdit = false;
             this.gridColumn_Transaction_Modifier.Visible = true;
-            this.gridColumn_Transaction_Modifier.VisibleIndex = 27;
+            this.gridColumn_Transaction_Modifier.VisibleIndex = 28;
             // 
             // repositoryItemBtnDeleteServiceReq
             // 
@@ -3212,6 +3228,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Transaction_Stt;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_ServiceReq_Edit;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Transaction_TransactionCode;
+        private DevExpress.XtraGrid.Columns.GridColumn gridColumn_ServiceReq_Barcode;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Transaction_Amount;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Transaction_PayFormName;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Request_Username;
