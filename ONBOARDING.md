@@ -180,6 +180,8 @@ Khi hỏi mật khẩu, nhập `OracleLinux@@$$890`. Vào Oracle bằng quyền 
 | WS vỏ bệnh án (lưu/lấy file ảnh) | 1430 |
 | MCH | 1450 |
 | MOS_PACS | 1508 |
+| DMS (kết xuất HL7 của vỏ bệnh án, khóa `URL` trong `Integrate\EMR\MedilinkHL7Server.exe.config`) | 8202 |
+| MongoDB (nhật ký thao tác vỏ bệnh án) | 27017 |
 
 ## 5. Kết nối tới HKPRO
 
@@ -188,7 +190,7 @@ Máy DB và máy APP nằm sau tường lửa, từ ngoài không vào thẳng �
 | Máy chủ | Địa chỉ trên máy mình | Cổng |
 |---|---|---|
 | DB `192.168.1.11` | **`127.168.1.11`** | `1521` |
-| APP `192.168.1.12` | **`127.168.1.12`** | `1401`, `1405`, `1408`, `1409`, `1410`, `1411`, `1415`, `1430`, `1450`, `1508` |
+| APP `192.168.1.12` | **`127.168.1.12`** | `1401`, `1405`, `1408`, `1409`, `1410`, `1411`, `1415`, `1430`, `1450`, `1508`, `8202`, `27017` |
 
 Mọi cấu hình trong tài liệu này dùng hai địa chỉ đó. Hai địa chỉ này không trùng với `127.0.0.1`, nên không vướng Oracle hay phần mềm khác cài trên máy.
 
@@ -217,7 +219,7 @@ Cửa sổ **SSH HKPRO** hiện danh sách cổng và trạng thái:
 Dùng khi muốn tự chạy lệnh trong terminal. Chạy trong PowerShell, khi được hỏi `password:` thì nhập `OracleLinux@@$$890` (lúc gõ không hiện ký tự). Lần đầu sẽ hỏi xác nhận máy chủ, gõ `yes`.
 
 ```bash
-ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.168.1.11:1521:192.168.1.11:1521 -L 127.168.1.12:1401:192.168.1.12:1401 -L 127.168.1.12:1405:192.168.1.12:1405 -L 127.168.1.12:1408:192.168.1.12:1408 -L 127.168.1.12:1409:192.168.1.12:1409 -L 127.168.1.12:1410:192.168.1.12:1410 -L 127.168.1.12:1411:192.168.1.12:1411 -L 127.168.1.12:1415:192.168.1.12:1415 -L 127.168.1.12:1430:192.168.1.12:1430 -L 127.168.1.12:1450:192.168.1.12:1450 -L 127.168.1.12:1508:192.168.1.12:1508 root@160.250.26.174
+ssh -p 22222 -N -o ServerAliveInterval=30 -L 127.168.1.11:1521:192.168.1.11:1521 -L 127.168.1.12:1401:192.168.1.12:1401 -L 127.168.1.12:1405:192.168.1.12:1405 -L 127.168.1.12:1408:192.168.1.12:1408 -L 127.168.1.12:1409:192.168.1.12:1409 -L 127.168.1.12:1410:192.168.1.12:1410 -L 127.168.1.12:1411:192.168.1.12:1411 -L 127.168.1.12:1415:192.168.1.12:1415 -L 127.168.1.12:1430:192.168.1.12:1430 -L 127.168.1.12:1450:192.168.1.12:1450 -L 127.168.1.12:1508:192.168.1.12:1508 -L 127.168.1.12:8202:192.168.1.12:8202 -L 127.168.1.12:27017:192.168.1.12:27017 root@160.250.26.174
 ```
 
 Nhập mật khẩu xong, cửa sổ đứng yên và không hiện gì thêm: đó là đã kết nối, không phải bị treo. Giữ nguyên cửa sổ trong lúc làm việc.
@@ -358,10 +360,10 @@ feature/1261-sua-loi   ──┘   (gom code)   (nơi test, cũng là nguồn ph
 | Nhánh | Dùng để | Đưa code vào bằng |
 |---|---|---|
 | `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, rẽ từ `develop` | Người làm tự commit, push |
-| `develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, anh Hùng hoặc Tâm duyệt và merge |
+| `develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, người duyệt (Maintainer) duyệt và merge |
 | `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện | Rẽ từ nhãn viện đang chạy, merge request vào `develop` |
 
-`develop` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge: Ngô Quang Hùng (`ls_ngoquanghung`) và Huỳnh Trấn Tâm (`ls_huynhtrantam`)**. Các thành viên khác chỉ tạo merge request: **Reviewer** gán `ls_huynhtrantam`, **Assignee** gán `ls_ngoquanghung`. Một người vắng thì người kia duyệt và merge; cả hai đều thấy mọi merge request ở mục **Merge requests** của repo.
+`develop` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge là Maintainer của repo.** Người làm chỉ tạo merge request vào `develop`, không cần gán Reviewer hay Assignee: người duyệt theo dõi cả nhóm `linksoft` nên nhận thông báo mọi merge request mới.
 
 **Không còn nhánh `uat` và `release`** (bỏ ngày 17/11/2026), cũng không còn `master` và `main`. Mỗi repo chỉ một nhánh: `develop`, riêng `histest` là `test`. Vai trò của `uat` và `release` chuyển sang nơi khác: môi trường test chính là repo `histest`, còn mốc phát hành ghi bằng **nhãn**.
 
@@ -386,7 +388,7 @@ cd D:\linksoft\code\test\histest; git tag -a 2026.11.17 -m "Ban phat hanh BV Ngu
 
 Phát hành nhiều lần trong ngày thì thêm hậu tố: `2026.11.17.2`.
 
-**Chỉ Maintainer đánh được nhãn** (anh Hùng, Tâm). Mọi repo đã đặt quy tắc bảo vệ nhãn, thành viên khác không tạo hay xóa nhãn được, để nhãn luôn là mốc tin cậy.
+**Chỉ Maintainer đánh được nhãn**. Mọi repo đã đặt quy tắc bảo vệ nhãn, thành viên khác không tạo hay xóa nhãn được, để nhãn luôn là mốc tin cậy.
 
 **Dùng nhãn về sau:**
 
@@ -424,10 +426,10 @@ Trước khi đẩy, `git pull origin develop` vào nhánh của mình để g�
 Đẩy nhánh và **tạo luôn merge request**, không cần mở trang GitLab (Claude được phép chạy lệnh này, xem `.claude/settings.json`):
 
 ```bash
-git push -u origin feature/1234-bed-assign -o merge_request.create -o merge_request.target=develop -o merge_request.assign=ls_ngoquanghung -o merge_request.remove_source_branch -o "merge_request.title=Việc 1234: <mô tả ngắn>" -o "merge_request.description=<đã sửa gì, đã chạy thử những gì>"
+git push -u origin feature/1234-bed-assign -o merge_request.create -o merge_request.target=develop -o merge_request.remove_source_branch -o "merge_request.title=Việc 1234: <mô tả ngắn>" -o "merge_request.description=<đã sửa gì, đã chạy thử những gì>"
 ```
 
-Lệnh in ra link merge request vừa tạo. Tùy chọn khi push không gán được Reviewer; người duyệt vẫn thấy mọi merge request trong mục **Merge requests** của repo. Lệnh lỗi hoặc không tạo được merge request thì tạo bằng tay trên GitLab từ `feature/1234-bed-assign` vào `develop`.
+Lệnh in ra link merge request vừa tạo. Lệnh lỗi hoặc không tạo được merge request thì tạo bằng tay trên GitLab từ `feature/1234-bed-assign` vào `develop`.
 
 Claude của thành viên **không được** push vào `develop`, `test`, push đè (`--force`) hay xóa nhánh trên GitLab; `develop` còn được GitLab bảo vệ nên có lỡ chạy cũng bị từ chối.
 
@@ -442,7 +444,7 @@ Claude của thành viên **không được** push vào `develop`, `test`, push 
 |---|---|---|
 | `frontend/lib` | `develop` | Push thẳng vào `develop`; không tạo được nhánh mới |
 | `test/histest` | `test` | Push thẳng vào `test`; không tạo được nhánh mới |
-| `frontend/common`, `report/mrs` và các repo còn lại | `develop` | Rẽ nhánh `feature/...`, tạo merge request vào `develop`, gán cho `ls_ngoquanghung` hoặc `ls_huynhtrantam` merge |
+| `frontend/common`, `report/mrs` và các repo còn lại | `develop` | Rẽ nhánh `feature/...`, tạo merge request vào `develop` |
 
 Tên nhánh ở mọi repo đều viết thường. Với `frontend/lib` và `test/histest`: `git pull` trước khi push, GitLab không cho ghi đè lịch sử (`git push --force`).
 
@@ -571,8 +573,7 @@ báo lỗi build nếu có, rồi nhắc tôi chạy HIS.exe để thử.
 
 ```
 Tạo nhánh feature/1234-bed-assign từ develop, commit phần đã sửa
-(không commit cấu hình máy, bin, obj, build\logs), push và tạo merge request vào develop,
-Reviewer ls_huynhtrantam, Assignee ls_ngoquanghung.
+(không commit cấu hình máy, bin, obj, build\logs), push và tạo merge request vào develop.
 ```
 
 ### Quy tắc khi dùng Claude
