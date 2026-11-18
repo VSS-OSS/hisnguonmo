@@ -93,6 +93,8 @@ namespace HIS.Desktop.Plugins.TrackingCreate
         List<HIS_TRACKING_TEMP> trackingTemps { get; set; }
         List<HIS_TRACKING> trackingOlds;
         List<HisTrackingADO> HisTrackingADO;
+        /// <summary>Task 57970: sheet to copy when the form is opened by "Sao chép" of BedRoomPartial (0 = none)</summary>
+        long copySourceTrackingId;
 
         IcdProcessor icdProcessor;
         UserControl ucIcd;
@@ -1562,55 +1564,100 @@ namespace HIS.Desktop.Plugins.TrackingCreate
                     if (cboTrackingOld.EditValue != null)
                     {
                         var trackingOld = HisTrackingADO.FirstOrDefault(o => o.ID == Int64.Parse(cboTrackingOld.EditValue.ToString()));
-                        txtContent.Text = trackingOld.CONTENT;
-                        memReha.Text = trackingOld.REHABILITATION_CONTENT;
-                        txtResultCLS.Text = trackingOld.SUBCLINICAL_PROCESSES;
-                        txtTheoDoiChamSoc.Text = trackingOld.CARE_INSTRUCTION;
-                        txtMedicalInstruction.Text = trackingOld.MEDICAL_INSTRUCTION;
-
-                        //if (!String.IsNullOrWhiteSpace(trackingOld.ICD_CODE) || !String.IsNullOrWhiteSpace(trackingOld.ICD_NAME))
-                        //{
-                        HIS.UC.Icd.ADO.IcdInputADO icd = new HIS.UC.Icd.ADO.IcdInputADO();
-                        icd.ICD_NAME = trackingOld.ICD_NAME;
-                        icd.ICD_CODE = trackingOld.ICD_CODE;
-                        if (ucIcd != null)
-                        {
-                            icdProcessor.Reload(ucIcd, icd);
-                        }
-                        //}
-                        SecondaryIcdDataADO subIcd = new SecondaryIcdDataADO();
-                        subIcd.ICD_SUB_CODE = trackingOld.ICD_SUB_CODE;
-                        subIcd.ICD_TEXT = trackingOld.ICD_TEXT;
-                        if (ucSecondaryIcd != null)
-                        {
-                            subIcdProcessor.Reload(ucSecondaryIcd, subIcd);
-                        }
-                        //txtIcdExtraName.Text = trackingOld.ICD_TEXT;
-                        //txtIcdExtraCode.Text = trackingOld.ICD_SUB_CODE;
-
-                        //if (!String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_CODE) || !String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_NAME))
-                        //{
-                        HIS.UC.Icd.ADO.IcdInputADO icdYhct = new HIS.UC.Icd.ADO.IcdInputADO();
-                        icdYhct.ICD_NAME = trackingOld.TRADITIONAL_ICD_NAME;
-                        icdYhct.ICD_CODE = trackingOld.TRADITIONAL_ICD_CODE;
-                        if (ucIcdYhct != null)
-                        {
-                            icdYhctProcessor.Reload(ucIcdYhct, icdYhct);
-                        }
-                        //}
-
-                        //if (!String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_SUB_CODE) || !String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_TEXT))
-                        //{
-                        SecondaryIcdDataADO subYhctIcd = new SecondaryIcdDataADO();
-                        subYhctIcd.ICD_SUB_CODE = trackingOld.TRADITIONAL_ICD_SUB_CODE;
-                        subYhctIcd.ICD_TEXT = trackingOld.TRADITIONAL_ICD_TEXT;
-                        if (ucSecondaryIcdYhct != null)
-                        {
-                            subIcdYhctProcessor.Reload(ucSecondaryIcdYhct, subYhctIcd);
-                        }
-                        //}
+                        this.FillDataFromTrackingOld(trackingOld);
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Task 57970: called by TrackingCreateBehavior before the form is shown.
+        /// The sheet is selected in "Tờ điều trị cũ" and copied once the old sheets are loaded (InitTrackingOld).
+        /// </summary>
+        internal void SetCopySourceTracking(long trackingId)
+        {
+            this.copySourceTrackingId = trackingId;
+        }
+
+        /// <summary>Task 57970: selects the copy source in "Tờ điều trị cũ" and copies its content, as if picked by the user.</summary>
+        private void ApplyCopySourceTracking()
+        {
+            try
+            {
+                if (this.copySourceTrackingId <= 0 || this.HisTrackingADO == null)
+                    return;
+                var trackingOld = this.HisTrackingADO.FirstOrDefault(o => o.ID == this.copySourceTrackingId);
+                this.copySourceTrackingId = 0;
+                if (trackingOld == null)
+                    return;
+                this.cboTrackingOld.EditValue = trackingOld.ID;
+                this.FillDataFromTrackingOld(trackingOld);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>Copies the content of an old sheet into the controls (body of the former cboTrackingOld_Closed).</summary>
+        private void FillDataFromTrackingOld(HisTrackingADO trackingOld)
+        {
+            try
+            {
+                if (trackingOld == null)
+                    return;
+
+                txtContent.Text = trackingOld.CONTENT;
+                memReha.Text = trackingOld.REHABILITATION_CONTENT;
+                txtResultCLS.Text = trackingOld.SUBCLINICAL_PROCESSES;
+                txtTheoDoiChamSoc.Text = trackingOld.CARE_INSTRUCTION;
+                txtMedicalInstruction.Text = trackingOld.MEDICAL_INSTRUCTION;
+
+                //if (!String.IsNullOrWhiteSpace(trackingOld.ICD_CODE) || !String.IsNullOrWhiteSpace(trackingOld.ICD_NAME))
+                //{
+                HIS.UC.Icd.ADO.IcdInputADO icd = new HIS.UC.Icd.ADO.IcdInputADO();
+                icd.ICD_NAME = trackingOld.ICD_NAME;
+                icd.ICD_CODE = trackingOld.ICD_CODE;
+                if (ucIcd != null)
+                {
+                    icdProcessor.Reload(ucIcd, icd);
+                }
+                //}
+                SecondaryIcdDataADO subIcd = new SecondaryIcdDataADO();
+                subIcd.ICD_SUB_CODE = trackingOld.ICD_SUB_CODE;
+                subIcd.ICD_TEXT = trackingOld.ICD_TEXT;
+                if (ucSecondaryIcd != null)
+                {
+                    subIcdProcessor.Reload(ucSecondaryIcd, subIcd);
+                }
+                //txtIcdExtraName.Text = trackingOld.ICD_TEXT;
+                //txtIcdExtraCode.Text = trackingOld.ICD_SUB_CODE;
+
+                //if (!String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_CODE) || !String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_NAME))
+                //{
+                HIS.UC.Icd.ADO.IcdInputADO icdYhct = new HIS.UC.Icd.ADO.IcdInputADO();
+                icdYhct.ICD_NAME = trackingOld.TRADITIONAL_ICD_NAME;
+                icdYhct.ICD_CODE = trackingOld.TRADITIONAL_ICD_CODE;
+                if (ucIcdYhct != null)
+                {
+                    icdYhctProcessor.Reload(ucIcdYhct, icdYhct);
+                }
+                //}
+
+                //if (!String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_SUB_CODE) || !String.IsNullOrWhiteSpace(trackingOld.TRADITIONAL_ICD_TEXT))
+                //{
+                SecondaryIcdDataADO subYhctIcd = new SecondaryIcdDataADO();
+                subYhctIcd.ICD_SUB_CODE = trackingOld.TRADITIONAL_ICD_SUB_CODE;
+                subYhctIcd.ICD_TEXT = trackingOld.TRADITIONAL_ICD_TEXT;
+                if (ucSecondaryIcdYhct != null)
+                {
+                    subIcdYhctProcessor.Reload(ucSecondaryIcdYhct, subYhctIcd);
+                }
+                //}
             }
             catch (Exception ex)
             {

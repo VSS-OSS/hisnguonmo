@@ -42,6 +42,8 @@ namespace Inventec.Desktop.Plugins.TrackingCreate.TrackingCreate
         long treatmentId = 0;
         Action<HIS_TRACKING> actCallBack;
         HisTreatmentBedRoomLViewFilter dataTransferTreatmentBedRoomFilter;
+        /// <summary>Task 57970: create mode only - sheet whose content is copied into the new sheet (V_HIS_TRACKING, so it is not taken as the edit arg HIS_TRACKING).</summary>
+        V_HIS_TRACKING copySourceTracking;
 
         public TrackingCreateBehavior()
             : base()
@@ -87,6 +89,10 @@ namespace Inventec.Desktop.Plugins.TrackingCreate.TrackingCreate
                         {
                             dataTransferTreatmentBedRoomFilter = (HisTreatmentBedRoomLViewFilter)item;
                         }
+                        else if (item is V_HIS_TRACKING)
+                        {
+                            copySourceTracking = (V_HIS_TRACKING)item;
+                        }
                     }
                     if (currentModule != null && treatmentId > 0 && currentDhst != null)
                     {
@@ -94,7 +100,10 @@ namespace Inventec.Desktop.Plugins.TrackingCreate.TrackingCreate
                     }
                     else if (currentModule != null && treatmentId > 0)
                     {
-                        result = new frmTrackingCreateNew(currentModule, treatmentId, actCallBack, dataTransferTreatmentBedRoomFilter);
+                        frmTrackingCreateNew form = new frmTrackingCreateNew(currentModule, treatmentId, actCallBack, dataTransferTreatmentBedRoomFilter);
+                        if (copySourceTracking != null && copySourceTracking.TREATMENT_ID == treatmentId)
+                            form.SetCopySourceTracking(copySourceTracking.ID);
+                        result = form;
                     }
                     else if (currentModule != null && currentTracking != null)
                     {

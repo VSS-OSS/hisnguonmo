@@ -231,4 +231,28 @@
   <data name="PhieuConDichVuThuocNhomKhac" xml:space="preserve">
     <value>Service request {0} also has services of group(s) {1}. The action applies to the whole request. Do you want to continue?</value>
   </data>
+  <data name="TrackingTab_ChonToDieuTri" xml:space="preserve">
+    <value>Please select a treatment sheet.</value>
+  </data>
+  <data name="TrackingTab_KhongCoQuyen" xml:space="preserve">
+    <value>You are not allowed to do this on the selected treatment sheet.</value>
+  </data>
+  <data name="TrackingTab_ToKhoaKhacChiXem" xml:space="preserve">
+    <value>Treatment sheets of other departments are view only.</value>
+  </data>
+  <data name="TrackingTab_XacNhanXoa" xml:space="preserve">
+    <value>Do you want to delete the treatment sheet of {0}?</value>
+  </data>
+  <data name="TrackingTab_CoYLenhKhongXoa" xml:space="preserve">
+    <value>The treatment sheet has orders {0}. It cannot be deleted.</value>
+  </data>
+  <data name="TrackingTab_CoYLenhHoiXoa" xml:space="preserve">
+    <value>The treatment sheet has orders {0}. Do you want to continue?</value>
+  </data>
+  <data name="TrackingTab_DaCoVanBanKy" xml:space="preserve">
+    <value>The treatment sheet has a signed document; going on deletes the signed document. Do you want to continue?</value>
+  </data>
+  <data name="TrackingTab_KhongKiemTraDuocEmr" xml:space="preserve">
+    <value>Signed documents cannot be checked on EMR. Please try again.</value>
+  </data>
 </root>

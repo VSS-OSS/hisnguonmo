@@ -42,6 +42,13 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
         HIS_DHST currentDhst;
         HisTreatmentBedRoomLViewFilter dataTransferTreatmentBedRoomFilter;
         bool isViewOnly;
+        /// <summary>Task 57970: sheet ticked when the list opens (arg V_HIS_TRACKING)</summary>
+        V_HIS_TRACKING selectedTracking;
+        /// <summary>
+        /// Task 57970: sheet ticked and printed right away - the template chooser opens as soon as the print data is loaded
+        /// (arg List&lt;V_HIS_TRACKING&gt; with one item, "In" button of the "Tờ điều trị" tab of BedRoomPartial)
+        /// </summary>
+        V_HIS_TRACKING printTracking;
 
         public HisTrackingListBehavior()
             : base()
@@ -83,6 +90,14 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
                         {
                             isViewOnly = (bool)item;
                         }
+                        else if (item is V_HIS_TRACKING)
+                        {
+                            selectedTracking = (V_HIS_TRACKING)item;
+                        }
+                        else if (item is List<V_HIS_TRACKING>)
+                        {
+                            printTracking = ((List<V_HIS_TRACKING>)item).FirstOrDefault();
+                        }
                     }
                     if (currentModule != null && treatmentId > 0 && isViewOnly)
                     {
@@ -95,7 +110,12 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
                     }
                     else if (currentModule != null && treatmentId > 0)
                     {
-                        result = new frmHisTrackingList(currentModule, treatmentId, dataTransferTreatmentBedRoomFilter);
+                        frmHisTrackingList form = new frmHisTrackingList(currentModule, treatmentId, dataTransferTreatmentBedRoomFilter);
+                        if (printTracking != null && printTracking.TREATMENT_ID == treatmentId)
+                            form.SetSelectedTracking(printTracking.ID, true);
+                        else if (selectedTracking != null && selectedTracking.TREATMENT_ID == treatmentId)
+                            form.SetSelectedTracking(selectedTracking.ID, false);
+                        result = form;
                     }
                 }
             }

@@ -114,6 +114,8 @@ namespace HIS.Desktop.Plugins.TrackingCreate
 
                 await task;
                 InitComboTrackingOld(HisTrackingADO);
+                // Task 57970: opened by "Sao chép" of BedRoomPartial - copy the chosen sheet (runs after Load, so the treatment ICD fill is overwritten)
+                this.ApplyCopySourceTracking();
             }
             catch (Exception ex)
             {

@@ -20,5 +20,7 @@ namespace HIS.Desktop.Plugins.BedRoomPartial.Base
     internal class ControlCode
     {
         internal const string BtnDeleteBedServiceReq = "HIS000053";
+        /// <summary>Viec 57970: edit a treatment sheet created by someone else of the same department (same control as HisTrackingList)</summary>
+        internal const string BtnEditTracking = "HIS000033";
     }
 }
