@@ -187,6 +187,23 @@ namespace HIS.Desktop.Plugins.TreatmentList
                 this.grGenderName.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grGenderName.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.grVirAddress.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grVirAddress.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.grVirAddress.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grVirAddress.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                // 57986 - 8 new columns of the treatment list grid
+                this.grCommuneName.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grCommuneName.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grCommuneName.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grCommuneName.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grProvinceName.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grProvinceName.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grProvinceName.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grProvinceName.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grCccdNumber.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grCccdNumber.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grCccdNumber.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grCccdNumber.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grEthnicName.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grEthnicName.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grEthnicName.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grEthnicName.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grNationalName.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grNationalName.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grNationalName.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grNationalName.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grBirthYear.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grBirthYear.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grBirthYear.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grBirthYear.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grIcdCode.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grIcdCode.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grIcdCode.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grIcdCode.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grEndDepartmentName.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grEndDepartmentName.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grEndDepartmentName.ToolTip = Inventec.Common.Resource.Get.Value("UCTreatmentList.grEndDepartmentName.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.grInDepartmentName.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grInDepartmentName.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.grIsChronicStr.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grIsChronicStr.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.grInTimeStr.Caption = Inventec.Common.Resource.Get.Value("UCTreatmentList.grInTimeStr.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());

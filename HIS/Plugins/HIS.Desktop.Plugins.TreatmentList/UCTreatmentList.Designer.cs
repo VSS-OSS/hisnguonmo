@@ -392,6 +392,14 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grDobSt = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grGenderName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grVirAddress = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grCommuneName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grProvinceName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grCccdNumber = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grEthnicName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grNationalName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grBirthYear = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grIcdCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grEndDepartmentName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grInDepartmentName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grIsChronicStr = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grInTimeStr = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -2516,6 +2524,14 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grDobSt,
             this.grGenderName,
             this.grVirAddress,
+            this.grCommuneName,
+            this.grProvinceName,
+            this.grCccdNumber,
+            this.grEthnicName,
+            this.grNationalName,
+            this.grBirthYear,
+            this.grIcdCode,
+            this.grEndDepartmentName,
             this.grInDepartmentName,
             this.grIsChronicStr,
             this.grInTimeStr,
@@ -3145,16 +3161,114 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grVirAddress.Visible = true;
             this.grVirAddress.VisibleIndex = 19;
             this.grVirAddress.Width = 200;
-            // 
+            //
+            // grCommuneName
+            //
+            this.grCommuneName.Caption = "Xã/Phường";
+            this.grCommuneName.FieldName = "TDL_PATIENT_COMMUNE_NAME";
+            this.grCommuneName.Name = "grCommuneName";
+            this.grCommuneName.OptionsColumn.AllowEdit = false;
+            this.grCommuneName.OptionsColumn.ReadOnly = true;
+            this.grCommuneName.ToolTip = "Xã/Phường";
+            this.grCommuneName.Visible = true;
+            this.grCommuneName.VisibleIndex = 20;
+            this.grCommuneName.Width = 120;
+            //
+            // grProvinceName
+            //
+            this.grProvinceName.Caption = "Tỉnh/Thành phố";
+            this.grProvinceName.FieldName = "TDL_PATIENT_PROVINCE_NAME";
+            this.grProvinceName.Name = "grProvinceName";
+            this.grProvinceName.OptionsColumn.AllowEdit = false;
+            this.grProvinceName.OptionsColumn.ReadOnly = true;
+            this.grProvinceName.ToolTip = "Tỉnh/Thành phố";
+            this.grProvinceName.Visible = true;
+            this.grProvinceName.VisibleIndex = 21;
+            this.grProvinceName.Width = 120;
+            //
+            // grCccdNumber
+            //
+            this.grCccdNumber.Caption = "Số CCCD";
+            this.grCccdNumber.FieldName = "TDL_PATIENT_CCCD_NUMBER";
+            this.grCccdNumber.Name = "grCccdNumber";
+            this.grCccdNumber.OptionsColumn.AllowEdit = false;
+            this.grCccdNumber.OptionsColumn.ReadOnly = true;
+            this.grCccdNumber.ToolTip = "Số căn cước công dân";
+            this.grCccdNumber.Visible = true;
+            this.grCccdNumber.VisibleIndex = 22;
+            this.grCccdNumber.Width = 110;
+            //
+            // grEthnicName
+            //
+            this.grEthnicName.Caption = "Dân tộc";
+            this.grEthnicName.FieldName = "TDL_PATIENT_ETHNIC_NAME";
+            this.grEthnicName.Name = "grEthnicName";
+            this.grEthnicName.OptionsColumn.AllowEdit = false;
+            this.grEthnicName.OptionsColumn.ReadOnly = true;
+            this.grEthnicName.ToolTip = "Dân tộc";
+            this.grEthnicName.Visible = true;
+            this.grEthnicName.VisibleIndex = 23;
+            this.grEthnicName.Width = 80;
+            //
+            // grNationalName
+            //
+            this.grNationalName.Caption = "Quốc tịch";
+            this.grNationalName.FieldName = "TDL_PATIENT_NATIONAL_NAME";
+            this.grNationalName.Name = "grNationalName";
+            this.grNationalName.OptionsColumn.AllowEdit = false;
+            this.grNationalName.OptionsColumn.ReadOnly = true;
+            this.grNationalName.ToolTip = "Quốc tịch";
+            this.grNationalName.Visible = true;
+            this.grNationalName.VisibleIndex = 24;
+            this.grNationalName.Width = 90;
+            //
+            // grBirthYear
+            //
+            this.grBirthYear.Caption = "Năm sinh";
+            this.grBirthYear.FieldName = "BIRTH_YEAR_ST";
+            this.grBirthYear.Name = "grBirthYear";
+            this.grBirthYear.OptionsColumn.AllowEdit = false;
+            this.grBirthYear.OptionsColumn.ReadOnly = true;
+            this.grBirthYear.ToolTip = "Năm sinh";
+            this.grBirthYear.UnboundType = DevExpress.Data.UnboundColumnType.String;
+            this.grBirthYear.Visible = true;
+            this.grBirthYear.VisibleIndex = 25;
+            this.grBirthYear.Width = 70;
+            //
+            // grIcdCode
+            //
+            this.grIcdCode.Caption = "Mã ICD10";
+            this.grIcdCode.FieldName = "ICD_CODE";
+            this.grIcdCode.Name = "grIcdCode";
+            this.grIcdCode.OptionsColumn.AllowEdit = false;
+            this.grIcdCode.OptionsColumn.ReadOnly = true;
+            this.grIcdCode.ToolTip = "Mã ICD10 của chẩn đoán chính";
+            this.grIcdCode.Visible = true;
+            this.grIcdCode.VisibleIndex = 26;
+            this.grIcdCode.Width = 80;
+            //
+            // grEndDepartmentName
+            //
+            this.grEndDepartmentName.Caption = "Khoa cho xuất viện";
+            this.grEndDepartmentName.FieldName = "END_DEPARTMENT_NAME_ST";
+            this.grEndDepartmentName.Name = "grEndDepartmentName";
+            this.grEndDepartmentName.OptionsColumn.AllowEdit = false;
+            this.grEndDepartmentName.OptionsColumn.ReadOnly = true;
+            this.grEndDepartmentName.ToolTip = "Khoa cho xuất viện";
+            this.grEndDepartmentName.UnboundType = DevExpress.Data.UnboundColumnType.String;
+            this.grEndDepartmentName.Visible = true;
+            this.grEndDepartmentName.VisibleIndex = 27;
+            this.grEndDepartmentName.Width = 140;
+            //
             // grInDepartmentName
-            // 
+            //
             this.grInDepartmentName.Caption = "Khoa nhập viện";
             this.grInDepartmentName.FieldName = "IN_DEPARTMENT_NAME";
             this.grInDepartmentName.Name = "grInDepartmentName";
             this.grInDepartmentName.OptionsColumn.AllowEdit = false;
             this.grInDepartmentName.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grInDepartmentName.Visible = true;
-            this.grInDepartmentName.VisibleIndex = 20;
+            this.grInDepartmentName.VisibleIndex = 28;
             this.grInDepartmentName.Width = 141;
             // 
             // grIsChronicStr
@@ -3165,7 +3279,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grIsChronicStr.OptionsColumn.AllowEdit = false;
             this.grIsChronicStr.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grIsChronicStr.Visible = true;
-            this.grIsChronicStr.VisibleIndex = 30;
+            this.grIsChronicStr.VisibleIndex = 38;
             this.grIsChronicStr.Width = 80;
             // 
             // grInTimeStr
@@ -3179,7 +3293,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grInTimeStr.ToolTip = "Thời gian tạo";
             this.grInTimeStr.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grInTimeStr.Visible = true;
-            this.grInTimeStr.VisibleIndex = 21;
+            this.grInTimeStr.VisibleIndex = 29;
             this.grInTimeStr.Width = 120;
             // 
             // grInOrder
@@ -3193,7 +3307,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grInOrder.Name = "grInOrder";
             this.grInOrder.OptionsColumn.AllowEdit = false;
             this.grInOrder.Visible = true;
-            this.grInOrder.VisibleIndex = 22;
+            this.grInOrder.VisibleIndex = 30;
             this.grInOrder.Width = 65;
             // 
             // gridColumn1
@@ -3203,7 +3317,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn1.Name = "gridColumn1";
             this.gridColumn1.OptionsColumn.AllowEdit = false;
             this.gridColumn1.Visible = true;
-            this.gridColumn1.VisibleIndex = 24;
+            this.gridColumn1.VisibleIndex = 32;
             // 
             // grClinicalInTimeSt
             // 
@@ -3214,7 +3328,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grClinicalInTimeSt.ToolTip = "Thời gian nhập viện";
             this.grClinicalInTimeSt.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grClinicalInTimeSt.Visible = true;
-            this.grClinicalInTimeSt.VisibleIndex = 27;
+            this.grClinicalInTimeSt.VisibleIndex = 35;
             this.grClinicalInTimeSt.Width = 120;
             // 
             // gridColumn4
@@ -3224,7 +3338,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn4.Name = "gridColumn4";
             this.gridColumn4.OptionsColumn.AllowEdit = false;
             this.gridColumn4.Visible = true;
-            this.gridColumn4.VisibleIndex = 28;
+            this.gridColumn4.VisibleIndex = 36;
             this.gridColumn4.Width = 84;
             // 
             // gridColumn10
@@ -3235,7 +3349,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn10.OptionsColumn.AllowEdit = false;
             this.gridColumn10.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn10.Visible = true;
-            this.gridColumn10.VisibleIndex = 29;
+            this.gridColumn10.VisibleIndex = 37;
             this.gridColumn10.Width = 150;
             // 
             // grOutTimeSt
@@ -3247,7 +3361,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grOutTimeSt.ToolTip = "Thời gian ra";
             this.grOutTimeSt.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grOutTimeSt.Visible = true;
-            this.grOutTimeSt.VisibleIndex = 23;
+            this.grOutTimeSt.VisibleIndex = 31;
             this.grOutTimeSt.Width = 120;
             // 
             // grIcdMainText
@@ -3259,7 +3373,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grIcdMainText.ToolTip = "Chẩn đoán chính";
             this.grIcdMainText.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grIcdMainText.Visible = true;
-            this.grIcdMainText.VisibleIndex = 31;
+            this.grIcdMainText.VisibleIndex = 39;
             this.grIcdMainText.Width = 150;
             // 
             // grIcdText
@@ -3270,7 +3384,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grIcdText.OptionsColumn.AllowEdit = false;
             this.grIcdText.ToolTip = "Chẩn đoán phụ";
             this.grIcdText.Visible = true;
-            this.grIcdText.VisibleIndex = 32;
+            this.grIcdText.VisibleIndex = 40;
             this.grIcdText.Width = 89;
             // 
             // gridColumn3
@@ -3280,7 +3394,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn3.Name = "gridColumn3";
             this.gridColumn3.OptionsColumn.AllowEdit = false;
             this.gridColumn3.Visible = true;
-            this.gridColumn3.VisibleIndex = 33;
+            this.gridColumn3.VisibleIndex = 41;
             // 
             // gridColumn8
             // 
@@ -3290,7 +3404,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn8.OptionsColumn.AllowEdit = false;
             this.gridColumn8.OptionsColumn.ShowCaption = false;
             this.gridColumn8.Visible = true;
-            this.gridColumn8.VisibleIndex = 35;
+            this.gridColumn8.VisibleIndex = 43;
             this.gridColumn8.Width = 30;
             // 
             // gridColumn9
@@ -3306,7 +3420,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn9.ToolTip = "Tỷ lệ tự động miễn giảm";
             this.gridColumn9.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn9.Visible = true;
-            this.gridColumn9.VisibleIndex = 37;
+            this.gridColumn9.VisibleIndex = 45;
             this.gridColumn9.Width = 120;
             // 
             // grCreateTimeSt
@@ -3320,7 +3434,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grCreateTimeSt.ToolTip = "Thời gian tạo";
             this.grCreateTimeSt.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grCreateTimeSt.Visible = true;
-            this.grCreateTimeSt.VisibleIndex = 40;
+            this.grCreateTimeSt.VisibleIndex = 48;
             this.grCreateTimeSt.Width = 120;
             // 
             // gridColumn7
@@ -3330,7 +3444,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn7.Name = "gridColumn7";
             this.gridColumn7.OptionsColumn.AllowEdit = false;
             this.gridColumn7.Visible = true;
-            this.gridColumn7.VisibleIndex = 38;
+            this.gridColumn7.VisibleIndex = 46;
             // 
             // grCreator
             // 
@@ -3340,7 +3454,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grCreator.OptionsColumn.AllowEdit = false;
             this.grCreator.ToolTip = "Người tạo";
             this.grCreator.Visible = true;
-            this.grCreator.VisibleIndex = 41;
+            this.grCreator.VisibleIndex = 49;
             this.grCreator.Width = 89;
             // 
             // grModifyTimeSt
@@ -3393,7 +3507,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.grTreatmentEndTypeName.Name = "grTreatmentEndTypeName";
             this.grTreatmentEndTypeName.OptionsColumn.AllowEdit = false;
             this.grTreatmentEndTypeName.Visible = true;
-            this.grTreatmentEndTypeName.VisibleIndex = 25;
+            this.grTreatmentEndTypeName.VisibleIndex = 33;
             this.grTreatmentEndTypeName.Width = 120;
             // 
             // gridColumn6
@@ -3403,7 +3517,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn6.Name = "gridColumn6";
             this.gridColumn6.OptionsColumn.AllowEdit = false;
             this.gridColumn6.Visible = true;
-            this.gridColumn6.VisibleIndex = 26;
+            this.gridColumn6.VisibleIndex = 34;
             this.gridColumn6.Width = 100;
             // 
             // gridColumn_Treatment_SentIntegrateHis
@@ -3418,7 +3532,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn_Treatment_SentIntegrateHis.OptionsColumn.AllowEdit = false;
             this.gridColumn_Treatment_SentIntegrateHis.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn_Treatment_SentIntegrateHis.Visible = true;
-            this.gridColumn_Treatment_SentIntegrateHis.VisibleIndex = 39;
+            this.gridColumn_Treatment_SentIntegrateHis.VisibleIndex = 47;
             // 
             // gridColumn50
             // 
@@ -3427,7 +3541,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
             this.gridColumn50.Name = "gridColumn50";
             this.gridColumn50.OptionsColumn.AllowEdit = false;
             this.gridColumn50.Visible = true;
-            this.gridColumn50.VisibleIndex = 34;
+            this.gridColumn50.VisibleIndex = 42;
             // 
             // gridColumn51
             // 
@@ -4728,6 +4842,14 @@ namespace HIS.Desktop.Plugins.TreatmentList
   private DevExpress.XtraGrid.Columns.GridColumn grDobSt;
   private DevExpress.XtraGrid.Columns.GridColumn grGenderName;
   private DevExpress.XtraGrid.Columns.GridColumn grVirAddress;
+  private DevExpress.XtraGrid.Columns.GridColumn grCommuneName;
+  private DevExpress.XtraGrid.Columns.GridColumn grProvinceName;
+  private DevExpress.XtraGrid.Columns.GridColumn grCccdNumber;
+  private DevExpress.XtraGrid.Columns.GridColumn grEthnicName;
+  private DevExpress.XtraGrid.Columns.GridColumn grNationalName;
+  private DevExpress.XtraGrid.Columns.GridColumn grBirthYear;
+  private DevExpress.XtraGrid.Columns.GridColumn grIcdCode;
+  private DevExpress.XtraGrid.Columns.GridColumn grEndDepartmentName;
   private DevExpress.XtraGrid.Columns.GridColumn grInTimeStr;
   private DevExpress.XtraGrid.Columns.GridColumn grClinicalInTimeSt;
   private DevExpress.XtraGrid.Columns.GridColumn grOutTimeSt;

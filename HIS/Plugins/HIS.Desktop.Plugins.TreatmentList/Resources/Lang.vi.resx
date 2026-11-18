@@ -549,6 +549,54 @@
   <data name="UCTreatmentList.grVirAddress.ToolTip" xml:space="preserve">
     <value>Địa chỉ</value>
   </data>
+  <data name="UCTreatmentList.grCommuneName.Caption" xml:space="preserve">
+    <value>Xã/Phường</value>
+  </data>
+  <data name="UCTreatmentList.grCommuneName.ToolTip" xml:space="preserve">
+    <value>Xã/Phường</value>
+  </data>
+  <data name="UCTreatmentList.grProvinceName.Caption" xml:space="preserve">
+    <value>Tỉnh/Thành phố</value>
+  </data>
+  <data name="UCTreatmentList.grProvinceName.ToolTip" xml:space="preserve">
+    <value>Tỉnh/Thành phố</value>
+  </data>
+  <data name="UCTreatmentList.grCccdNumber.Caption" xml:space="preserve">
+    <value>Số CCCD</value>
+  </data>
+  <data name="UCTreatmentList.grCccdNumber.ToolTip" xml:space="preserve">
+    <value>Số căn cước công dân</value>
+  </data>
+  <data name="UCTreatmentList.grEthnicName.Caption" xml:space="preserve">
+    <value>Dân tộc</value>
+  </data>
+  <data name="UCTreatmentList.grEthnicName.ToolTip" xml:space="preserve">
+    <value>Dân tộc</value>
+  </data>
+  <data name="UCTreatmentList.grNationalName.Caption" xml:space="preserve">
+    <value>Quốc tịch</value>
+  </data>
+  <data name="UCTreatmentList.grNationalName.ToolTip" xml:space="preserve">
+    <value>Quốc tịch</value>
+  </data>
+  <data name="UCTreatmentList.grBirthYear.Caption" xml:space="preserve">
+    <value>Năm sinh</value>
+  </data>
+  <data name="UCTreatmentList.grBirthYear.ToolTip" xml:space="preserve">
+    <value>Năm sinh</value>
+  </data>
+  <data name="UCTreatmentList.grIcdCode.Caption" xml:space="preserve">
+    <value>Mã ICD10</value>
+  </data>
+  <data name="UCTreatmentList.grIcdCode.ToolTip" xml:space="preserve">
+    <value>Mã ICD10 của chẩn đoán chính</value>
+  </data>
+  <data name="UCTreatmentList.grEndDepartmentName.Caption" xml:space="preserve">
+    <value>Khoa cho xuất viện</value>
+  </data>
+  <data name="UCTreatmentList.grEndDepartmentName.ToolTip" xml:space="preserve">
+    <value>Khoa cho xuất viện</value>
+  </data>
   <data name="UCTreatmentList.grVirPatientName.Caption" xml:space="preserve">
     <value>Tên bệnh nhân</value>
   </data>
