@@ -1318,6 +1318,25 @@ namespace HIS.Desktop.Plugins.TreatmentList
                             //Cột "Khoa nhập viện" dựa vào trường HOSPITALIZE_DEPARTMENT_ID trong HIS_TREATMENT join vào bảng HIS_DEPARTMENT để lấy ra tên khoa(DEPARTMENT_NAME)
 
                         }
+                        // 57986 - year of birth: first 4 digits of TDL_PATIENT_DOB
+                        else if (e.Column.FieldName == "BIRTH_YEAR_ST")
+                        {
+                            string dob = data.TDL_PATIENT_DOB.ToString();
+                            e.Value = (dob.Length >= 4 ? dob.Substring(0, 4) : "");
+                        }
+                        // 57986 - discharge department name resolved from END_DEPARTMENT_ID
+                        else if (e.Column.FieldName == "END_DEPARTMENT_NAME_ST")
+                        {
+                            e.Value = "";
+                            if (data.END_DEPARTMENT_ID.HasValue)
+                            {
+                                string departmentName;
+                                if (this.GetDepartmentNameDictionary().TryGetValue(data.END_DEPARTMENT_ID.Value, out departmentName))
+                                {
+                                    e.Value = departmentName;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1325,6 +1344,43 @@ namespace HIS.Desktop.Plugins.TreatmentList
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
+        }
+
+        /// <summary>
+        /// 57986 - Department id -> department name, built once and reused while the screen is open.
+        /// Avoids looking the list up again for every painted row.
+        /// </summary>
+        private Dictionary<long, string> departmentNameDictionary;
+
+        private Dictionary<long, string> GetDepartmentNameDictionary()
+        {
+            try
+            {
+                if (this.departmentNameDictionary == null)
+                {
+                    var departments = HIS.Desktop.LocalStorage.BackendData.BackendDataWorker.Get<HIS_DEPARTMENT>();
+                    this.departmentNameDictionary = new Dictionary<long, string>();
+                    if (departments != null)
+                    {
+                        foreach (var department in departments)
+                        {
+                            if (department != null && !this.departmentNameDictionary.ContainsKey(department.ID))
+                            {
+                                this.departmentNameDictionary.Add(department.ID, department.DEPARTMENT_NAME);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                if (this.departmentNameDictionary == null)
+                {
+                    this.departmentNameDictionary = new Dictionary<long, string>();
+                }
+            }
+            return this.departmentNameDictionary;
         }
 
         private void gridViewtreatmentList_CustomRowCellEdit(object sender, DevExpress.XtraGrid.Views.Grid.CustomRowCellEditEventArgs e)

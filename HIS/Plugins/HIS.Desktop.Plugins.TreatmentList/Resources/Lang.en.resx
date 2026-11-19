@@ -549,6 +549,54 @@
   <data name="UCTreatmentList.grVirAddress.ToolTip" xml:space="preserve">
     <value>Address</value>
   </data>
+  <data name="UCTreatmentList.grCommuneName.Caption" xml:space="preserve">
+    <value>Ward</value>
+  </data>
+  <data name="UCTreatmentList.grCommuneName.ToolTip" xml:space="preserve">
+    <value>Ward</value>
+  </data>
+  <data name="UCTreatmentList.grProvinceName.Caption" xml:space="preserve">
+    <value>Province</value>
+  </data>
+  <data name="UCTreatmentList.grProvinceName.ToolTip" xml:space="preserve">
+    <value>Province</value>
+  </data>
+  <data name="UCTreatmentList.grCccdNumber.Caption" xml:space="preserve">
+    <value>ID card number</value>
+  </data>
+  <data name="UCTreatmentList.grCccdNumber.ToolTip" xml:space="preserve">
+    <value>Citizen identification number</value>
+  </data>
+  <data name="UCTreatmentList.grEthnicName.Caption" xml:space="preserve">
+    <value>Ethnicity</value>
+  </data>
+  <data name="UCTreatmentList.grEthnicName.ToolTip" xml:space="preserve">
+    <value>Ethnicity</value>
+  </data>
+  <data name="UCTreatmentList.grNationalName.Caption" xml:space="preserve">
+    <value>Nationality</value>
+  </data>
+  <data name="UCTreatmentList.grNationalName.ToolTip" xml:space="preserve">
+    <value>Nationality</value>
+  </data>
+  <data name="UCTreatmentList.grBirthYear.Caption" xml:space="preserve">
+    <value>Year of birth</value>
+  </data>
+  <data name="UCTreatmentList.grBirthYear.ToolTip" xml:space="preserve">
+    <value>Year of birth</value>
+  </data>
+  <data name="UCTreatmentList.grIcdCode.Caption" xml:space="preserve">
+    <value>ICD10 code</value>
+  </data>
+  <data name="UCTreatmentList.grIcdCode.ToolTip" xml:space="preserve">
+    <value>ICD10 code of the main diagnosis</value>
+  </data>
+  <data name="UCTreatmentList.grEndDepartmentName.Caption" xml:space="preserve">
+    <value>Discharge department</value>
+  </data>
+  <data name="UCTreatmentList.grEndDepartmentName.ToolTip" xml:space="preserve">
+    <value>Discharge department</value>
+  </data>
   <data name="UCTreatmentList.grVirPatientName.Caption" xml:space="preserve">
     <value>Patient's name</value>
   </data>
