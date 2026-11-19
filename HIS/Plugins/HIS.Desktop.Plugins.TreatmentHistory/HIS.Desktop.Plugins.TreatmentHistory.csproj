@@ -191,6 +191,7 @@
     <Compile Include="ADO\SereServ7MergeADO.cs" />
     <Compile Include="ADO\ServiceReqMergeNodeADO.cs" />
     <Compile Include="ADO\TreatmentPeriodADO.cs" />
+    <Compile Include="ADO\TrackingADO.cs" />
     <Compile Include="Base\ResourceLangManager.cs" />
     <Compile Include="CallModule.cs" />
     <Compile Include="ComboADO.cs" />
@@ -227,6 +228,9 @@
     </Compile>
     <Compile Include="UCPanelControlTreeSere7.Designer.cs">
       <DependentUpon>UCPanelControlTreeSere7.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCPanelControlTreeSere7___Tracking.cs">
+      <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="UCTreeListService.cs">
       <SubType>UserControl</SubType>

@@ -276,4 +276,34 @@
   <data name="frmTreatmentHistory.xtraTabPageOther.Text" xml:space="preserve">
     <value>Other orders</value>
   </data>
+  <data name="UCPanelControlTreeSere7.xtraTabPageTracking.Text" xml:space="preserve">
+    <value>Treatment sheets</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingTime.Caption" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingDepartment.Caption" xml:space="preserve">
+    <value>Department</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingIcd.Caption" xml:space="preserve">
+    <value>Diagnosis</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingContent.Caption" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingMedicalInstruction.Caption" xml:space="preserve">
+    <value>Medical orders</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingSubclinical.Caption" xml:space="preserve">
+    <value>Subclinical</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingCare.Caption" xml:space="preserve">
+    <value>Care</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.Tracking.NoTreatment" xml:space="preserve">
+    <value>Select a treatment in the list above.</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.Tracking.NoData" xml:space="preserve">
+    <value>This treatment has no treatment sheets.</value>
+  </data>
 </root>

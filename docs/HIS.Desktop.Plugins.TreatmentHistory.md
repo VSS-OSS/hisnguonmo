@@ -16,10 +16,13 @@
 ### Luồng chính (chế độ thường)
 1. Mở form (từ menu hoặc inter-plugin kèm `TreatmentHistoryADO` có `treatment_code`/`patient_code`).
 2. Grid 1 nạp danh sách đợt điều trị (`L_HIS_TREATMENT`) phân trang, lọc theo mã ĐT/mã BN/từ khóa/trạng thái.
-3. Click 1 đợt ở Grid 1 → `LoadDataTreeServiceReq2`: dựng Grid 2 cấu trúc **Khoa điều trị → Ngày y lệnh** (từ `V_HIS_DEPARTMENT_TRAN` + `HIS_SERVICE_REQ` theo `TREATMENT_ID`).
+3. Click 1 đợt ở Grid 1 → `LoadDataTreeServiceReq2`: dựng Grid 2 cấu trúc **Khoa điều trị → Ngày y lệnh** (từ `V_HIS_DEPARTMENT_TRAN` + `HIS_SERVICE_REQ` theo `TREATMENT_ID`); bỏ ngày đã chọn của đợt trước (`serviceReq2Focus = null`).
+   - `chkShowTabDetail` BẬT → `LoadDetailTabByTreatment`: xóa các tab dịch vụ của đợt trước, nạp ngay tab **Khám bệnh** (`LoadExamInfo`) và gán đợt cho tab **Tờ điều trị** (`SetTreatment`), không cần bấm ngày ở Grid 2.
 4. Click node lá (Ngày) ở Grid 2 → nạp Grid 3:
    - `chkShowTabDetail` TẮT → cây đơn giản `TreeSereServ7` (`LoadDataSereServ7`).
    - `chkShowTabDetail` BẬT → tab chi tiết `UCPanelControlTreeSere7` (`LoadDataSereServByTreatmentId` + `LoadExamInfo`).
+5. Tab **Tờ điều trị** (tab chi tiết, sau "Khám bệnh"): các tờ `HIS_TRACKING` của đợt, xếp `TRACKING_TIME` tăng dần (đọc từ trên xuống): thời gian, khoa, chẩn đoán, diễn biến, y lệnh, cận lâm sàng, chăm sóc. Nạp lười: chỉ gọi API khi mở tab; đổi đợt thì nạp lại. Đợt không có tờ (khám ngoại trú) → báo "Đợt điều trị không có tờ điều trị".
+6. Lọc "Trong khoa" mà chưa chọn ngày ở Grid 2 → không lọc khoa (trước đây lỗi ngầm, Grid 3 trống).
 
 ### Luồng "Gộp kết quả KCB theo nhóm dịch vụ" (config BẬT)
 1. Đọc config `HIS.TREATMENT_HISTORY.MERGE_BY_SERVICE_TYPE`. Nếu khác "1" → ẩn toàn bộ, chạy y luồng thường.
@@ -81,7 +84,7 @@
 | UC | Panel | Mục đích |
 |----|-------|----------|
 | HIS.UC.TreeSereServ7 | panelControlTreeSere7 | Cây dịch vụ Grid 3 (chế độ đơn giản) |
-| UCPanelControlTreeSere7 (nội bộ plugin) | panelControlTreeSere7 | Grid 3 dạng tab chi tiết |
+| UCPanelControlTreeSere7 (nội bộ plugin) | panelControlTreeSere7 | Grid 3 dạng tab chi tiết: Tất cả / CLS / Thuốc, vật tư, máu / Khác / Khám bệnh / Tờ điều trị (tab cuối dựng runtime trong `UCPanelControlTreeSere7___Tracking.cs`) |
 | Inventec.UC.Paging | ucPaging1 | Phân trang Grid 1 |
 
 ## 5. API Endpoints
@@ -93,6 +96,8 @@
 | Chuyển khoa | HisRequestUriStore.HIS_DEPARTMENT_TRAN_GETVIEW | MosConsumer | HisDepartmentTranViewFilter |
 | Yêu cầu DV (thường + gộp) | HisRequestUriStore.HIS_SERVICE_REQ_GET | MosConsumer | HisServiceReqFilter (TREATMENT_ID / **TREATMENT_IDs**) |
 | Chi tiết DV (Grid 3) | api/HisSereServ/GetDHisSereServ2 | MosConsumer | DHisSereServ2Filter (TREATMENT_ID + INTRUCTION_DATE) |
+| Khám chính (tab Khám bệnh) | api/HisServiceReq/Get | MosConsumer | HisServiceReqFilter (TREATMENT_ID + IS_MAIN_EXAM) |
+| Tờ điều trị (tab Tờ điều trị) | HisRequestUriStore.HIS_TRACKING_GET | MosConsumer | HisTrackingFilter (TREATMENT_ID, ORDER TRACKING_TIME ASC) |
 
 > Chế độ gộp **không thêm API mới** — tái dùng toàn bộ endpoint hiện có.
 
@@ -119,6 +124,7 @@ Không có chức năng in trong plugin.
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 05/06/2026 | tuanln | Thêm chế độ "Gộp kết quả KCB theo nhóm dịch vụ" (config `HIS.TREATMENT_HISTORY.MERGE_BY_SERVICE_TYPE`): CheckEdit + popup chọn đợt (Năm→Đợt tri-state), Grid 2 dựng 2 root song song (Root A 4 cấp, Root B 2 cấp), Grid 3 lazy-load theo node lá. Thêm `frmTreatmentHistory__Plus__Merge.cs`, `ADO/ServiceReqMergeNodeADO.cs`, `ADO/TreatmentPeriodADO.cs`, `HisConfigCFG.IsMergeByServiceTypeEnabled`, đa ngôn ngữ vi/en. Không đụng Designer, không phá luồng khi config TẮT. |
+| 19/11/2026 | (việc BVNTP – Lịch sử khám/điều trị) | Tab chi tiết: chọn đợt ở Grid 1 là nạp ngay tab **Khám bệnh** (trước phải bấm ngày ở Grid 2 mới có), xóa tab dịch vụ của đợt trước, bỏ ngày đã chọn của đợt trước. Thêm tab **Tờ điều trị** (diễn tiến nội trú từ `HIS_TRACKING`, nạp lười; không hiện 4 cột audit theo yêu cầu) — `UCPanelControlTreeSere7___Tracking.cs`, `ADO/TrackingADO.cs`, `UCPanelControlTreeSere7.SetTreatment`. Sửa lọc "Trong khoa" khi chưa chọn ngày (lỗi ngầm, Grid 3 trống). Đa ngôn ngữ vi/en. Không đụng Designer. |
 
 ## 9. Test Cases
 
@@ -145,3 +151,11 @@ Không có chức năng in trong plugin.
 - [ ] Tri-state: bỏ tích 1 đợt → năm chuyển indeterminate; tích đủ → năm Checked.
 - [ ] "Chọn tất cả"/"Bỏ chọn tất cả" hoạt động; "Đóng" không dựng lại, "Áp dụng" dựng lại.
 - [ ] Đổi BN khác ở Grid 1 (đang gộp) → popup nạp lại theo BN mới + dựng lại cây.
+
+### Tab chi tiết — Khám bệnh, Tờ điều trị
+- [ ] Tích "Hiển thị dạng tab chi tiết", chọn đợt ở Grid 1 (không bấm Grid 2) → tab Khám bệnh có lý do khám, bệnh sử, khám, chẩn đoán, hướng điều trị.
+- [ ] Đổi sang đợt khác → tab Khám bệnh đổi theo; tab dịch vụ của đợt trước bị xóa.
+- [ ] Tab Tờ điều trị, đợt nội trú → các tờ xếp theo thời gian tăng dần, cột diễn biến/y lệnh xuống dòng đủ nội dung.
+- [ ] Tab Tờ điều trị, đợt khám ngoại trú → báo "Đợt điều trị không có tờ điều trị".
+- [ ] Đang ở tab khác thì đổi đợt không gọi API tờ điều trị; mở tab mới gọi.
+- [ ] Lọc "Trong khoa" chưa bấm ngày → Grid 3 không trống, không lỗi.

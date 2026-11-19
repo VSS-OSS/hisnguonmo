@@ -292,7 +292,7 @@ namespace HIS.Desktop.Plugins.TreatmentHistory
                     dataNew = new BackendAdapter(param).Get<List<DHisSereServ2>>("api/HisSereServ/GetDHisSereServ2", ApiConsumers.MosConsumer, _sereServ2Filter, param);
                     if (dataNew != null && dataNew.Count > 0)
                     {
-                        if ((long)cboFilterByDepartment.EditValue == (long)0) //Theo khoa
+                        if ((long)cboFilterByDepartment.EditValue == (long)0 && serviceReq2Focus != null) //Theo khoa (chua chon ngay o Grid 2 thi khong loc khoa)
                         {
                             dataNew = dataNew.Where(o => o.REQUEST_DEPARTMENT_ID == serviceReq2Focus.REQUEST_DEPARTMENT_ID).ToList();
                         }
@@ -911,7 +911,11 @@ namespace HIS.Desktop.Plugins.TreatmentHistory
                     if (IsMergeMode)
                         OnGridRowSelectedInMergeMode();
                     else
+                    {
+                        serviceReq2Focus = null; // bo ngay da chon cua dot truoc
                         LoadDataTreeServiceReq2(this, rowCellClick);
+                        LoadDetailTabByTreatment();
+                    }
                 }
                 if (ucSereServ != null)
                 {
@@ -1758,6 +1762,7 @@ namespace HIS.Desktop.Plugins.TreatmentHistory
                     {
                         LoadDataSereServByTreatmentId();
                         ucTreeDetail.LoadExamInfo(rowCellClick.ID);
+                        ucTreeDetail.SetTreatment(rowCellClick.ID);
                     }
                 }
                 else
@@ -1765,6 +1770,27 @@ namespace HIS.Desktop.Plugins.TreatmentHistory
                     panelControlTreeSere7.Controls.Clear();
                     InitUcSereServ();
                 }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Detail tab mode, a treatment is selected in Grid 1: clear service tabs of the previous treatment,
+        /// load the exam tab and set the treatment for the "Tracking" tab (lazy load) without clicking a date in Grid 2.
+        /// </summary>
+        private void LoadDetailTabByTreatment()
+        {
+            try
+            {
+                if (!chkShowTabDetail.Checked || ucTreeDetail == null || rowCellClick == null || rowCellClick.ID <= 0)
+                    return;
+
+                ucTreeDetail.LoadTabs(null, null, null);
+                ucTreeDetail.LoadExamInfo(rowCellClick.ID);
+                ucTreeDetail.SetTreatment(rowCellClick.ID);
             }
             catch (Exception ex)
             {
