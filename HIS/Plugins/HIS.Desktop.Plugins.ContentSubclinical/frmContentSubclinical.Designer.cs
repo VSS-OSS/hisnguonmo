@@ -77,6 +77,9 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             this.repositoryItemButtonEdit1 = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.chkBelow = new DevExpress.XtraEditors.CheckEdit();
             this.chkAbove = new DevExpress.XtraEditors.CheckEdit();
+            this.txtServiceKeyword = new DevExpress.XtraEditors.TextEdit();
+            this.lciServiceKeyword = new DevExpress.XtraLayout.LayoutControlItem();
+            this.tmrServiceKeyword = new System.Windows.Forms.Timer();
             this.treeListServiceReq = new DevExpress.XtraTreeList.TreeList();
             this.treeListColumn1 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
             this.treeListColumn4 = new DevExpress.XtraTreeList.Columns.TreeListColumn();
@@ -147,6 +150,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             ((System.ComponentModel.ISupportInitialize)(this.repositoryItemButtonEdit1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.chkBelow.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.chkAbove.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtServiceKeyword.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.treeListServiceReq)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.repMemoEditDescription)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.repMemoEditResult)).BeginInit();
@@ -158,6 +162,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             ((System.ComponentModel.ISupportInitialize)(this.lciTimeFrom)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem26)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem25)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciServiceKeyword)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem6)).BeginInit();
@@ -339,6 +344,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             this.layoutControl2.Controls.Add(this.gridControl1);
             this.layoutControl2.Controls.Add(this.chkBelow);
             this.layoutControl2.Controls.Add(this.chkAbove);
+            this.layoutControl2.Controls.Add(this.txtServiceKeyword);
             this.layoutControl2.Controls.Add(this.treeListServiceReq);
             this.layoutControl2.Controls.Add(this.btnSearch);
             this.layoutControl2.Controls.Add(this.dtTimeTo);
@@ -554,7 +560,25 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             this.chkAbove.Size = new System.Drawing.Size(132, 19);
             this.chkAbove.StyleController = this.layoutControl2;
             this.chkAbove.TabIndex = 11;
-            // 
+            //
+            // txtServiceKeyword
+            //
+            this.txtServiceKeyword.Location = new System.Drawing.Point(117, 52);
+            this.txtServiceKeyword.MenuManager = this.barManager1;
+            this.txtServiceKeyword.Name = "txtServiceKeyword";
+            this.txtServiceKeyword.Properties.NullValuePrompt = "Nhập tên hoặc mã dịch vụ CLS...";
+            this.txtServiceKeyword.Properties.NullValuePromptShowForEmptyValue = true;
+            this.txtServiceKeyword.Size = new System.Drawing.Size(756, 20);
+            this.txtServiceKeyword.StyleController = this.layoutControl2;
+            this.txtServiceKeyword.TabIndex = 13;
+            this.txtServiceKeyword.EditValueChanged += new System.EventHandler(this.txtServiceKeyword_EditValueChanged);
+            this.txtServiceKeyword.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtServiceKeyword_KeyDown);
+            //
+            // tmrServiceKeyword
+            //
+            this.tmrServiceKeyword.Interval = 400;
+            this.tmrServiceKeyword.Tick += new System.EventHandler(this.tmrServiceKeyword_Tick);
+            //
             // treeListServiceReq
             // 
             this.treeListServiceReq.Columns.AddRange(new DevExpress.XtraTreeList.Columns.TreeListColumn[] {
@@ -565,7 +589,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             this.treeListColumn2});
             this.treeListServiceReq.Cursor = System.Windows.Forms.Cursors.Default;
             this.treeListServiceReq.KeyFieldName = "CONCRETE_ID__IN_SETY";
-            this.treeListServiceReq.Location = new System.Drawing.Point(2, 52);
+            this.treeListServiceReq.Location = new System.Drawing.Point(2, 76);
             this.treeListServiceReq.Name = "treeListServiceReq";
             this.treeListServiceReq.OptionsBehavior.AutoPopulateColumns = false;
             this.treeListServiceReq.OptionsBehavior.EnableFiltering = true;
@@ -580,7 +604,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             this.repMemoEditResult,
             this.repMemoEditDescription});
             this.treeListServiceReq.ShowButtonMode = DevExpress.XtraTreeList.ShowButtonModeEnum.ShowAlways;
-            this.treeListServiceReq.Size = new System.Drawing.Size(871, 539);
+            this.treeListServiceReq.Size = new System.Drawing.Size(871, 515);
             this.treeListServiceReq.TabIndex = 10;
             this.treeListServiceReq.NodeCellStyle += new DevExpress.XtraTreeList.GetCustomNodeCellStyleEventHandler(this.treeListServiceReq_NodeCellStyle);
             this.treeListServiceReq.BeforeCheckNode += new DevExpress.XtraTreeList.CheckNodeEventHandler(this.treeListServiceReq_BeforeCheckNode);
@@ -700,6 +724,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             this.lciTimeFrom,
             this.layoutControlItem26,
             this.layoutControlItem25,
+            this.lciServiceKeyword,
             this.layoutControlItem5,
             this.layoutControlItem4,
             this.layoutControlItem6,
@@ -745,11 +770,24 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             // layoutControlItem25
             // 
             this.layoutControlItem25.Control = this.treeListServiceReq;
-            this.layoutControlItem25.Location = new System.Drawing.Point(0, 50);
+            this.layoutControlItem25.Location = new System.Drawing.Point(0, 74);
             this.layoutControlItem25.Name = "layoutControlItem25";
-            this.layoutControlItem25.Size = new System.Drawing.Size(875, 543);
+            this.layoutControlItem25.Size = new System.Drawing.Size(875, 519);
             this.layoutControlItem25.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem25.TextVisible = false;
+            //
+            // lciServiceKeyword
+            //
+            this.lciServiceKeyword.AppearanceItemCaption.Options.UseTextOptions = true;
+            this.lciServiceKeyword.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.lciServiceKeyword.Control = this.txtServiceKeyword;
+            this.lciServiceKeyword.Location = new System.Drawing.Point(0, 50);
+            this.lciServiceKeyword.Name = "lciServiceKeyword";
+            this.lciServiceKeyword.Size = new System.Drawing.Size(875, 24);
+            this.lciServiceKeyword.Text = "Tìm dịch vụ CLS:";
+            this.lciServiceKeyword.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
+            this.lciServiceKeyword.TextSize = new System.Drawing.Size(110, 20);
+            this.lciServiceKeyword.TextToControlDistance = 5;
             // 
             // layoutControlItem5
             // 
@@ -1072,6 +1110,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             ((System.ComponentModel.ISupportInitialize)(this.repositoryItemButtonEdit1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.chkBelow.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.chkAbove.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtServiceKeyword.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.treeListServiceReq)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.repMemoEditDescription)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.repMemoEditResult)).EndInit();
@@ -1083,6 +1122,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             ((System.ComponentModel.ISupportInitialize)(this.lciTimeFrom)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem26)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem25)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciServiceKeyword)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem6)).EndInit();
@@ -1143,6 +1183,9 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
         private DevExpress.XtraLayout.LayoutControlItem lciNotSelectSurg;
         private DevExpress.XtraEditors.CheckEdit chkBelow;
         private DevExpress.XtraEditors.CheckEdit chkAbove;
+        private DevExpress.XtraEditors.TextEdit txtServiceKeyword;
+        private DevExpress.XtraLayout.LayoutControlItem lciServiceKeyword;
+        private System.Windows.Forms.Timer tmrServiceKeyword;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem1;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem2;
         private DevExpress.XtraEditors.SimpleButton btnPrintKetQua;

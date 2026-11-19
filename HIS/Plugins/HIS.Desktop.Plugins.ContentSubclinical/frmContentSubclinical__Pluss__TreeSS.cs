@@ -280,17 +280,12 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
                     }
                     else if (data.IsLeaf)
                     {
-                        if (data.IS_LOWER == true && data.IS_HIGHER == true)
-                        {
-                            e.Appearance.ForeColor = Color.Green;
-                        }
-                        else if (data.IS_LOWER == true)
-                        {
-                            e.Appearance.ForeColor = Color.Blue;
-                        }
-                        else if (data.IS_HIGHER == true)
+                        // Viec 57967: like the bedside Web app, only the result cell of an abnormal index is bold red
+                        // (above or below the range of the HIS test index catalog); text results are not marked
+                        if (e.Column == this.treeListColumn5 && IsAbnormalIndexValue(data))
                         {
                             e.Appearance.ForeColor = Color.Red;
+                            e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
                         }
                         else
                         {
@@ -303,6 +298,26 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
+        }
+
+        /// <summary>
+        /// Viec 57967: numeric value outside the range of the HIS test index catalog. A text result that differs from the
+        /// normal text sets both IS_LOWER and IS_HIGHER (AssignNormal): it is not an abnormal value to highlight.
+        /// </summary>
+        private static bool IsAbnormalIndexValue(TreeSereServADO data)
+        {
+            bool result = false;
+            try
+            {
+                bool isLower = data.IS_LOWER == true;
+                bool isHigher = data.IS_HIGHER == true;
+                result = isLower != isHigher;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
         }
 
         //typeCheck: 1 tất cả, 2 chỉ số xét nghiệm, 3 - phẫu thuật thủ thuật

@@ -67,7 +67,8 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
                 if (!this.IsClsTabActive || this.treeListServiceReq.Nodes.Count > 0)
                     return;
                 // Test tab emptied by a test filter: say so instead of blaming the date range
-                bool isFiltered = this.clsTabCurrentCode == ClsTabGroupStore.GROUP_XN && (this.chkAbove.Checked || this.chkBelow.Checked || this.chkImportant.Checked);
+                bool isFiltered = (this.clsTabCurrentCode == ClsTabGroupStore.GROUP_XN && (this.chkAbove.Checked || this.chkBelow.Checked || this.chkImportant.Checked))
+                    || !String.IsNullOrEmpty(this.GetServiceKeyword());
                 string text = Inventec.Common.Resource.Get.Value(isFiltered ? "frmContentSubclinical.ClsTab.EmptyFilteredText" : "frmContentSubclinical.ClsTab.EmptyText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 if (String.IsNullOrEmpty(text))
                     return;
