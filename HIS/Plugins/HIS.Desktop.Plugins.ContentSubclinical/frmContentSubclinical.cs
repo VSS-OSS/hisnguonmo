@@ -230,6 +230,9 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
                 this.treeListColumn5.Caption = Inventec.Common.Resource.Get.Value("frmContentSubclinical.treeListColumn5.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.treeListColumn2.Caption = Inventec.Common.Resource.Get.Value("frmContentSubclinical.treeListColumn2.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.btnSearch.Text = Inventec.Common.Resource.Get.Value("frmContentSubclinical.btnSearch.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                //Viec 57967: search by CLS service name / code
+                this.lciServiceKeyword.Text = Inventec.Common.Resource.Get.Value("frmContentSubclinical.lciServiceKeyword.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.txtServiceKeyword.Properties.NullValuePrompt = Inventec.Common.Resource.Get.Value("frmContentSubclinical.txtServiceKeyword.Properties.NullValuePrompt", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.lciTimeFrom.Text = Inventec.Common.Resource.Get.Value("frmContentSubclinical.lciTimeFrom.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.layoutControlItem26.Text = Inventec.Common.Resource.Get.Value("frmContentSubclinical.layoutControlItem26.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.layoutControlItem6.Text = Inventec.Common.Resource.Get.Value("frmContentSubclinical.layoutControlItem6.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());

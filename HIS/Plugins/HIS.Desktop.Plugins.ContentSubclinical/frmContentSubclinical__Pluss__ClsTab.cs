@@ -357,6 +357,8 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
                     }
                 }
                 this.clsTabCurrentCode = code;
+                // Viec 57967: search by CLS service name / code inside the tab
+                rows = this.FilterByServiceKeyword(rows, o => o.PARENT_ID__IN_TAB);
 
                 // Every tab is shown fully expanded with date / service type header rows: no expand / collapse
                 if (this.treeListServiceReq.ParentFieldName != CLS_TAB_PARENT_FIELD)

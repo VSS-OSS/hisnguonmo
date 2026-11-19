@@ -273,4 +273,10 @@
   <data name="frmContentSubclinical.ClsTab.EmptyFilteredText" xml:space="preserve">
     <value>Không có kết quả phù hợp điều kiện lọc</value>
   </data>
+  <data name="frmContentSubclinical.lciServiceKeyword.Text" xml:space="preserve">
+    <value>Tìm dịch vụ CLS:</value>
+  </data>
+  <data name="frmContentSubclinical.txtServiceKeyword.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Nhập tên hoặc mã dịch vụ CLS...</value>
+  </data>
 </root>

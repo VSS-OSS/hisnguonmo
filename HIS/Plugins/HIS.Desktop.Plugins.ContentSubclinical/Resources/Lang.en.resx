@@ -273,4 +273,10 @@
   <data name="frmContentSubclinical.ClsTab.EmptyFilteredText" xml:space="preserve">
     <value>No results match the test filters</value>
   </data>
+  <data name="frmContentSubclinical.lciServiceKeyword.Text" xml:space="preserve">
+    <value>Find CLS service:</value>
+  </data>
+  <data name="frmContentSubclinical.txtServiceKeyword.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Enter CLS service name or code...</value>
+  </data>
 </root>

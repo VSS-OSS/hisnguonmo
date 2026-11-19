@@ -435,10 +435,8 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
                     }
                     else
                     {
-                        BindingList<TreeSereServADO> records = new BindingList<TreeSereServADO>(SereServADOs);
-                        treeListServiceReq.DataSource = records;
-                        treeListServiceReq.ExpandAll();
-                        treeSereServ_CheckAllNode(treeListServiceReq.Nodes, true, 1);
+                        //Viec 57967: rows filtered by the CLS service keyword
+                        this.BindSereServTree(SereServADOs);
                     }
                     #endregion
                     LoadImage(this.IsClsTabActive && clsTabSourceRows != null ? clsTabSourceRows : SereServADOs);

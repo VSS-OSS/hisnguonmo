@@ -46,6 +46,8 @@ Buồng bệnh bật key `HIS.Desktop.Plugins.BedRoomPartial.ClsTabOption` thì 
   - Loại khác (thủ thuật, CĐHA, NS, SA, TDCN, GPBL): giữ `HIS_SERE_SERV_EXT.END_TIME` như cũ.
   - XN nhánh kết luận (y lệnh có `EXE_SERVICE_MODULE` khác `TestServiceReqExcute` + có EXT, return sớm) và các node vi sinh/vi khuẩn/kháng sinh (tích "Hiển thị kháng sinh đồ"): vẫn TRỐNG như trước (chưa từng gán END_TIME). Tích "Hiển thị kháng sinh đồ" mà dịch vụ không có kết quả vi sinh thì rơi về nhánh thường và theo quy tắc XN ở trên.
   - Hủy hoàn thành → MOS đặt `FINISH_TIME = null`, STT về ĐXL nhưng giữ `VALUE` và giữ `EXT.END_TIME` → nhánh `FINISH_TIME` xét STT, không dựa vào có giờ hay có giá trị.
+- **Chỉ số bất thường (việc 57967, chốt anh Giang Văn Lâm 18/11/2026)**: căn cứ khoảng tham chiếu khai trong danh mục chỉ số xét nghiệm của HIS (`V_HIS_TEST_INDEX_RANGE`, theo tuổi/giới — `ProcessCheckNormal`). Giá trị số ngoài khoảng (`IS_HIGHER` hoặc `IS_LOWER`, chỉ một trong hai) → **chỉ ô Kết quả** chữ đỏ in đậm, cao hay thấp như nhau (giống web app đi buồng); các ô khác của dòng chữ đen. Kết quả dạng chữ (Âm tính, Dương tính…; `AssignNormal` đặt cả `IS_LOWER` và `IS_HIGHER`) không đánh dấu. Chỉ số chưa khai khoảng trong danh mục HIS thì không đánh dấu (khoảng labconn gửi ở cột Ghi chú không dùng để so).
+- **Tìm dịch vụ CLS (việc 57967)**: ô `txtServiceKeyword` lọc cây đang hiện (không gọi API) theo tên hoặc mã dịch vụ, tên hoặc mã chỉ số; không phân biệt hoa thường, gõ không dấu cũng khớp (`Inventec.Common.String.Convert.UnSignVNese`). Dòng khớp giữ dòng cha (ngày, loại DV, DV cha, DV); dòng DV khớp giữ mọi chỉ số bên dưới. Lọc sau 0,4 giây ngừng gõ hoặc Enter; Esc xóa ô. Chế độ tab: lọc trong tab đang chọn và giữ khi đổi tab/Tìm; cây trống báo "Không có kết quả phù hợp điều kiện lọc". In kết quả chỉ in các dòng đang hiện (dòng bị lọc không được tích).
 
 ## 3. EFMODEL Sử Dụng
 
@@ -63,6 +65,7 @@ Buồng bệnh bật key `HIS.Desktop.Plugins.BedRoomPartial.ClsTabOption` thì 
 
 - Cây `treeListServiceReq` (TreeList, `ShowCheckBoxes = true`; chế độ chỉ xem tắt checkbox) — cột: Kết quả, SRI, Ghi chú, Ngày KQ (`END_TIME` chuỗi `dd/MM/yyyy HH:mm:ss`, quy tắc ở mục 2; màu chữ theo màu dòng như các ô khác).
 - Bộ lọc trên `layoutControl2`: hồ sơ hiện tại/khác, khoảng ngày chỉ định, Trên/Dưới ngưỡng, Chỉ số quan trọng, Hiển thị DV cha loại XN, Hiển thị kháng sinh đồ.
+- Ô "Tìm dịch vụ CLS:" (`txtServiceKeyword`, `lciServiceKeyword`, việc 57967) — 1 hàng ngay trên cây, mọi chế độ; cây (`layoutControlItem25`) dời xuống 24px.
 - Chế độ chỉ xem + cờ `CLS_TAB` (việc 57971): `XtraTabControl` chỉ có header (`tabCls`, `lciTabCls` cao 25px) chèn ngay trên cây (`Move(layoutControlItem25, InsertType.Top)`), không sửa Designer.
 - Hàng nút dưới: 6 tuỳ chọn định dạng chèn (`chkAssign`, `chkServiceType`, `chkLineBreak`, `chkGetInfo`, `chkJustSelectIndexImportant`, `chkNotSelectSurg`) + `btnSave` "Chọn (Ctrl S)" + `btnPrintKetQua` "In kết quả". Chế độ chỉ xem: ẩn cả 7 layout item này, thêm `btnClose` runtime cạnh nút In (`LayoutControlItem.Move` sau `layoutControlItem3`).
 
@@ -111,6 +114,7 @@ Lưu ý build máy backup: `RichEditorStore.SetActionCancelChooseTemplate` gọi
 | 16/10/2026 | dangth2 | Việc 57966 sửa theo test chị Hân: cột Ngày KQ của xét nghiệm chỉ hiện ở dòng dịch vụ (`HIS_SERE_SERV`) = `HIS_SERVICE_REQ.FINISH_TIME` khi y lệnh Hoàn thành và có chỉ số có giá trị; dòng chỉ số (`HIS_SERE_SERV_TEIN`) để trống. Bỏ `GetTestIndexResultTime`, `GetSereServTeinResultTime` (không còn đọc `RESULT_TIME` qua reflection), thêm `GetTestResultTime(serviceReq, hasTestValue)`. Chỉ sửa `frmContentSubclinical__Pluss__Load.cs`. |
 | 16/10/2026 | dangth2 | Việc 57966 theo chị Hân (hồ sơ test 000026003319): bỏ điều kiện "có chỉ số có giá trị" — dòng dịch vụ xét nghiệm hiện `HIS_SERVICE_REQ.FINISH_TIME` khi y lệnh Hoàn thành, không xét bảng chỉ số. `GetTestResultTime(serviceReq)` gọi cho mọi dịch vụ XN (cả khi không có dòng chỉ số). |
 | 16/10/2026 | dangth2 | Việc 57966 chốt chị Hân 17:07: dòng dịch vụ xét nghiệm lấy `HIS_SERE_SERV_EXT.END_TIME` như trước, `END_TIME` trống thì lấy `HIS_SERVICE_REQ.FINISH_TIME` khi y lệnh Hoàn thành — `GetTestResultTime(sereServExt, serviceReq)`. Dòng chỉ số vẫn trống; nhánh kết luận và node vi sinh giữ nguyên (trống). |
+| 19/11/2026 | thongdq | Việc 57967 (BV Nguyễn Tri Phương): (1) chỉ số bất thường theo danh mục HIS → chỉ ô Kết quả chữ đỏ in đậm cho cả cao và thấp (trước: cả dòng, cao đỏ, thấp xanh dương, kết quả chữ khác bình thường xanh lá); kết quả dạng chữ không đánh dấu (`IsAbnormalIndexValue`, `__Pluss__TreeSS.cs`). (2) Ô "Tìm dịch vụ CLS" lọc cây theo tên/mã dịch vụ hoặc chỉ số, giữ dòng cha, chạy ở cây cũ và các tab — file mới `frmContentSubclinical__Pluss__ServiceSearch.cs`; sửa Designer (thêm `txtServiceKeyword`, `lciServiceKeyword`, `tmrServiceKeyword`), `BindClsTabTree`, nhánh bind cây cũ trong `__Pluss__Load.cs` (`BindSereServTree`), thông báo cây trống; tham chiếu `Inventec.Common.String`; resource vi/en/my. Gom theo nhóm (ý 1) không sửa code: bật key `HIS.Desktop.Plugins.BedRoomPartial.ClsTabOption`. |
 
 ## 9. Test Cases
 
@@ -126,6 +130,14 @@ Lưu ý build máy backup: `RichEditorStore.SetActionCancelChooseTemplate` gọi
 - [ ] Tab Xét nghiệm tick "Chỉ số quan trọng" → Tìm → tab Tất cả vẫn đủ kháng sinh đồ + ghi chú LIS
 - [ ] Tờ điều trị → "Chọn kết quả CLS" → tích 1 dịch vụ CT của phiếu X-quang + CT → In kết quả chỉ ra phiếu CT
 - [ ] Key Buồng bệnh trống → màn như cũ (cây); tờ điều trị "Chọn kết quả CLS" như cũ
+
+### Chỉ số bất thường và tìm dịch vụ (việc 57967)
+- [ ] Chỉ số có khoảng trong danh mục HIS, giá trị vượt trên → ô Kết quả đỏ đậm; dưới khoảng → ô Kết quả đỏ đậm; trong khoảng → chữ thường; các ô khác của dòng chữ đen
+- [ ] Kết quả dạng chữ (Âm tính/Dương tính) → không tô màu, không đậm
+- [ ] Gõ "natri" (hoặc mã DV/chỉ số) → chỉ còn dịch vụ/chỉ số khớp, vẫn thấy dòng ngày và nhóm; gõ không dấu vẫn khớp tên có dấu
+- [ ] Gõ tên dịch vụ (VD "Điện giải đồ") → hiện đủ các chỉ số NATRI/KALI/CLO bên dưới
+- [ ] Xóa ô / Esc → cây hiện lại đủ; chế độ tab: lọc giữ khi đổi tab, tab trống báo "Không có kết quả phù hợp điều kiện lọc"
+- [ ] Tờ điều trị "Chọn kết quả CLS" (chế độ chọn): ô tìm kiếm lọc cây, chọn/chèn như cũ
 
 ### Ngày KQ xét nghiệm (việc 57966)
 - [ ] XN Hoàn thành, LABCON trả đủ (Điện giải đồ NATRI/KALI/CLO) → dòng dịch vụ = Thời gian kết thúc y lệnh (`dd/MM/yyyy HH:mm:ss`), khớp màn Sửa thông tin chung y lệnh; các dòng chỉ số NATRI/KALI/CLO trống
