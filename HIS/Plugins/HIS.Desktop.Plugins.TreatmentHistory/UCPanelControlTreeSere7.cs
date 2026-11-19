@@ -77,6 +77,7 @@ namespace HIS.Desktop.Plugins.TreatmentHistory
 
                 SafeInitUc();
                 InitExamReadOnly();
+                InitTrackingTab();
             }
             catch (Exception ex)
             {

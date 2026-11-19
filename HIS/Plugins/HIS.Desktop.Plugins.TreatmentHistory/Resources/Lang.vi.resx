@@ -285,4 +285,34 @@
   <data name="frmTreatmentHistory.xtraTabPageOther.Text" xml:space="preserve">
     <value>Y lệnh khác</value>
   </data>
+  <data name="UCPanelControlTreeSere7.xtraTabPageTracking.Text" xml:space="preserve">
+    <value>Tờ điều trị</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingTime.Caption" xml:space="preserve">
+    <value>Thời gian</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingDepartment.Caption" xml:space="preserve">
+    <value>Khoa</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingIcd.Caption" xml:space="preserve">
+    <value>Chẩn đoán</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingContent.Caption" xml:space="preserve">
+    <value>Diễn biến</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingMedicalInstruction.Caption" xml:space="preserve">
+    <value>Y lệnh</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingSubclinical.Caption" xml:space="preserve">
+    <value>Cận lâm sàng</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.gridColTrackingCare.Caption" xml:space="preserve">
+    <value>Chăm sóc</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.Tracking.NoTreatment" xml:space="preserve">
+    <value>Chọn một đợt điều trị ở danh sách phía trên.</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.Tracking.NoData" xml:space="preserve">
+    <value>Đợt điều trị không có tờ điều trị.</value>
+  </data>
 </root>
