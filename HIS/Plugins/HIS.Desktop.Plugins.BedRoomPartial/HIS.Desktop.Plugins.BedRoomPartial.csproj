@@ -357,6 +357,27 @@
     <Compile Include="Run\UCBedRoomPartial__Pluss__ClsTabAction.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Run\UCBedRoomPartial__Pluss__TrackingTab.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Run\UCBedRoomPartial__Pluss__PatientInfoCompact.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="TrackingTab\TrackingRowADO.cs" />
+    <Compile Include="TrackingTab\TrackingSheetLoader.cs" />
+    <Compile Include="TrackingTab\TrackingSheetWorker.cs" />
+    <Compile Include="TrackingTab\TrackingTabText.cs" />
+    <Compile Include="TrackingTab\UCTrackingSheet.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="TrackingTab\TrackingGridView.cs" />
+    <Compile Include="TrackingTab\UCTrackingSheet__SmoothScroll.cs">
+      <DependentUpon>UCTrackingSheet.cs</DependentUpon>
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="TrackingTab\UCTrackingSheet.Designer.cs">
+      <DependentUpon>UCTrackingSheet.cs</DependentUpon>
+    </Compile>
     <Compile Include="Delegate\DelegateUC.cs" />
     <Compile Include="Key\KeyboardWorker.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -185,6 +185,8 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                 this.SetCaptionByLanguageKey();
                 //Viec 57971: CLS group tabs (key ClsTabOption) - created once the language resources are set
                 this.InitClsTabs();
+                //Viec 57970: "Tờ điều trị" tab (always shown)
+                this.InitTrackingTab();
                 this.currentBedRoom = BackendDataWorker.Get<V_HIS_BED_ROOM>().FirstOrDefault(o => o.ROOM_ID == this.currentModule.RoomId);
                 this.DepartmentID = currentBedRoom != null ? currentBedRoom.DEPARTMENT_ID : 0;
                 this.ucViewEmrDocumentReq.ShowBar = true;
@@ -201,6 +203,8 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                 SetTreeListDateTimeProperties();
 
                 this.InitControlState();
+                //Viec 57970: compact "Thông tin bệnh nhân" block with collapse / expand button (state from InitControlState)
+                this.InitPatientInfoCompact();
 
                 cboPatientFilter.EditValue = (long)0;
                 cboFilterByDepartment.EditValue = (long)0;
@@ -1140,7 +1144,11 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                 //Nạp cache y lệnh của đợt điều trị — PHẢI trước khi dựng cây ngày (QT-03)  
                 LoadAnticipateCache(treatmentId);
                 //ServiceReq3 OrderByDateTime Hiển thị các ngày có chỉ định dịch vụ
+                this.trackingTabKnownCount = -1;
+                this.trackingTabLatestTime = 0;
                 LoadDataDateByTreatmentToTreeList(treatmentId);
+                //Viec 57970: "Tờ điều trị" tab of the new patient (loaded only when the tab is shown)
+                this.OnTrackingTabPatientChanged(treatmentId);
                 SetEnableButton(true);
             }
             catch (Exception ex)
@@ -1698,6 +1706,9 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                     HisTrackingFilter filter = new HisTrackingFilter();
                     filter.TREATMENT_ID = rs.FirstOrDefault().TreatmentId;
                     ListTracking = new BackendAdapter(param).Get<List<HIS_TRACKING>>("api/HisTracking/Get", ApiConsumers.MosConsumer, filter, param);
+                    //Viec 57970: number of sheets shown on the "Tờ điều trị" tab header (no extra call)
+                    this.trackingTabKnownCount = ListTracking != null ? ListTracking.Count : -1;
+                    this.trackingTabLatestTime = ListTracking != null && ListTracking.Count > 0 ? ListTracking.Max(o => o.TRACKING_TIME) : 0;
                     if (ListTracking != null && ListTracking.Count > 0)
                     {
                         ListTracking = ListTracking.OrderByDescending(o => o.TRACKING_TIME).Distinct().ToList();
@@ -2274,10 +2285,23 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                     }
                     else
                     {
-                        xtraTabControl1.SelectedTabPage = xtraTabControl1.TabPages[3];
-                        xtraTabControl1.SelectedTabPage = xtraTabControl1.TabPages[2];
-                        xtraTabControl1.SelectedTabPage = xtraTabControl1.TabPages[1];
-                        xtraTabControl1.SelectedTabPage = xtraTabControl1.TabPages[0];
+                        //Viec 57970: the pages are named (the "Tờ điều trị" tab can be inserted before "Tất cả");
+                        //the user stays on "Tờ điều trị" when it was selected
+                        bool keepTrackingTab = this.IsTrackingTabSelected;
+                        this.isTrackingTabCycling = true;
+                        try
+                        {
+                            xtraTabControl1.SelectedTabPage = xtraTabPage4;
+                            xtraTabControl1.SelectedTabPage = xtraTabPage3;
+                            xtraTabControl1.SelectedTabPage = xtraTabPage2;
+                            xtraTabControl1.SelectedTabPage = xtraTabPage1;
+                        }
+                        finally
+                        {
+                            this.isTrackingTabCycling = false;
+                        }
+                        if (keepTrackingTab)
+                            this.SelectTrackingTab();
                     }
                     #endregion
 

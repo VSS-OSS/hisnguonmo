@@ -231,4 +231,28 @@
   <data name="PhieuConDichVuThuocNhomKhac" xml:space="preserve">
     <value>Phiếu {0} còn có dịch vụ thuộc nhóm {1}. Thao tác sẽ áp dụng cho toàn bộ phiếu. Bạn có muốn tiếp tục?</value>
   </data>
+  <data name="TrackingTab_ChonToDieuTri" xml:space="preserve">
+    <value>Vui lòng chọn tờ điều trị.</value>
+  </data>
+  <data name="TrackingTab_KhongCoQuyen" xml:space="preserve">
+    <value>Bạn không có quyền thực hiện thao tác này với tờ điều trị đã chọn.</value>
+  </data>
+  <data name="TrackingTab_ToKhoaKhacChiXem" xml:space="preserve">
+    <value>Tờ điều trị của khoa khác chỉ được xem.</value>
+  </data>
+  <data name="TrackingTab_XacNhanXoa" xml:space="preserve">
+    <value>Bạn có muốn xóa tờ điều trị ngày {0}?</value>
+  </data>
+  <data name="TrackingTab_CoYLenhKhongXoa" xml:space="preserve">
+    <value>Tờ điều trị có gắn y lệnh {0}. Không thể xóa.</value>
+  </data>
+  <data name="TrackingTab_CoYLenhHoiXoa" xml:space="preserve">
+    <value>Tờ điều trị có gắn y lệnh {0}. Bạn có muốn tiếp tục?</value>
+  </data>
+  <data name="TrackingTab_DaCoVanBanKy" xml:space="preserve">
+    <value>Tờ điều trị đã tồn tại văn bản ký, nếu tiếp tục sẽ tự động xóa văn bản đã ký hiện tại. Bạn có muốn tiếp tục?</value>
+  </data>
+  <data name="TrackingTab_KhongKiemTraDuocEmr" xml:space="preserve">
+    <value>Không kiểm tra được văn bản ký trên EMR. Vui lòng thử lại.</value>
+  </data>
 </root>

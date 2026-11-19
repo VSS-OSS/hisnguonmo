@@ -1095,4 +1095,100 @@
   <data name="UCBedRoomPartial.ClsTab.EmptyText" xml:space="preserve">
     <value>No orders in the selected date range</value>
   </data>
+  <data name="UCBedRoomPartial.TrackingTab.Caption" xml:space="preserve">
+    <value>Treatment sheets</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.BtnCreate" xml:space="preserve">
+    <value>New sheet</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionCopy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionPrint" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionHint" xml:space="preserve">
+    <value>Select the row to edit / delete</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SearchNullText" xml:space="preserve">
+    <value>Search progress, orders...</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.DepartmentAll" xml:space="preserve">
+    <value>Department: All</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.DepartmentPrefix" xml:space="preserve">
+    <value>Department: {0}</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColContent" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColOrders" xml:space="preserve">
+    <value>Orders</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColAction" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.TreatmentDay" xml:space="preserve">
+    <value>Day {0}</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.DoctorPrefix" xml:space="preserve">
+    <value>Dr. {0}</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignNotSigned" xml:space="preserve">
+    <value>Not signed</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignWaiting" xml:space="preserve">
+    <value>Waiting for signature</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignSigned" xml:space="preserve">
+    <value>Signed</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignRejected" xml:space="preserve">
+    <value>Signing rejected</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindProcedure" xml:space="preserve">
+    <value>Procedure</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindMedicine" xml:space="preserve">
+    <value>Medicine</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindSubclinical" xml:space="preserve">
+    <value>Paraclinical</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindMaterial" xml:space="preserve">
+    <value>Material</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindCare" xml:space="preserve">
+    <value>Care</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.FooterSummary" xml:space="preserve">
+    <value>{0} sheets · {1} not signed</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.FooterHint" xml:space="preserve">
+    <value>Double-click a row to edit it</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.FooterOtherDepartment" xml:space="preserve">
+    <value>Sheets of other departments are dimmed, view only</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.EmptyText" xml:space="preserve">
+    <value>No treatment sheet in the selected dates</value>
+  </data>
+  <data name="UCBedRoomPartial.PatientInfo.Expand" xml:space="preserve">
+    <value>▼ Expand</value>
+  </data>
+  <data name="UCBedRoomPartial.PatientInfo.Collapse" xml:space="preserve">
+    <value>▲ Collapse</value>
+  </data>
 </root>

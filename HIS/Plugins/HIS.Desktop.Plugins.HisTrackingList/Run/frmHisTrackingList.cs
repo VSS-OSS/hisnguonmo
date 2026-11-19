@@ -171,10 +171,13 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
                 dtToTime.EditValue = DateTime.Now;
                 LoadTreatmentForListTable();
                 LoadDataTrackingList();
-                if (lcgEmrDocument.Expanded)
+                // Task 57970: "in ngay" also needs the print data when the preview panel is collapsed
+                if (lcgEmrDocument.Expanded || (this.isAutoPrintOnOpen && this.initialSelectedTrackingId > 0))
                 {
                     LoadDataForPrint();
                 }
+                // Task 57970: opened by "In" / "Ký số" of a sheet in BedRoomPartial - tick that sheet once the print data is loaded
+                StartInitialTrackingSelection();
                 //load danh sách mẫu
                 ProcessDataPopupTemplate();
 
@@ -184,6 +187,161 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>Task 57970: sheet to tick on open (0 = none). Set by HisTrackingListBehavior before the form is shown.</summary>
+        long initialSelectedTrackingId;
+
+        /// <summary>
+        /// Task 57970: true = print the sheet at once without showing the list: the form stays invisible, runs the
+        /// normal print flow (btnPrint_Click -> template chooser "Chọn mẫu in" -> preview / sign) and closes itself.
+        /// </summary>
+        bool isAutoPrintOnOpen;
+
+        internal void SetSelectedTracking(long trackingId, bool autoPrint)
+        {
+            this.initialSelectedTrackingId = trackingId;
+            this.isAutoPrintOnOpen = autoPrint;
+            if (autoPrint)
+            {
+                // the list itself is never seen, only the template chooser and the print preview
+                this.Opacity = 0;
+                this.ShowInTaskbar = false;
+            }
+        }
+
+        /// <summary>
+        /// Task 57970: hidden print. Windows opened by the print flow (preview, sign) may be owned by this form,
+        /// so it is closed only when they are all closed.
+        /// </summary>
+        private void RunAutoPrint()
+        {
+            try
+            {
+                // no preview of the hidden list (SelectionChanged started it)
+                StopTimer(this.currentModule.ModuleLink, timer1);
+                HashSet<Form> before = new HashSet<Form>(Application.OpenForms.Cast<Form>());
+                this.btnPrint_Click(null, null);
+
+                List<Form> opened = Application.OpenForms.Cast<Form>()
+                    .Where(o => o != this && !before.Contains(o) && o.Visible && !o.IsDisposed).ToList();
+                if (opened.Count == 0)
+                {
+                    this.Close();
+                    return;
+                }
+                HashSet<Form> remaining = new HashSet<Form>(opened);
+                foreach (Form form in opened)
+                {
+                    form.FormClosed += (s, e) =>
+                    {
+                        remaining.Remove((Form)s);
+                        if (remaining.Count == 0 && !this.IsDisposed)
+                            this.BeginInvoke(new Action(() => this.Close()));
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                if (!this.IsDisposed)
+                    this.Close();
+            }
+        }
+
+        const int INITIAL_SELECTION_POLL_MS = 200;
+        const int INITIAL_SELECTION_MAX_WAIT_MS = 60000;
+        System.Windows.Forms.Timer initialSelectionTimer;
+        int initialSelectionWaitedMs;
+
+        /// <summary>
+        /// The preview (timer1_Tick -> LoadDataPrint) shows a "not loaded yet" message while IsLoad is true,
+        /// so the sheet is ticked only after LoadDataForPrint has finished (IsLoad stays false when the preview panel is collapsed).
+        /// </summary>
+        private void StartInitialTrackingSelection()
+        {
+            try
+            {
+                if (this.initialSelectedTrackingId <= 0)
+                    return;
+                if (!this.IsLoad)
+                {
+                    this.SelectInitialTracking();
+                    return;
+                }
+                this.initialSelectionWaitedMs = 0;
+                if (this.isAutoPrintOnOpen)
+                    WaitingManager.Show(); // hidden print: the only sign of activity while the print data loads
+                this.initialSelectionTimer = new System.Windows.Forms.Timer();
+                this.initialSelectionTimer.Interval = INITIAL_SELECTION_POLL_MS;
+                this.initialSelectionTimer.Tick += this.initialSelectionTimer_Tick;
+                this.initialSelectionTimer.Start();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void initialSelectionTimer_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                this.initialSelectionWaitedMs += INITIAL_SELECTION_POLL_MS;
+                if (this.IsLoad && this.initialSelectionWaitedMs < INITIAL_SELECTION_MAX_WAIT_MS)
+                    return;
+                this.initialSelectionTimer.Stop();
+                this.initialSelectionTimer.Tick -= this.initialSelectionTimer_Tick;
+                this.initialSelectionTimer.Dispose();
+                this.initialSelectionTimer = null;
+                if (!this.IsDisposed)
+                    this.SelectInitialTracking();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Task 57970: ticks and shows the sheet given by SetSelectedTracking; SelectionChanged then loads the preview.</summary>
+        private void SelectInitialTracking()
+        {
+            try
+            {
+                if (this.initialSelectedTrackingId <= 0)
+                    return;
+                long trackingId = this.initialSelectedTrackingId;
+                this.initialSelectedTrackingId = 0;
+                for (int rowHandle = 0; rowHandle < gridViewTrackings.RowCount; rowHandle++)
+                {
+                    var rowExt = gridViewTrackings.GetRow(rowHandle) as V_HIS_TRACKING_EXT;
+                    if (rowExt == null || rowExt.Tracking == null || rowExt.Tracking.ID != trackingId)
+                        continue;
+                    gridViewTrackings.ClearSelection();
+                    gridViewTrackings.FocusedRowHandle = rowHandle;
+                    gridViewTrackings.SelectRow(rowHandle); // SelectionChanged fills vHisTrackingPrint
+                    gridViewTrackings.MakeRowVisible(rowHandle);
+                    if (this.isAutoPrintOnOpen)
+                    {
+                        this.isAutoPrintOnOpen = false;
+                        WaitingManager.Hide();
+                        // after the (invisible) form is shown, so the template chooser is modal over the screen
+                        this.BeginInvoke(new Action(this.RunAutoPrint));
+                        return;
+                    }
+                    break;
+                }
+                if (this.Opacity == 0)
+                {
+                    // hidden print but the sheet is not in the list: nothing to print, do not leave an invisible form
+                    WaitingManager.Hide();
+                    this.BeginInvoke(new Action(() => this.Close()));
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
             }
         }
 
@@ -2192,6 +2350,12 @@ namespace HIS.Desktop.Plugins.HisTrackingList.Run
         {
             try
             {
+                if (this.initialSelectionTimer != null)
+                {
+                    this.initialSelectionTimer.Stop();
+                    this.initialSelectionTimer.Dispose();
+                    this.initialSelectionTimer = null;
+                }
                 DisposeMemoryStream(this.documentTrackingADOs);
             }
             catch (Exception ex)

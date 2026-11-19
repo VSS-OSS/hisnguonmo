@@ -1095,4 +1095,100 @@
   <data name="UCBedRoomPartial.ClsTab.EmptyText" xml:space="preserve">
     <value>Không có y lệnh trong khoảng ngày đã chọn</value>
   </data>
+  <data name="UCBedRoomPartial.TrackingTab.Caption" xml:space="preserve">
+    <value>Tờ điều trị</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.BtnCreate" xml:space="preserve">
+    <value>Tạo tờ điều trị</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionEdit" xml:space="preserve">
+    <value>Sửa</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionCopy" xml:space="preserve">
+    <value>Sao chép</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionPrint" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionDelete" xml:space="preserve">
+    <value>Xóa</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ActionHint" xml:space="preserve">
+    <value>Chọn dòng để sửa / xóa</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SearchNullText" xml:space="preserve">
+    <value>Tìm trong diễn tiến, y lệnh...</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.DepartmentAll" xml:space="preserve">
+    <value>Khoa: Tất cả</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.DepartmentPrefix" xml:space="preserve">
+    <value>Khoa: {0}</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColDate" xml:space="preserve">
+    <value>Ngày điều trị</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColContent" xml:space="preserve">
+    <value>Diễn tiến bệnh</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColOrders" xml:space="preserve">
+    <value>Y lệnh</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.ColAction" xml:space="preserve">
+    <value>Thao tác</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.TreatmentDay" xml:space="preserve">
+    <value>Ngày ĐT thứ {0}</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.DoctorPrefix" xml:space="preserve">
+    <value>BS. {0}</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignNotSigned" xml:space="preserve">
+    <value>Chưa ký</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignWaiting" xml:space="preserve">
+    <value>Đang chờ ký</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignSigned" xml:space="preserve">
+    <value>Đã ký số</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.SignRejected" xml:space="preserve">
+    <value>Từ chối ký</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindProcedure" xml:space="preserve">
+    <value>Thủ thuật</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindMedicine" xml:space="preserve">
+    <value>Thuốc</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindSubclinical" xml:space="preserve">
+    <value>CLS</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindMaterial" xml:space="preserve">
+    <value>Vật tư</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindOther" xml:space="preserve">
+    <value>Khác</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.KindCare" xml:space="preserve">
+    <value>Chăm sóc</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.FooterSummary" xml:space="preserve">
+    <value>{0} tờ điều trị · {1} tờ chưa ký số</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.FooterHint" xml:space="preserve">
+    <value>Nhấp đúp vào dòng để sửa nhanh</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.FooterOtherDepartment" xml:space="preserve">
+    <value>Tờ của khoa khác hiển thị mờ, chỉ xem</value>
+  </data>
+  <data name="UCBedRoomPartial.TrackingTab.EmptyText" xml:space="preserve">
+    <value>Không có tờ điều trị trong khoảng ngày đã chọn</value>
+  </data>
+  <data name="UCBedRoomPartial.PatientInfo.Expand" xml:space="preserve">
+    <value>▼ Mở rộng</value>
+  </data>
+  <data name="UCBedRoomPartial.PatientInfo.Collapse" xml:space="preserve">
+    <value>▲ Thu gọn</value>
+  </data>
 </root>
