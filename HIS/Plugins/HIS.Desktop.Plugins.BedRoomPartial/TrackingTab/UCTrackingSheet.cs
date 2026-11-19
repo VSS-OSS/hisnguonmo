@@ -717,16 +717,34 @@ namespace HIS.Desktop.Plugins.BedRoomPartial.TrackingTab
         const TextFormatFlags WRAP_FLAGS = TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPrefix;
         /// <summary>Pixels kept free on the right when measuring, so drawing never wraps more than measured</summary>
         const int TEXT_SAFETY = 2;
-        const int ORDER_TEXT_GAP = 6;
+        /// <summary>Extra space before each order group but the first (lines are sorted by kind)</summary>
+        const int ORDER_GROUP_GAP = 6;
+        /// <summary>Space between a kind header and the first line of its group</summary>
+        const int ORDER_HEADER_GAP = 3;
+        /// <summary>Left indent of the order lines under their kind label</summary>
+        const int ORDER_LINE_INDENT = 12;
+
+        /// <summary>True for the first line of a kind group (the header is drawn above it)</summary>
+        private static bool IsOrderGroupStart(TrackingOrderLineADO previous, TrackingOrderLineADO line)
+        {
+            return previous == null || previous.Kind != line.Kind;
+        }
 
         private int ContentTextWidth()
         {
             return Math.Max(20, this.grdColContent.VisibleWidth - CELL_PADDING * 2 - TEXT_SAFETY);
         }
 
-        private int OrderTextWidth(int badgeWidth)
+        /// <summary>Order lines use the whole column width: the kind label is a header line above its group</summary>
+        private int OrderTextWidth()
         {
-            return Math.Max(20, this.grdColOrders.VisibleWidth - CELL_PADDING * 2 - badgeWidth - ORDER_TEXT_GAP - TEXT_SAFETY);
+            return Math.Max(20, this.grdColOrders.VisibleWidth - CELL_PADDING * 2 - ORDER_LINE_INDENT - TEXT_SAFETY);
+        }
+
+        /// <summary>Height of the kind header ("Thuốc", "CLS"...) above a group, gap under it included</summary>
+        private int OrderGroupHeaderHeight()
+        {
+            return this.LineHeight(this.fontSmall) + BADGE_PADDING_Y * 2 + ORDER_HEADER_GAP;
         }
 
         private int MeasureWrapped(string text, int width)
@@ -734,11 +752,10 @@ namespace HIS.Desktop.Plugins.BedRoomPartial.TrackingTab
             return TextRenderer.MeasureText(String.IsNullOrEmpty(text) ? " " : text, this.Font, new Size(width, Int32.MaxValue), WRAP_FLAGS).Height;
         }
 
-        /// <summary>Height of one order line: badge height, or more when the text wraps</summary>
+        /// <summary>Height of one order line (more than one text line when it wraps)</summary>
         private int OrderLineHeight(TrackingOrderLineADO line, int textWidth)
         {
-            int single = this.LineHeight(this.Font);
-            return Math.Max(single, this.MeasureWrapped(line.Text, textWidth)) + BADGE_PADDING_Y * 2;
+            return Math.Max(this.LineHeight(this.Font), this.MeasureWrapped(line.Text, textWidth));
         }
 
         private int MeasureContentCell(TrackingRowADO row)
@@ -748,10 +765,20 @@ namespace HIS.Desktop.Plugins.BedRoomPartial.TrackingTab
 
         private int MeasureOrdersCell(TrackingRowADO row)
         {
-            int textWidth = this.OrderTextWidth(this.KindBadgeWidth());
+            int textWidth = this.OrderTextWidth();
             int height = 0;
+            TrackingOrderLineADO previous = null;
             foreach (TrackingOrderLineADO line in row.OrderLines)
+            {
+                if (IsOrderGroupStart(previous, line))
+                {
+                    if (previous != null)
+                        height += ORDER_GROUP_GAP;
+                    height += this.OrderGroupHeaderHeight();
+                }
                 height += this.OrderLineHeight(line, textWidth) + LINE_GAP;
+                previous = line;
+            }
             if (height == 0)
                 height = this.LineHeight(this.Font) + BADGE_PADDING_Y * 2;
             return CELL_PADDING * 2 + height;
@@ -830,18 +857,28 @@ namespace HIS.Desktop.Plugins.BedRoomPartial.TrackingTab
         {
             int x = bounds.X + CELL_PADDING;
             int y = bounds.Y + CELL_PADDING;
-            int badgeWidth = this.KindBadgeWidth();
-            int textWidth = this.OrderTextWidth(badgeWidth);
+            int textWidth = this.OrderTextWidth();
 
+            TrackingOrderLineADO previous = null;
             foreach (TrackingOrderLineADO line in row.OrderLines)
             {
-                Color back, fore;
-                this.GetKindColors(line.Kind, out back, out fore);
-                if (row.IsOtherDepartment)
-                    fore = ColorDimmed;
+                // kind label ("Thuốc", "CLS", "Vật tư"...) once, on its own line above the group
+                if (IsOrderGroupStart(previous, line))
+                {
+                    if (previous != null)
+                        y += ORDER_GROUP_GAP;
+                    Color back, fore;
+                    this.GetKindColors(line.Kind, out back, out fore);
+                    if (row.IsOtherDepartment)
+                        fore = ColorDimmed;
+                    // width fitted to the text (0): the label sits at the left edge, not centered in a fixed box
+                    this.DrawBadge(g, x, y, this.KindText(line.Kind), this.fontSmall, back, fore, 0);
+                    y += this.OrderGroupHeaderHeight();
+                }
+                previous = line;
                 int lineHeight = this.OrderLineHeight(line, textWidth);
-                this.DrawBadge(g, x, y, this.KindText(line.Kind), this.fontSmall, back, fore, badgeWidth);
-                Rectangle textRect = new Rectangle(x + badgeWidth + ORDER_TEXT_GAP, y + BADGE_PADDING_Y, textWidth + TEXT_SAFETY, lineHeight);
+                // order lines are indented under their kind label
+                Rectangle textRect = new Rectangle(x + ORDER_LINE_INDENT, y, textWidth + TEXT_SAFETY, lineHeight);
                 TextRenderer.DrawText(g, line.Text ?? "", this.Font, textRect, row.IsOtherDepartment ? ColorDimmed : ColorText, WRAP_FLAGS);
                 y += lineHeight + LINE_GAP;
             }
@@ -906,13 +943,6 @@ namespace HIS.Desktop.Plugins.BedRoomPartial.TrackingTab
             TextRenderer.DrawText(g, text, font, rect, fore, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
 
-        private int KindBadgeWidth()
-        {
-            int max = 0;
-            foreach (EnumTrackingOrderKind kind in Enum.GetValues(typeof(EnumTrackingOrderKind)))
-                max = Math.Max(max, TextRenderer.MeasureText(this.KindText(kind), this.fontSmall).Width);
-            return max + BADGE_PADDING_X * 2;
-        }
 
         private GraphicsPath RoundedRect(Rectangle rect, int radius)
         {
