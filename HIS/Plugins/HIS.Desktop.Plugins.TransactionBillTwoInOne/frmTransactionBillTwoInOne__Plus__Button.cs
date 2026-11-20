@@ -425,7 +425,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                 else
                 {
                     Inventec.Common.Logging.LogSystem.Info("không dùng keypay");
-                    if (Convert.ToInt64(cboPayForm.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE && chkConnectPos.Checked && decimal.Parse(lblCanThu.Text) > 0)
+                    // Viec 56292: amount from canThuAmount (lblCanThu shows it formatted)
+                    if (Convert.ToInt64(cboPayForm.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE && chkConnectPos.Checked && this.canThuAmount > 0)
                     {
                         CommonParam checkParam = new CommonParam();
                         var check = new BackendAdapter(checkParam).Post<bool>("api/HisTransaction/CheckBillTwoBook", ApiConsumers.MosConsumer, billTwoBookSDO, checkParam);
@@ -437,9 +438,9 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                         }
                         OpenAppPOS();
                         WcfRequest wc = new WcfRequest();
-                        if ((Convert.ToInt64(cboPayForm.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE || Convert.ToInt64(cboPayformReceipt.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE || Convert.ToInt64(cboPayFormInvoice.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE) && decimal.Parse(lblCanThu.Text) > 0)
+                        if ((Convert.ToInt64(cboPayForm.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE || Convert.ToInt64(cboPayformReceipt.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE || Convert.ToInt64(cboPayFormInvoice.EditValue) == IMSys.DbConfig.HIS_RS.HIS_PAY_FORM.ID__QUET_THE) && this.canThuAmount > 0)
                         {
-                            wc.AMOUNT = (long)decimal.Parse(lblCanThu.Text);
+                            wc.AMOUNT = (long)this.canThuAmount;
                         }
                         wc.billId = Guid.NewGuid().ToString().Replace("-", "").Substring(0, 20);
                         wc.creator = creator;
@@ -1726,8 +1727,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                     MPS.Processor.Mps000106.PDO.Mps000106ADO ado = new MPS.Processor.Mps000106.PDO.Mps000106ADO();
                     ado.PatientTypeBHYT = HisConfig.PatientTypeId__BHYT;
                     ado.PatientTypeVP = HisConfig.PATIENT_TYPE_ID__IS_FEE;
-                    decimal ctAmount = 0;
-                    decimal.TryParse(lblCanThu.Text ?? "0", out ctAmount);
+                    // Viec 56292: "Cần thu" value, not the formatted label text
+                    decimal ctAmount = this.canThuAmount;
                     MPS.Processor.Mps000106.PDO.Mps000106PDO rdo = new MPS.Processor.Mps000106.PDO.Mps000106PDO(this.resultInvoiceBill, listSereServ, treatment, totalDeposit, ctAmount, currentPatientTypeAlter, patient, ratio_text, ado, BackendDataWorker.Get<HIS_DEPARTMENT>());
 
                     WaitingManager.Hide();
@@ -1805,8 +1806,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                     ado.PatientTypeBHYT = HisConfig.PatientTypeId__BHYT;
                     ado.PatientTypeVP = HisConfig.PATIENT_TYPE_ID__IS_FEE;
 
-                    decimal ctAmount = 0;
-                    decimal.TryParse(lblCanThu.Text ?? "0", out ctAmount);
+                    // Viec 56292: "Cần thu" value, not the formatted label text
+                    decimal ctAmount = this.canThuAmount;
                     MPS.Processor.Mps000106.PDO.Mps000106PDO rdo = new MPS.Processor.Mps000106.PDO.Mps000106PDO(this.resultRecieptBill, listSereServ, treatment, totalDeposit, ctAmount, currentPatientTypeAlter, patient, ratio_text, ado, BackendDataWorker.Get<HIS_DEPARTMENT>());
 
                     WaitingManager.Hide();

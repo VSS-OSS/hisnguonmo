@@ -138,6 +138,12 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
 
         public decimal guaranteeAamount = 0;
         public decimal tongTienBaoLanh = 0;
+        /// <summary>
+        /// Viec 56292: amount shown in "Cần thu" (lblCanThu), kept as a number. lblCanThu shows it formatted
+        /// (thousand separators, rounded), so the POS amount, the guarantee deduction and the Mps000106 print read
+        /// this value instead of parsing the label text. Always set through SetCanThu.
+        /// </summary>
+        decimal canThuAmount = 0;
         public decimal recieptSumDV = 0;
         bool isLoadingGuaranteeInfo = false;
         GuaranteeInfoADO guaranteeInfo = null;
@@ -1872,7 +1878,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                         // Trừ chiết khấu (discount đã gồm cả 2 sổ, đã bỏ qua sổ "Không TT", hỗ trợ cả multi-discount lẫn spin cũ).
                         // Ho so co phan bo bao hiem bao lanh: tru them tien quy
                         decimal fundAllocationAmount = this.fundAllocationRow != null ? totalFund : 0;
-                        lblCanThu.Text = (totalInvoice + totalReciept - discount - tongTienDaNhap - fundAllocationAmount).ToString();
+                        // Viec 56292: formatted like "Tổng chi phí NB" (was the raw decimal text, e.g. 13074300.0000)
+                        this.SetCanThu(totalInvoice + totalReciept - discount - tongTienDaNhap - fundAllocationAmount);
                     }
                     else // <--- ĐÂY LÀ NHÁNH CHẠY CHO CẤU HÌNH == 2 CỦA BẠN
                     {
@@ -1896,7 +1903,7 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                         tienCanThu = tienCanThu - tongTienDaNhap;
 
                         // Gán hiển thị lên màn hình (tự động có dấu trừ phía trước nếu âm)
-                        lblCanThu.Text = Inventec.Common.Number.Convert.NumberToString(tienCanThu, ConfigApplications.NumberSeperator);
+                        this.SetCanThu(tienCanThu);
                     }
                 }
 
@@ -4202,8 +4209,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                         : "0"
                 );
 
-                decimal canThu = 0;
-                decimal.TryParse(lblCanThu.Text, out canThu);
+                // Viec 56292: value kept by SetCanThu (the label text is formatted, parsing it back is not reliable)
+                decimal canThu = this.canThuAmount;
                 if (chkGuarantee.Checked)
                 {
                     if (canThu < tongTienBaoLanh)
@@ -4211,9 +4218,24 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                     else
                         canThu = canThu - tongTienBaoLanh;
                 }
-                lblCanThu.Text = Inventec.Common.Number.Convert.NumberToString(
-                    canThu, ConfigApplications.NumberSeperator
-                );
+                this.SetCanThu(canThu);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Viec 56292: single place that sets "Cần thu": keeps the number in canThuAmount and shows it formatted
+        /// like "Tổng chi phí NB" (ConfigApplications.NumberSeperator decimals, thousand separators, leading minus when negative).
+        /// </summary>
+        private void SetCanThu(decimal amount)
+        {
+            try
+            {
+                this.canThuAmount = amount;
+                lblCanThu.Text = Inventec.Common.Number.Convert.NumberToString(amount, ConfigApplications.NumberSeperator);
             }
             catch (Exception ex)
             {
