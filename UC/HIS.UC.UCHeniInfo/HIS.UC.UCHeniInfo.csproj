@@ -262,6 +262,9 @@
     <Compile Include="Design\UCHeinInfo__Process.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Design\UCHeinInfo__HeinPatientTypeRoute.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Design\frmApointmentInfo.resx">

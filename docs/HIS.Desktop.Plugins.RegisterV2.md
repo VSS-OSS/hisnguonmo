@@ -53,6 +53,21 @@ Nhân viên check thẻ BHYT (cổng BHXH) qua Library CheckHeinGOV
 - Mọi nhánh đều ghi log Info `ProcessLiveAreaByGovResult: ...` kèm `isEnabled`, `resultCode`, `liveAreaCode`.
 - Thiết kế: `docs/B_KyThuat_RegisterV2_DeTrongKhuVucTheBHYT.md` (.docx).
 
+### Cấu hình: "Mã" quyết định "Loại" ở khung BHYT (việc 57978)
+
+| KEY | `HIS.Desktop.Plugins.RegisterV2.HeinPatientTypeDecideRightRoute` |
+|-----|------------------------------------------------------------------------|
+| Loại | HisConfigs (HIS_CONFIG — toàn viện), kiểu string. SQL: repo `linksoft/database`, `HIS_RS/0618.0/99.sql` (mã cấu hình tự lấy kế tiếp; BV Nguyễn Tri Phương bật = 1 trên màn Cấu hình hệ thống) |
+| Đọc khi | Mỗi lần chọn "Mã" / tính lại "Mã" (`UCHeinInfo.IsHeinPatientTypeDecideRightRoute`, UC dùng chung `HIS.UC.UCHeniInfo`) |
+| = 1 (BẬT) | Chọn "Mã" (`cboHeinPatientType`, `HIS_HEIN_PATIENT_TYPE`) → "Loại" (`cboHeinRightRoute`) tự gán = `RIGHT_ROUTE_TYPE_CODE` (CC/GT/HK/thông tuyến) nếu có, không thì `RIGHT_ROUTE_CODE` (DT/TT); không hỏi, không giữ cặp lệch. Mã không khai cả hai → giữ "Loại". Đổi "Loại" (tay hoặc khi kiểm tra thẻ) → vẫn tự chọn "Mã" như cũ; "Mã" còn lại mà khai tuyến khác "Loại" thì bỏ trống "Mã" |
+| = 0 (TẮT, mặc định; trống hoặc chưa khởi tạo cũng là tắt) | Giữ hành vi hiện tại: chọn "Mã" lệch "Loại" thì hỏi "Bạn có muốn cập nhật lại thông tin bệnh nhân theo Đối tượng khám chữa bệnh …", chọn No giữ nguyên |
+
+**Điều kiện nghiệp vụ:**
+- Quét/kiểm tra thẻ: tự chọn "Mã" theo `HEIN_MEDI_ORG_CODES` (việc 54218, `InitializeComboHeinPatientType`) trong các mã khớp "Loại" đang có nên "Mã" tự chọn luôn khớp "Loại" (vd nơi ĐKBĐ 79013 → Loại Đúng tuyến → Mã 1.1).
+- Mã lệch nhóm điều trị (`TREATMENT_TYPE_IDS`) vẫn hỏi trước khi đổi diện điều trị như cũ (chỉ phần tuyến không hỏi).
+- Đổi "Loại" mà còn mã khớp "Loại" thì phần mềm tự chọn mã đó (hành vi cũ), chỉ bỏ trống khi không có mã khớp.
+- Không sửa luồng tự chọn thông tuyến `TuDongChonLoaiThongTuyen`, không sửa backend.
+
 ## 3. EFMODEL / Dữ liệu liên quan
 
 | Entity / Type | Mục đích |
@@ -80,6 +95,7 @@ Nhân viên check thẻ BHYT (cổng BHXH) qua Library CheckHeinGOV
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 20/11/2026 | thongdq | **Việc 57978 (BV Nguyễn Tri Phương) — khung BHYT: "Mã" quyết định "Loại"**, cấu hình mới `HIS.Desktop.Plugins.RegisterV2.HeinPatientTypeDecideRightRoute` (mặc định tắt, mục 2). Chỉ sửa UC dùng chung `HIS.UC.UCHeniInfo`: file mới `Design/UCHeinInfo__HeinPatientTypeRoute.cs`; `cboHeinPatientType_Closed` (bật cấu hình → gán Loại theo Mã, không hỏi), `InitializeComboHeinPatientType` (bỏ trống Mã lệch Loại). SQL ở repo `linksoft/database` `HIS_RS/0618.0/99.sql`. Áp dụng mọi màn dùng khung BHYT `UCHeinInfo` |
 | 27/10/2026 | vuongnd | **Để trống khu vực khi kiểm tra thẻ BHYT của đợt điều trị cũ** — thêm cấu hình `HIS.Desktop.Plugins.RegisterV2.IsClearLiveAreaWhenCheckHeinCardOldTreatment` (mặc định tắt). Sửa `Config/HisConfigCFG.cs`, `RunV3/UCRegister__CheckHeinGOV.cs` (`ProcessLiveAreaByGovResult`); thêm `UCHeinInfo.SetLiveAreaCode()` (`HIS.UC.UCHeniInfo`, chỉ thêm method). Thiết kế: `docs/B_KyThuat_RegisterV2_DeTrongKhuVucTheBHYT.md` |
 | 30/10/2026 | vuongnd | **Để trống khu vực — bổ sung**: cổng BHXH lỗi / mất kết nối / báo thẻ không hợp lệ cũng để trống khu vực (trước đây giữ khu vực cũ; test BN 0026003151 cổng lỗi `RegisToken` nên giữ K1). Gọi thêm ở luồng đọc thẻ KCB (`UCRegister__Load.cs`, overload `CheckTTProcessResultData(HeinCardData)`). Thêm log cho mọi nhánh của `ProcessLiveAreaByGovResult`. Chỉ sửa RegisterV2 |
 | 25/08/2026 | khainq | **Cập nhật tiền cùng chi trả / miễn cùng chi trả qua cổng BHYT** (`api/TraCuuCCT/TraCuuTienMCCT`). Tự động gọi sau khi kiểm tra thẻ thành công (luôn chạy, không có cấu hình bật/tắt), kèm nút tra cứu thủ công trên ô lũy kế. Suy ra 3 trường `CO_PAID_ACCUMULATE_AMOUNT` / `PAID_6_MONTH` / `FREE_CO_PAID_TIME`. Thêm ô `txtCoPaidAccumulate` vào group `BHYT (F3)` (hàng mới `y=218`, group 239→263), `ADO/CoPaidMcctADO.cs`, `Design/UCHeinInfo__CoPaidMCCT.cs`, `GetCurrentBhytParam()`, cờ `IsAutoCheck`, 10 câu thông báo vi/en/my (`HIS.UC.UCHeniInfo`); móc `CheckTienMCCT` trong `UCRegister__CheckHeinGOV.cs` + nối delegate trong `UCRegister__SetDelegate.cs` (`RegisterV2`). **Tôn trọng cấu hình `IsNotAutoCheck5Y6M`** — khi bật thì không tự tick checkbox 6 tháng. Đường dẫn API và việc tra cứu tự động đều cố định trong code — tính năng không thêm cấu hình nào. Thiết kế: `docs/B_KyThuat_TraCuuTienMCCT_CungChiTraLuyKe.md` Phần 5 |
@@ -203,6 +219,15 @@ Tra bằng cách tìm khóa `HIS_CONFIG` sẽ **không thấy** 2 cơ chế sau 
 - [ ] Config = 1, BN K1 trước đúng tuyến nhờ khu vực → làm trống khu vực → tuyến tính lại theo nơi ĐKBĐ
 - [ ] Config = 1, quét QR BHYT / quét CCCD / tự chuyển đối tượng BHYT → như ca đầu
 - [ ] Config = 0 hoặc chưa khởi tạo → giữ K1 (hành vi cũ)
+
+### "Mã" quyết định "Loại" ở khung BHYT (việc 57978)
+- [ ] Config = 1, quét thẻ có nơi ĐKBĐ 79013 → Mã = 1.1, Loại = Đúng tuyến
+- [ ] Config = 1, chọn Mã 2 → Loại = Cấp cứu; Mã 1.3 → Giới thiệu; Mã 1.5 → Hẹn khám; Mã 1.18 → Trái tuyến; không hiện hộp thoại hỏi
+- [ ] Config = 1, chọn Mã không khai tuyến (vd 7) → Loại giữ nguyên
+- [ ] Config = 1, đổi Loại tay sang loại không có mã khớp → ô Mã trống, phải chọn lại
+- [ ] Config = 1, lưu hồ sơ → `HIS_PATIENT_TYPE_ALTER.RIGHT_ROUTE_CODE`, `RIGHT_ROUTE_TYPE_CODE` khớp Mã
+- [ ] Config = 0 → chọn Mã lệch Loại vẫn hỏi như cũ
+- [ ] Màn khác dùng khung BHYT `UCHeinInfo` (nhập viện, sửa đối tượng…) → như Tiếp đón
 
 ### In gộp dịch vụ khám
 - [ ] Config `HIS.REGISTERV2.PRINT_MERGED_EXAM_SERVICE` ≠ 1 → mở menu In ấn → KHÔNG có mục "In gộp dịch vụ khám"
