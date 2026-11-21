@@ -113,6 +113,14 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
         public frmAutoClsSetting(List<KskDefaultGroupADO> groups,
                                  List<KskDefaultFieldADO> fields,
                                  List<KskDefaultValueADO> values)
+            : this(groups, fields, values, null)
+        {
+        }
+
+        public frmAutoClsSetting(List<KskDefaultGroupADO> groups,
+                                 List<KskDefaultFieldADO> fields,
+                                 List<KskDefaultValueADO> values,
+                                 List<KskClinicalDefaultTabADO> clinicalTabs)
         {
             InitializeComponent();
 
@@ -129,7 +137,12 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
             }
             catch (Exception ex) { LogSystem.Error(ex); }
 
+            InitTestIndexSetting();
+
             try { InitUnderSixDefaultTab(groups, fields, values); }
+            catch (Exception ex) { LogSystem.Error(ex); }
+
+            try { InitClinicalDefaultTabs(clinicalTabs); }
             catch (Exception ex) { LogSystem.Error(ex); }
         }
 
@@ -432,8 +445,12 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                 controlStateWorker.SetData(currentControlStateRDO);
             }
 
+            SaveTestIndexSettings();
+
             if (this.defaultRows != null)
                 KskDefaultSettingUtil.Save(BuildDefaultRows(), this.chkAutoApplyDefault.Checked);
+
+            SaveClinicalDefaults();
         }
 
         #region ===== Tab 2: Mặc định khám lâm sàng (dưới 6 tuổi) =====
@@ -645,7 +662,8 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                 KskSettingFileADO data = BuildSettingFile();
                 int rowCount = data.ROWS.Count;
                 int svCount = data.AUTO_CLS.Values.Sum(o => o == null ? 0 : o.Count);
-                if (rowCount == 0 && svCount == 0)
+                int clinicalCount = CountClinicalRows(data.CLINICAL);
+                if (rowCount == 0 && svCount == 0 && clinicalCount == 0)
                 {
                     XtraMessageBox.Show("Cả 2 tab đều chưa có thiết lập nào để xuất.", "Thông báo",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -668,7 +686,8 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
 
                     XtraMessageBox.Show("Đã xuất ra file:\r\n" + sfd.FileName
                         + "\r\n\r\n - Tự động lấy CLS: " + svCount + " dịch vụ"
-                        + "\r\n - Mặc định nhập KSK: " + rowCount + " dòng",
+                        + "\r\n - Mặc định nhập KSK: " + rowCount + " dòng"
+                        + "\r\n - Mặc định khám lâm sàng các tab: " + clinicalCount + " dòng",
                         "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
@@ -697,6 +716,8 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                 data.ROWS = BuildDefaultRows();
                 data.AUTO_APPLY = this.chkAutoApplyDefault.Checked;
             }
+            data.CLINICAL = BuildClinicalSettings();
+            data.TEST_INDEX = BuildTestIndexFileSettings();
             return data;
         }
 
@@ -836,6 +857,9 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                     {
                         report.Append("Mặc định nhập KSK: file không có phần này → giữ nguyên\r\n");
                     }
+
+                    ImportClinicalDefaults(data, report);
+                    ImportTestIndexSettings(data, report);
 
                     report.Append("\r\nBấm \"Lưu\" để ghi lại cho máy này.");
                     XtraMessageBox.Show(report.ToString(), "Kết quả nhập", MessageBoxButtons.OK, MessageBoxIcon.Information);

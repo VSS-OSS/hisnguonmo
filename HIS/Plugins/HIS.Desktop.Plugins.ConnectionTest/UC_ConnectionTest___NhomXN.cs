@@ -50,6 +50,8 @@ namespace HIS.Desktop.Plugins.ConnectionTest
         /// <summary>Chặn EditValueChanged fire khi đang nạp/rebuild items theo code.</summary>
         private bool _isLoadingServiceGroup = false;
 
+        private Dictionary<string, long> _serviceGroupKeyByCode;
+
         #endregion
 
         #region NhomXN - Build + Filter
@@ -257,6 +259,99 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                     }
                 }
                 ApplyServiceGroupFilter();
+                ReloadTestResultByFocusedSample();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private bool IsServiceGroupFilterActive()
+        {
+            if (_selectedServiceGroupKeys == null || _selectedServiceGroupKeys.Count == 0)
+            {
+                return false;
+            }
+            bool allSelected = _availableServiceGroupKeys.Count > 0
+                && _selectedServiceGroupKeys.Count >= _availableServiceGroupKeys.Count
+                && _availableServiceGroupKeys.All(k => _selectedServiceGroupKeys.Contains(k));
+            return !allSelected;
+        }
+
+        private long GetServiceGroupKey(string serviceCode)
+        {
+            try
+            {
+                if (_serviceGroupKeyByCode == null)
+                {
+                    Dictionary<string, long> keyByCode = new Dictionary<string, long>();
+                    foreach (var service in BackendDataWorker.Get<V_HIS_SERVICE>())
+                    {
+                        if (service == null || string.IsNullOrEmpty(service.SERVICE_CODE) || keyByCode.ContainsKey(service.SERVICE_CODE))
+                        {
+                            continue;
+                        }
+                        keyByCode.Add(service.SERVICE_CODE, service.PARENT_ID.HasValue ? service.PARENT_ID.Value : SERVICE_GROUP_KHAC_KEY);
+                    }
+                    _serviceGroupKeyByCode = keyByCode;
+                }
+
+                long groupKey;
+                if (!string.IsNullOrEmpty(serviceCode) && _serviceGroupKeyByCode.TryGetValue(serviceCode, out groupKey))
+                {
+                    return groupKey;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return SERVICE_GROUP_KHAC_KEY;
+        }
+
+        private List<TestLisResultADO> FilterLisResultByServiceGroup(List<TestLisResultADO> source)
+        {
+            try
+            {
+                if (source == null || !IsServiceGroupFilterActive())
+                {
+                    return source;
+                }
+
+                HashSet<string> parentChildIds = new HashSet<string>();
+                foreach (var item in source)
+                {
+                    if (item != null && item.IS_PARENT == 1
+                        && _selectedServiceGroupKeys.Contains(GetServiceGroupKey(item.SERVICE_CODE)))
+                    {
+                        parentChildIds.Add(item.CHILD_ID);
+                    }
+                }
+
+                return source
+                    .Where(o => o != null && (o.IS_PARENT == 1 ? parentChildIds.Contains(o.CHILD_ID) : parentChildIds.Contains(o.PARENT_ID)))
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return source;
+        }
+
+        private void ReloadTestResultByFocusedSample()
+        {
+            try
+            {
+                if (gridViewSample.GetFocusedRow() is LisSampleADO)
+                {
+                    RowClick();
+                }
+                else
+                {
+                    treeListSereServTein.DataSource = null;
+                }
             }
             catch (Exception ex)
             {

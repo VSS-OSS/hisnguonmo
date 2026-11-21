@@ -171,4 +171,10 @@
   <data name="KhongDuQuyenDanhDauDaKiemTra" xml:space="preserve">
     <value>မှတ်တမ်းကို စစ်ဆေးပြီးအဖြစ် မှတ်သားရန် သင့်တွင် ခွင့်ပြုချက် မရှိပါ။</value>
   </data>
+  <data name="VuiLongChonBenhAnCanIn" xml:space="preserve">
+    <value>Please select the medical records to print</value>
+  </data>
+  <data name="KhongCoBenhAnDeIn" xml:space="preserve">
+    <value>There are no medical records to print</value>
+  </data>
 </root>

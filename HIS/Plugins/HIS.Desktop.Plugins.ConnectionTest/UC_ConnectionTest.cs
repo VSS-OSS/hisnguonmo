@@ -286,6 +286,7 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                 this.colMachineResult.Visible = HisConfigCFG.IsResultLisMachine;
                 // Nút Duyệt KQ / Hủy duyệt KQ + cột Người duyệt KQ, TG duyệt (sau restore layout)
                 InitApproveResultControls();
+                InitTubeSampleTypeColumn();
                 GetNewestBarcode();
                 FillDataToGridControl();
                 LoadCboMachine();
@@ -3234,6 +3235,7 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                 {
                     lstLisResultADOs = lstLisResultADOs.OrderBy(o => o.SERVICE_NUM_ORDER)
                     .ThenByDescending(p => p.NUM_ORDER).ToList();
+                    lstLisResultADOs = ApplyTubeSampleTypeOrder(lstLisResultADOs);
                 }
                 this.ProcessAutoSelectMachine(lstLisResultADOs);
                 int stt = 1;
@@ -3245,7 +3247,13 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                 LoadSampleServiceApprove(this.rowSample != null ? (long?)this.rowSample.ID : null);
                 FillApproveResultInfo(lstLisResultADOs);
                 // treeList
-                records = new BindingList<TestLisResultADO>(lstLisResultADOs);
+                List<TestLisResultADO> displayResults = this.FilterLisResultByServiceGroup(lstLisResultADOs);
+                if (!ReferenceEquals(displayResults, lstLisResultADOs))
+                {
+                    int displayStt = 1;
+                    displayResults.ForEach(o => o.STT = o.IS_PARENT == 1 ? (int?)displayStt++ : null);
+                }
+                records = new BindingList<TestLisResultADO>(displayResults);
                 this.treeListSereServTein.RefreshDataSource();
                 this.treeListSereServTein.DataSource = null;
                 this.treeListSereServTein.DataSource = records;
@@ -3402,6 +3410,7 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                         if (!barcodes.Contains(lisResult.BARCODE)) barcodes.Add(lisResult.BARCODE);
                     }
                 }
+                AddTubeBarcodesForMachineResult(barcodes);
                 if (barcodes.Count == 0 && String.IsNullOrEmpty(serviceReqCode)) return result;
 
                 List<V_LIS_MACHINE_RESULT> machineResults = new List<V_LIS_MACHINE_RESULT>();
@@ -6970,6 +6979,7 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                         //if (listCheck != null && listCheck.Count > 0)
                         {
                             this.popupMenuProcessor = new PopupMenuProcessor(row, this.barManager1, MouseRightItemClick, listCheck != null && listCheck.Count > 0);
+                            this.popupMenuProcessor.ShowReprintTubes = IsTubeReprintAvailable(row);
                             this.popupMenuProcessor.InitMenu();
                         }
                     }
@@ -7014,6 +7024,9 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                             break;
                         case PopupMenuProcessor.ItemType.EditSampleInfo:
                             this.EditSampleInfo(row);
+                            break;
+                        case PopupMenuProcessor.ItemType.InLaiTemTheoOng:
+                            ReprintTubes(row);
                             break;
                         default:
                             break;

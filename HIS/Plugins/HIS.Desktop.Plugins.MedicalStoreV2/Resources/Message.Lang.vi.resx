@@ -171,4 +171,10 @@
   <data name="KhongDuQuyenDanhDauDaKiemTra" xml:space="preserve">
     <value>Bạn không có quyền đánh dấu hồ sơ đã kiểm tra.</value>
   </data>
+  <data name="VuiLongChonBenhAnCanIn" xml:space="preserve">
+    <value>Vui lòng chọn bệnh án cần in</value>
+  </data>
+  <data name="KhongCoBenhAnDeIn" xml:space="preserve">
+    <value>Không có bệnh án để in</value>
+  </data>
 </root>

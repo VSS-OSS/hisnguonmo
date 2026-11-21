@@ -266,6 +266,7 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                         txtExamEntRightNomal4.Text = currentServiceReq.PART_EXAM_EAR_RIGHT_NORMAL;
                         txtExamEntRightWhisper4.Text = currentServiceReq.PART_EXAM_EAR_RIGHT_WHISPER;
                         SetDefaultGrid();
+                        ApplyClinicalDefaultsOnNewRecord(KskClinicalDefaultUtil.TAB_PERIOD_DRIVER);
                     }
                 }
             }

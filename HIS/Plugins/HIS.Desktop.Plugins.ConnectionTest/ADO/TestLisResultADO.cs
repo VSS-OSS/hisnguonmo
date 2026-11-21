@@ -71,6 +71,7 @@ namespace HIS.Desktop.Plugins.ConnectionTest.ADO
         public bool? RERUN { get; set; }
         public long? SERVICE_RESULT_ID { get; set; }
         public string RESULT_DESCRIPTION { get; set; }
+        public string TUBE_SAMPLE_TYPE_NAME { get; set; }
 
         /// <summary>
         /// KQ từ máy - kết quả từ máy xét nghiệm.

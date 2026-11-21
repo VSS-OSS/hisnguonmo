@@ -658,6 +658,7 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                             }
                         }
                         SetDefaultGridOverE();
+                        ApplyClinicalDefaultsOnNewRecord(KskClinicalDefaultUtil.TAB_OVER_EIGHTEEN);
                     }
                 }
 

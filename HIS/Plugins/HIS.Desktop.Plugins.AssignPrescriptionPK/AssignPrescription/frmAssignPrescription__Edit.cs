@@ -74,6 +74,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
                     this.txtLadder.Text = this.oldServiceReq.REMEDY_COUNT.ToString();
                 this.txtAdvise.Text = this.oldServiceReq.ADVISE;
                 this.dtPresAppointmentTime.EditValue = this.oldServiceReq.PRES_APPOINTMENT_TIME.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(this.oldServiceReq.PRES_APPOINTMENT_TIME.Value) : null;
+                this.SetPresAppointmentDayByInstructionTime(this.oldServiceReq.INTRUCTION_TIME);
 
                 if (!String.IsNullOrEmpty(this.oldServiceReq.INTERACTION_REASON))
                 {

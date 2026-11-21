@@ -13,6 +13,7 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Config
         private const string KEY__CheckReq = "HIS.Desktop.Plugins.EnterKskInfomantionVer2.CheckReq";
         private const string KEY__IsUseKskDriverForm5 = "HIS.Desktop.Plugins.EnterKskInfomantionVer2.IsUseKskDriverForm5";
         private const string KEY__ShowKskProDriverTab = "HIS.Desktop.Plugins.EnterKskInfomantionVer2.ShowKskProDriverTab";
+        private const string KEY__IsSelectTestIndex = "HIS.Desktop.Plugins.EnterKskInfomantionVer2.IsSelectTestIndex";
 
         /// <summary>
         /// Key kết nối các cổng nhận bản tin KSK theo QĐ 2062 (khai theo chi nhánh) — cùng key
@@ -36,6 +37,7 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Config
         internal static bool IsUseKskDriverForm5;
         /// <summary>"1" = hiện tab "Ksk định kỳ lái xe ô tô" (Mẫu 06 TT 25/2026). Mặc định tắt (an toàn đa viện).</summary>
         internal static bool IsShowKskProDriverM6Tab;
+        internal static bool IsSelectTestIndex;
 
         /// <summary>
         /// true = chi nhánh đang làm việc có khai kết nối cổng 2062 (đẩy hồ sơ KSK theo QĐ 2062) -> giới hạn
@@ -54,6 +56,7 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Config
                 CheckReq = HisConfigs.Get<string>(KEY__CheckReq);
                 IsUseKskDriverForm5 = HisConfigs.Get<string>(KEY__IsUseKskDriverForm5) == "1";
                 IsShowKskProDriverM6Tab = HisConfigs.Get<string>(KEY__ShowKskProDriverTab) == "1";
+                IsSelectTestIndex = HisConfigs.Get<string>(KEY__IsSelectTestIndex) == "1";
                 LoadQd2062LengthCheck();
             }
             catch (Exception ex)

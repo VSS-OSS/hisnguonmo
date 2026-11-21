@@ -204,6 +204,8 @@
     <Compile Include="ADO\ImportTreatmentCodeADO.cs" />
     <Compile Include="ADO\SampleLisResultADO.cs" />
     <Compile Include="ADO\SampleListViewADO.cs" />
+    <Compile Include="ADO\TubeGetInputADO.cs" />
+    <Compile Include="ADO\TubeResultADO.cs" />
     <Compile Include="AppConfigKey.cs" />
     <Compile Include="ComboADO.cs" />
     <Compile Include="Config\LisConfigCFG.cs" />
@@ -240,6 +242,9 @@
       <DependentUpon>SampleCollectionRoomUC.cs</DependentUpon>
     </Compile>
     <Compile Include="SampleCollectionRoomUC___CallPatient.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="SampleCollectionRoomUC___Tube.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="SdaConfigKeys.cs" />

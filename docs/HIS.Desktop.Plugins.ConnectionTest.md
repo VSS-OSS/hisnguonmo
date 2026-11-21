@@ -29,6 +29,8 @@ Lọc mẫu theo TG yêu cầu / TT mẫu / Khoa / Phòng / **Nhóm XN** → gri
 - Control hiển thị tên các nhóm đã tích, phân cách bằng `;` (VD: "Sinh hóa;Huyết học").
 - Bỏ tích tất cả / tích tất cả → bỏ lọc, hiển thị toàn bộ mẫu.
 - Reload dữ liệu mẫu → **giữ nguyên** các nhóm đang chọn và áp dụng lại filter.
+- Khi đang lọc nhóm, cây dịch vụ / chỉ số (`treeListSereServTein`) của mẫu đang chọn **chỉ hiện dịch vụ thuộc nhóm đã tích** và chỉ số của chúng (việc 60640). `lstLisResultADOs` vẫn giữ đủ mọi dịch vụ của mẫu: kiểm chỉ số chưa có giá trị trước khi trả kết quả, duyệt, trả kết quả mẫu vẫn xét cả mẫu; các thao tác theo dòng tích trên cây (Lưu, In, Trả kết quả theo dòng, Không thực hiện) chỉ tác động lên dịch vụ đang hiện.
+- Đổi lựa chọn nhóm → nạp lại cây theo mẫu đang được chọn trên lưới; lưới không còn mẫu thì xóa trắng cây.
 
 ### In KQ tổng hợp (mục B.4.1 — bổ sung)
 Nút **"In KQ tổng hợp"** (`btnInKetQuaTongHop`) xử lý các mẫu đã tích (`LisSampleADO.IsCheck`) theo thứ tự kiểm tra:
@@ -202,6 +204,8 @@ Luồng in tổng hợp: `RichEditorStore.RunPrintTemplate("Mps000517", Delegate
 | 23/10/2026 | vuongnd | Nút "Duyệt KQ / Hủy duyệt KQ" thao tác trên mẫu đang hiển thị kết quả (`rowSample`), không so với dòng đang focus — trước đây focus bị đổi (bàn phím / handler cấp mẫu `FocusedRowHandle - 1 / + 1`) khiến nút bấm không có tác dụng. |
 | 27/10/2026 | vuongnd | Thêm cấu hình `HIS.Desktop.Plugins.ConnectionTest.IsApproveResultByService` (mặc định tắt) để bật / tắt Duyệt KQ theo dịch vụ, không ảnh hưởng nghiệp vụ cũ: tắt thì ẩn nút + 2 cột (ShowInCustomizationForm = false), bỏ qua nạp / khóa / đồng bộ theo dịch vụ. SQL `SQL_ConnectionTest_DuyetKetQuaTheoDichVu_Config.sql`. Thêm log chẩn đoán trạng thái nút (`UpdateApproveResultButton: ...`). |
 | 27/10/2026 | vuongnd | Tài liệu: bổ sung bảng kiểm tra khi không thấy nút / nút mờ, cách đọc log chẩn đoán, lưu ý triển khai (CONFIG_CODE tạm, gói backend `2.98.0x64_DuyetKQTheoDichVu`, kiểm tra API 405/404, backend chưa commit SVN) — mục 2; A_NghiepVu mục 4.1/8, B_KyThuat mục 5.9/7. |
+| 20/11/2026 | ngoquanghung | **Việc 60640 (BV HAGL)**: đang lọc "Nhóm XN" thì cây dịch vụ / chỉ số chỉ hiện dịch vụ thuộc nhóm đã tích (trước đây lọc được lưới mẫu nhưng cây vẫn hiện mọi dịch vụ của mẫu). `UC_ConnectionTest___NhomXN.cs`: thêm `IsServiceGroupFilterActive()`, `GetServiceGroupKey()` (bảng mã dịch vụ → nhóm cha dựng một lần), `FilterLisResultByServiceGroup()`, `ReloadTestResultByFocusedSample()`; `cboServiceGroup_EditValueChanged` nạp lại cây sau khi lọc lưới. `LoadDataToGridTestResult2()` gắn danh sách đã lọc vào cây và đánh lại STT; `lstLisResultADOs` giữ nguyên đủ dịch vụ. Không sửa giao diện, backend, DB. |
+| 20/11/2026 | tungpd | **Việc 60276 (BV ĐK tỉnh Điện Biên) — mã ống theo loại mẫu.** Bật bằng khóa LIS `LIS.LIS_SAMPLE.TAKE_SAMPLE.IS_TUBE_BARCODE_BY_SAMPLE_TYPE` = 1. Cây kết quả thêm cột "Loại mẫu" và sắp dòng theo loại mẫu của dịch vụ; In barcode / In gộp barcode in theo từng ống (`api/LisSample/GetTubes`), mẫu có ống thì mở form Thông tin mẫu; menu chuột phải "In lại tem theo ống"; lấy kết quả máy gồm cả barcode các ống. Code lấy nguyên từ bản dịch ngược DLL Inventec (git histest `fef44cc90`), không có source trên git cũ. Files: `UC_ConnectionTest___Tube.cs` (MỚI), `TubeSampleTypeOrderProcessor.cs` (MỚI), `ADO/TubeGetInputADO.cs`, `ADO/TubeResultADO.cs` (MỚI), `UC_ConnectionTest.cs`, `UC_ConnectionTest_PlusPrint.cs`, `PopupMenuProcessor.cs`, `ADO/TestLisResultADO.cs`, `Config/LisConfigCFG.cs`. Cần LIS backend có API `LisSample/GetTubes`. |
 
 ## 9. Test Cases
 
@@ -211,6 +215,12 @@ Luồng in tổng hợp: `RichEditorStore.RunPrintTemplate("Mps000517", Delegate
 - [ ] Tích 2 nhóm → hiển thị mẫu thuộc bất kỳ nhóm nào (OR); text = "A;B".
 - [ ] Bỏ tích hết / tích hết → hiển thị toàn bộ mẫu.
 - [ ] Đổi filter ngày rồi Tìm lại → các nhóm đang chọn được giữ và áp dụng lại.
+- [ ] (60640) Mẫu có dịch vụ thuộc 2 nhóm, tích 1 nhóm → bấm mẫu: cây chỉ hiện dịch vụ của nhóm đã tích, STT chạy từ 1.
+- [ ] (60640) Tích thêm nhóm thứ hai → cây hiện dịch vụ của cả hai nhóm; bỏ tích hết / tích hết → cây hiện đủ như trước.
+- [ ] (60640) Đang đứng ở một mẫu, đổi lựa chọn nhóm → cây đổi theo ngay, không phải bấm lại mẫu.
+- [ ] (60640) Đang lọc 1 nhóm, nhập giá trị rồi Lưu → chỉ số của nhóm đang hiện được lưu; bỏ lọc, chỉ số nhóm kia nguyên như trước.
+- [ ] (60640) Đang lọc 1 nhóm, bấm In → phiếu chỉ gồm dịch vụ đang hiện.
+- [ ] (60640) Đang lọc, trả kết quả khi nhóm đang ẩn còn chỉ số trống → xử lý như khi không lọc (cùng thông báo, cùng kết quả).
 
 ### In KQ tổng hợp
 - [ ] Không tích mẫu → cảnh báo "Chưa chọn mẫu xét nghiệm".

@@ -217,6 +217,9 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
  // Tab "Hoi benh lam sang HCM" — dat ngay canh tab Kham lam sang HCM.
  InitInterviewHcmTab(); }
                 catch (Exception exHcm) { Inventec.Common.Logging.LogSystem.Error(exHcm); }
+                // vCong61141: Mau 02 sub-tabs of "Ksk duoi 18 tuoi" (portal SYT TP.HCM declared only).
+                try { InitM2Tabs(); }
+                catch (Exception exM2) { Inventec.Common.Logging.LogSystem.Error(exM2); }
                 lap("ClinicalExamHcm");
                 // Nhúng combo "Người khám" kết luận vào panel host (tab trên/dưới 18 tuổi).
                 InitConcluderComboForTabs();
@@ -228,6 +231,7 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                 SetTabDefault();
                 SetEnableControl();
                 lap("Concluder+TabDefault+Enable");
+                HookRadioGroupNoWheel(this);
                 // Wire event cho checkbox tự động lấy kết quả (KHÔNG lưu/khôi phục trạng thái tích).
                 this.chkAutoTestIndex.CheckedChanged += new System.EventHandler(this.chkAutoTestIndex_CheckedChanged);
                 InitAutoClsSettingButtonIcon();
@@ -1259,6 +1263,8 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                 //  - Đối tượng / Nguồn chi trả: bắt buộc ở tab trên 18, dưới 18 và trẻ em dưới 6 tuổi.
                 lastSaveSucceeded = false;
                 if (!ValidateRequiredBeforeSave()) return;
+                // vCong61141: Mau 02 format checks (R17), only on tab "Ksk duoi 18 tuoi".
+                if (!ValidateM2BeforeSave()) return;
                 bool success = false;
                 // R: tab ≥18 — vùng nào ĐÃ nhập Người khám mà THIẾU kết quả/phân loại thì chặn Lưu (nêu rõ vùng + người khám).
                 if (xtraTabControl1.SelectedTabPageIndex == 1)
@@ -1309,6 +1315,8 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                     sdo.KskUnderEighteen.HisDhst = HasDhstData(dhstUnderEightVal) ? dhstUnderEightVal : null;
                     sdo.KskUnderEighteen.HisKskUneiVatys = new System.Collections.Generic.List<HIS_KSK_UNEI_VATY>();
                     sdo.KskUnderEighteen.HisKskUneiVatys = GetUneiVaty();
+                    // vCong61141: Mau 02 values stored in the under-18 record itself (family history ids).
+                    ApplyM2ToUnderEighteen(sdo.KskUnderEighteen.HisKskUnderEighteen);
                     // Đối tượng + Nguồn chi trả (STUB DB — bật khi HIS_KSK_UNDER_EIGHTEEN có cột KSK_PATIENT_TYPES/KSK_PAY_SOURCE).
                     SaveAdminCombosUnderEighteen(sdo.KskUnderEighteen.HisKskUnderEighteen);
                 }
@@ -1437,6 +1445,8 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                     }
                     if (result.HisKskPeriodDriver != null) currentKskPeriodDriver = result.HisKskPeriodDriver;
                     if (result.HisKskUnderEighteen != null) currentKskUnderEight = result.HisKskUnderEighteen;
+                    // vCong61141: then the Mau 02 record — needs the ID of the under-18 record just saved.
+                    SaveKskSytHcmM2(result.HisKskUnderEighteen);
                     if (result.HisKskOther != null) currentKskOther = result.HisKskOther;
                     if (result.KskOccupational != null) currentKsKOccupational = result.KskOccupational;
                     if (result.KskMental != null) currentKskMentalEf = result.KskMental; // tab Ksk tam than
@@ -1621,9 +1631,9 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                 }
                 else if (xtraTabControl1.SelectedTabPageIndex == 1)
                 {
-                    // Elderly record of the HCMC portal (Mẫu 4) -> Mps000523, otherwise the usual over-18 form
+                    // HCMC portal record: elderly (Mẫu 4) -> Mps000523, other adult (Mẫu 3) -> Mps000526; otherwise the usual over-18 form
                     if (currentKskOverEight != null)
-                        PrintProcess(IsElderlyM4Print() ? PRINT_TYPE.MPS000523 : PRINT_TYPE.MPS000452);
+                        PrintProcess(IsElderlyM4Print() ? PRINT_TYPE.MPS000523 : IsAdultM3Print() ? PRINT_TYPE.MPS000526 : PRINT_TYPE.MPS000452);
                 }
                 else if (xtraTabControl1.SelectedTabPageIndex == 2)
                 {
@@ -2287,8 +2297,14 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                     };
                     listArgs.Add(del);
                     listArgs.Add(serviceIds); // string -> ContentSubclinical chạy chế độ headless theo serviceIds
+                    List<string> flags = new List<string>();
                     if (examiner != null || collectExecutors != null)
-                        listArgs.Add(new List<string>() { CONTENT_SUBCLINICAL_ARG__WITH_EXECUTOR });
+                        flags.Add(CONTENT_SUBCLINICAL_ARG__WITH_EXECUTOR);
+                    string testIndexFlag = KskTestIndexSettingUtil.BuildFlag(serviceIds);
+                    if (testIndexFlag != null)
+                        flags.Add(testIndexFlag);
+                    if (flags.Count > 0)
+                        listArgs.Add(flags);
                     var extenceInstance = PluginInstance.GetPluginInstance(
                         HIS.Desktop.Utility.PluginInstance.GetModuleWithWorkingRoom(moduleData, this.currentModule.RoomId, this.currentModule.RoomTypeId), listArgs);
                     var contentForm = extenceInstance as System.Windows.Forms.Form;
@@ -2492,10 +2508,18 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                 BuildUnderSixDefaultCatalog();
                 using (var frm = new frmAutoClsSetting(this.underSixDefaultGroups,
                                                        this.underSixDefaultFields,
-                                                       this.underSixDefaultValues))
+                                                       this.underSixDefaultValues,
+                                                       this.BuildClinicalDefaultTabs()))
                 {
                     frm.ShowDialog(this);
                     if (!frm.IsApplyNowRequested) return;
+
+                    string clinicalTabKey = this.GetSelectedClinicalDefaultTabKey();
+                    if (clinicalTabKey != null)
+                    {
+                        this.ApplyClinicalDefaultsNow(clinicalTabKey);
+                        return;
+                    }
 
                     // Chỉ điền khi đang đứng ở tab "Trẻ em dưới 6 tuổi": tab này lazy-load, điền lúc
                     // chưa mở thì FillDataPageUnderSix chạy sau sẽ đè mất.
@@ -2506,7 +2530,7 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                     else
                     {
                         DevExpress.XtraEditors.XtraMessageBox.Show(
-                            "Đã lưu thiết lập mặc định. Mở tab \"Trẻ em dưới 6 tuổi\" rồi bấm lại \"Áp dụng ngay\" để điền vào bản ghi đang mở.",
+                            "Đã lưu thiết lập mặc định. Mở tab cần điền (Ksk trên 18 tuổi, Ksk dưới 18 tuổi, Ksk lái xe, Trẻ em dưới 6 tuổi) rồi bấm lại \"Áp dụng ngay\" để điền vào bản ghi đang mở.",
                             "Thông báo", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
                     }
                 }

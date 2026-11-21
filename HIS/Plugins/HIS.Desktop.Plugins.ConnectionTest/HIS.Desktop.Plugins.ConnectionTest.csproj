@@ -318,6 +318,8 @@
     <Compile Include="ADO\SignConfigADO.cs" />
     <Compile Include="ADO\SampleServiceApproveADO.cs" />
     <Compile Include="ADO\TestLisResultADO.cs" />
+    <Compile Include="ADO\TubeGetInputADO.cs" />
+    <Compile Include="ADO\TubeResultADO.cs" />
     <Compile Include="ComboADO.cs" />
     <Compile Include="CG300\Cg300ConnectionChecker.cs" />
     <Compile Include="CG300\EnumCg300ScanCodeType.cs" />
@@ -378,6 +380,7 @@
     </Compile>
     <Compile Include="KeyboardWorker.cs" />
     <Compile Include="PopupMenuProcessor.cs" />
+    <Compile Include="TubeSampleTypeOrderProcessor.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Resources\ResourceLanguageManager.cs" />
     <Compile Include="Resources\ResourceMessage.cs" />
@@ -395,6 +398,9 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="UC_ConnectionTest___NhomXN.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UC_ConnectionTest___Tube.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="UC_ConnectionTest___DuyetKetQua.cs">

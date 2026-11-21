@@ -59,15 +59,18 @@ namespace HIS.Desktop.Plugins.ConnectionTest
         {
             try
             {
-                if (LisConfigCFG.PRINT_BARCODE_BY_BARTENDER == "1")
+                if (!TryPrintBarcodeByTubes())
                 {
-                    this.PrintBarcodeByBartender();
-                }
-                else
-                {
-                    PrintType type = new PrintType();
-                    type = PrintType.IN_BARCODE;
-                    PrintProcess(type);
+                    if (LisConfigCFG.PRINT_BARCODE_BY_BARTENDER == "1")
+                    {
+                        this.PrintBarcodeByBartender();
+                    }
+                    else
+                    {
+                        PrintType type = new PrintType();
+                        type = PrintType.IN_BARCODE;
+                        PrintProcess(type);
+                    }
                 }
             }
             catch (Exception ex)
@@ -150,6 +153,7 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                         Inventec.Common.Mapper.DataObjectMapper.Map<V_LIS_SAMPLE>(ado, item);
                         lst.Add(ado);
                     }
+                    lst = ExpandTubesForAggregatePrint(lst);
                     MPS.Processor.Mps000496.PDO.Mps000496PDO mps = new MPS.Processor.Mps000496.PDO.Mps000496PDO(lst);
                     WaitingManager.Hide();
 
@@ -309,6 +313,11 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                         WaitingManager.Show();
                         FillDataToGridControl();
                         gridViewSample.RefreshData();
+                        if (IsSampleHasTubesAfterSampleInfo(rowSample))
+                        {
+                            WaitingManager.Hide();
+                            return;
+                        }
                     }
                     else
                     {
@@ -482,6 +491,11 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                         WaitingManager.Show();
                         FillDataToGridControl();
                         gridViewSample.RefreshData();
+                        if (IsSampleHasTubesAfterSampleInfo(rowSample))
+                        {
+                            WaitingManager.Hide();
+                            return;
+                        }
                     }
                     else
                     {

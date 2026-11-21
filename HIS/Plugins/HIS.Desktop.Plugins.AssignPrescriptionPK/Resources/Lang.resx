@@ -735,6 +735,15 @@
   <data name="frmAssignPrescription.lciForspinKidneyCount.Text" xml:space="preserve">
     <value />
   </data>
+  <data name="frmAssignPrescription.lciPresAppointmentDay.OptionsToolTip.ToolTip" xml:space="preserve">
+    <value>Số ngày hẹn khám, tính từ ngày y lệnh</value>
+  </data>
+  <data name="frmAssignPrescription.lciPresAppointmentDay.Text" xml:space="preserve">
+    <value>Hẹn khám:</value>
+  </data>
+  <data name="frmAssignPrescription.txtPresAppointmentDay.Properties.NullValuePrompt" xml:space="preserve">
+    <value>ngày</value>
+  </data>
   <data name="frmAssignPrescription.lciFortxtPreviousUseDay.OptionsToolTip.ToolTip" xml:space="preserve">
     <value />
   </data>

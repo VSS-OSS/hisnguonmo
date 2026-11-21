@@ -491,6 +491,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.chkPrint = new DevExpress.XtraEditors.CheckEdit();
             this.txtProvisionalDiagnosis = new DevExpress.XtraEditors.MemoEdit();
             this.dtPresAppointmentTime = new DevExpress.XtraEditors.DateEdit();
+            this.txtPresAppointmentDay = new DevExpress.XtraEditors.TextEdit();
             this.pnlUCDateForMedi = new System.Windows.Forms.Panel();
             this.layoutControl5 = new DevExpress.XtraLayout.LayoutControl();
             this.panel1 = new System.Windows.Forms.Panel();
@@ -692,6 +693,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.emptySpaceItem4 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.lciFortxtProvisionalDiagnosis = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciPresAppointmentTime = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciPresAppointmentDay = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem16 = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcibtnSave = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciPrintAssignPrescription = new DevExpress.XtraLayout.LayoutControlItem();
@@ -955,6 +957,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             ((System.ComponentModel.ISupportInitialize)(this.txtProvisionalDiagnosis.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtPresAppointmentTime.Properties.CalendarTimeProperties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtPresAppointmentTime.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtPresAppointmentDay.Properties)).BeginInit();
             this.pnlUCDateForMedi.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl5)).BeginInit();
             this.layoutControl5.SuspendLayout();
@@ -1158,6 +1161,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciFortxtProvisionalDiagnosis)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciPresAppointmentTime)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciPresAppointmentDay)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem16)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcibtnSave)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciPrintAssignPrescription)).BeginInit();
@@ -1491,6 +1495,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.layoutControl6.Controls.Add(this.chkPrint);
             this.layoutControl6.Controls.Add(this.txtProvisionalDiagnosis);
             this.layoutControl6.Controls.Add(this.dtPresAppointmentTime);
+            this.layoutControl6.Controls.Add(this.txtPresAppointmentDay);
             this.layoutControl6.Controls.Add(this.pnlUCDateForMedi);
             this.layoutControl6.Controls.Add(this.chkShowLo);
             this.layoutControl6.Controls.Add(this.spinKidneyCount);
@@ -4907,18 +4912,18 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             // 
             // txtProvisionalDiagnosis
             // 
-            this.txtProvisionalDiagnosis.Location = new System.Drawing.Point(574, 50);
+            this.txtProvisionalDiagnosis.Location = new System.Drawing.Point(573, 50);
             this.txtProvisionalDiagnosis.MenuManager = this.barManager1;
             this.txtProvisionalDiagnosis.Name = "txtProvisionalDiagnosis";
             this.txtProvisionalDiagnosis.Properties.MaxLength = 1000;
-            this.txtProvisionalDiagnosis.Size = new System.Drawing.Size(73, 20);
+            this.txtProvisionalDiagnosis.Size = new System.Drawing.Size(74, 20);
             this.txtProvisionalDiagnosis.StyleController = this.layoutControl6;
             this.txtProvisionalDiagnosis.TabIndex = 12;
             //
             // dtPresAppointmentTime
             //
             this.dtPresAppointmentTime.EditValue = null;
-            this.dtPresAppointmentTime.Location = new System.Drawing.Point(364, 50);
+            this.dtPresAppointmentTime.Location = new System.Drawing.Point(383, 50);
             this.dtPresAppointmentTime.MenuManager = this.barManager1;
             this.dtPresAppointmentTime.Name = "dtPresAppointmentTime";
             this.dtPresAppointmentTime.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
@@ -4930,9 +4935,27 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.dtPresAppointmentTime.Properties.EditFormat.FormatString = "dd/MM/yyyy";
             this.dtPresAppointmentTime.Properties.EditFormat.FormatType = DevExpress.Utils.FormatType.Custom;
             this.dtPresAppointmentTime.Properties.Mask.EditMask = "dd/MM/yyyy";
-            this.dtPresAppointmentTime.Size = new System.Drawing.Size(106, 20);
+            this.dtPresAppointmentTime.Size = new System.Drawing.Size(86, 20);
             this.dtPresAppointmentTime.StyleController = this.layoutControl6;
             this.dtPresAppointmentTime.TabIndex = 12;
+            this.dtPresAppointmentTime.EditValueChanged += new System.EventHandler(this.dtPresAppointmentTime_EditValueChanged);
+            // 
+            // txtPresAppointmentDay
+            // 
+            this.txtPresAppointmentDay.Location = new System.Drawing.Point(345, 50);
+            this.txtPresAppointmentDay.MenuManager = this.barManager1;
+            this.txtPresAppointmentDay.Name = "txtPresAppointmentDay";
+            this.txtPresAppointmentDay.Properties.Appearance.Options.UseTextOptions = true;
+            this.txtPresAppointmentDay.Properties.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.txtPresAppointmentDay.Properties.Mask.EditMask = "\\d{0,3}";
+            this.txtPresAppointmentDay.Properties.Mask.MaskType = DevExpress.XtraEditors.Mask.MaskType.RegEx;
+            this.txtPresAppointmentDay.Properties.Mask.ShowPlaceHolders = false;
+            this.txtPresAppointmentDay.Properties.NullValuePrompt = "ngày";
+            this.txtPresAppointmentDay.Properties.NullValuePromptShowForEmptyValue = true;
+            this.txtPresAppointmentDay.Size = new System.Drawing.Size(34, 20);
+            this.txtPresAppointmentDay.StyleController = this.layoutControl6;
+            this.txtPresAppointmentDay.TabIndex = 12;
+            this.txtPresAppointmentDay.EditValueChanged += new System.EventHandler(this.txtPresAppointmentDay_EditValueChanged);
             // 
             // pnlUCDateForMedi
             // 
@@ -7213,6 +7236,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.emptySpaceItem4,
             this.lciFortxtProvisionalDiagnosis,
             this.lciPresAppointmentTime,
+            this.lciPresAppointmentDay,
             this.layoutControlItem16,
             this.lcibtnSave,
             this.lciPrintAssignPrescription,
@@ -7656,7 +7680,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.lciForchkPreKidneyShift.Control = this.chkPreKidneyShift;
             this.lciForchkPreKidneyShift.Location = new System.Drawing.Point(0, 48);
             this.lciForchkPreKidneyShift.Name = "lciForchkPreKidneyShift";
-            this.lciForchkPreKidneyShift.Size = new System.Drawing.Size(138, 24);
+            this.lciForchkPreKidneyShift.Size = new System.Drawing.Size(124, 24);
             this.lciForchkPreKidneyShift.Text = "Đơn chạy thận:";
             this.lciForchkPreKidneyShift.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.lciForchkPreKidneyShift.TextSize = new System.Drawing.Size(95, 20);
@@ -7668,10 +7692,10 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.lciForspinKidneyCount.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciForspinKidneyCount.Control = this.spinKidneyCount;
             this.lciForspinKidneyCount.CustomizationFormText = "S/lần chạy thận:";
-            this.lciForspinKidneyCount.Location = new System.Drawing.Point(138, 48);
+            this.lciForspinKidneyCount.Location = new System.Drawing.Point(124, 48);
             this.lciForspinKidneyCount.Name = "lciForspinKidneyCount";
             this.lciForspinKidneyCount.OptionsToolTip.ToolTip = "Số lần chạy thận";
-            this.lciForspinKidneyCount.Size = new System.Drawing.Size(164, 24);
+            this.lciForspinKidneyCount.Size = new System.Drawing.Size(159, 24);
             this.lciForspinKidneyCount.Text = "S/lần chạy thận:";
             this.lciForspinKidneyCount.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.lciForspinKidneyCount.TextSize = new System.Drawing.Size(100, 20);
@@ -7716,9 +7740,9 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.lciFortxtProvisionalDiagnosis.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciFortxtProvisionalDiagnosis.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciFortxtProvisionalDiagnosis.Control = this.txtProvisionalDiagnosis;
-            this.lciFortxtProvisionalDiagnosis.Location = new System.Drawing.Point(472, 48);
+            this.lciFortxtProvisionalDiagnosis.Location = new System.Drawing.Point(471, 48);
             this.lciFortxtProvisionalDiagnosis.Name = "lciFortxtProvisionalDiagnosis";
-            this.lciFortxtProvisionalDiagnosis.Size = new System.Drawing.Size(177, 24);
+            this.lciFortxtProvisionalDiagnosis.Size = new System.Drawing.Size(178, 24);
             this.lciFortxtProvisionalDiagnosis.Text = "Ch/đoán sơ bộ:";
             this.lciFortxtProvisionalDiagnosis.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.lciFortxtProvisionalDiagnosis.TextSize = new System.Drawing.Size(95, 20);
@@ -7729,14 +7753,30 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             this.lciPresAppointmentTime.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciPresAppointmentTime.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciPresAppointmentTime.Control = this.dtPresAppointmentTime;
-            this.lciPresAppointmentTime.Location = new System.Drawing.Point(302, 48);
+            this.lciPresAppointmentTime.Location = new System.Drawing.Point(381, 48);
             this.lciPresAppointmentTime.Name = "lciPresAppointmentTime";
             this.lciPresAppointmentTime.OptionsToolTip.ToolTip = "Ngày hẹn khám";
-            this.lciPresAppointmentTime.Size = new System.Drawing.Size(170, 24);
+            this.lciPresAppointmentTime.Size = new System.Drawing.Size(90, 24);
             this.lciPresAppointmentTime.Text = "Hẹn khám:";
-            this.lciPresAppointmentTime.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
-            this.lciPresAppointmentTime.TextSize = new System.Drawing.Size(55, 20);
-            this.lciPresAppointmentTime.TextToControlDistance = 5;
+            this.lciPresAppointmentTime.TextSize = new System.Drawing.Size(0, 0);
+            this.lciPresAppointmentTime.TextVisible = false;
+            // 
+            // lciPresAppointmentDay
+            // 
+            this.lciPresAppointmentDay.AppearanceItemCaption.Options.UseTextOptions = true;
+            this.lciPresAppointmentDay.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.lciPresAppointmentDay.Control = this.txtPresAppointmentDay;
+            this.lciPresAppointmentDay.Location = new System.Drawing.Point(283, 48);
+            this.lciPresAppointmentDay.MaxSize = new System.Drawing.Size(98, 24);
+            this.lciPresAppointmentDay.MinSize = new System.Drawing.Size(98, 24);
+            this.lciPresAppointmentDay.Name = "lciPresAppointmentDay";
+            this.lciPresAppointmentDay.OptionsToolTip.ToolTip = "Số ngày hẹn khám, tính từ ngày y lệnh";
+            this.lciPresAppointmentDay.Size = new System.Drawing.Size(98, 24);
+            this.lciPresAppointmentDay.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.lciPresAppointmentDay.Text = "Hẹn khám:";
+            this.lciPresAppointmentDay.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
+            this.lciPresAppointmentDay.TextSize = new System.Drawing.Size(55, 20);
+            this.lciPresAppointmentDay.TextToControlDistance = 5;
             // 
             // layoutControlItem16
             // 
@@ -8907,6 +8947,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             ((System.ComponentModel.ISupportInitialize)(this.txtProvisionalDiagnosis.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtPresAppointmentTime.Properties.CalendarTimeProperties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtPresAppointmentTime.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtPresAppointmentDay.Properties)).EndInit();
             this.pnlUCDateForMedi.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl5)).EndInit();
             this.layoutControl5.ResumeLayout(false);
@@ -9110,6 +9151,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciFortxtProvisionalDiagnosis)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciPresAppointmentTime)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciPresAppointmentDay)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem16)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcibtnSave)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciPrintAssignPrescription)).EndInit();
@@ -9507,6 +9549,8 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
         internal DevExpress.XtraEditors.MemoEdit txtProvisionalDiagnosis;
         private DevExpress.XtraLayout.LayoutControlItem lciPresAppointmentTime;
         internal DevExpress.XtraEditors.DateEdit dtPresAppointmentTime;
+        private DevExpress.XtraLayout.LayoutControlItem lciPresAppointmentDay;
+        internal DevExpress.XtraEditors.TextEdit txtPresAppointmentDay;
         private DevExpress.XtraEditors.CheckEdit chkPrint;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem20;
         private DevExpress.XtraEditors.CheckEdit chkSignForDPK;

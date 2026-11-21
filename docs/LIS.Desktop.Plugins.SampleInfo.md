@@ -67,6 +67,7 @@ Lưu in: in barcode ống mẫu (Mps000077 hoặc BarTender theo cấu hình).
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 21/10/2026 | dangth | **Việc 60557** — Tham số tùy chọn `DateTime` giờ quét (Factory/Behavior/frmSampleInfo): TG lấy mẫu = giờ quét, khóa ô Barcode khi mẫu đã có barcode, Lưu/Lưu in thành công đóng form với OK. Mẫu đã lấy mở lại giữ TG lấy mẫu đã ghi (`GetDefaultSampleTime`). "Lưu in" lưu thất bại (lỗi API hoặc kiểm giờ hẹn trả) thì bấm lại được (trước đây cờ `isSaving` kẹt); lưu thành công vẫn chặn lưu lần 2 |
+| 20/11/2026 | tungpd | **Việc 60276 (BV ĐK tỉnh Điện Biên) — cấp mã ống theo loại mẫu.** Khóa `LIS.LIS_SAMPLE.TAKE_SAMPLE.IS_TUBE_BARCODE_BY_SAMPLE_TYPE`: mẫu có từ 2 loại mẫu (hoặc đã có ống) thì form hiện lưới "Danh sách ống" (tạo lúc chạy, không sửa Designer); kiểm dịch vụ chưa có loại mẫu trước khi lưu, lưu xong cấp mã ống (`api/LisSample/SetTubes`), In barcode in theo ống đã tích. Code lấy nguyên từ bản dịch ngược DLL Inventec (git histest `fef44cc90`), không có source trên git cũ; một biểu thức C# 9 viết lại sang C# 7.3 cùng nghĩa. Files: `frmSampleInfo__Tube.cs` (MỚI), `TubeBuildResult.cs`, `TubeGroupingProcessor.cs`, `ADO/Tube*.cs` (MỚI), `frmSampleInfo.cs`, `Config/LisConfigCFG.cs`. Cần LIS backend có API `LisSample/GetTubes`, `LisSample/SetTubes`. |
 
 ## 9. Test Cases
 

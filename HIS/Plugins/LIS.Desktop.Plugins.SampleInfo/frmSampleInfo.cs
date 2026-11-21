@@ -131,6 +131,7 @@ namespace LIS.Desktop.Plugins.SampleInfo
                 this.InitComboPatientStatus();
                 this.InitComboMediOrgCode();
                 this.SetControlValue();
+                InitTubeMode();
                 InitControlState();
                 this.InitDateTime();
                 timer1.Start();
@@ -1015,6 +1016,10 @@ namespace LIS.Desktop.Plugins.SampleInfo
                 WaitingManager.Hide();
                 if (!IsNotSave)
                     MessageManager.Show(this, param, success);
+                if (IsTubeMode)
+                {
+                    ShowTubeWarningAfterSave();
+                }
 
                 // 60557: opened from a scanner -> close and report the save to TestConnectDeviceSample
                 if (success && this.scanTime.HasValue)
@@ -1044,6 +1049,11 @@ namespace LIS.Desktop.Plugins.SampleInfo
         {
             try
             {
+                if (IsTubeMode && !ValidateTubesBeforeSave())
+                {
+                    IsNotSave = true;
+                    return false;
+                }
                 LisSampleSampleSDO sdo = new LisSampleSampleSDO();
                 sdo.SampleId = this.sample.ID;
                 sdo.IsBedRoom = this.currentModuleBase.RoomTypeId == IMSys.DbConfig.HIS_RS.HIS_ROOM_TYPE.ID__BUONG;
@@ -1153,6 +1163,10 @@ namespace LIS.Desktop.Plugins.SampleInfo
                         Inventec.Common.Logging.LogSystem.Debug("serviceReqCode_________" + this.serviceReqCode);
                         if (this.sample != null && !string.IsNullOrEmpty(this.sample.SERVICE_REQ_CODE))
                             btnPrintAssign.Enabled = true;
+                        if (IsTubeMode)
+                        {
+                            SetTubesAfterSave();
+                        }
                     }
                 }
                 SaveCheckBoxCacheClient();
@@ -1354,14 +1368,22 @@ namespace LIS.Desktop.Plugins.SampleInfo
         {
             try
             {
-                if (LisConfigCFG.PRINT_BARCODE_BY_BARTENDER == "1")
+                string warning = null;
+                if (!IsTubeMode || !PrintTubes(ref warning))
                 {
-                    this.PrintBarcodeByBartender();
-                }
-                else
-                {
-                    Inventec.Common.RichEditor.RichEditorStore richEditorMain = new Inventec.Common.RichEditor.RichEditorStore(HIS.Desktop.ApiConsumer.ApiConsumers.SarConsumer, HIS.Desktop.LocalStorage.ConfigSystem.ConfigSystems.URI_API_SAR, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetLanguage(), HIS.Desktop.LocalStorage.Location.PrintStoreLocation.PrintTemplatePath);
-                    richEditorMain.RunPrintTemplate(MPS.Processor.Mps000077.PDO.Mps000077PDO.PrintTypeCode.Mps000077, DelegateRunPrinter);
+                    if (LisConfigCFG.PRINT_BARCODE_BY_BARTENDER == "1")
+                    {
+                        this.PrintBarcodeByBartender();
+                    }
+                    else
+                    {
+                        Inventec.Common.RichEditor.RichEditorStore richEditorMain = new Inventec.Common.RichEditor.RichEditorStore(HIS.Desktop.ApiConsumer.ApiConsumers.SarConsumer, HIS.Desktop.LocalStorage.ConfigSystem.ConfigSystems.URI_API_SAR, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetLanguage(), HIS.Desktop.LocalStorage.Location.PrintStoreLocation.PrintTemplatePath);
+                        richEditorMain.RunPrintTemplate(MPS.Processor.Mps000077.PDO.Mps000077PDO.PrintTypeCode.Mps000077, DelegateRunPrinter);
+                    }
+                    if (warning != null)
+                    {
+                        ShowTubeWarning(warning, null);
+                    }
                 }
             }
             catch (Exception ex)

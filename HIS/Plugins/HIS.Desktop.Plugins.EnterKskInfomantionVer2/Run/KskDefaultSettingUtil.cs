@@ -274,6 +274,8 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
             root["ROWS"] = arrRows;
             root["AUTO_CLS"] = autoCls;
             root["AUTO_CLS_EXAMINER"] = autoClsExaminer;
+            root[KskClinicalDefaultUtil.JSON_KEY] = KskClinicalDefaultUtil.BuildJson(data.CLINICAL);
+            root[KskTestIndexSettingUtil.JSON_KEY] = KskTestIndexSettingUtil.BuildJson(data.TEST_INDEX);
             return root.ToString(Newtonsoft.Json.Formatting.Indented);
         }
 
@@ -385,7 +387,10 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
                     }
                 }
 
-                if (data.ROWS.Count == 0 && !data.HasAutoCls)
+                data.CLINICAL = KskClinicalDefaultUtil.ParseJson(root[KskClinicalDefaultUtil.JSON_KEY] as Newtonsoft.Json.Linq.JObject);
+                data.TEST_INDEX = KskTestIndexSettingUtil.ParseJson(root[KskTestIndexSettingUtil.JSON_KEY] as Newtonsoft.Json.Linq.JArray);
+
+                if (data.ROWS.Count == 0 && !data.HasAutoCls && !data.HasClinical && !data.HasTestIndex)
                 {
                     error = "File không có thiết lập nào đọc được.";
                     return false;
