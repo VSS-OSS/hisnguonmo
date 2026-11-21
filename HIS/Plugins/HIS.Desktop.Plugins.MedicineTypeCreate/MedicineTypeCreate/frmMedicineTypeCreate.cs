@@ -635,6 +635,49 @@ namespace HIS.Desktop.Plugins.MedicineTypeCreate.MedicineTypeCreate
             }
         }
 
+        private void ResetSupplierCheckedState()
+        {
+            try
+            {
+                if (lstSupplierChecked != null)
+                {
+                    foreach (var item in lstSupplierChecked)
+                    {
+                        item.isChecked = false;
+                    }
+                }
+
+                List<SupplierADO> currentDataSource = cboNCC.Properties.DataSource as List<SupplierADO>;
+                if (currentDataSource == null) return;
+
+                foreach (var item in currentDataSource)
+                {
+                    item.isChecked = false;
+                }
+
+                Dictionary<long, int> originalOrder = new Dictionary<long, int>();
+                int index = 0;
+                foreach (var supplier in BackendDataWorker.Get<HIS_SUPPLIER>())
+                {
+                    if (supplier != null && !originalOrder.ContainsKey(supplier.ID))
+                    {
+                        originalOrder.Add(supplier.ID, index++);
+                    }
+                }
+                List<SupplierADO> orderedList = currentDataSource
+                    .OrderBy(o => originalOrder.ContainsKey(o.ID) ? originalOrder[o.ID] : int.MaxValue)
+                    .ToList();
+
+                cboNCC.Properties.DataSource = null;
+                cboNCC.Properties.DataSource = orderedList;
+                cboNCC.Properties.View.RefreshData();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
         private void InitComboServiceUnit()
         {
             try
@@ -4819,6 +4862,7 @@ namespace HIS.Desktop.Plugins.MedicineTypeCreate.MedicineTypeCreate
                 gridcboNCC.ClearSelection(cboNCC.Properties.View);
                 cboNCC.Text = "";
                 cboNCC.EditValue = null;
+                ResetSupplierCheckedState();
             }
             catch (Exception ex)
             {
