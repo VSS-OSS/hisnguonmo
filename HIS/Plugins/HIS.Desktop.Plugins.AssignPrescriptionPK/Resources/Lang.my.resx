@@ -735,6 +735,15 @@
   <data name="frmAssignPrescription.lciForspinKidneyCount.Text" xml:space="preserve">
     <value>ကြိမ် ကျောက်ကပ်ဆေး</value>
   </data>
+  <data name="frmAssignPrescription.lciPresAppointmentDay.OptionsToolTip.ToolTip" xml:space="preserve">
+    <value>Number of days until the appointment, counted from the instruction date</value>
+  </data>
+  <data name="frmAssignPrescription.lciPresAppointmentDay.Text" xml:space="preserve">
+    <value>Appointment:</value>
+  </data>
+  <data name="frmAssignPrescription.txtPresAppointmentDay.Properties.NullValuePrompt" xml:space="preserve">
+    <value>days</value>
+  </data>
   <data name="frmAssignPrescription.lciFortxtPreviousUseDay.OptionsToolTip.ToolTip" xml:space="preserve">
     <value>ယခင်ကုသမှုသင်တန်း၏ မူးယစ်ဆေးဝါးသုံးစွဲသည့် ရက်အရေအတွက်</value>
   </data>

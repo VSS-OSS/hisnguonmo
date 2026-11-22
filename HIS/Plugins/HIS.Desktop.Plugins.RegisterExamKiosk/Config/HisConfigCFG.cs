@@ -43,6 +43,7 @@ namespace HIS.Desktop.Plugins.RegisterExamKiosk.Config
         public const string ETHNIC_CODE__BASE = "EXE.ETHNIC_CODE_BASE";
         public const string CONFIG_KEY__IdentityNumberOption = "HIS.Desktop.Plugins.RegisterExamKiosk.IdentityNumberOption";
         public const string CONFIG_KEY__IsAllowRegisterMultiExam = "HIS.Desktop.Plugins.RegisterExamKiosk.IsAllowRegisterMultiExam";
+        public const string CONFIG_KEY__RoomCounterOption = "HIS.Desktop.Plugins.RegisterExamKiosk.RoomCounterOption";
 
         private const string CONFIG_KEY__USER_NAME = "MOS.VVN.USER_NAME";
         private const string CONFIG_KEY__KEY = "MOS.VVN.KEY";
@@ -156,6 +157,24 @@ namespace HIS.Desktop.Plugins.RegisterExamKiosk.Config
                 {
                     string value = HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(CONFIG_KEY__IsAllowRegisterMultiExam);
                     result = !String.IsNullOrWhiteSpace(value) && value.Trim() != "0";
+                }
+                catch (Exception ex)
+                {
+                    LogSystem.Warn(ex);
+                }
+                return result;
+            }
+        }
+
+        public static bool IsRoomCounterStartedOverTotal
+        {
+            get
+            {
+                bool result = false;
+                try
+                {
+                    string text = HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(CONFIG_KEY__RoomCounterOption);
+                    result = !string.IsNullOrWhiteSpace(text) && text.Trim() == "1";
                 }
                 catch (Exception ex)
                 {

@@ -48,6 +48,7 @@ using System.Windows.Forms;
 
 namespace HIS.Desktop.Plugins.UpdateExamServiceReq
 {
+    // 22/11/2026: dong ghi chu de thu cong cu nang cap (tao ban plugin moi), bo di cung duoc
     public partial class frmUpdateExamServiceReq : HIS.Desktop.Utility.FormBase
     {
         internal long treatmentId;

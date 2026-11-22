@@ -697,6 +697,9 @@
     <Compile Include="AssignPrescription\frmAssignPrescription__Process.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="AssignPrescription\frmAssignPrescription__PresAppointment.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="AssignPrescriptionProcessor.cs" />
     <Compile Include="AssignPrescription\AssignPrescriptionBehavior.cs" />
     <Compile Include="AssignPrescription\AssignPrescriptionFactory.cs" />

@@ -2102,6 +2102,8 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
                 lciForspinKidneyCount.Enabled = false;
                 //Ngay hen kham chi luu theo don ngoai tru (OutPatientPresSDO)
                 lciPresAppointmentTime.Visibility = (GlobalStore.IsTreatmentIn && !GlobalStore.IsCabinet) ? DevExpress.XtraLayout.Utils.LayoutVisibility.Never : DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+                lciPresAppointmentDay.Visibility = lciPresAppointmentTime.Visibility;
+                this.SetPresAppointmentDayLayout();
                 lciForchkShowLo.Enabled = HisConfigCFG.IsAllowAssignPresByPackage ? true : false;
 
                 lciForpnlUCDateForMedi.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
@@ -2176,6 +2178,7 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
                 this.txtLadder.Text = "";
                 this.txtAdvise.Text = "";
                 this.dtPresAppointmentTime.EditValue = null;
+                this.txtPresAppointmentDay.EditValue = null;
 
                 this.spinSoNgay.Enabled = true;
                 this.spinTocDoTruyen.EditValue = null;

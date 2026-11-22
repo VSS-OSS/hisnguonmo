@@ -87,6 +87,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
         /// (xem SendStringResult). Mặc định false → gửi string như cũ.
         /// </summary>
         internal bool IsWithExecutor { get; set; }
+        internal Base.TestIndexFilter HeadlessTestIndexFilter { get; set; }
         // Chế độ headless theo serviceIds: ép danh sách "đã chọn" thay cho GetListCheck (không xét trạng thái tích).
         internal List<TreeSereServADO> overrideChecks = null;
 
@@ -646,7 +647,8 @@ namespace HIS.Desktop.Plugins.ContentSubclinical
                 // KHÔNG lọc theo IsLeaf: CDHA (non-XN) không đánh IsLeaf; lọc theo service CHA (SERVICE_ID)
                 // đã cấu hình + CÓ KẾT QUẢ. Node cha XN (không có value) sẽ tự loại qua HasResult.
                 var leaves = (this.loadedSereServADOs ?? new List<TreeSereServADO>())
-                    .Where(o => o != null && ids.Contains(o.SERVICE_ID) && HasResult(o))
+                    .Where(o => o != null && ids.Contains(o.SERVICE_ID) && HasResult(o)
+                        && (this.HeadlessTestIndexFilter == null || this.HeadlessTestIndexFilter.IsAllowed(o.SERVICE_ID, o.TEST_INDEX_CODE)))
                     .OrderBy(o => o.NUM_ORDER).ToList();
 
                 this.isReturnObject = false;

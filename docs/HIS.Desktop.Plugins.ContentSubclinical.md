@@ -26,6 +26,8 @@
 
 **Bẫy khi truyền args**: các kiểu đơn giản đã bị chiếm hết — `long` = treatmentId, `string` = serviceIds (kích headless), `bool` = returnObject. Cờ mới bắt buộc đi qua `List<string>`.
 
+**Lọc chỉ số ở chế độ headless theo serviceIds (việc 59445)**: plugin gọi gửi trong `List<string>` một cờ `TEST_INDEX_FILTER=<ID dịch vụ>=<mã chỉ số>,<mã chỉ số>|<ID dịch vụ>=...` (`Base/TestIndexFilter.cs`). `RunHeadlessByServiceIds` chỉ giữ dòng chỉ số xét nghiệm (dòng có `TEST_INDEX_CODE`) có mã thuộc danh sách của dịch vụ (`SERVICE_ID`) đó. Dịch vụ không có trong cờ, dòng không phải chỉ số xét nghiệm (CĐHA, TDCN...), mã chỉ số chứa `'`, `;`, `,`, `=`, `|`: giữ nguyên. Không có cờ: như cũ. Các chế độ khác bỏ qua cờ.
+
 ### Kết quả theo tab nhóm dịch vụ (việc 57971 — chế độ CHỈ XEM + cờ `CLS_TAB`)
 Buồng bệnh bật key `HIS.Desktop.Plugins.BedRoomPartial.ClsTabOption` thì nút "Kết quả CLS" gửi thêm `"CLS_TAB"` (+ `"CLS_TAB_INIT:<mã nhóm>"`) trong `List<string>`. Behavior chỉ áp dụng ở nhánh CHỈ XEM; chế độ chọn và headless bỏ qua cờ (giữ nguyên cây).
 - Thanh tab ngang (runtime, `InitClsTabBar`, chèn ngay trên cây trong `layoutControl2`): **Tất cả** + 1 tab / nhóm **có kết quả** theo bảng nhóm dùng chung với Buồng bệnh (`Base/ClsTabGroupStore.cs`, bản sao y hệt): Xét nghiệm, Siêu âm, X-quang, CT / MRI, loại CĐHA khác (tên theo danh mục), TDCN, Nội soi, Giải phẫu bệnh, **Thủ thuật**, CLS khác. Tên tab kèm số dịch vụ.
@@ -88,6 +90,7 @@ Buồng bệnh bật key `HIS.Desktop.Plugins.BedRoomPartial.ClsTabOption` thì 
 |-----------|--------|
 | Tờ điều trị (HisTrackingList...) | Chọn/chèn (delegate) |
 | KSK (nhóm chỉ số XN) | Headless |
+| HIS.Desktop.Plugins.EnterKskInfomantionVer2 (theo dịch vụ đã thiết lập) | Headless theo serviceIds — args: `long treatmentId` + `DelegateSelectData` + `string serviceIds` + `List<string>` cờ `WITH_EXECUTOR`, `TEST_INDEX_FILTER=...` (việc 59445) |
 | **HIS.Desktop.Plugins.BedRoomPartial (việc 3170)** | Chỉ xem — args: `long treatmentId` + `List<string>{"VIEW_ONLY"}` + `Module`; key Buồng bệnh `ClsTabOption` bật thì list thêm `"CLS_TAB"`, `"CLS_TAB_INIT:<mã nhóm>"` (việc 57971) |
 
 ## 7. Print
@@ -115,6 +118,7 @@ Lưu ý build máy backup: `RichEditorStore.SetActionCancelChooseTemplate` gọi
 | 16/10/2026 | dangth2 | Việc 57966 theo chị Hân (hồ sơ test 000026003319): bỏ điều kiện "có chỉ số có giá trị" — dòng dịch vụ xét nghiệm hiện `HIS_SERVICE_REQ.FINISH_TIME` khi y lệnh Hoàn thành, không xét bảng chỉ số. `GetTestResultTime(serviceReq)` gọi cho mọi dịch vụ XN (cả khi không có dòng chỉ số). |
 | 16/10/2026 | dangth2 | Việc 57966 chốt chị Hân 17:07: dòng dịch vụ xét nghiệm lấy `HIS_SERE_SERV_EXT.END_TIME` như trước, `END_TIME` trống thì lấy `HIS_SERVICE_REQ.FINISH_TIME` khi y lệnh Hoàn thành — `GetTestResultTime(sereServExt, serviceReq)`. Dòng chỉ số vẫn trống; nhánh kết luận và node vi sinh giữ nguyên (trống). |
 | 19/11/2026 | thongdq | Việc 57967 (BV Nguyễn Tri Phương): (1) chỉ số bất thường theo danh mục HIS → chỉ ô Kết quả chữ đỏ in đậm cho cả cao và thấp (trước: cả dòng, cao đỏ, thấp xanh dương, kết quả chữ khác bình thường xanh lá); kết quả dạng chữ không đánh dấu (`IsAbnormalIndexValue`, `__Pluss__TreeSS.cs`). (2) Ô "Tìm dịch vụ CLS" lọc cây theo tên/mã dịch vụ hoặc chỉ số, giữ dòng cha, chạy ở cây cũ và các tab — file mới `frmContentSubclinical__Pluss__ServiceSearch.cs`; sửa Designer (thêm `txtServiceKeyword`, `lciServiceKeyword`, `tmrServiceKeyword`), `BindClsTabTree`, nhánh bind cây cũ trong `__Pluss__Load.cs` (`BindSereServTree`), thông báo cây trống; tham chiếu `Inventec.Common.String`; resource vi/en/my. Gom theo nhóm (ý 1) không sửa code: bật key `HIS.Desktop.Plugins.BedRoomPartial.ClsTabOption`. |
+| 20/11/2026 | ngoquanghung | Việc 59445 (BV HAGL): chế độ headless theo serviceIds nhận thêm cờ `TEST_INDEX_FILTER=` trong `List<string>` để chỉ lấy các chỉ số xét nghiệm màn nhập thông tin KSK đã chọn cho từng dịch vụ. Tệp mới `Base/TestIndexFilter.cs`; sửa `ContentSubclinicalBehavior.cs` (đọc cờ, gán `HeadlessTestIndexFilter`), `frmContentSubclinical.cs` (`RunHeadlessByServiceIds` lọc dòng chỉ số). Không có cờ thì mọi chế độ như cũ; không sửa giao diện, API, resource. |
 
 ## 9. Test Cases
 
@@ -150,6 +154,12 @@ Lưu ý build máy backup: `RichEditorStore.SetActionCancelChooseTemplate` gọi
 - [ ] XN nhánh kết luận (thực hiện ở màn Xử lý dịch vụ) → Ngày KQ trống như cũ, kết luận vẫn hiện
 - [ ] Tích "Hiển thị kháng sinh đồ": dịch vụ không có kết quả vi sinh vẫn có giờ, dịch vụ Đang xử lý vẫn trống
 - [ ] Key `ShowResultWhenReqComplete` = 1 hoặc 2 → chỉ còn y lệnh/XN Hoàn thành, giờ vẫn đúng
+
+### Lọc chỉ số khi KSK tự lấy kết quả (việc 59445)
+- [ ] Màn nhập thông tin KSK đã chọn 5 chỉ số cho một dịch vụ xét nghiệm → kết quả tự lấy của dịch vụ đó chỉ gồm 5 chỉ số; dịch vụ xét nghiệm khác trong cùng dòng (chưa chọn chỉ số) vẫn đủ chỉ số
+- [ ] Dòng thiết lập có cả dịch vụ CĐHA: kết luận CĐHA vẫn lấy như cũ
+- [ ] Khóa cấu hình của màn KSK khác 1 (không gửi cờ) → kết quả gồm toàn bộ chỉ số như cũ
+- [ ] Tờ điều trị "Chọn kết quả CLS", Buồng bệnh "Kết quả CLS", KSK lấy theo nhóm chỉ số: không đổi
 
 ### Chế độ chỉ xem (việc 3170)
 - [ ] Mở từ nút "Kết quả CLS" màn Buồng bệnh → cây kết quả + bộ lọc + màu chỉ số bất thường giống hệt màn trong tờ điều trị

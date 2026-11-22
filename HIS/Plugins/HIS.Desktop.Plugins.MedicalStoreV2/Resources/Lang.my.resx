@@ -829,4 +829,16 @@
   <data name="UCMedicalStoreV2.cboStoreCheckStatus.Properties.NullText" xml:space="preserve">
     <value>အားလုံး</value>
   </data>
+  <data name="UCMedicalStoreV2.btnPrintAll.Text" xml:space="preserve">
+    <value>Print all</value>
+  </data>
+  <data name="UCMedicalStoreV2.btnPrintSelected.ToolTip" xml:space="preserve">
+    <value>Print storage barcode for the checked medical records</value>
+  </data>
+  <data name="UCMedicalStoreV2.btnPrintSelected.Text" xml:space="preserve">
+    <value>Print selected</value>
+  </data>
+  <data name="UCMedicalStoreV2.btnPrintAll.ToolTip" xml:space="preserve">
+    <value>Print storage barcode for all medical records in the list</value>
+  </data>
 </root>

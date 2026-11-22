@@ -47,8 +47,11 @@ namespace HIS.Desktop.Plugins.ConnectionTest
             CapNhatBarcode,
             InGopBarcode,
             AttachTestFile,
-            EditSampleInfo
+            EditSampleInfo,
+            InLaiTemTheoOng
         }
+
+        internal bool ShowReprintTubes { get; set; }
 
         internal PopupMenuProcessor(V_LIS_SAMPLE sample, BarManager barmanager, MouseRightClick mouseRightClick, bool IsMultilCheck)
         {
@@ -127,6 +130,14 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                     btnEditSampleInfo.Tag = ItemType.EditSampleInfo;
                     btnEditSampleInfo.ItemClick += new ItemClickEventHandler(this._MouseRightClick);
                     this._PopupMenu.AddItems(new BarItem[] { btnEditSampleInfo });
+                }
+
+                if (ShowReprintTubes)
+                {
+                    BarButtonItem barButtonItem9 = new BarButtonItem(this._BarManager, "In lại tem theo ống", 1);
+                    barButtonItem9.Tag = ItemType.InLaiTemTheoOng;
+                    barButtonItem9.ItemClick += new ItemClickEventHandler(this._MouseRightClick);
+                    this._PopupMenu.AddItems(new BarItem[] { barButtonItem9 });
                 }
 
                 this._PopupMenu.ShowPopup(Cursor.Position);

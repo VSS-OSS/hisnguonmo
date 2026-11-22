@@ -1177,15 +1177,18 @@ namespace HIS.Desktop.Plugins.SampleCollectionRoom
         {
             try
             {
-                if (LisConfigCFG.PRINT_BARCODE_BY_BARTENDER == "1")
+                if (!TryPrintBarcodeByTubes())
                 {
-                    this.PrintBarcodeByBartender();
-                }
-                else
-                {
-                    PrintType type = new PrintType();
-                    type = PrintType.IN_BARCODE;
-                    PrintProcess(type);
+                    if (LisConfigCFG.PRINT_BARCODE_BY_BARTENDER == "1")
+                    {
+                        this.PrintBarcodeByBartender();
+                    }
+                    else
+                    {
+                        PrintType type = new PrintType();
+                        type = PrintType.IN_BARCODE;
+                        PrintProcess(type);
+                    }
                 }
             }
             catch (Exception ex)
@@ -1281,6 +1284,11 @@ namespace HIS.Desktop.Plugins.SampleCollectionRoom
 
                         FillDataToGridControl();
                         gridViewSample.RefreshData();
+                        if (IsSampleHasTubesAfterSampleInfo(rowSample))
+                        {
+                            WaitingManager.Hide();
+                            return;
+                        }
                     }
                     else
                     {
@@ -1462,6 +1470,11 @@ namespace HIS.Desktop.Plugins.SampleCollectionRoom
                         WaitingManager.Show();
                         FillDataToGridControl();
                         gridViewSample.RefreshData();
+                        if (IsSampleHasTubesAfterSampleInfo(rowSample))
+                        {
+                            WaitingManager.Hide();
+                            return;
+                        }
                     }
                     else
                     {

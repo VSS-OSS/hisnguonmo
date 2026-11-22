@@ -71,6 +71,8 @@ namespace HIS.Desktop.Plugins.RegisterExamKiosk.Popup.RegisterExamKiosk
         HisCardSDO hisCardPatientSdo;
         long requestRoomId;
         List<V_HIS_ROOM_COUNTER_1> listRoomCounter1;
+        private List<L_HIS_ROOM_COUNTER> listRoomCounterL;
+        private Dictionary<long, long> dicWaitCountByRoomL;
         long treatmentId;
         List<V_HIS_SERVICE_ROOM> listServiceRoom;
         HIS.Desktop.Common.DelegateRefreshData setNull;
@@ -165,7 +167,14 @@ namespace HIS.Desktop.Plugins.RegisterExamKiosk.Popup.RegisterExamKiosk
                 LoadVisiblePrimaryPatientType();
                 LoadVisibleButton();
                 loadInfoKiosk();
-                getRoomCounter1();
+                if (HisConfigCFG.IsRoomCounterStartedOverTotal)
+                {
+                    getRoomCounterL();
+                }
+                else
+                {
+                    getRoomCounter1();
+                }
                 getServicePaty();
                 getServices();
                 SetDefaultControl();
@@ -630,6 +639,73 @@ namespace HIS.Desktop.Plugins.RegisterExamKiosk.Popup.RegisterExamKiosk
             }
         }
 
+        private void getRoomCounterL()
+        {
+            try
+            {
+                stopThread = true;
+                listRoomCounterL = new List<L_HIS_ROOM_COUNTER>();
+                dicWaitCountByRoomL = null;
+                CommonParam commonParam = new CommonParam();
+                HisRoomCounterLViewFilter hisRoomCounterLViewFilter = new HisRoomCounterLViewFilter();
+                hisRoomCounterLViewFilter.IS_EXAM = true;
+                hisRoomCounterLViewFilter.BRANCH_ID = BranchDataWorker.GetCurrentBranchId();
+                listRoomCounterL = new BackendAdapter(commonParam).Get<List<L_HIS_ROOM_COUNTER>>("api/HisRoom/GetCounterLView", ApiConsumers.MosConsumer, hisRoomCounterLViewFilter, commonParam);
+                getWaitCountByRoomL(commonParam.Now);
+                stopThread = false;
+                ResetLoopCount();
+            }
+            catch (Exception ex)
+            {
+                stopThread = false;
+                ResetLoopCount();
+                LogSystem.Warn(ex);
+            }
+        }
+
+        private void getWaitCountByRoomL(long serverNow)
+        {
+            dicWaitCountByRoomL = null;
+            try
+            {
+                if (listRoomCounterL == null || listRoomCounterL.Count == 0)
+                {
+                    return;
+                }
+                List<long> list = (from o in listRoomCounterL
+                                   where o.IS_USE_KIOSK == 1
+                                   select o.ROOM_ID).Distinct().ToList();
+                if (list.Count == 0)
+                {
+                    return;
+                }
+                long value = ((serverNow > 0) ? (serverNow / 1000000 * 1000000) : Inventec.Common.TypeConvert.Parse.ToInt64(DateTime.Now.ToString("yyyyMMdd") + "000000"));
+                CommonParam commonParam = new CommonParam();
+                HisServiceReqFilter hisServiceReqFilter = new HisServiceReqFilter();
+                hisServiceReqFilter.EXECUTE_ROOM_IDs = list;
+                hisServiceReqFilter.INTRUCTION_DATE__EQUAL = value;
+                hisServiceReqFilter.SERVICE_REQ_STT_ID = 1L;
+                hisServiceReqFilter.HAS_EXECUTE = true;
+                hisServiceReqFilter.NOT_IN_SERVICE_REQ_TYPE_IDs = new List<long> { 6L, 7L, 14L, 15L, 16L, 17L };
+                hisServiceReqFilter.ColumnParams = new List<string> { "ID", "EXECUTE_ROOM_ID" };
+                List<HIS_SERVICE_REQ> list2 = new BackendAdapter(commonParam).Get<List<HIS_SERVICE_REQ>>("api/HisServiceReq/GetDynamic", ApiConsumers.MosConsumer, hisServiceReqFilter, commonParam);
+                if (list2 != null)
+                {
+                    dicWaitCountByRoomL = (from o in list2
+                                           group o by o.EXECUTE_ROOM_ID).ToDictionary((Func<IGrouping<long, HIS_SERVICE_REQ>, long>)((IGrouping<long, HIS_SERVICE_REQ> g) => g.Key), (Func<IGrouping<long, HIS_SERVICE_REQ>, long>)((IGrouping<long, HIS_SERVICE_REQ> g) => g.Count()));
+                }
+                else if (!commonParam.HasException && (commonParam.Messages == null || commonParam.Messages.Count == 0))
+                {
+                    dicWaitCountByRoomL = new Dictionary<long, long>();
+                }
+            }
+            catch (Exception ex)
+            {
+                dicWaitCountByRoomL = null;
+                LogSystem.Warn(ex);
+            }
+        }
+
         private void loadInfoPatient(HisCardSDO data)
         {
             try
@@ -717,7 +793,26 @@ namespace HIS.Desktop.Plugins.RegisterExamKiosk.Popup.RegisterExamKiosk
                             getService(item, hisCardPatientSdo, ref listSerrvice);
                             string AMOUNT = "";
                             string TOTAL = "";
-                            if (listRoomCounter1 != null && listRoomCounter1.Count > 0)
+                            if (HisConfigCFG.IsRoomCounterStartedOverTotal)
+                            {
+                                L_HIS_ROOM_COUNTER l_HIS_ROOM_COUNTER = ((listRoomCounterL != null) ? listRoomCounterL.FirstOrDefault((L_HIS_ROOM_COUNTER o) => o.ROOM_ID == item.ROOM_ID) : null);
+                                if (l_HIS_ROOM_COUNTER != null)
+                                {
+                                    long num = (long)l_HIS_ROOM_COUNTER.TOTAL_TODAY_SERVICE_REQ.GetValueOrDefault();
+                                    long value = 0L;
+                                    if (dicWaitCountByRoomL != null)
+                                    {
+                                        dicWaitCountByRoomL.TryGetValue(item.ROOM_ID, out value);
+                                    }
+                                    else
+                                    {
+                                        value = (long)l_HIS_ROOM_COUNTER.TOTAL_NEW_SERVICE_REQ.GetValueOrDefault();
+                                    }
+                                    AMOUNT = Math.Max(num - value, 0L).ToString();
+                                    TOTAL = num.ToString();
+                                }
+                            }
+                            else if (listRoomCounter1 != null && listRoomCounter1.Count > 0)
                             {
                                 var count = listRoomCounter1.FirstOrDefault(o => o.ID == item.ROOM_ID);
                                 AMOUNT = ((long)(count.TOTAL_OPEN_TODAY ?? 0)).ToString();

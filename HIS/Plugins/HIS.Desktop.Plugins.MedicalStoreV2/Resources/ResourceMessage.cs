@@ -74,6 +74,38 @@ namespace HIS.Desktop.Plugins.MedicalStoreV2.Resources
             }
         }
 
+        internal static string VuiLongChonBenhAnCanIn
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("VuiLongChonBenhAnCanIn", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
+        internal static string KhongCoBenhAnDeIn
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("KhongCoBenhAnDeIn", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
         internal static string TatCa
         {
             get

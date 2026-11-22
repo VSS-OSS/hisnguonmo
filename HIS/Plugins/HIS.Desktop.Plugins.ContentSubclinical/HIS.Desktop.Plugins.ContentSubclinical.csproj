@@ -203,6 +203,7 @@
     <Compile Include="ADO\TreatmentComboADO.cs" />
     <Compile Include="ADO\TreeSereServADO.cs" />
     <Compile Include="Base\ClsTabGroupStore.cs" />
+    <Compile Include="Base\TestIndexFilter.cs" />
     <Compile Include="Config\Config.cs" />
     <Compile Include="Config\ControlStateConstant.cs" />
     <Compile Include="frmContentSubclinical__Pluss__Load.cs">

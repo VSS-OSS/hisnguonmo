@@ -193,6 +193,9 @@
     <Reference Include="MPS">
       <HintPath>..\..\..\..\LIB\MPSv2\MPS\MPS.dll</HintPath>
     </Reference>
+    <Reference Include="SDA.SDO">
+      <HintPath>..\..\..\..\LIB\SDA\SDA.SDO.dll</HintPath>
+    </Reference>
     <Reference Include="MPS.Processor.Mps000315.PDO, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\lib\MPSv2\MPS.PDO\MPS.Processor.Mps000315.PDO.dll</HintPath>
@@ -234,6 +237,10 @@
     <Reference Include="MPS.Processor.Mps000523.PDO">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\lib\MPSv2\MPS.PDO\MPS.Processor.Mps000523.PDO.dll</HintPath>
+    </Reference>
+    <Reference Include="MPS.Processor.Mps000526.PDO">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\lib\MPSv2\MPS.PDO\MPS.Processor.Mps000526.PDO.dll</HintPath>
     </Reference>
     <Reference Include="MPS.ProcessorBase">
       <HintPath>..\..\..\..\LIB\MPSv2\MPS.ProcessorBase\MPS.ProcessorBase.dll</HintPath>
@@ -289,6 +296,12 @@
     <Compile Include="ADO\KskDefaultFieldADO.cs" />
     <Compile Include="ADO\KskServiceRefADO.cs" />
     <Compile Include="ADO\KskSettingFileADO.cs" />
+    <Compile Include="ADO\KskTestIndexADO.cs" />
+    <Compile Include="ADO\KskTestIndexSettingADO.cs" />
+    <Compile Include="ADO\KskClinicalDefaultFieldADO.cs" />
+    <Compile Include="ADO\KskClinicalDefaultRowADO.cs" />
+    <Compile Include="ADO\KskClinicalDefaultSettingADO.cs" />
+    <Compile Include="ADO\KskClinicalDefaultTabADO.cs" />
     <Compile Include="ADO\KskDefaultGroupADO.cs" />
     <Compile Include="ADO\KskDefaultRowADO.cs" />
     <Compile Include="ADO\KskDefaultValueADO.cs" />
@@ -418,6 +431,27 @@
       <DependentUpon>frmAutoClsSetting.cs</DependentUpon>
     </Compile>
     <Compile Include="Run\KskDefaultSettingUtil.cs" />
+    <Compile Include="Run\KskClinicalDefaultUtil.cs" />
+    <Compile Include="Run\KskTestIndexSettingUtil.cs" />
+    <Compile Include="Run\KskEventLogUtil.cs" />
+    <Compile Include="Run\frmAutoClsSetting__TestIndex.cs">
+      <DependentUpon>frmAutoClsSetting.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Run\frmKskTestIndexSelect.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Run\frmKskTestIndexSelect.Designer.cs">
+      <DependentUpon>frmKskTestIndexSelect.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Run\frmAutoClsSetting__ClinicalDefault.cs">
+      <DependentUpon>frmAutoClsSetting.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Run\frmEnterKskInfomantionVer2___ClinicalDefault.cs">
+      <DependentUpon>frmEnterKskInfomantionVer2.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Run\KskExcelMap.cs" />
     <Compile Include="Run\KskExcelFile.cs" />
     <Compile Include="Run\frmEnterKskInfomantionVer2___ExcelTemplate.cs">
@@ -429,6 +463,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Run\frmEnterKskInfomantionVer2___PrintMps000523.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Run\frmEnterKskInfomantionVer2___PrintMps000526.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Run\frmEnterKskInfomantionVer2___PrintMPS.cs">
@@ -466,6 +503,24 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Run\frmEnterKskInfomantionVer2___SytIcd.cs">
+      <DependentUpon>frmEnterKskInfomantionVer2.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ADO\KskM2Definition.cs" />
+    <Compile Include="ADO\KskM2RowADO.cs" />
+    <Compile Include="Run\frmEnterKskInfomantionVer2___M2Ui.cs">
+      <DependentUpon>frmEnterKskInfomantionVer2.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Run\frmEnterKskInfomantionVer2___M2Logic.cs">
+      <DependentUpon>frmEnterKskInfomantionVer2.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Run\frmEnterKskInfomantionVer2___M2Data.cs">
+      <DependentUpon>frmEnterKskInfomantionVer2.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Run\frmEnterKskInfomantionVer2___M2Print.cs">
       <DependentUpon>frmEnterKskInfomantionVer2.cs</DependentUpon>
       <SubType>Form</SubType>
     </Compile>

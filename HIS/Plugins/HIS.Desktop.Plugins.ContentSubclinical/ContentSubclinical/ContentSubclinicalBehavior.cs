@@ -76,6 +76,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical.ContentSubclinical
                     bool withExecutor = false; // cờ WITH_EXECUTOR: kết quả chuỗi bọc kèm người thực hiện y lệnh
                     bool isClsTab = false; // Viec 57971: flag CLS_TAB - view-only mode shows the results in service group tabs
                     string clsTabInitCode = null; // Viec 57971: flag CLS_TAB_INIT:<group code> - tab opened first
+                    Base.TestIndexFilter testIndexFilter = null;
 
                     foreach (var item in entity)
                     {
@@ -126,6 +127,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical.ContentSubclinical
                             {
                                 clsTabInitCode = initFlag.Substring(Base.ClsTabGroupStore.ARG__CLS_TAB_INIT_PREFIX.Length);
                             }
+                            testIndexFilter = Base.TestIndexFilter.Parse(flags);
                         }
 
                     }
@@ -147,6 +149,7 @@ namespace HIS.Desktop.Plugins.ContentSubclinical.ContentSubclinical
                         // Headless: lấy kết quả các dịch vụ con theo serviceIds đã cấu hình, trả chuỗi (giống "+").
                         frmContentSubclinical frm = new frmContentSubclinical(currentModule, treatmentId, _DelegateSelectData, false);
                         frm.IsWithExecutor = withExecutor;
+                        frm.HeadlessTestIndexFilter = testIndexFilter;
                         frm.RunHeadlessByServiceIds(_serviceIds);
                         result = frm; // plugin gọi sẽ Dispose
                     }

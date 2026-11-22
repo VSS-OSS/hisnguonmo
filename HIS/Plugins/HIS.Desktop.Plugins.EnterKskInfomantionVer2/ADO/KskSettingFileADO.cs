@@ -29,6 +29,28 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.ADO
             this.ROWS = new List<KskDefaultRowADO>();
             this.AUTO_CLS = new Dictionary<string, List<KskServiceRefADO>>();
             this.AUTO_CLS_EXAMINER = new Dictionary<string, bool>();
+            this.CLINICAL = new Dictionary<string, KskClinicalDefaultSettingADO>();
+            this.TEST_INDEX = new List<KskTestIndexSettingADO>();
+        }
+
+        public List<KskTestIndexSettingADO> TEST_INDEX { get; set; }
+
+        public bool HasTestIndex
+        {
+            get { return TEST_INDEX != null && TEST_INDEX.Count > 0; }
+        }
+
+        public Dictionary<string, KskClinicalDefaultSettingADO> CLINICAL { get; set; }
+
+        public bool HasClinical
+        {
+            get
+            {
+                if (CLINICAL == null) return false;
+                foreach (var item in CLINICAL.Values)
+                    if (item != null && item.ROWS != null && item.ROWS.Count > 0) return true;
+                return false;
+            }
         }
 
         // ===== Tab "Mặc định nhập KSK (trẻ dưới 6 tuổi)" =====

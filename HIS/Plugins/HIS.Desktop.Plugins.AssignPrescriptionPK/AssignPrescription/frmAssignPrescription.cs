@@ -865,6 +865,9 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
                 this.lciForchkPreKidneyShift.Text = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciForchkPreKidneyShift.Text", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
                 this.lciForspinKidneyCount.OptionsToolTip.ToolTip = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciForspinKidneyCount.OptionsToolTip.ToolTip", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
                 this.lciForspinKidneyCount.Text = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciForspinKidneyCount.Text", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
+                this.lciPresAppointmentDay.OptionsToolTip.ToolTip = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciPresAppointmentDay.OptionsToolTip.ToolTip", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
+                this.lciPresAppointmentDay.Text = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciPresAppointmentDay.Text", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
+                this.txtPresAppointmentDay.Properties.NullValuePrompt = Inventec.Common.Resource.Get.Value("frmAssignPrescription.txtPresAppointmentDay.Properties.NullValuePrompt", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
                 this.lciForchkShowLo.OptionsToolTip.ToolTip = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciForchkShowLo.OptionsToolTip.ToolTip", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
                 this.lciForchkShowLo.Text = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciForchkShowLo.Text", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
                 this.lciFortxtProvisionalDiagnosis.Text = Inventec.Common.Resource.Get.Value("frmAssignPrescription.lciFortxtProvisionalDiagnosis.Text", Resources.ResourceLanguageManager.LanguagefrmAssignPrescription, LanguageManager.GetCulture());
@@ -4367,7 +4370,8 @@ o.SERVICE_ID == medi.SERVICE_ID && o.TDL_INTRUCTION_TIME.ToString().Substring(0,
 
                         ((Form)extenceInstance).ShowDialog();
 
-                        this.LoadDataTracking();
+                        //Viec 63152: vua tao/sua to dieu tri bang nut "+" thi chon to nhu cu, khong ep giu to cu cua don dang sua
+                        this.LoadDataTracking(true, false);
                     }
                 }
             }
@@ -4758,6 +4762,7 @@ o.SERVICE_ID == medi.SERVICE_ID && o.TDL_INTRUCTION_TIME.ToString().Substring(0,
                 }
 
                 this.InstructionTime = this.intructionTimeSelecteds.OrderByDescending(o => o).First();
+                this.SyncPresAppointmentByInstructionTime();
                 Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => intructionTimeSelectedForMedi), intructionTimeSelectedForMedi) + Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => intructionTimeSelectedsForMedi), intructionTimeSelectedsForMedi));
                 this.currentTreatmentWithPatientType = this.LoadDataToCurrentTreatmentData(treatmentId, this.InstructionTime);
                 this.LoadDataSereServWithTreatment(this.currentTreatmentWithPatientType, this.InstructionTime);
