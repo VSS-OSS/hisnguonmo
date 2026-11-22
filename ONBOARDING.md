@@ -10,6 +10,7 @@ Toàn bộ mã nguồn nằm trên GitLab **https://gitlab.hkpro.vn/linksoft**. 
 4. Mở kết nối tới HKPRO (mục 5), rồi chạy `HIS.exe` (mục 8). **Chưa cần build**: thư mục chạy đã có sẵn bản dựng.
 5. Khi bắt đầu sửa code: build đầy đủ một lần (mục 9), sau đó mỗi lần sửa chỉ build project của mình.
 6. Dùng Claude Code để code: cách mở và cách viết yêu cầu ở mục 13.
+7. Phát hành bản cho viện và cài đặt, nâng cấp ở viện bằng HisSetup: mục 14 (người phát hành, người triển khai).
 
 ## 1. Bố cục `D:\linksoft\code`
 
@@ -28,7 +29,7 @@ D:\linksoft\code\                       = gitlab.hkpro.vn/linksoft
 ├── service\            dịch vụ: emr.signprocessor, toolkitcccd, wcfcccd, ...
 ├── test\
 │   └── histest\        ★ thư mục chạy HIS (x64)
-├── tools\              gencode, dev-tools
+├── tools\              gencode, dev-tools, his-setup (bộ cài HIS và script phát hành, mục 14)
 ├── database\           script cập nhật CSDL theo từng hệ, IMSys.DbConfig (hằng số trạng thái, loại phiếu)
 └── document\           tài liệu
 ```
@@ -45,7 +46,7 @@ D:\linksoft\code\                       = gitlab.hkpro.vn/linksoft
 | `report` | cps, cpsv2, crs, crsv2, fps, frd, mps, mpsv3, mrs, mrs-legacy, mrsv2, qcs, tableau, xml |
 | `service` | card, dataextractiontool, emr.signprocessor, his.assignprescription, his.connectemr, log_vplus, pgw, toolkitcccd, wcfcccd |
 | `test` | histest |
-| `tools` | dev-tools, gencode |
+| `tools` | dev-tools, gencode, his-setup |
 | (thẳng dưới `linksoft`) | database, document |
 
 Các hệ đang chạy ở HKPRO: `backend/acs`, `backend/emr`, `backend/fss`, `backend/mch`, `backend/mos`, `backend/sar`, `backend/sda`.
@@ -582,3 +583,136 @@ Tạo nhánh feature/1234-bed-assign từ develop, commit phần đã sửa
 - **Dữ liệu DB là dữ liệu thật của viện**: chỉ cho Claude đọc. Muốn sửa dữ liệu thì bảo Claude viết script kèm script khôi phục, mình đọc lại rồi mới chạy.
 - **Đọc lại thay đổi trước khi commit**: bảo Claude liệt kê file đã sửa và lý do.
 - Không dán mật khẩu hay dữ liệu bệnh nhân vào nơi công khai; tài liệu này chỉ dùng nội bộ.
+
+## 14. Phát hành và cài đặt ở viện
+
+Mục này dành cho **người phát hành** (Maintainer: dựng gói, commit SVN, đánh nhãn) và **người triển khai** (cài, nâng cấp HIS ở máy chủ của viện). Lập trình viên chỉ code thì không cần đọc.
+
+```
+GitLab (mã nguồn)                 SVN (bản để cài)                      Máy chủ viện
+backend/*, report/mrs ─ build ─┐
+database ──────────────────────┼─► ChuongTrinh/HIS ──┐
+test/histest (duyệt DLL) ──────┘   (gói phát hành)   ├─► HisSetup ─► API, HIS máy trạm, database
+tools/his-setup ─── build ───────► ChuongTrinh/HisSetup ┘   (bộ cài, tự cập nhật)
+```
+
+**SVN** là `https://14.224.177.62:4433/ChuongTrinh/...` (VisualSVN). Trong mạng nội bộ, cùng kho này còn có địa chỉ `https://192.168.104.19:8443/ChuongTrinh/...`.
+
+### 14.1 Chuẩn bị máy (một lần)
+
+Máy mới **chưa có** quyền vào SVN `ChuongTrinh/HIS` hay `ChuongTrinh/HisSetup`, và cũng chưa có các repo dùng cho phát hành. Cần làm:
+
+1. **Tài khoản SVN:** nhờ quản trị SVN tạo tài khoản trên VisualSVN và cấp quyền:
+   - người phát hành: đọc, ghi `ChuongTrinh/HIS` và `ChuongTrinh/HisSetup`;
+   - người triển khai: đọc `ChuongTrinh/HisSetup`.
+2. **TortoiseSVN:** khi cài, chọn thêm **command line client tools** để có `svn.exe`. Mở `https://14.224.177.62:4433/ChuongTrinh/HIS` bằng TortoiseSVN (Repo-browser) một lần, nhập tài khoản và tích lưu mật khẩu. Script phát hành dùng tài khoản đã lưu này.
+3. **Visual Studio:** như mục 2, có thêm workload **ASP.NET and web development** để build được API.
+4. **Repo:** ngoài 5 repo ở mục 3, người phát hành lấy thêm:
+
+```bash
+git clone -b develop https://gitlab.hkpro.vn/linksoft/tools/his-setup.git D:\linksoft\code\tools\his-setup
+```
+
+```bash
+git clone -b develop https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\code\database
+```
+
+   Cùng mẫu đó, lấy các repo backend có trong `tools\his-setup\phat-hanh\phat-hanh.json`: `backend/acs`, `aup`, `dms`, `emr`, `fss`, `mch`, `mos`, `sar`, `sda`. Mỗi repo đặt ở `D:\linksoft\code\backend\<tên>`.
+
+### 14.2 Phát hành
+
+**Phát hành** là dựng lại gói SVN `ChuongTrinh/HIS` để viện nâng cấp. Nguồn từng phần:
+
+| Phần trong gói | Lấy từ | Cách lấy |
+|---|---|---|
+| `BACKEND\<API>` | `backend/<api>`, `report/mrs`, nhánh `develop` | Luôn bản mới nhất: script build bằng MSBuild. Cấu hình trong gói giữ giá trị cũ, chỉ thêm khóa mới. DLL chỉ có trong gói (chép tay lên máy chủ) được giữ |
+| `BACKEND\AUPCore`, `WS`, `MOS_PACS` | (chưa có mã nguồn trên GitLab) | Giữ nguyên bản trong gói |
+| `DATABASE\*_RS` | `database`, nhánh `develop` | Luôn bản mới nhất |
+| `DESKTOP\x64` | `test/histest`, nhánh `test` | **Duyệt từng commit**: script liệt kê mọi DLL khác gói kèm người commit, người phát hành hỏi từng người rồi chọn lấy hay bỏ |
+
+Danh sách repo, nhánh và project nằm ở `tools\his-setup\phat-hanh\phat-hanh.json`. Đổi nguồn thì sửa tệp này, không sửa script.
+
+**Cách nhanh nhất:** mở Claude Code trong `frontend\hisnguonmo` và gõ `phát hành` (skill `/phat-hanh`). Claude sẽ chạy 3 bước dưới đây, trình bày danh sách DLL cần duyệt theo người commit, và chờ người phát hành quyết định trước khi commit.
+
+**Chạy tay**, trong PowerShell:
+
+1. **Chuẩn bị** (lâu: lần đầu tải gói SVN và mã nguồn vài GB):
+
+```bash
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1
+```
+
+   Script làm những việc sau, chưa ghi gì vào gói:
+   - lấy gói SVN về `tools\his-setup\.phat-hanh\ChuongTrinh-HIS`;
+   - lấy mã nguồn mới nhất bằng `git worktree` vào `.phat-hanh\nguon`, không đụng thư mục làm việc của mình;
+   - build các API, chép DATABASE;
+   - ghi danh sách duyệt ra `.phat-hanh\ket-qua\duyet-desktop.csv`.
+
+2. **Duyệt DESKTOP:** mở `duyet-desktop.csv` bằng Excel. Mỗi dòng là một commit `histest` có DLL khác gói. Hỏi người commit xem DLL đó đã chạy thử xong chưa, rồi điền cột `Lay`: `C` (lấy) hoặc `K` (bỏ). Commit bỏ thì lần phát hành sau vẫn hiện lại, cho tới khi được lấy. Sau đó chạy:
+
+```bash
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc ap-dung
+```
+
+   Script ghi vào bản checkout gói, chạy `svn add`, `svn delete`, ghi `manifest.json` và `phat-hanh.json` (nguồn, commit đã dùng). Xem lại bằng TortoiseSVN (Check for modifications).
+
+3. **Commit và đánh nhãn:**
+
+```bash
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -LoiCommit "Phát hành 2026.11.25: <tóm tắt>"
+```
+
+   Script commit gói, rồi in lệnh đánh nhãn `yyyy.MM.dd` cho `test/histest` và `frontend/hisnguonmo` theo mục 10 (Nhãn phát hành).
+
+Lỗi thường gặp:
+
+| Lỗi | Cách xử lý |
+|---|---|
+| `Chưa có repo ...` | Clone đúng lệnh script in ra (mục 14.1) |
+| `svn checkout lỗi` | Tài khoản SVN chưa có quyền, hoặc chưa lưu mật khẩu trong TortoiseSVN (mục 14.1) |
+| Một API `build lỗi` | Gói giữ bản cũ của API đó. Xem `.phat-hanh\ket-qua\build\<API>.log`, sửa ở repo rồi phát hành lại |
+| `Gói trên máy còn thay đổi chưa commit` | Lần trước chưa commit xong: chạy `-Buoc xong`, hoặc Revert trong TortoiseSVN rồi chạy lại |
+
+### 14.3 Cài đặt, nâng cấp ở viện (HisSetup)
+
+**HisSetup** là bộ cài chạy ngay trên máy chủ API của viện, nâng cùng lúc API (IIS), HIS máy trạm (qua AUP), database và Vỏ bệnh án.
+
+**Lấy về máy chủ viện:** dùng TortoiseSVN checkout `https://14.224.177.62:4433/ChuongTrinh/HisSetup` vào `D:\HisSetup`. Cần tài khoản SVN có quyền đọc (mục 14.1).
+
+| Thư mục, tệp | Nội dung |
+|---|---|
+| `HisSetup.exe`, `LIB\` | Bộ cài |
+| `SVN\BIN\` | `svn.exe` đi kèm (Apache Subversion, giấy phép trong `SVN\LICENSES`): máy viện không phải cài TortoiseSVN |
+| `cai-dat.mau.json` | Địa chỉ SVN và tài khoản dùng chung của nhóm |
+| `cai-dat.json` | Thiết lập của máy, tự tạo khi đổi thiết lập (không có trên SVN) |
+| `GOI\HIS`, `GOI\VBA` | Gói HIS và Vỏ bệnh án tải về |
+| `NHAT-KY\` | Sao lưu, nhật ký, biên bản, cấu hình máy chủ xuất ra, bộ HIS máy trạm xuất ra |
+
+**Chạy:** mở `HisSetup.exe`, chọn **Yes** khi Windows hỏi quyền quản trị. Bộ cài tự kiểm bản mới của chính nó trên SVN; có bản mới thì cập nhật, tự tắt rồi mở lại. Sau đó làm theo 6 bước ở thanh bên:
+
+| Bước | Làm gì |
+|---|---|
+| 1. Bản mới | Tải gói mới nhất (lần đầu checkout, sau đó chỉ tải phần đổi). Vỏ bệnh án chỉ tải khi lần này có nâng |
+| 2. Nơi cài | Quét IIS: bộ cài ghép từng API với trang IIS theo tệp chương trình trong thư mục, không theo tên. Sai thì chọn lại; chưa có trang thì bấm **Tạo trang mới** |
+| 3. Tệp thay đổi | Tự so gói với máy chủ, xem tệp nào sẽ chép |
+| 4. Cấu hình | Xem khóa cấu hình mới hoặc khác gói. Giá trị của viện được giữ |
+| 5. Database | Chọn đợt script cần chạy |
+| 6. Nâng cấp | Xem kế hoạch, chạy, xem biên bản. Có **Khôi phục** tệp và **Xuất bộ HIS máy trạm** (để cài máy trạm mới) |
+
+**Máy chủ mới chưa có cấu hình HIS** (bước 2, mục Cấu hình máy chủ):
+
+| Nút | Dùng khi |
+|---|---|
+| **Xuất ra tệp** | Trên máy chủ đang chạy: lưu trang IIS và cấu hình của viện ra tệp (có mật khẩu database, không đưa lên SVN) |
+| **Nhập từ tệp** | Trên máy chủ đích: tạo lại trang IIS và ghi cấu hình từ tệp trên, đổi địa chỉ máy nguồn sang máy này |
+| **Khởi tạo** | Máy chủ chưa từng cài HIS: nhập địa chỉ máy chủ, database, mật khẩu schema; bộ cài điền vào cấu hình mẫu của gói |
+
+### 14.4 Sửa HisSetup
+
+- Mã nguồn ở repo `tools/his-setup` (nhánh `develop`, rẽ `feature/...` như mục 10). Mở `HisSetup.sln`, build ra `src\HisSetup\bin\Debug\net48`.
+- Đưa bản mới cho viện: chép `HisSetup.exe` và `LIB\` vào bản checkout `ChuongTrinh/HisSetup` rồi commit SVN. Bộ cài ở viện tự cập nhật lần mở sau.
+- Chạy thử không cần quyền quản trị:
+  - `HisSetup.exe --chup <thư mục>` vẽ 6 trang ra ảnh;
+  - `HisSetup.exe --kiem-cap-nhat <tệp nhật ký>` chỉ kiểm cập nhật.
+
+  Mở kiểu thường thì bộ cài tự xin quyền quản trị.
