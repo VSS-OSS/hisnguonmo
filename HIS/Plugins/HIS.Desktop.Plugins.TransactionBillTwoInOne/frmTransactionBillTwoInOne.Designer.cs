@@ -868,7 +868,7 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
             this.txtDescription.Location = new System.Drawing.Point(611, 593);
             this.txtDescription.MenuManager = this.barManager1;
             this.txtDescription.Name = "txtDescription";
-            this.txtDescription.Size = new System.Drawing.Size(601, 20);
+            this.txtDescription.Size = new System.Drawing.Size(549, 20);
             this.txtDescription.StyleController = this.layoutControl1;
             this.txtDescription.TabIndex = 76;
             // 
@@ -4303,13 +4303,13 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
             // 
             // lblCanThu
             // 
-            this.lblCanThu.Appearance.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.lblCanThu.Appearance.Font = new System.Drawing.Font("Tahoma", 11F, System.Drawing.FontStyle.Bold);
             this.lblCanThu.Appearance.ForeColor = System.Drawing.Color.Red;
             this.lblCanThu.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lblCanThu.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblCanThu.Location = new System.Drawing.Point(1400, 593);
+            this.lblCanThu.Location = new System.Drawing.Point(1350, 593);
             this.lblCanThu.Name = "lblCanThu";
-            this.lblCanThu.Size = new System.Drawing.Size(70, 20);
+            this.lblCanThu.Size = new System.Drawing.Size(120, 20);
             this.lblCanThu.StyleController = this.layoutControl1;
             this.lblCanThu.TabIndex = 14;
             // 
@@ -4317,7 +4317,7 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
             // 
             this.lblHienDu.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lblHienDu.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
-            this.lblHienDu.Location = new System.Drawing.Point(1311, 593);
+            this.lblHienDu.Location = new System.Drawing.Point(1259, 593);
             this.lblHienDu.Name = "lblHienDu";
             this.lblHienDu.Size = new System.Drawing.Size(10, 20);
             this.lblHienDu.StyleController = this.layoutControl1;
@@ -4450,7 +4450,7 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
             this.layoutHienDu.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutHienDu.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutHienDu.Control = this.lblHienDu;
-            this.layoutHienDu.Location = new System.Drawing.Point(1214, 591);
+            this.layoutHienDu.Location = new System.Drawing.Point(1162, 591);
             this.layoutHienDu.Name = "layoutHienDu";
             this.layoutHienDu.Size = new System.Drawing.Size(109, 24);
             this.layoutHienDu.Text = "Hiện dư:";
@@ -4460,19 +4460,21 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
             // 
             // layoutCanThu
             // 
-            this.layoutCanThu.AppearanceItemCaption.Font = new System.Drawing.Font("Tahoma", 8.25F, System.Drawing.FontStyle.Bold);
+            this.layoutCanThu.AppearanceItemCaption.Font = new System.Drawing.Font("Tahoma", 11F, System.Drawing.FontStyle.Bold);
             this.layoutCanThu.AppearanceItemCaption.ForeColor = System.Drawing.Color.Maroon;
             this.layoutCanThu.AppearanceItemCaption.Options.UseFont = true;
             this.layoutCanThu.AppearanceItemCaption.Options.UseForeColor = true;
             this.layoutCanThu.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutCanThu.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutCanThu.Control = this.lblCanThu;
-            this.layoutCanThu.Location = new System.Drawing.Point(1323, 591);
+            this.layoutCanThu.Location = new System.Drawing.Point(1271, 591);
+            this.layoutCanThu.MinSize = new System.Drawing.Size(201, 24);
             this.layoutCanThu.Name = "layoutCanThu";
-            this.layoutCanThu.Size = new System.Drawing.Size(149, 24);
+            this.layoutCanThu.Size = new System.Drawing.Size(201, 24);
+            this.layoutCanThu.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.layoutCanThu.Text = "Cần thu:";
             this.layoutCanThu.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
-            this.layoutCanThu.TextSize = new System.Drawing.Size(70, 20);
+            this.layoutCanThu.TextSize = new System.Drawing.Size(72, 20);
             this.layoutCanThu.TextToControlDistance = 5;
             // 
             // layoutControlItem13
@@ -4823,7 +4825,7 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
             this.layoutControlItem83.Control = this.txtDescription;
             this.layoutControlItem83.Location = new System.Drawing.Point(534, 591);
             this.layoutControlItem83.Name = "layoutControlItem83";
-            this.layoutControlItem83.Size = new System.Drawing.Size(680, 24);
+            this.layoutControlItem83.Size = new System.Drawing.Size(628, 24);
             this.layoutControlItem83.Text = "Ghi chú:";
             this.layoutControlItem83.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.layoutControlItem83.TextSize = new System.Drawing.Size(70, 20);

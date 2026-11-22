@@ -598,6 +598,8 @@ namespace HIS.UC.UCHeniInfo
                             Inventec.Common.Logging.LogSystem.Debug("ChonMaDoiTuongKCB: khong co ban ghi danh muc phu hop -> de trong, nguoi dung chon tay");
                     }
                 }
+                //Viec 57978: config on => no "Ma" left that implies another "Loai"
+                this.ClearHeinPatientTypeNotMatchRightRoute();
 
                 List<ColumnInfo> columnInfos = new List<ColumnInfo>();
                 columnInfos.Add(new ColumnInfo("HEIN_PATIENT_TYPE_CODE", "", 40, 1));
@@ -2712,6 +2714,12 @@ namespace HIS.UC.UCHeniInfo
         //private string _previousHeinPatientTypeCode = null;
         private void cboHeinPatientType_Closed(object sender, ClosedEventArgs e)
         {
+            //Viec 57978: config on => "Loai" follows "Ma" without asking
+            if (IsHeinPatientTypeDecideRightRoute)
+            {
+                this.ProcessHeinPatientTypeDecideRightRoute();
+                return;
+            }
             isChooseCboPatientType = true;
             try
             {
