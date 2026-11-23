@@ -741,7 +741,13 @@ namespace HIS.Desktop.Plugins.TransactionDeposit
                 }
                 else
                 {
-                    spinTongTuDen.Value = (accountBook.CURRENT_NUM_ORDER ?? 0) + 1;
+                    // Viec 61601: same rule as trigger HIS_TRANSACTION_4 that gives the number on save:
+                    // book already used -> highest number + 1; book with no transaction yet -> FROM_NUM_ORDER
+                    // (was always CURRENT_NUM_ORDER + 1, so a new book starting at e.g. 893 showed 1)
+                    if ((accountBook.CURRENT_NUM_ORDER ?? 0) > 0)
+                        spinTongTuDen.Value = (accountBook.CURRENT_NUM_ORDER ?? 0) + 1;
+                    else
+                        spinTongTuDen.Value = accountBook.FROM_NUM_ORDER;
                     layoutTongTuDen.Enabled = false;
                 }
             }
