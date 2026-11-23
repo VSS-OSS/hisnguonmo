@@ -511,6 +511,23 @@ namespace HIS.Desktop.Plugins.BedRoomPartial.Resources
             }
         }
 
+        /// <summary>Viec 57943: Giấy ra viện (menu chuột phải buồng bệnh)</summary>
+        internal static string GiayRaVien
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("GiayRaVien", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
         /// <summary>Viec 55703: Không xóa được y lệnh theo quyền xóa trong cùng khoa:</summary>
         internal static string XoaCungKhoaKhongXoaDuoc
         {

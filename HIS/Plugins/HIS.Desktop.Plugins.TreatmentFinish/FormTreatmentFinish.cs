@@ -348,6 +348,7 @@ namespace HIS.Desktop.Plugins.TreatmentFinish
 
                 LoadClinicalNote();
                 LoadSurgery();
+                PrefillFromOutPaper(); // viec 57943: dien san tu giay ra vien rieng
                 Inventec.Common.Logging.LogSystem.Error("TreatmentFinish 3");
 
                 ValidateForm();

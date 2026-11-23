@@ -288,6 +288,9 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                         case BedRoomPopupMenuProcessor.ModuleType.PhanLoaiBenhNhan:
                             PhanLoaiBenhNhan();
                             break;
+                        case BedRoomPopupMenuProcessor.ModuleType.GiayRaVien:
+                            GiayRaVien();
+                            break;
                         case BedRoomPopupMenuProcessor.ModuleType.BeneficiaryInfo:
                             btnBeneficiaryInfoClick();
                             break;
@@ -429,6 +432,33 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                         ((Form)extenceInstance).ShowDialog();
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Viec 57943: mo man Giay ra vien rieng (HIS.Desktop.Plugins.TreatmentOutPaper) cho ho so dang chon.
+        /// </summary>
+        private void GiayRaVien()
+        {
+            try
+            {
+                if (treatmentBedRoomRow == null) return;
+                Inventec.Desktop.Common.Modules.Module moduleData = GlobalVariables.currentModuleRaws.FirstOrDefault(o => o.ModuleLink == "HIS.Desktop.Plugins.TreatmentOutPaper");
+                if (moduleData == null || !moduleData.IsPlugin || moduleData.ExtensionInfo == null)
+                {
+                    Inventec.Common.Logging.LogSystem.Error("khong tim thay moduleLink = HIS.Desktop.Plugins.TreatmentOutPaper");
+                    return;
+                }
+                List<object> listArgs = new List<object>();
+                listArgs.Add(treatmentBedRoomRow.TREATMENT_ID);
+                listArgs.Add(PluginInstance.GetModuleWithWorkingRoom(moduleData, this.wkRoomId, this.wkRoomTypeId));
+                var extenceInstance = PluginInstance.GetPluginInstance(PluginInstance.GetModuleWithWorkingRoom(moduleData, this.wkRoomId, this.wkRoomTypeId), listArgs);
+                if (extenceInstance == null) return; // plugin tu choi mo (vd. khong phai quan tri he thong)
+                ((Form)extenceInstance).ShowDialog();
             }
             catch (Exception ex)
             {

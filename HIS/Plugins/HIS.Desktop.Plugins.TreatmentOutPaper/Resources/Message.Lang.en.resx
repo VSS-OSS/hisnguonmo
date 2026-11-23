@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="KhongTimThayHoSo" xml:space="preserve">
+    <value>Treatment not found.</value>
+  </data>
+  <data name="ChiQuanTriHeThong" xml:space="preserve">
+    <value>Only system administrator accounts can use the discharge paper function.</value>
+  </data>
+  <data name="TrangThaiDaKetThuc" xml:space="preserve">
+    <value>Treatment finished</value>
+  </data>
+  <data name="TrangThaiDangDieuTri" xml:space="preserve">
+    <value>Treatment not finished</value>
+  </data>
+  <data name="ChuaCoGiayRaVienRieng" xml:space="preserve">
+    <value>No separate discharge paper yet. Content is taken from the treatment; press Save to create it. The separate discharge paper does not affect XML or treatment finish.</value>
+  </data>
+  <data name="GiayRaVienSuaLanCuoi" xml:space="preserve">
+    <value>Separate discharge paper, last modified {0} by {1}. Does not affect XML or treatment finish.</value>
+  </data>
+  <data name="XacNhanLuuTruocKhiIn" xml:space="preserve">
+    <value>The content has changed but is not saved. Save and print?</value>
+  </data>
+  <data name="XacNhanDongKhiChuaLuu" xml:space="preserve">
+    <value>The content has changed but is not saved. Close anyway?</value>
+  </data>
+</root>

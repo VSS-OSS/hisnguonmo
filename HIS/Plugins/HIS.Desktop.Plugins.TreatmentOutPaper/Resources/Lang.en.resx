@@ -1,0 +1,49 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="frmTreatmentOutPaper.Text" xml:space="preserve">
+    <value>Discharge paper</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciTreatmentCode.Text" xml:space="preserve">
+    <value>Treatment code:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciPatientName.Text" xml:space="preserve">
+    <value>Patient:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciTreatmentStatus.Text" xml:space="preserve">
+    <value>Status:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciTimeIn.Text" xml:space="preserve">
+    <value>Time in:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciTimeOut.Text" xml:space="preserve">
+    <value>Time out:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciTreatmentMethod.Text" xml:space="preserve">
+    <value>Treatment method:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciAdvise.Text" xml:space="preserve">
+    <value>Doctor advice:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciClinicalNote.Text" xml:space="preserve">
+    <value>Pathological process and clinical progress:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciSurgery.Text" xml:space="preserve">
+    <value>Pathology:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.lciSubclinicalResult.Text" xml:space="preserve">
+    <value>Test and subclinical results:</value>
+  </data>
+  <data name="frmTreatmentOutPaper.btnSave.Text" xml:space="preserve">
+    <value>Save (Ctrl S)</value>
+  </data>
+  <data name="frmTreatmentOutPaper.btnPrint.Text" xml:space="preserve">
+    <value>Print (Ctrl P)</value>
+  </data>
+  <data name="frmTreatmentOutPaper.btnPrint.ToolTip" xml:space="preserve">
+    <value>Print the discharge paper template (Mps000008) with the content saved on this screen. The template currently prints treatment method, doctor advice and pathology.</value>
+  </data>
+</root>
