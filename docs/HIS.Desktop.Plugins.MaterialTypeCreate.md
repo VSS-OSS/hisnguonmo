@@ -105,6 +105,7 @@ Plugin không có chức năng in trực tiếp.
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 2026-11-19 | ngoquanghung | Việc 58157 (BV HAGL): sửa lỗi bấm **Làm lại (Ctrl R)** không xóa Nhà cung cấp. `ResetFormData()` chỉ gán `EditValue = null` cho `cboSupplier`, còn lựa chọn trong `GridCheckMarksSelection` và `Supplier__Selected` vẫn giữ → ô vẫn hiện tên cũ và loại vật tư tạo kế tiếp bị lưu `SUPPLIER_IDS` của loại trước (qua `GetSelectedSupplierIds()`). Sửa: cuối `btnRefresh_Click` gọi `FillSupplierData()` (ở chế độ thêm mới hàm này bỏ tích, gán `Supplier__Selected` rỗng, sắp lại danh sách theo mã) và xóa `cboSupplier.ToolTip`. Không đổi cách lưu `SUPPLIER_IDS`. |
 | 2026-05-18 | tuanln | Tách form `frmDepartmentPatientType` (Khoa-ĐTTT) ra plugin chung [[HIS.Desktop.Plugins.HisDepaPatientTypeList]]. `btnDepartmentPatientType_Click` bây giờ gọi `HIS.Desktop.Utility.PluginInstance.GetPluginInstance(moduleData, listArgs)` thay vì `new frmDepartmentPatientType()`. Truyền args: `Module`, `long? serviceId`, `List<HIS_DEPA_PATIENT_TYPE>`, `bool[2] {isCalledApi, isClickPick}`, `DelegateSelectData`. Callback `Frm_OnDepaPatientTypeSaved(object data)` đọc `DepaPatientTypeResultADO` qua reflection để tránh add project ref đến plugin con. File `MaterialTypeCreate/frmDepartmentPatientType.cs` + `.resx` vẫn giữ trong codebase nhưng không còn được caller dùng. |
 | 2026-05-06 | dangth2 / Claude | PTTK 42762 (BV HAGL): Fix UX **"luồng cũ sửa liên tục"** sau Sao chép. Trước đây sau khi Sao chép + Save (Create), `ActionType` vẫn là `Add` → user pick vật tư khác qua `cboMaterialType` → load data nhưng Save sẽ **Create duplicate** thay vì Update. Sửa: trong `btnSave_Click` khi `resultData != null`, thêm `this.materialTypeId = resultData.ID;` (Material trước đây không re-assign sau Save) và `this.ActionType = ActionEdit;`. Hiệu ứng: sau Save thành công (cả Update lẫn Create), form chuyển về Edit mode focus vào record vừa lưu → user pick vật tư khác qua combo → Edit vật tư đó (Update khi Save). Sao chép tiếp khôi phục Add mode khi user click `btnCopy`. |
 | 2026-04-28 | dangth2 / Claude | PTTK 42762 (BV HAGL): Fix bug **Add mode + chọn vật tư mẫu KHÔNG fill data**. `SetDataToControl()` trước đây chỉ load data khi `ActionType == Edit` → trong Add mode chọn template thì rơi vào `SetNullToSpinControl` thay vì fill. Sửa: load data khi `materialTypeId > 0` (bất kể ActionType); chỉ giữ behavior Edit-only (`btnRefresh.Enabled = false`, `chkIsBusiness.Checked = false`) trong nhánh `if (ActionType == Edit)` riêng. |
@@ -135,3 +136,10 @@ Plugin không có chức năng in trực tiếp.
 
 ### Đa ngôn ngữ
 - [ ] Switch language vi → "Sao chép". Switch en → "Copy".
+
+### Làm lại xóa Nhà cung cấp (việc 58157)
+- [ ] Chọn 2 nhà cung cấp → Lưu thành công → bấm Làm lại (hoặc Ctrl R): ô Nhà cung cấp trống, tooltip trống.
+- [ ] Mở lại danh sách Nhà cung cấp sau Làm lại: không dòng nào được tích, danh sách sắp theo mã.
+- [ ] Sau Làm lại, không chọn nhà cung cấp, tạo loại vật tư mới → `HIS_MATERIAL_TYPE.SUPPLIER_IDS` rỗng.
+- [ ] Sau Làm lại, chọn nhà cung cấp khác rồi Lưu → `SUPPLIER_IDS` chỉ gồm nhà cung cấp vừa chọn.
+- [ ] Mở sửa loại vật tư đã có nhà cung cấp → vẫn tích đúng và nằm trên đầu danh sách.

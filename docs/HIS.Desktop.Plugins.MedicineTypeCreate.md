@@ -107,6 +107,7 @@ Plugin không có chức năng in trực tiếp.
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 2026-11-19 | ngoquanghung | Việc 58157 (BV HAGL): bấm **Làm lại (Ctrl R)** đã bỏ tích ô Nhà cung cấp (`cboNCC`) từ trước, nhưng trạng thái tích còn giữ ở danh sách phụ `lstSupplierChecked` và thuộc tính `isChecked` của nguồn dữ liệu → nhà cung cấp của loại thuốc trước vẫn nằm trên đầu danh sách như đang được chọn. Sửa: thêm `ResetSupplierCheckedState()` (đặt `isChecked = false` ở cả hai nơi, trả danh sách về thứ tự danh mục như `LoadCboNCC`), gọi trong `btnRefresh_Click` ngay sau khi `ClearSelection`. Không đổi cách lưu `SUPPLIER_IDS`. |
 | 2026-05-18 | tuanln | Tách form `frmDepartmentPatientType` (Khoa-ĐTTT) ra plugin chung [[HIS.Desktop.Plugins.HisDepaPatientTypeList]]. `simpleButton24_Click` bây giờ gọi `PluginInstance.GetPluginInstance(moduleData, listArgs)` thay vì `new frmDepartmentPatientType()`. Truyền args: `Module`, `long? serviceId`, `List<HIS_DEPA_PATIENT_TYPE>`, `bool[2] {isCalledApi, isClickPick}`, `DelegateSelectData`. Callback `Frm_OnDepaPatientTypeSaved(object data)` đọc `DepaPatientTypeResultADO` qua reflection để tránh add project ref đến plugin con. File `MedicineTypeCreate/frmDepartmentPatientType.cs` + `.resx` vẫn giữ trong codebase nhưng không còn được caller dùng. |
 | 2026-05-06 | dangth2 / Claude | PTTK 42762 (BV HAGL): Fix UX **"luồng cũ sửa liên tục"** sau Sao chép. Trước đây sau khi Sao chép + Save (Create), `ActionType` vẫn là `Add` → user pick thuốc khác qua `cboMedicineType` → load data nhưng Save sẽ **Create duplicate** thay vì Update. Sửa: trong `btnSave_Click` khi `resultData != null`, thêm `this.ActionType = ActionEdit;` sau khi đã set `currentMedicineTypeId = resultData.ID`. Hiệu ứng: sau Save thành công (cả Update lẫn Create), form chuyển về Edit mode focus vào record vừa lưu → user pick thuốc khác qua combo → Edit thuốc đó (Update khi Save). Sao chép tiếp khôi phục Add mode khi user click `btnCopy`. |
 | 2026-04-28 | dangth2 / Claude | PTTK 42762 (BV HAGL): Fix bug **Add mode + chọn thuốc mẫu KHÔNG fill data**. `ChangeDataComboMedicineType()` trước đây chỉ load data khi `ActionType == Edit` → trong Add mode chọn template thì rơi vào `SetNullSpinControl` thay vì fill. Sửa: load data khi `currentMedicineTypeId > 0` (bất kể ActionType); chỉ giữ behavior Edit-only (`btnRefresh.Enabled = false`, `rdoUpdateAll/NotFee.ReadOnly = false`) trong nhánh `if (ActionType == Edit)` riêng. |
@@ -136,3 +137,10 @@ Plugin không có chức năng in trực tiếp.
 
 ### Đa ngôn ngữ
 - [ ] Switch language vi → "Sao chép". Switch en → "Copy". Switch my → "ကူးယူပါ".
+
+### Làm lại xóa Nhà cung cấp (việc 58157)
+- [ ] Chọn 2 nhà cung cấp → Lưu thành công → bấm Làm lại (hoặc Ctrl R): ô Nhà cung cấp trống.
+- [ ] Mở lại danh sách Nhà cung cấp sau Làm lại: không dòng nào được tích, thứ tự như lúc mới mở màn (nhà cung cấp cũ không còn nằm trên đầu).
+- [ ] Sau Làm lại, không chọn nhà cung cấp, tạo loại thuốc mới → `HIS_MEDICINE_TYPE.SUPPLIER_IDS` rỗng.
+- [ ] Sau Làm lại, chọn nhà cung cấp khác rồi Lưu → `SUPPLIER_IDS` chỉ gồm nhà cung cấp vừa chọn.
+- [ ] Mở sửa loại thuốc đã có nhà cung cấp → vẫn tích đúng và nằm trên đầu danh sách.
