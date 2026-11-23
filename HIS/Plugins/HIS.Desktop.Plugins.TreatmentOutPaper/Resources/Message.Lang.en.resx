@@ -8,7 +8,7 @@
     <value>Treatment not found.</value>
   </data>
   <data name="ChiQuanTriHeThong" xml:space="preserve">
-    <value>Only system administrator accounts can use the discharge paper function.</value>
+    <value>You do not have permission to use the Discharge paper function. It is only available to system administrator accounts; please contact your administrator to be granted access.</value>
   </data>
   <data name="TrangThaiDaKetThuc" xml:space="preserve">
     <value>Treatment finished</value>

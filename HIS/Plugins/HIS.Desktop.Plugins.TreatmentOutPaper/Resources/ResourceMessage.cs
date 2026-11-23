@@ -25,7 +25,7 @@ namespace HIS.Desktop.Plugins.TreatmentOutPaper.Resources
             }
         }
 
-        /// <summary>Chỉ tài khoản quản trị hệ thống mới được dùng chức năng Giấy ra viện.</summary>
+        /// <summary>Bạn không có quyền sử dụng chức năng Giấy ra viện. Chức năng này chỉ dành cho tài khoản quản trị hệ thống, vui lòng liên hệ quản trị viên để được cấp quyền.</summary>
         internal static string ChiQuanTriHeThong
         {
             get

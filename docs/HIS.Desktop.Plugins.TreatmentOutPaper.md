@@ -26,7 +26,7 @@
 - In ở màn Kết thúc điều trị và các màn khác vẫn lấy cột gốc như cũ.
 - Mẫu `Mps000008` chưa có chỗ cho Quá trình bệnh lý và Kết quả XN/CLS: hai trường này chỉ sửa/lưu, chưa in.
 - Không kiểm tra khóa viện phí / khóa BHYT / trạng thái kết thúc: sửa được ở mọi trạng thái.
-- Phân quyền: module ACS `HIS.Desktop.Plugins.TreatmentOutPaper` (script `database/ACS_RS/0074.0/1.sql`), viện gán cho vai trò được phép.
+- Phân quyền: chỉ tài khoản quản trị hệ thống (HIS_EMPLOYEE.IS_ADMIN = 1, màn Tài khoản nhân viên, ô "Quản trị hệ thống"). Mục menu luôn hiện; bấm mà không phải quản trị thì cảnh báo và không mở màn. Module ACS `HIS.Desktop.Plugins.TreatmentOutPaper` (script `database/ACS_RS/0074.0/1.sql`) vẫn cần có để menu mở được plugin.
 
 ## 3. EFMODEL Sử Dụng
 
@@ -92,7 +92,7 @@ Plugin nhận thêm `DelegateRefreshData` (tùy chọn) để báo bên gọi sa
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
-| 23/11/2026 | duydk | Tạo mới plugin (việc 57943). Bỏ nút "Lấy lại từ hồ sơ" theo yêu cầu; bố cục theo mẫu màn Kết thúc điều trị, hiện thời gian vào/ra chỉ xem |
+| 23/11/2026 | duydk | Tạo mới plugin (việc 57943). Bỏ nút "Lấy lại từ hồ sơ" theo yêu cầu; bố cục theo mẫu màn Kết thúc điều trị, hiện thời gian vào/ra chỉ xem. Chỉ tài khoản quản trị hệ thống (HIS_EMPLOYEE.IS_ADMIN = 1) mở được: mục menu luôn hiện, không phải quản trị thì cảnh báo khi bấm |
 
 ## 9. Test Cases
 
@@ -110,4 +110,4 @@ Plugin nhận thêm `DelegateRefreshData` (tùy chọn) để báo bên gọi sa
 ### Nghiệp vụ đặc biệt
 - [ ] Hồ sơ đã kết thúc, đã khóa viện phí → vẫn lưu được.
 - [ ] Hồ sơ chưa kết thúc, đã có giấy ra viện riêng, cột gốc trống → mở Kết thúc điều trị thấy 5 ô điền sẵn từ giấy ra viện.
-- [ ] Tài khoản không được gán module → bấm menu không mở form.
+- [ ] Tài khoản không phải quản trị hệ thống → menu vẫn có "Giấy ra viện", bấm thì hiện cảnh báo, không mở form.
