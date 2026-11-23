@@ -35,6 +35,8 @@ namespace MPS.Processor.Mps000512
         internal const string TREATMENT_CODE_BAR = "TREATMENT_CODE_BAR";
         internal const string PATIENT_NAME = "PATIENT_NAME";
         internal const string TREATMENT_CODE = "TREATMENT_CODE";
+        //Viec 61363: so phieu bang ke chay tu 1 theo ngay
+        internal const string SOPHIEUMAU38 = "SOPHIEUMAU38";
         internal const string HEIN_MEDI_ORG_NAME = "HEIN_MEDI_ORG_NAME";
         internal const string HEIN_CARD_NUMBER = "HEIN_CARD_NUMBER";
         internal const string HEIN_CARD_FROM_TIME = "HEIN_CARD_FROM_TIME";

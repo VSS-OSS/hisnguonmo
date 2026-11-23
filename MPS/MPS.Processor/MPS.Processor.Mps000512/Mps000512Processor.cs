@@ -561,6 +561,10 @@ namespace MPS.Processor.Mps000512
                 }
                 SetSingleKey(new KeyValue(Mps000512ExtendSingleKey.RATIO_STR, rdo.SingleKeyValue.ratio));
                 SetSingleKey(new KeyValue(Mps000512ExtendSingleKey.TREATMENT_CODE, rdo.Treatment.TREATMENT_CODE));
+                //Viec 61363: so phieu bang ke. Luon nap khoa, ke ca khi trong,
+                //de mau co o <#SOPHIEUMAU38;> khong bao loi khoa chua khai
+                SetSingleKey(new KeyValue(Mps000512ExtendSingleKey.SOPHIEUMAU38,
+                    rdo.SingleKeyValue.examOrder.HasValue ? rdo.SingleKeyValue.examOrder.Value.ToString() : ""));
                 SetSingleKey(new KeyValue(Mps000512ExtendSingleKey.USERNAME_RETURN_RESULT, rdo.SingleKeyValue.userNameReturnResult));
                 SetSingleKey(new KeyValue(Mps000512ExtendSingleKey.STATUS_TREATMENT_OUT, rdo.SingleKeyValue.statusTreatmentOut));
                 if (rdo.Treatment.IN_TIME > 0 && rdo.Treatment.IN_TIME != null)
