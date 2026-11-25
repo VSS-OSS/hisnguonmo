@@ -48,7 +48,7 @@ Lớp `UCTransaction` được tách partial theo quy ước UC (`___`/`__`):
 - Cột **STT** là cột hiển thị đầu tiên (`VisibleIndex = 0`), kiểu unbound (`UnboundColumnType.Integer`), tên trường `STT_IN_GROUP` — không trùng thuộc tính nào của `SereServADO`.
 - Giá trị tính trong `sereServTree_CustomUnboundColumnData`: chỉ dòng lá mới có số, bằng `e.Node.ParentNode.Nodes.IndexOf(e.Node) + 1`. Dòng nhóm và dòng lá nổi lên gốc (trường hợp tìm kiếm ở trên) để trống.
 - Vì số lấy theo vị trí nút đang hiển thị nên tự đánh lại từ 1 ở mỗi nhóm và tự cập nhật khi nạp lại hồ sơ, sau thanh toán, chuyển hồ sơ hay gõ ô tìm kiếm — không lưu trạng thái riêng.
-- DevExpress 15.2 không có `TreeHierarchyColumn`: nút mở/thu nhóm và phần thụt lề cây luôn nằm ở cột hiển thị đầu tiên, nên nay nằm trong cột STT. Độ rộng cột đặt 90 để đủ chỗ cho 3 tầng thụt lề và số 3 chữ số.
+- DevExpress 15.2 không có `TreeHierarchyColumn`: nút mở/thu nhóm và phần thụt lề cây luôn nằm ở cột hiển thị đầu tiên, nên nay nằm trong cột STT. Độ rộng cột đặt 140: đã thử 90 thì số từ 10 trở đi bị cắt thành `..` vì phần thụt lề 3 tầng cộng icon trạng thái đã chiếm gần hết ô.
 - STT chỉ để hiển thị và kiểm đếm: không lưu xuống CSDL, không in, không ảnh hưởng số tiền.
 
 ## 3. EFMODEL Sử Dụng
