@@ -2287,6 +2287,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                         this.onClickInHoaDonDienTuBienLai(null, null);
                         this.onClickInHoaDonDienTuHoaDon(null, null);
                     }
+                    // TK-112: print the receipts straight away, whatever "Không hiển thị HĐ ĐT" is
+                    this.PrintBillsAfterSaveAndSign();
                     InTHPK();
                 }
 
@@ -2298,6 +2300,44 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                 WaitingManager.Hide();
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
+        }
+
+        /// <summary>
+        /// TK-112: after a successful "Lưu ký", prints the hospital-fee receipt (Mps000317) then the service invoice
+        /// (Mps000318) without preview, like "Lưu in" (BILL_TWO_BOOK.OPTION other than HCM_115 / NQ399 / QBH_CUBA:
+        /// Mps000148 / Mps000147, the existing branch of the two print functions). A book with no transaction is skipped
+        /// by the print functions; a book whose transaction is still locked waiting for the QR payment is skipped here.
+        /// isSavePrint is set back to false so a later manual "In" still shows the preview.
+        /// </summary>
+        private void PrintBillsAfterSaveAndSign()
+        {
+            try
+            {
+                isSavePrint = true;
+                if (this.IsWaitingQrPayment(this.resultRecieptBill))
+                    Inventec.Common.Logging.LogSystem.Info("TK-112: receipt book waiting for QR payment, not printed. TRANSACTION_CODE=" + this.resultRecieptBill.TRANSACTION_CODE);
+                else
+                    this.onClickBienLaiThanhToan(null, null);
+
+                if (this.IsWaitingQrPayment(this.resultInvoiceBill))
+                    Inventec.Common.Logging.LogSystem.Info("TK-112: invoice book waiting for QR payment, not printed. TRANSACTION_CODE=" + this.resultInvoiceBill.TRANSACTION_CODE);
+                else
+                    this.onClickHoaDonThanhToan(null, null);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            finally
+            {
+                isSavePrint = false;
+            }
+        }
+
+        /// <summary>TK-112: transaction created locked (IS_ACTIVE = 0) until the patient pays the QR code</summary>
+        private bool IsWaitingQrPayment(V_HIS_TRANSACTION transaction)
+        {
+            return transaction != null && transaction.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__FALSE;
         }
 
         private void onClickInHoaDonDienTuBienLai(object sender, EventArgs e)
