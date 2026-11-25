@@ -171,7 +171,7 @@ namespace HIS.Desktop.Plugins.Transaction
 
                 //61617 - Column STT: unbound, numbered 1..n within each group, must stay the first visible column
                 //The expand/collapse button and the tree indent always belong to the first visible column
-                SereServTreeColumn sttCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_STT", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), STT_IN_GROUP_FIELD_NAME, 90, 0, true, false, null, DevExpress.XtraTreeList.Data.UnboundColumnType.Integer);
+                SereServTreeColumn sttCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_STT", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), STT_IN_GROUP_FIELD_NAME, 140, 0, true, false, null, DevExpress.XtraTreeList.Data.UnboundColumnType.Integer);
                 ado.SereServTreeColumns.Add(sttCol);
 
                 //Column tên dịch vụ
