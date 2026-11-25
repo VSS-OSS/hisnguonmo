@@ -60,6 +60,9 @@ namespace HIS.Desktop.Plugins.Transaction
     public partial class UCTransaction : UserControlBase
     {
         #region Declare
+        //61617 - field name of the unbound "STT" column of the fee tree, must not clash with any SereServADO property
+        private const string STT_IN_GROUP_FIELD_NAME = "STT_IN_GROUP";
+
         BarManager barManager = null;
         PopupMenuProcessor popupMenuProcessor = null;
 
@@ -166,14 +169,19 @@ namespace HIS.Desktop.Plugins.Transaction
                 ado.SereServTree_CustomUnboundColumnData = sereServTree_CustomUnboundColumnData;
                 ado.LayoutSereServExpend = "Hao phí";
 
+                //61617 - Column STT: unbound, numbered 1..n within each group, must stay the first visible column
+                //The expand/collapse button and the tree indent always belong to the first visible column
+                SereServTreeColumn sttCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_STT", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), STT_IN_GROUP_FIELD_NAME, 90, 0, true, false, null, DevExpress.XtraTreeList.Data.UnboundColumnType.Integer);
+                ado.SereServTreeColumns.Add(sttCol);
+
                 //Column tên dịch vụ
                 SereServTreeColumn serviceNameCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_SERVICE_NAME", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "TDL_SERVICE_NAME", 200, false);
-                serviceNameCol.VisibleIndex = 0;
+                serviceNameCol.VisibleIndex = 1;
                 ado.SereServTreeColumns.Add(serviceNameCol);
 
                 //Column Số lượng
                 SereServTreeColumn amountCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_AMOUNT", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "AMOUNT_PLUS", 40, false);
-                amountCol.VisibleIndex = 1;
+                amountCol.VisibleIndex = 2;
                 amountCol.Format = new DevExpress.Utils.FormatInfo();
                 //Cau hinh HIS.Desktop.AmountDecimalNumber quyet dinh so chu so thap phan, khong khai bao thi giu 2 chu so nhu cu
                 amountCol.Format.FormatString = HisConfigCFG.AmountFormatString ?? "#,##0.00";
@@ -182,35 +190,35 @@ namespace HIS.Desktop.Plugins.Transaction
 
                 //Column đơn giá
                 SereServTreeColumn virPriceCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_VIR_PRICE", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "VIR_PRICE_DISPLAY", 70, false);
-                virPriceCol.VisibleIndex = 2;
+                virPriceCol.VisibleIndex = 3;
                 virPriceCol.Format = new DevExpress.Utils.FormatInfo();
                 virPriceCol.UnboundType = DevExpress.XtraTreeList.Data.UnboundColumnType.Object;
                 ado.SereServTreeColumns.Add(virPriceCol);
 
                 //Column thành tiền
                 SereServTreeColumn virTotalPriceCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_VIR_TOTAL_PRICE", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "VIR_TOTAL_PRICE_DISPLAY", 75, false);
-                virTotalPriceCol.VisibleIndex = 3;
+                virTotalPriceCol.VisibleIndex = 4;
                 virTotalPriceCol.Format = new DevExpress.Utils.FormatInfo();
                 virTotalPriceCol.UnboundType = DevExpress.XtraTreeList.Data.UnboundColumnType.Object;
                 ado.SereServTreeColumns.Add(virTotalPriceCol);
 
                 //Column Bảo hiểm chi trả
                 SereServTreeColumn virTotalHeinPriceCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_VIR_TOTAL_HEIN_PRICE", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "VIR_TOTAL_HEIN_PRICE_DISPLAY", 75, false);
-                virTotalHeinPriceCol.VisibleIndex = 4;
+                virTotalHeinPriceCol.VisibleIndex = 5;
                 virTotalHeinPriceCol.Format = new DevExpress.Utils.FormatInfo();
                 virTotalHeinPriceCol.UnboundType = DevExpress.XtraTreeList.Data.UnboundColumnType.Object;
                 ado.SereServTreeColumns.Add(virTotalHeinPriceCol);
 
                 //Column bệnh nhân trả
                 SereServTreeColumn virTotalPatientPriceCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_VIR_TOTAL_PATIENT_PRICE", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "VIR_TOTAL_PATIENT_PRICE_DISPLAY", 80, false);
-                virTotalPatientPriceCol.VisibleIndex = 5;
+                virTotalPatientPriceCol.VisibleIndex = 6;
                 virTotalPatientPriceCol.Format = new DevExpress.Utils.FormatInfo();
                 virTotalPatientPriceCol.UnboundType = DevExpress.XtraTreeList.Data.UnboundColumnType.Object;
                 ado.SereServTreeColumns.Add(virTotalPatientPriceCol);
 
                 //Column vat (%)
                 SereServTreeColumn virVatRatioCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_VAT_RATIO", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "VAT", 50, false);
-                virVatRatioCol.VisibleIndex = 6;
+                virVatRatioCol.VisibleIndex = 7;
                 virVatRatioCol.Format = new DevExpress.Utils.FormatInfo();
                 virVatRatioCol.Format.FormatString = "#,##0.00";
                 virVatRatioCol.Format.FormatType = DevExpress.Utils.FormatType.Custom;
@@ -218,24 +226,24 @@ namespace HIS.Desktop.Plugins.Transaction
 
                 //Column mã dịch vụ
                 SereServTreeColumn serviceCodeCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_SERVICE_CODE", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "TDL_SERVICE_CODE", 60, false);
-                serviceCodeCol.VisibleIndex = 7;
+                serviceCodeCol.VisibleIndex = 8;
                 ado.SereServTreeColumns.Add(serviceCodeCol);
 
                 //Column chiết khấu
                 SereServTreeColumn virDiscountCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_DISCOUNT", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "DISCOUNT_DISPLAY", 70, false);
-                virDiscountCol.VisibleIndex = 8;
+                virDiscountCol.VisibleIndex = 9;
                 virDiscountCol.Format = new DevExpress.Utils.FormatInfo();
                 virDiscountCol.UnboundType = DevExpress.XtraTreeList.Data.UnboundColumnType.Object;
                 ado.SereServTreeColumns.Add(virDiscountCol);
 
                 //Column hao phí
                 SereServTreeColumn virIsExpendCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_IS_EXPEND", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "IsExpend", 55, false);
-                virIsExpendCol.VisibleIndex = 9;
+                virIsExpendCol.VisibleIndex = 10;
                 ado.SereServTreeColumns.Add(virIsExpendCol);
 
                 //Column Mã yêu cầu
                 SereServTreeColumn serviceReqCodeCol = new SereServTreeColumn(Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_TRANSACTION__TREE_SERE_SERV__COLUMN_SERVICE_REQ_CODE", Base.ResourceLangManager.LanguageUCTransaction, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture()), "TDL_SERVICE_REQ_CODE", 100, false);
-                serviceReqCodeCol.VisibleIndex = 10;
+                serviceReqCodeCol.VisibleIndex = 11;
                 ado.SereServTreeColumns.Add(serviceReqCodeCol);
 
                 //Column mã giao dịch
@@ -2025,6 +2033,20 @@ Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
         {
             try
             {
+                //61617 - STT column: number the leaf rows 1..n inside their own group, group rows stay empty
+                if (e.Column != null && e.Column.FieldName == STT_IN_GROUP_FIELD_NAME)
+                {
+                    e.Value = null;
+                    if (data != null && e.Node != null && e.Node.ParentNode != null
+                        && !e.Node.HasChildren && data.IsLeaf == true)
+                    {
+                        //The index inside the parent node follows what is displayed, so it is rebuilt
+                        //on every reload or tree search without any extra state
+                        e.Value = e.Node.ParentNode.Nodes.IndexOf(e.Node) + 1;
+                    }
+                    return;
+                }
+
                 if (data != null && e.Node.ParentNode == null)
                 {
                 }
