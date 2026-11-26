@@ -631,6 +631,12 @@ namespace HIS.Desktop.Plugins.MedicineSaleBill
                     return false;
                 if (cboPayFrom.EditValue != null && Convert.ToInt64(cboPayFrom.EditValue.ToString()) == 8)
                     return false;
+                if (this.IsReceiptOwnPrintType)
+                {
+                    //Viec 55506: own receipt print type -> Luu ky / Luu / Luu In always print straight, no template choice, no preview
+                    this.PrintReceiptOwnPrintType(MPS.ProcessorBase.PrintConfig.PreviewType.PrintNow);
+                    return true;
+                }
                 this.receiptPreviewType = previewType;
                 this.onClickInPhieuXuatBan(null, null);
                 result = true;
@@ -660,6 +666,10 @@ namespace HIS.Desktop.Plugins.MedicineSaleBill
                             break;
                         case "Mps000339":
                             InHoaDonXuatBan(ref result, printTypeCode, fileName);
+                            break;
+                        case PRINT_TYPE_CODE__BIEN_NHAN_THANH_TOAN:
+                            //Viec 55506: bien nhan thanh toan (ma mau in rieng)
+                            InBienNhanThanhToan(ref result, printTypeCode, fileName);
                             break;
                         default:
                             break;

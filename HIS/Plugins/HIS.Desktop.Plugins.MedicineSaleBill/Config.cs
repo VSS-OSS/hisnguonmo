@@ -74,6 +74,29 @@ namespace HIS.Desktop.Plugins.MedicineSaleBill
         internal const string AUTO_ACTION__ISSUE_EXISTING_BILL = "AUTO_ISSUE_EXISTING_BILL";
         internal const string AUTO_PARAM__TRANSACTION_ID = "TRANSACTION_ID=";
 
+        private const string ReceiptPrintTypeCodeKey = "HIS.Desktop.Plugins.MedicineSaleBill.ReceiptPrintTypeCode";
+
+        /// <summary>
+        /// Viec 55506: print type code of the payment receipt ("In bien lai"). Empty = former behaviour (Mps000092, the user
+        /// chooses the template file). "Mps000527" = own receipt print type, printed straight to the printer after saving.
+        /// </summary>
+        internal static string ReceiptPrintTypeCode
+        {
+            get
+            {
+                string result = "";
+                try
+                {
+                    result = (HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(ReceiptPrintTypeCodeKey) ?? "").Trim();
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return result;
+            }
+        }
+
         private const string AutoSelectAccountBookIfHasOneKey = "HIS.Desktop.Plugins.TransactionBill.AutoSelectAccountBookIfHasOne";
 
         /// <summary>
