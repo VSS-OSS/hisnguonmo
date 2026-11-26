@@ -51,6 +51,14 @@ namespace HIS.Desktop.Plugins.Library.PrintTreatmentFinish
         private long? roomId { get; set; }
         private MPS.ProcessorBase.PrintConfig.PreviewType? PreviewType = null;
 
+        /// <summary>
+        /// Optional hook (task 57943 - separate discharge paper). Called for Mps000008 only, after the
+        /// treatment has been re-loaded from the server and right before the print data is built, so the
+        /// caller can override printed fields (e.g. ADVISE, TREATMENT_METHOD, SURGERY) without changing DB data.
+        /// Null (default) = unchanged behavior for every existing caller.
+        /// </summary>
+        public Action<HIS_TREATMENT> OverrideTreatmentForMps000008 { get; set; }
+
         public PrintTreatmentFinishProcessor(HIS_TREATMENT _His_Treatment, long? roomId)
         {
             HisTreatment = _His_Treatment;
@@ -260,6 +268,10 @@ namespace HIS.Desktop.Plugins.Library.PrintTreatmentFinish
                     switch (printCode)
                     {
                         case MPS.Processor.Mps000008.PDO.Mps000008PDO.printTypeCode:
+                            if (this.OverrideTreatmentForMps000008 != null && HisTreatment != null)
+                            {
+                                this.OverrideTreatmentForMps000008(HisTreatment);
+                            }
                             new PrintMps000008(printCode, fileName, ref result, VHisPatient, HisTreatment, VHisPatientTypeAlter, printNow, roomId);
                             break;
                         case MPS.Processor.Mps000399.PDO.Mps000399PDO.printTypeCode:

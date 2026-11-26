@@ -255,4 +255,7 @@
   <data name="TrackingTab_KhongKiemTraDuocEmr" xml:space="preserve">
     <value>Không kiểm tra được văn bản ký trên EMR. Vui lòng thử lại.</value>
   </data>
+  <data name="GiayRaVien" xml:space="preserve">
+    <value>Giấy ra viện</value>
+  </data>
 </root>

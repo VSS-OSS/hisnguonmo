@@ -381,6 +381,9 @@
     <Compile Include="FormTreatmentFinish_PrintConfig.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="FormTreatmentFinish__GiayRaVien.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="FormTreatmentFinish_Event.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -123,7 +123,8 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
             AnalyzeMedicalImage,
             MedicalTreamentOut,
             CareLevel,
-            PublicMedicineMultiPatient
+            PublicMedicineMultiPatient,
+            GiayRaVien // viec 57943
         }
         internal ModuleType moduleType { get; set; }
 
@@ -691,6 +692,12 @@ namespace HIS.Desktop.Plugins.BedRoomPartial
                 itemPhanLoaiBenhNhan.Tag = ModuleType.PhanLoaiBenhNhan;
                 itemPhanLoaiBenhNhan.ItemClick += new ItemClickEventHandler(bedRoomMouseRightClick);
                 menu.AddItems(new BarItem[] { itemPhanLoaiBenhNhan });
+
+                // Viec 57943: giay ra vien rieng, moi trang thai ho so. Luon hien; quyen quan tri he thong kiem tra khi mo (plugin TreatmentOutPaper)
+                BarButtonItem itemGiayRaVien = new BarButtonItem(barManager, Resources.ResourceMessage.GiayRaVien, 11);
+                itemGiayRaVien.Tag = ModuleType.GiayRaVien;
+                itemGiayRaVien.ItemClick += new ItemClickEventHandler(bedRoomMouseRightClick);
+                menu.AddItems(new BarItem[] { itemGiayRaVien });
                
                 menu.ShowPopup(Cursor.Position);
             }

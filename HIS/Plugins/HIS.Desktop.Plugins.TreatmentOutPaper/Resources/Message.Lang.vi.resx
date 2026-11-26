@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="KhongTimThayHoSo" xml:space="preserve">
+    <value>Không tìm thấy hồ sơ điều trị.</value>
+  </data>
+  <data name="ChiQuanTriHeThong" xml:space="preserve">
+    <value>Bạn không có quyền sử dụng chức năng Giấy ra viện. Chức năng này chỉ dành cho tài khoản quản trị hệ thống, vui lòng liên hệ quản trị viên để được cấp quyền.</value>
+  </data>
+  <data name="TrangThaiDaKetThuc" xml:space="preserve">
+    <value>Đã kết thúc điều trị</value>
+  </data>
+  <data name="TrangThaiDangDieuTri" xml:space="preserve">
+    <value>Chưa kết thúc điều trị</value>
+  </data>
+  <data name="ChuaCoGiayRaVienRieng" xml:space="preserve">
+    <value>Chưa có giấy ra viện riêng. Nội dung đang lấy từ hồ sơ điều trị, bấm Lưu để tạo. Giấy ra viện riêng không ảnh hưởng XML và Kết thúc điều trị.</value>
+  </data>
+  <data name="GiayRaVienSuaLanCuoi" xml:space="preserve">
+    <value>Giấy ra viện riêng, sửa lần cuối {0} bởi {1}. Không ảnh hưởng XML và Kết thúc điều trị.</value>
+  </data>
+  <data name="XacNhanLuuTruocKhiIn" xml:space="preserve">
+    <value>Nội dung đã thay đổi nhưng chưa lưu. Lưu rồi in?</value>
+  </data>
+  <data name="XacNhanDongKhiChuaLuu" xml:space="preserve">
+    <value>Nội dung đã thay đổi nhưng chưa lưu. Vẫn đóng?</value>
+  </data>
+</root>
