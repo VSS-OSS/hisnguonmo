@@ -39,5 +39,39 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor.Resources
                 return "";
             }
         }
+
+        /// <summary>Bạn có muốn làm mới {0} loại dữ liệu đang hiển thị không? ...</summary>
+        internal static string BanCoMuonLamMoiTatCaKhong
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("HisCacheMonitor_BanCoMuonLamMoiTatCaKhong", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
+        /// <summary>Đã làm mới {0}/{1} loại dữ liệu.</summary>
+        internal static string KetQuaLamMoiTatCa
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("HisCacheMonitor_KetQuaLamMoiTatCa", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
     }
 }
