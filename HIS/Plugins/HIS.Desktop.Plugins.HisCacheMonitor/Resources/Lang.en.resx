@@ -267,4 +267,16 @@
     <value>Keyword search</value>
     <comment>Từ khóa tìm kiếm</comment>
   </data>
+  <data name="frmHisCacheMonitor.btnRefreshAll.Text" xml:space="preserve">
+    <value>Refresh all</value>
+  </data>
+  <data name="frmHisCacheMonitor.btnRefreshAll.ToolTip" xml:space="preserve">
+    <value>Mark every listed data type for reload on all workstations</value>
+  </data>
+  <data name="frmHisCacheMonitor.grdColLastRefreshTime.Caption" xml:space="preserve">
+    <value>Last refresh</value>
+  </data>
+  <data name="frmHisCacheMonitor.grdColLastRefreshTime.ToolTip" xml:space="preserve">
+    <value>Last time this data type was marked for reload</value>
+  </data>
 </root>

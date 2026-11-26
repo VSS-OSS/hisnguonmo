@@ -182,6 +182,8 @@ Năm màn import danh mục cũng báo thay đổi ngay sau khi import thành c�
 
 Các màn import khác chưa báo; danh mục import qua đó chỉ làm mới cache của máy đang import.
 
+Quản trị cũng báo tay được ở màn "Quản lý cache toàn bộ máy trạm" (`HIS.Desktop.Plugins.HisCacheMonitor`): nút làm mới trên từng dòng, hoặc nút "Làm mới tất cả" để báo mọi loại dữ liệu đang hiển thị (đã lọc theo từ khóa) trong một lần. Cột "Lần làm mới gần nhất" lấy `MODIFY_TIME` (chưa sửa lần nào thì `CREATE_TIME`) của bản ghi theo dõi.
+
 [Suy luận] Các máy trạm khác nhận thay đổi ở lần đồng bộ theo bản ghi theo dõi kế tiếp của tiến trình ngoài, sau đó ở lần đồng bộ lên RAM. Độ trễ tối đa xấp xỉ tổng hai chu kỳ.
 
 ### 3.6 Vô hiệu hóa cache

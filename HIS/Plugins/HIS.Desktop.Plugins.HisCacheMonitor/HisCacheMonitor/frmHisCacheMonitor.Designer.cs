@@ -66,6 +66,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.layoutControl4 = new DevExpress.XtraLayout.LayoutControl();
             this.layoutControl7 = new DevExpress.XtraLayout.LayoutControl();
             this.btnSearch = new DevExpress.XtraEditors.SimpleButton();
+            this.btnRefreshAll = new DevExpress.XtraEditors.SimpleButton();
             this.panelControl1 = new DevExpress.XtraEditors.PanelControl();
             this.gridControlFormList = new DevExpress.XtraGrid.GridControl();
             this.gridviewFormList = new DevExpress.XtraGrid.Views.Grid.GridView();
@@ -80,6 +81,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.gridColumn2 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grdColCreateTime = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grdColCreator = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.grdColLastRefreshTime = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grdColModifyTime = new DevExpress.XtraGrid.Columns.GridColumn();
             this.grdColModifier = new DevExpress.XtraGrid.Columns.GridColumn();
             this.btnGunLock = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
@@ -90,6 +92,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.layoutControlItem2 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem1 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciRefreshAll = new DevExpress.XtraLayout.LayoutControlItem();
             this.emptySpaceItem3 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.layoutControlGroup3 = new DevExpress.XtraLayout.LayoutControlGroup();
             this.layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
@@ -125,6 +128,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciRefreshAll)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).BeginInit();
@@ -147,6 +151,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             // layoutControl7
             // 
             this.layoutControl7.Controls.Add(this.btnSearch);
+            this.layoutControl7.Controls.Add(this.btnRefreshAll);
             this.layoutControl7.Controls.Add(this.panelControl1);
             this.layoutControl7.Controls.Add(this.txtKeyword);
             this.layoutControl7.Location = new System.Drawing.Point(2, 2);
@@ -165,7 +170,18 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.btnSearch.TabIndex = 2;
             this.btnSearch.Text = "Tìm (Ctrl F)";
             this.btnSearch.Click += new System.EventHandler(this.btnSearch_Click);
-            // 
+            //
+            // btnRefreshAll
+            //
+            this.btnRefreshAll.Location = new System.Drawing.Point(480, 2);
+            this.btnRefreshAll.Name = "btnRefreshAll";
+            this.btnRefreshAll.Size = new System.Drawing.Size(123, 22);
+            this.btnRefreshAll.StyleController = this.layoutControl7;
+            this.btnRefreshAll.TabIndex = 3;
+            this.btnRefreshAll.Text = "Làm mới tất cả";
+            this.btnRefreshAll.ToolTip = "Đánh dấu làm mới mọi loại dữ liệu đang hiển thị để các máy trạm tải lại";
+            this.btnRefreshAll.Click += new System.EventHandler(this.btnRefreshAll_Click);
+            //
             // panelControl1
             // 
             this.panelControl1.Controls.Add(this.gridControlFormList);
@@ -211,6 +227,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.gridColumn2,
             this.grdColCreateTime,
             this.grdColCreator,
+            this.grdColLastRefreshTime,
             this.grdColModifyTime,
             this.grdColModifier});
             this.gridviewFormList.GridControl = this.gridControlFormList;
@@ -350,8 +367,20 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.grdColCreator.ToolTip = "CREATOR";
             this.grdColCreator.Width = 83;
             // 
+            // grdColLastRefreshTime
+            //
+            this.grdColLastRefreshTime.Caption = "Lần làm mới gần nhất";
+            this.grdColLastRefreshTime.FieldName = "LAST_REFRESH_TIME_STR";
+            this.grdColLastRefreshTime.Name = "grdColLastRefreshTime";
+            this.grdColLastRefreshTime.OptionsColumn.AllowEdit = false;
+            this.grdColLastRefreshTime.ToolTip = "Thời điểm gần nhất loại dữ liệu được đánh dấu làm mới";
+            this.grdColLastRefreshTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.grdColLastRefreshTime.Visible = true;
+            this.grdColLastRefreshTime.VisibleIndex = 4;
+            this.grdColLastRefreshTime.Width = 131;
+            //
             // grdColModifyTime
-            // 
+            //
             this.grdColModifyTime.Caption = "Thời gian sửa";
             this.grdColModifyTime.FieldName = "MODIFY_TIME_STR";
             this.grdColModifyTime.Name = "grdColModifyTime";
@@ -359,7 +388,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.grdColModifyTime.ToolTip = "MODIFY_TIME";
             this.grdColModifyTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.grdColModifyTime.Visible = true;
-            this.grdColModifyTime.VisibleIndex = 4;
+            this.grdColModifyTime.VisibleIndex = 5;
             this.grdColModifyTime.Width = 131;
             // 
             // grdColModifier
@@ -370,7 +399,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.grdColModifier.OptionsColumn.AllowEdit = false;
             this.grdColModifier.ToolTip = "MODIFIER";
             this.grdColModifier.Visible = true;
-            this.grdColModifier.VisibleIndex = 5;
+            this.grdColModifier.VisibleIndex = 6;
             this.grdColModifier.Width = 101;
             // 
             // btnGunLock
@@ -419,6 +448,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.layoutControlItem2,
             this.layoutControlItem1,
             this.layoutControlItem3,
+            this.lciRefreshAll,
             this.emptySpaceItem3});
             this.layoutControlGroup6.Location = new System.Drawing.Point(0, 0);
             this.layoutControlGroup6.Name = "layoutControlGroup6";
@@ -453,12 +483,21 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             this.layoutControlItem3.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem3.TextVisible = false;
             // 
+            // lciRefreshAll
+            //
+            this.lciRefreshAll.Control = this.btnRefreshAll;
+            this.lciRefreshAll.Location = new System.Drawing.Point(478, 0);
+            this.lciRefreshAll.Name = "lciRefreshAll";
+            this.lciRefreshAll.Size = new System.Drawing.Size(127, 26);
+            this.lciRefreshAll.TextSize = new System.Drawing.Size(0, 0);
+            this.lciRefreshAll.TextVisible = false;
+            //
             // emptySpaceItem3
-            // 
+            //
             this.emptySpaceItem3.AllowHotTrack = false;
-            this.emptySpaceItem3.Location = new System.Drawing.Point(478, 0);
+            this.emptySpaceItem3.Location = new System.Drawing.Point(605, 0);
             this.emptySpaceItem3.Name = "emptySpaceItem3";
-            this.emptySpaceItem3.Size = new System.Drawing.Size(382, 26);
+            this.emptySpaceItem3.Size = new System.Drawing.Size(255, 26);
             this.emptySpaceItem3.TextSize = new System.Drawing.Size(0, 0);
             // 
             // layoutControlGroup3
@@ -625,6 +664,7 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciRefreshAll)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).EndInit();
@@ -685,5 +725,8 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
         private DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit repositoryItembrnLamMoi;
         private DevExpress.XtraEditors.Repository.RepositoryItemCheckEdit check;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn3;
+        private DevExpress.XtraEditors.SimpleButton btnRefreshAll;
+        private DevExpress.XtraLayout.LayoutControlItem lciRefreshAll;
+        private DevExpress.XtraGrid.Columns.GridColumn grdColLastRefreshTime;
     }
 }

@@ -149,6 +149,10 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
                 //this.layoutControlItem11.Text = Inventec.Common.Resource.Get.Value("frmHisCacheMonitor.layoutControlItem11.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.gridColumn3.Caption = Inventec.Common.Resource.Get.Value("frmHisCacheMonitor.gridColumn3.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.gridColumn3.ToolTip = Inventec.Common.Resource.Get.Value("frmHisCacheMonitor.gridColumn3.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.btnRefreshAll.Text = Inventec.Common.Resource.Get.Value("frmHisCacheMonitor.btnRefreshAll.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.btnRefreshAll.ToolTip = Inventec.Common.Resource.Get.Value("frmHisCacheMonitor.btnRefreshAll.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grdColLastRefreshTime.Caption = Inventec.Common.Resource.Get.Value("frmHisCacheMonitor.grdColLastRefreshTime.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.grdColLastRefreshTime.ToolTip = Inventec.Common.Resource.Get.Value("frmHisCacheMonitor.grdColLastRefreshTime.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 if (this.moduleData != null && !String.IsNullOrEmpty(this.moduleData.text))
                 {
                     this.Text = this.moduleData.text;
@@ -405,6 +409,11 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
                         else if (e.Column.FieldName == "MODIFY_TIME_STR")
                         {
                             e.Value = Inventec.Common.DateTime.Convert.TimeNumberToTimeString((long)pData.MODIFY_TIME);
+                        }
+                        else if (e.Column.FieldName == "LAST_REFRESH_TIME_STR")
+                        {
+                            long lastRefreshTime = pData.MODIFY_TIME ?? pData.CREATE_TIME ?? 0;
+                            e.Value = lastRefreshTime > 0 ? Inventec.Common.DateTime.Convert.TimeNumberToTimeString(lastRefreshTime) : "";
                         }
                         else if (e.Column.FieldName == "Reload")
                         {
@@ -876,27 +885,11 @@ namespace HIS.Desktop.Plugins.HisCacheMonitor
         private void RefeshClick(CacheMonitorADO data)
         {
             CommonParam param = new CommonParam();
-            HIS_CACHE_MONITOR rs = null;
-            HIS_CACHE_MONITOR data1 = new HIS_CACHE_MONITOR();
             try
             {
                 WaitingManager.Show();
-                if (data.ID > 0)
-                {
-                    LoadCurrent(data.ID, ref data1);
-                    data1.IS_RELOAD = (short)(0);
-
-                    rs = new Inventec.Common.Adapter.BackendAdapter(param).Post<HIS_CACHE_MONITOR>(HisRequestUriStore.MOSHIS_CACHE_MONITOR_UPDATE, ApiConsumers.MosConsumer, data1, param);
-                }
-                else
-                {
-                    data1.IS_RELOAD = (short)(0);
-                    data1.DATA_NAME = data.DATA_NAME;
-
-                    rs = new Inventec.Common.Adapter.BackendAdapter(param).Post<HIS_CACHE_MONITOR>(HisRequestUriStore.MOSHIS_CACHE_MONITOR_CREATE, ApiConsumers.MosConsumer, data1, param);
-                }
+                bool success = this.MarkReload(data, param);
                 WaitingManager.Hide();
-                bool success = (rs != null);
                 MessageManager.Show(param, success);
                 if (success)
                 {

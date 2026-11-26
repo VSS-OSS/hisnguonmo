@@ -123,4 +123,10 @@
   <data name="Plugin_ChooseRoom__DuLieuPhongDangChonThuocNhieuChiNhanh" xml:space="preserve">
     <value>Dữ liệu phòng được chọn không được thuộc nhiều chi nhánh, vui lòng kiểm tra lại</value>
   </data>
+  <data name="HisCacheMonitor_BanCoMuonLamMoiTatCaKhong" xml:space="preserve">
+    <value>Bạn có muốn làm mới {0} loại dữ liệu đang hiển thị không? Các máy trạm sẽ tải lại các danh mục này ở lần đồng bộ kế tiếp.</value>
+  </data>
+  <data name="HisCacheMonitor_KetQuaLamMoiTatCa" xml:space="preserve">
+    <value>Đã làm mới {0}/{1} loại dữ liệu.</value>
+  </data>
 </root>

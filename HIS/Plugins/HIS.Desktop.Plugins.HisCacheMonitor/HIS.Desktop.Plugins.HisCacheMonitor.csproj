@@ -143,6 +143,10 @@
     <Compile Include="HisCacheMonitor\frmHisCacheMonitor.Designer.cs">
       <DependentUpon>frmHisCacheMonitor.cs</DependentUpon>
     </Compile>
+    <Compile Include="HisCacheMonitor\frmHisCacheMonitor__RefreshAll.cs">
+      <DependentUpon>frmHisCacheMonitor.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="HisCacheMonitor\frmRefeshOne.cs">
       <SubType>Form</SubType>
     </Compile>

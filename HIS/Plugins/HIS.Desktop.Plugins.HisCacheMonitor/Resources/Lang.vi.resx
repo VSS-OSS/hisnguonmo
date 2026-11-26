@@ -231,4 +231,16 @@
   <data name="frmHisCacheMonitor.Text" xml:space="preserve">
     <value>Danh mục</value>
   </data>
+  <data name="frmHisCacheMonitor.btnRefreshAll.Text" xml:space="preserve">
+    <value>Làm mới tất cả</value>
+  </data>
+  <data name="frmHisCacheMonitor.btnRefreshAll.ToolTip" xml:space="preserve">
+    <value>Đánh dấu làm mới mọi loại dữ liệu đang hiển thị để các máy trạm tải lại</value>
+  </data>
+  <data name="frmHisCacheMonitor.grdColLastRefreshTime.Caption" xml:space="preserve">
+    <value>Lần làm mới gần nhất</value>
+  </data>
+  <data name="frmHisCacheMonitor.grdColLastRefreshTime.ToolTip" xml:space="preserve">
+    <value>Thời điểm gần nhất loại dữ liệu được đánh dấu làm mới</value>
+  </data>
 </root>
