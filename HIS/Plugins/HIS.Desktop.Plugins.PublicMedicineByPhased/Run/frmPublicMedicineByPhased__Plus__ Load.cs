@@ -715,6 +715,8 @@ namespace HIS.Desktop.Plugins.PublicMedicineByPhased
                     List<long> serReqIds = new List<long>();
                     serReqIds = serReqs.Select(p => p.ID).ToList();
                     filter.SERVICE_REQ_IDs = serReqIds;
+                    if (Config.Config.IsOnlyApprovedExpMest)
+                        filter.EXP_MEST_STT_IDs = Config.Config.ApprovedExpMestSttIds;
                     this._ExpMests = new List<HIS_EXP_MEST>();
                     this._ExpMests = new BackendAdapter(param).Get<List<HIS_EXP_MEST>>(HisRequestUriStore.HIS_EXP_MEST_GET, ApiConsumers.MosConsumer, filter, param);
 

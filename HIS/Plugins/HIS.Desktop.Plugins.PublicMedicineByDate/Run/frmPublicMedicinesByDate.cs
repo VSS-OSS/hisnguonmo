@@ -167,6 +167,7 @@ namespace HIS.Desktop.Plugins.PublicMedicineByDate
             try
             {
                 WaitingManager.Show();
+                HisConfigCFG.LoadConfig();
                 CommonParam param = new CommonParam();
                 this._MedicalInstruction = "";
                 this._IntructionTimeByServiceReqId = new Dictionary<long, long?>();
@@ -243,6 +244,8 @@ namespace HIS.Desktop.Plugins.PublicMedicineByDate
 
                     MOS.Filter.HisExpMestFilter expMestFilter = new HisExpMestFilter();
                     expMestFilter.SERVICE_REQ_IDs = _serviceReqIds;
+                    if (HisConfigCFG.IsOnlyApprovedExpMest)
+                        expMestFilter.EXP_MEST_STT_IDs = HisConfigCFG.ApprovedExpMestSttIds;
                     var _currentExpMests = new BackendAdapter(param).Get<List<HIS_EXP_MEST>>(HisRequestUriStore.HIS_EXP_MEST_GET, ApiConsumers.MosConsumer, expMestFilter, param);
                     if (_currentExpMests != null && _currentExpMests.Count > 0)
                     {
@@ -268,7 +271,9 @@ namespace HIS.Desktop.Plugins.PublicMedicineByDate
 
                 CreateThreadLoadData(_expMestIds);
 
-                CreateThreadLoadDataNgoaiKho(_serviceReqIds);
+                // Viec 57972: out-of-stock / self-bought drugs have no approved exp mest -> skip when only approved exp mests are printed
+                if (!HisConfigCFG.IsOnlyApprovedExpMest)
+                    CreateThreadLoadDataNgoaiKho(_serviceReqIds);
 
                 WaitingManager.Hide();
             }

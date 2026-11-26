@@ -33,14 +33,18 @@
 
 Có ký số EMR (chkSign / chkPrintDocumentSigned).
 
+Việc 57972 — dòng bù thuốc lẻ (`IS_NOT_PRES = 1`): `MOS.HIS_MEDI_STOCK.ODD_MEDICINE_MANAGEMENT_OPTION` = 3/4 thì dòng bù nằm trong phiếu con của bệnh nhân và được in; = 1/2 thì nằm ở phiếu tổng / phiếu bù lẻ, không in. DB HKPRO (26/11/2026): khóa để trống (mặc định 1), không có dòng `IS_NOT_PRES = 1`.
+
 ## 8. Changelog
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 09/10/2026 | dangth2 (Claude) | Việc 59727 (NTP): lúc in lấy hoạt chất danh mục của các thuốc đang chọn (`GetMedicineTypeAcins`) gán vào PDO; dòng thuốc mang thêm H/C BHYT |
+| 26/11/2026 | thongdq (Claude) | Việc 57972 (NTP): khóa `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` = 1 thì chỉ lấy phiếu xuất trạng thái EXECUTE/DONE (`EXP_MEST_STT_IDs`) trong `ProcessorExpMest`. Mặc định 0 = như cũ |
 
 ## 9. Test Cases
 
+- [ ] Việc 57972: khóa = 1 → phiếu lĩnh chưa duyệt không lên phiếu công khai; khóa = 0 → như cũ
 - [ ] Thuốc khai 1/nhiều hoạt chất → mẫu có key `ACTIVE_INGREDIENT_NAMES` in đúng hoạt chất
 - [ ] Vật tư, máu trùng id với thuốc có hoạt chất → không hiện hoạt chất
 - [ ] Mẫu cũ (không dùng key mới) → in như trước

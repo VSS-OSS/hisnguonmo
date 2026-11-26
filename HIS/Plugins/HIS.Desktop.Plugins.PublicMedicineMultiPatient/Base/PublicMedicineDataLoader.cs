@@ -91,6 +91,8 @@ namespace HIS.Desktop.Plugins.PublicMedicineMultiPatient.Base
             {
                 HisExpMestFilter filter = new HisExpMestFilter();
                 filter.SERVICE_REQ_IDs = ids;
+                if (Config.Config.IsOnlyApprovedExpMest)
+                    filter.EXP_MEST_STT_IDs = Config.Config.ApprovedExpMestSttIds;
                 return filter;
             });
         }
