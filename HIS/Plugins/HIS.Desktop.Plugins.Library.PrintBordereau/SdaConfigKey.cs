@@ -32,6 +32,8 @@ namespace HIS.Desktop.Plugins.Library.PrintBordereau
         public const string IS_PRICE_WITH_DIFFERENCE = "HIS.DESKTOP.PLUGINS.LIBRARY.PRINTBORDEREAU.IS_PRICE_WITH_DIFFERENCE";
         public const string MOS__BHYT__CALC_MATERIAL_PACKAGE_PRICE_OPTION = "MOS.BHYT.CALC_MATERIAL_PACKAGE_PRICE_OPTION";
         public const string IS_GROUP_REQUEST_DEPARTMENT = "HIS.Desktop.Plugins.Library.Bordereau.IsGroupReqDepartment";
+        //Viec 61363: bat/tat cap so phieu bang ke chay tu 1 theo ngay (in tren Mps000512)
+        public const string IS_ISSUE_EXAM_ORDER = "MOS.HIS_TREATMENT.IS_ISSUE_EXAM_ORDER";
 
         public const string CALC_ARISING_SURG_PRICE_OPTION = "MOS.BHYT.CALC_ARISING_SURG_PRICE_OPTION";
 

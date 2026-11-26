@@ -33,5 +33,10 @@ namespace MPS.Processor.Mps000512.PDO
         public string statusTreatmentOut { get; set; }
         public string mediStockName { get; set; }
         public string roomName { get; set; }
+        /// <summary>
+        /// Viec 61363: so phieu bang ke cua ho so (HIS_TREATMENT.SOPHIEUMAU38),
+        /// chay tu 1 theo ngay, moi dien dieu tri mot day. Null = ho so khong duoc cap so
+        /// </summary>
+        public long? examOrder { get; set; }
     }
 }

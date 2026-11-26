@@ -83,6 +83,9 @@ namespace HIS.Desktop.Plugins.Library.PrintBordereau.MpsBehavior.Mps000512
                 singleValue.today = TotalDayTreatment;
                 singleValue.roomName = RoomName;
                 singleValue.userNameReturnResult = UserNameReturnResult;
+                //Viec 61363: so phieu bang ke. Khong tu xet dien hay doi tuong o may tram,
+                //backend quyet dinh ho so co so hay khong. Goi loi thi in tiep voi o trong
+                singleValue.examOrder = this.GetExamOrder();
 
                 bool isPriceWithDifference = Inventec.Common.TypeConvert.Parse.ToInt64(HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(SdaConfigKey.IS_PRICE_WITH_DIFFERENCE)) == 1 ? true : false;
                 bool IsNotSameDepartment = Inventec.Common.TypeConvert.Parse.ToInt64(HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(SdaConfigKey.MOS__BHYT__CALC_MATERIAL_PACKAGE_PRICE_OPTION)) == 1 ? true : false;
@@ -149,6 +152,40 @@ namespace HIS.Desktop.Plugins.Library.PrintBordereau.MpsBehavior.Mps000512
             catch (Exception ex)
             {
                 result = false;
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Viec 61363: lay so phieu bang ke cua ho so, chua co thi backend cap luc nay.
+        /// Khong tu xet dien dieu tri hay doi tuong o may tram: backend quyet dinh.
+        /// Cau hinh tat, ho so khong thuoc dien duoc cap, hoac goi API loi -> tra null, in o trong
+        /// </summary>
+        private long? GetExamOrder()
+        {
+            long? result = null;
+            try
+            {
+                if (Inventec.Common.TypeConvert.Parse.ToInt64(
+                        HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(SdaConfigKey.IS_ISSUE_EXAM_ORDER)) != 1)
+                {
+                    return null;
+                }
+
+                if (this.Treatment == null || this.Treatment.ID <= 0)
+                {
+                    return null;
+                }
+
+                CommonParam paramExamOrder = new CommonParam();
+                result = new BackendAdapter(paramExamOrder)
+                    .Post<long?>("api/HisTreatment/IssueExamOrder", ApiConsumers.MosConsumer, this.Treatment.ID, paramExamOrder);
+            }
+            catch (Exception ex)
+            {
+                //Cap so that bai khong duoc chan in
+                result = null;
                 Inventec.Common.Logging.LogSystem.Warn(ex);
             }
             return result;
