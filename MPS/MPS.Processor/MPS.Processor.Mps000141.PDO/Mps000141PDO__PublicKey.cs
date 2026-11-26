@@ -177,7 +177,11 @@ namespace MPS.Processor.Mps000141.PDO
                         //this.SERVICE_UNIT_NAME = material.SERVICE_UNIT_NAME;
                         //this.RECORDING_TRANSACTION = material.RECORDING_TRANSACTION;
                         //this.PACKAGE_NUMBER = material.PACKAGE_NUMBER;
-                        this.EXPIRED_DATE_STR = Inventec.Common.DateTime.Convert.TimeNumberToDateString(material.EXPIRED_DATE ?? 0);
+                        //TK-161: lo vat tu vo thoi han
+                        if (material.IS_NO_EXPIRED_DATE == 1)
+                            this.EXPIRED_DATE_STR = "Vô thời hạn";
+                        else
+                            this.EXPIRED_DATE_STR = Inventec.Common.DateTime.Convert.TimeNumberToDateString(material.EXPIRED_DATE ?? 0);
                         //this.AMOUNT = material.AMOUNT;
                         //this.PRICE = material.PRICE;
                         if (material.PRICE.HasValue)

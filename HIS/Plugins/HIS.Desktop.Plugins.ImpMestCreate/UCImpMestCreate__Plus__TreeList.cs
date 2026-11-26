@@ -397,6 +397,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                 }
                 dtExpiredDate.EditValue = null;
                 txtExpiredDate.Text = "";
+                SetEnableNoExpiredDate(false);
                 txtPackageNumber.Text = "";
                 txtBid.Text = "";
                 txtHeinServiceBidMateType.Text = "";
@@ -832,6 +833,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                 }
                 dtExpiredDate.EditValue = null;
                 txtExpiredDate.Text = "";
+                SetEnableNoExpiredDate(true);
                 txtPackageNumber.Text = "";
                 txtBid.Text = "";
                 txtBid.Properties.MaxLength = 4;

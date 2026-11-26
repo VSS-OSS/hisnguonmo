@@ -186,6 +186,9 @@
     <Compile Include="frmManuImpMestUpdate__Plus_InitCbo.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="frmManuImpMestUpdate__Plus_NoExpiredDate.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="frmManuImpMestUpdate__Plus_Validate.cs">
       <SubType>Form</SubType>
     </Compile>

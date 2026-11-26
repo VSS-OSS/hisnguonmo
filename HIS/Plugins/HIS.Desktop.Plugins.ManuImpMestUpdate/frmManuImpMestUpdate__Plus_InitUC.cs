@@ -239,6 +239,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                     SetEnableButton(false);
                 }
                 this.currrentServiceAdo = null;
+                SetEnableNoExpiredDate(false);
                 if (data != null)
                 {
                     this.currrentServiceAdo = new ADO.VHisServiceADO((V_HIS_MEDICINE_TYPE)data);
@@ -319,6 +320,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                     SetEnableButton(false);
                 }
                 this.currrentServiceAdo = null;
+                SetEnableNoExpiredDate(data != null);
                 if (data != null)
                 {
                     this.currrentServiceAdo = new ADO.VHisServiceADO((V_HIS_MATERIAL_TYPE)data);

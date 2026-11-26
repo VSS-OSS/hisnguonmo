@@ -2207,6 +2207,9 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                     }
                 }
 
+                //TK-161: lo vat tu vo thoi han
+                ApplyNoExpiredDateToServiceAdo(this.currrentServiceAdo);
+
                 if (CheckLifespan(this.currrentServiceAdo))
                 {
                     return;
@@ -3555,6 +3558,9 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                     }
                 }
 
+                //TK-161: lo vat tu vo thoi han
+                ApplyNoExpiredDateToServiceAdo(this.currrentServiceAdo);
+
                 if (CheckLifespan(this.currrentServiceAdo))
                 {
                     return;
@@ -4335,6 +4341,9 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                             this.SoloValidBidControl(txtPackageNumber, layoutPackageNumber, false);
                         }
                     }
+
+                    //TK-161: dong co co vo thoi han thi tich o va khoa o ngay
+                    SetNoExpiredDateByServiceAdo(this.currrentServiceAdo);
 
                     EventProcessMaterialReUse();
 
@@ -5760,6 +5769,9 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                             else
                             {
                                 data.HisMaterial.EXPIRED_DATE = data.EXPIRED_DATE;
+                                //TK-161: nhap han dung tren luoi thi bo co vo thoi han
+                                if (data.EXPIRED_DATE.HasValue)
+                                    data.HisMaterial.IS_NO_EXPIRED_DATE = null;
                             }
                         }
                     }

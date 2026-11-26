@@ -94,6 +94,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             this.panelControl3 = new DevExpress.XtraEditors.PanelControl();
             this.txtExpiredDate = new DevExpress.XtraEditors.ButtonEdit();
             this.dtExpiredDate = new DevExpress.XtraEditors.DateEdit();
+            this.chkExpiredUnlimited = new DevExpress.XtraEditors.CheckEdit();
             this.panelControl2 = new DevExpress.XtraEditors.PanelControl();
             this.btnUpdate = new DevExpress.XtraEditors.SimpleButton();
             this.panelControl1 = new DevExpress.XtraEditors.PanelControl();
@@ -226,6 +227,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             ((System.ComponentModel.ISupportInitialize)(this.txtExpiredDate.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties.CalendarTimeProperties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkExpiredUnlimited.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.panelControl2)).BeginInit();
             this.panelControl2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.panelControl1)).BeginInit();
@@ -690,9 +692,11 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             this.panelControl3.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
             this.panelControl3.Controls.Add(this.txtExpiredDate);
             this.panelControl3.Controls.Add(this.dtExpiredDate);
+            this.panelControl3.Controls.Add(this.chkExpiredUnlimited);
             this.panelControl3.Location = new System.Drawing.Point(324, 403);
             this.panelControl3.Name = "panelControl3";
-            this.panelControl3.Size = new System.Drawing.Size(113, 20);
+            this.panelControl3.Padding = new System.Windows.Forms.Padding(0, 0, 87, 0);
+            this.panelControl3.Size = new System.Drawing.Size(183, 20);
             this.panelControl3.TabIndex = 30;
             // 
             // txtExpiredDate
@@ -733,7 +737,18 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             this.dtExpiredDate.TabIndex = 1;
             this.dtExpiredDate.Closed += new DevExpress.XtraEditors.Controls.ClosedEventHandler(this.dtExpiredDate_Closed);
             this.dtExpiredDate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtExpiredDate_KeyDown);
-            // 
+            //
+            // chkExpiredUnlimited
+            //
+            this.chkExpiredUnlimited.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.chkExpiredUnlimited.Enabled = false;
+            this.chkExpiredUnlimited.Location = new System.Drawing.Point(98, 0);
+            this.chkExpiredUnlimited.Name = "chkExpiredUnlimited";
+            this.chkExpiredUnlimited.Properties.Caption = "Vô thời hạn";
+            this.chkExpiredUnlimited.Size = new System.Drawing.Size(85, 19);
+            this.chkExpiredUnlimited.TabIndex = 3;
+            this.chkExpiredUnlimited.CheckedChanged += new System.EventHandler(this.chkExpiredUnlimited_CheckedChanged);
+            //
             // panelControl2
             // 
             this.panelControl2.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
@@ -1165,9 +1180,9 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             // 
             // txtPackageNumber
             // 
-            this.txtPackageNumber.Location = new System.Drawing.Point(536, 403);
+            this.txtPackageNumber.Location = new System.Drawing.Point(606, 403);
             this.txtPackageNumber.Name = "txtPackageNumber";
-            this.txtPackageNumber.Size = new System.Drawing.Size(186, 20);
+            this.txtPackageNumber.Size = new System.Drawing.Size(116, 20);
             this.txtPackageNumber.StyleController = this.layoutControl1;
             this.txtPackageNumber.TabIndex = 8;
             this.txtPackageNumber.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.txtPackageNumber_PreviewKeyDown);
@@ -1278,6 +1293,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             this.gridViewImpMestDetail.ShownEditor += new System.EventHandler(this.gridViewImpMestDetail_ShownEditor);
             this.gridViewImpMestDetail.CellValueChanged += new DevExpress.XtraGrid.Views.Base.CellValueChangedEventHandler(this.gridViewImpMestDetail_CellValueChanged);
             this.gridViewImpMestDetail.CustomUnboundColumnData += new DevExpress.XtraGrid.Views.Base.CustomColumnDataEventHandler(this.gridViewImpMestDetail_CustomUnboundColumnData);
+            this.gridViewImpMestDetail.CustomColumnDisplayText += new DevExpress.XtraGrid.Views.Base.CustomColumnDisplayTextEventHandler(this.gridViewImpMestDetail_CustomColumnDisplayText);
             // 
             // gridColumn_ImpMestDetail_Stt
             // 
@@ -1784,7 +1800,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             this.lciExpiredDate.Control = this.panelControl3;
             this.lciExpiredDate.Location = new System.Drawing.Point(227, 401);
             this.lciExpiredDate.Name = "lciExpiredDate";
-            this.lciExpiredDate.Size = new System.Drawing.Size(212, 24);
+            this.lciExpiredDate.Size = new System.Drawing.Size(282, 24);
             this.lciExpiredDate.Text = "Hạn sử dụng:";
             this.lciExpiredDate.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.lciExpiredDate.TextSize = new System.Drawing.Size(90, 20);
@@ -1919,9 +1935,9 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             this.lciPackageNumber.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciPackageNumber.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciPackageNumber.Control = this.txtPackageNumber;
-            this.lciPackageNumber.Location = new System.Drawing.Point(439, 401);
+            this.lciPackageNumber.Location = new System.Drawing.Point(509, 401);
             this.lciPackageNumber.Name = "lciPackageNumber";
-            this.lciPackageNumber.Size = new System.Drawing.Size(285, 24);
+            this.lciPackageNumber.Size = new System.Drawing.Size(215, 24);
             this.lciPackageNumber.Text = "Số lô:";
             this.lciPackageNumber.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.lciPackageNumber.TextSize = new System.Drawing.Size(90, 20);
@@ -2085,6 +2101,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
             ((System.ComponentModel.ISupportInitialize)(this.txtExpiredDate.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties.CalendarTimeProperties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkExpiredUnlimited.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.panelControl2)).EndInit();
             this.panelControl2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.panelControl1)).EndInit();
@@ -2244,6 +2261,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
         private DevExpress.XtraEditors.PanelControl panelControl3;
         private DevExpress.XtraLayout.LayoutControlItem lciExpiredDate;
         private DevExpress.XtraEditors.DateEdit dtExpiredDate;
+        private DevExpress.XtraEditors.CheckEdit chkExpiredUnlimited;
         private DevExpress.XtraEditors.ButtonEdit txtExpiredDate;
         private DevExpress.XtraEditors.Repository.RepositoryItemSpinEdit repositoryItemSpinExpPriceE;
         private DevExpress.XtraEditors.Repository.RepositoryItemSpinEdit repositoryItemSpinExpPriceD;

@@ -126,6 +126,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
             this.panelControlExpiredDate = new DevExpress.XtraEditors.PanelControl();
             this.txtExpiredDate = new DevExpress.XtraEditors.ButtonEdit();
             this.dtExpiredDate = new DevExpress.XtraEditors.DateEdit();
+            this.chkExpiredUnlimited = new DevExpress.XtraEditors.CheckEdit();
             this.gridControlServicePaty = new DevExpress.XtraGrid.GridControl();
             this.gridViewServicePaty = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.gridColumn_ServicePaty_PatientTypeName = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -375,6 +376,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
             ((System.ComponentModel.ISupportInitialize)(this.txtExpiredDate.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties.CalendarTimeProperties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkExpiredUnlimited.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridControlServicePaty)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridViewServicePaty)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.repositoryItemSpinExpPrice)).BeginInit();
@@ -1346,8 +1348,10 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
             this.panelControlExpiredDate.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
             this.panelControlExpiredDate.Controls.Add(this.txtExpiredDate);
             this.panelControlExpiredDate.Controls.Add(this.dtExpiredDate);
+            this.panelControlExpiredDate.Controls.Add(this.chkExpiredUnlimited);
             this.panelControlExpiredDate.Location = new System.Drawing.Point(118, 171);
             this.panelControlExpiredDate.Name = "panelControlExpiredDate";
+            this.panelControlExpiredDate.Padding = new System.Windows.Forms.Padding(0, 0, 87, 0);
             this.panelControlExpiredDate.Size = new System.Drawing.Size(153, 20);
             this.panelControlExpiredDate.TabIndex = 21;
             // 
@@ -1395,7 +1399,18 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
             this.dtExpiredDate.TabIndex = 9;
             this.dtExpiredDate.Closed += new DevExpress.XtraEditors.Controls.ClosedEventHandler(this.dtExpiredDate_Closed);
             this.dtExpiredDate.KeyDown += new System.Windows.Forms.KeyEventHandler(this.dtExpiredDate_KeyDown);
-            // 
+            //
+            // chkExpiredUnlimited
+            //
+            this.chkExpiredUnlimited.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.chkExpiredUnlimited.Enabled = false;
+            this.chkExpiredUnlimited.Location = new System.Drawing.Point(68, 0);
+            this.chkExpiredUnlimited.Name = "chkExpiredUnlimited";
+            this.chkExpiredUnlimited.Properties.Caption = "Vô thời hạn";
+            this.chkExpiredUnlimited.Size = new System.Drawing.Size(85, 19);
+            this.chkExpiredUnlimited.TabIndex = 10;
+            this.chkExpiredUnlimited.CheckedChanged += new System.EventHandler(this.chkExpiredUnlimited_CheckedChanged);
+            //
             // gridControlServicePaty
             // 
             this.gridControlServicePaty.Location = new System.Drawing.Point(0, 390);
@@ -3048,6 +3063,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
             this.gridViewImpMestDetail.OptionsView.ShowIndicator = false;
             this.gridViewImpMestDetail.CellValueChanged += new DevExpress.XtraGrid.Views.Base.CellValueChangedEventHandler(this.gridViewImpMestDetail_CellValueChanged);
             this.gridViewImpMestDetail.CustomUnboundColumnData += new DevExpress.XtraGrid.Views.Base.CustomColumnDataEventHandler(this.gridViewImpMestDetail_CustomUnboundColumnData);
+            this.gridViewImpMestDetail.CustomColumnDisplayText += new DevExpress.XtraGrid.Views.Base.CustomColumnDisplayTextEventHandler(this.gridViewImpMestDetail_CustomColumnDisplayText);
             // 
             // gridColumn_ImpMestDetail_Stt
             // 
@@ -4013,6 +4029,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
             ((System.ComponentModel.ISupportInitialize)(this.txtExpiredDate.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties.CalendarTimeProperties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtExpiredDate.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkExpiredUnlimited.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridControlServicePaty)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridViewServicePaty)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.repositoryItemSpinExpPrice)).EndInit();
@@ -4245,6 +4262,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
         private DevExpress.XtraLayout.LayoutControlItem layoutExpiredDate;
         private DevExpress.XtraEditors.ButtonEdit txtExpiredDate;
         private DevExpress.XtraEditors.DateEdit dtExpiredDate;
+        private DevExpress.XtraEditors.CheckEdit chkExpiredUnlimited;
         private DevExpress.XtraEditors.PanelControl panelControlDocumentDate;
         private DevExpress.XtraLayout.LayoutControlItem layoutDocumentDate;
         private DevExpress.XtraEditors.ButtonEdit txtDocumentDate;

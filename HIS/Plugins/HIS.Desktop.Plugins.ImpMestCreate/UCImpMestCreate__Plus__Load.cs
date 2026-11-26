@@ -73,6 +73,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
 
                 this.layoutDocumentPrice.Text = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__LAYOUT_DOCUMENT_PRICE", Base.ResourceLangManager.LanguageUCImpMestCreate, cul);
                 this.layoutExpiredDate.Text = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__LAYOUT_EXPIRED_DATE", Base.ResourceLangManager.LanguageUCImpMestCreate, cul);
+                this.chkExpiredUnlimited.Properties.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__CHK_EXPIRED_UNLIMITED", Base.ResourceLangManager.LanguageUCImpMestCreate, cul);
                 this.layoutImpMestType.Text = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__LAYOUT_IMP_MEST_TYPE", Base.ResourceLangManager.LanguageUCImpMestCreate, cul);
                 this.layoutImpPrice.Text = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__LAYOUT_IMP_PRICE", Base.ResourceLangManager.LanguageUCImpMestCreate, cul);
                 this.layoutImpSource.Text = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__LAYOUT_IMP_SOURCE", Base.ResourceLangManager.LanguageUCImpMestCreate, cul);
@@ -486,6 +487,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                 spinEditTTCoVAT.Value = 0;
                 spinEditTTChuaVAT.Value = 0;
                 spinEditThueXuat.Value = 0;
+                SetEnableNoExpiredDate(false);
                 dtExpiredDate.EditValue = null;
                 txtExpiredDate.Text = "";
                 txtPackageNumber.Text = "";

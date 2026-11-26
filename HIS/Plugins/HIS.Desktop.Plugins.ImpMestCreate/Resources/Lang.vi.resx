@@ -229,6 +229,12 @@
   <data name="IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__LAYOUT_EXPIRED_DATE" xml:space="preserve">
     <value>Hạn sử dụng:</value>
   </data>
+  <data name="IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__CHK_EXPIRED_UNLIMITED" xml:space="preserve">
+    <value>Vô thời hạn</value>
+  </data>
+  <data name="IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__EXPIRED_UNLIMITED" xml:space="preserve">
+    <value>Vô thời hạn</value>
+  </data>
   <data name="IVT_LANGUAGE_KEY__UC_IMP_MEST_CREATE__LAYOUT_IMP_MEST_TYPE" xml:space="preserve">
     <value>Loại nhập:</value>
   </data>
