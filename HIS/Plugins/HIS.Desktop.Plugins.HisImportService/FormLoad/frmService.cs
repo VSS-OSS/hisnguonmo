@@ -910,6 +910,7 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
                     success = true;
                     btnSave.Enabled = false;
                     BackendDataWorker.Reset<V_HIS_SERVICE>();
+                    this.MarkCacheMonitorChanged();
 
                     // TT12 - MAU_05: luu thuoc hao phi sau khi dich vu da co ID
                     this.SaveServiceMety(rs);
@@ -1864,6 +1865,24 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// Mark imported catalog types as changed in HIS_CACHE_MONITOR so other workstations reload their local cache.
+        /// A failure here is only logged and does not affect the import result.
+        /// </summary>
+        private void MarkCacheMonitorChanged()
+        {
+            try
+            {
+                BackendDataWorker.CacheMonitorSyncExecute(typeof(V_HIS_SERVICE).ToString(), false);
+                BackendDataWorker.CacheMonitorSyncExecute(typeof(V_HIS_SERVICE_PATY).ToString(), false);
+                BackendDataWorker.CacheMonitorSyncExecute(typeof(V_HIS_SERVICE_ROOM).ToString(), false);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
     }

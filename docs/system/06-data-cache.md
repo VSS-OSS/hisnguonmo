@@ -170,6 +170,18 @@ Khi người dùng sửa một danh mục, màn hình danh mục có thể gọi
 | 3 | Nếu chưa có: tạo mới với tên dữ liệu bằng khóa |
 | 4 | Nếu khóa không có trong danh sách khai báo kho cục bộ: chỉ ghi log, không báo |
 
+Năm màn import danh mục cũng báo thay đổi ngay sau khi import thành công (việc 57984); lỗi khi báo chỉ ghi log, không ảnh hưởng kết quả import:
+
+| Plugin import | Khóa được báo |
+|---|---|
+| `HisImportService` | `V_HIS_SERVICE`, `V_HIS_SERVICE_PATY`, `V_HIS_SERVICE_ROOM` |
+| `HisImportServicePaty` | `V_HIS_SERVICE_PATY` |
+| `HisImportServiceRoom` | `V_HIS_SERVICE_ROOM` |
+| `HisImportMedicineType` | `V_HIS_MEDICINE_TYPE`, `V_HIS_SERVICE` |
+| `HisImportMaterialType` | `V_HIS_MATERIAL_TYPE`, `V_HIS_SERVICE` |
+
+Các màn import khác chưa báo; danh mục import qua đó chỉ làm mới cache của máy đang import.
+
 [Suy luận] Các máy trạm khác nhận thay đổi ở lần đồng bộ theo bản ghi theo dõi kế tiếp của tiến trình ngoài, sau đó ở lần đồng bộ lên RAM. Độ trễ tối đa xấp xỉ tổng hai chu kỳ.
 
 ### 3.6 Vô hiệu hóa cache

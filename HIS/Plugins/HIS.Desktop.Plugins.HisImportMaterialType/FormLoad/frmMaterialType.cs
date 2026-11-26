@@ -215,6 +215,7 @@ namespace HIS.Desktop.Plugins.HisImportMaterialType.FormLoad
                         BackendDataWorker.Reset<V_HIS_MATERIAL_TYPE>();
                         BackendDataWorker.Reset<V_HIS_SERVICE>();
                         BackendDataWorker.Reset<HIS_MATERIAL_TYPE>();
+                        this.MarkCacheMonitorChanged();
                         if (this.delegateRefresh != null)
                         {
                             this.delegateRefresh();
@@ -2057,6 +2058,23 @@ namespace HIS.Desktop.Plugins.HisImportMaterialType.FormLoad
         private void gridControlMaterialType_Click(object sender, EventArgs e)
         {
 
+        }
+
+        /// <summary>
+        /// Mark imported catalog types as changed in HIS_CACHE_MONITOR so other workstations reload their local cache.
+        /// A failure here is only logged and does not affect the import result.
+        /// </summary>
+        private void MarkCacheMonitorChanged()
+        {
+            try
+            {
+                BackendDataWorker.CacheMonitorSyncExecute(typeof(V_HIS_MATERIAL_TYPE).ToString(), false);
+                BackendDataWorker.CacheMonitorSyncExecute(typeof(V_HIS_SERVICE).ToString(), false);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
         }
     }
 }
