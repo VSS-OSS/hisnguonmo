@@ -534,6 +534,8 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                     "IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__LCI_DESCRIPTION_PATY");
                 this.lciExpiredDate.Text = KeyLanguage(
                     "IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__LCI_EXPIRED_DATE");
+                this.chkExpiredUnlimited.Properties.Caption = KeyLanguage(
+                    "IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__CHK_EXPIRED_UNLIMITED");
                 this.lciImpMestType.Text = KeyLanguage(
                     "IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__LCI_IMP_MEST_TYPE");
                 this.lciImpPrice.Text = KeyLanguage(
@@ -887,6 +889,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                 txtNhomThau.Text = "";
                 chkImprice.Checked = false;
                 chkImprice.Enabled = true;
+                SetEnableNoExpiredDate(false);
                 dtExpiredDate.EditValue = null;
                 txtExpiredDate.Text = "";
                 txtPackageNumber.Text = "";
@@ -1197,7 +1200,7 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                     messageError = Resources.ResourceMessage.NguoiDungChuaChonKhoNhap;
                     return false;
                 }
-                if (currrentServiceAdo != null && currrentServiceAdo.IsRequireHsd)
+                if (currrentServiceAdo != null && currrentServiceAdo.IsRequireHsd && !IsNoExpiredDateChecked())
                 {
                     if (dtExpiredDate.EditValue == null || String.IsNullOrEmpty(txtExpiredDate.Text))
                     {
@@ -1401,6 +1404,8 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                     vHisServiceADO.HisMaterial.IMP_VAT_RATIO = vHisServiceADO.IMP_VAT_RATIO;
                     vHisServiceADO.HisMaterial.PACKAGE_NUMBER = vHisServiceADO.PACKAGE_NUMBER;
                     vHisServiceADO.HisMaterial.EXPIRED_DATE = vHisServiceADO.EXPIRED_DATE;
+                    //TK-161: lo vat tu vo thoi han
+                    ApplyNoExpiredDateToServiceAdo(vHisServiceADO);
                     if (vHisServiceADO.HisMaterialPatys == null)
                     {
                         vHisServiceADO.HisMaterialPatys = new List<HIS_MATERIAL_PATY>();
@@ -2234,6 +2239,8 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                         txtExpiredDate.Text = "";
                     }
                     txtPackageNumber.Text = currrentServiceAdo.PACKAGE_NUMBER;
+                    //TK-161: dong co co vo thoi han thi tich o va khoa o ngay
+                    SetNoExpiredDateByServiceAdo(currrentServiceAdo);
 
                     if (this.currentManuImpMest != null)
                     {

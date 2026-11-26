@@ -89,7 +89,7 @@ namespace HIS.Desktop.Plugins.ImpMestCreate
                     }
                 }
 
-                if (currrentServiceAdo != null && currrentServiceAdo.IsRequireHsd)
+                if (currrentServiceAdo != null && currrentServiceAdo.IsRequireHsd && !IsNoExpiredDateChecked())
                 {
                     if (dtExpiredDate.EditValue == null || String.IsNullOrEmpty(txtExpiredDate.Text))
                     {

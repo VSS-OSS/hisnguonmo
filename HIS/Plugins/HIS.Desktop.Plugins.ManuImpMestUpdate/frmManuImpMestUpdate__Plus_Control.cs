@@ -1368,6 +1368,9 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                             else
                             {
                                 data.HisMaterial.EXPIRED_DATE = data.EXPIRED_DATE;
+                                //TK-161: nhap han dung tren luoi thi bo co vo thoi han
+                                if (data.EXPIRED_DATE.HasValue)
+                                    data.HisMaterial.IS_NO_EXPIRED_DATE = null;
                             }
                         }
                     }

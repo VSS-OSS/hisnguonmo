@@ -142,6 +142,11 @@ namespace HIS.Desktop.Plugins.ManuImpMestUpdate
                             ado.BID_PACKAGE_CODE = mate.TDL_BID_PACKAGE_CODE;
                             ado.BidId = mate.BID_ID;
                         }
+                        //TK-161: giu co lo vat tu vo thoi han khi nap lai phieu
+                        if (ado.HisMaterial != null)
+                        {
+                            ado.HisMaterial.IS_NO_EXPIRED_DATE = item.IS_NO_EXPIRED_DATE;
+                        }
 
                         //if (!dicServicePaty.ContainsKey(item.SERVICE_ID) || dicServicePaty[item.SERVICE_ID].Count == 0)
                         //{

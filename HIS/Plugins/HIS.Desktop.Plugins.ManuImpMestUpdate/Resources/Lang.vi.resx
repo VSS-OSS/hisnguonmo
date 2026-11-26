@@ -213,6 +213,12 @@
   <data name="IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__LCI_EXPIRED_DATE" xml:space="preserve">
     <value>Hạn sử dụng:</value>
   </data>
+  <data name="IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__CHK_EXPIRED_UNLIMITED" xml:space="preserve">
+    <value>Vô thời hạn</value>
+  </data>
+  <data name="IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__EXPIRED_UNLIMITED" xml:space="preserve">
+    <value>Vô thời hạn</value>
+  </data>
   <data name="IVT_LANGUAGE_KEY__FORM_MANU_IMP_MEST_EDIT__LCI_IMP_MEST_TYPE" xml:space="preserve">
     <value>Loại nhập:</value>
   </data>
