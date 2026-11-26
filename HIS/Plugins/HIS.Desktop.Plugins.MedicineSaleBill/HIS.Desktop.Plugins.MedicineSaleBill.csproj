@@ -172,6 +172,9 @@
     <Reference Include="MPS.Processor.Mps000339.PDO">
       <HintPath>..\..\..\..\LIB\MPSv2\MPS.PDO\MPS.Processor.Mps000339.PDO.dll</HintPath>
     </Reference>
+    <Reference Include="MPS.Processor.Mps000527.PDO">
+      <HintPath>..\..\..\..\LIB\MPSv2\MPS.PDO\MPS.Processor.Mps000527.PDO.dll</HintPath>
+    </Reference>
     <Reference Include="MPS.ProcessorBase">
       <HintPath>..\..\..\..\LIB\MPSv2\MPS.ProcessorBase\MPS.ProcessorBase.dll</HintPath>
     </Reference>
@@ -204,6 +207,9 @@
       <DependentUpon>frmMedicineSaleBill.cs</DependentUpon>
     </Compile>
     <Compile Include="frmMedicineSaleBill__PhieuThanhToan.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmMedicineSaleBill__BienNhan.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="MedicineSaleBill\IMedicineSaleBill.cs" />

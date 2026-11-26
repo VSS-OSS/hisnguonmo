@@ -115,6 +115,12 @@ namespace HIS.Desktop.Plugins.MedicineSaleBill
             {
                 if (this.transactionBillResult == null)
                     return;
+                if (this.IsReceiptOwnPrintType)
+                {
+                    //Viec 55506: reprint with the own receipt print type, print mode of the common config
+                    this.PrintReceiptOwnPrintType(null);
+                    return;
+                }
                 this.onClickInPhieuXuatBan(null, null);
             }
             catch (Exception ex)

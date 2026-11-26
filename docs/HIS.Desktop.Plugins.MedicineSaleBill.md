@@ -64,6 +64,14 @@ Phát hành HĐĐT nằm trong `SaveProcess` và chỉ chạy khi `isLuuKy = tru
 - Hoàn kho khi hủy hóa đơn đã tự thực xuất: xem docs HIS.Desktop.Plugins.ExpMestSaleTransactionList.
 - Mẫu số/ký hiệu gửi nhà cung cấp lấy từ **sổ thu chi** (`HIS_ACCOUNT_BOOK.TEMPLATE_CODE` / `SYMBOL_CODE`) — xem mục 5.
 
+### In biên nhận thanh toán (BVNTP — 15/10/2026 và việc 55506 ngày 25/11/2026)
+- Ô **"Không hiển thị HĐ ĐT"** (`chkHideHddt`, ControlState): tích → Lưu ký không mở hóa đơn điện tử.
+- Ô **"In biên lai"** (`chkPrintReceipt`, ControlState): tích → in biên nhận sau khi Lưu ký / Lưu / Lưu In thành công (`PrintReceiptAfterSave`). Hình thức thanh toán QR (pay form 8) không tự in.
+- Khóa **`HIS.Desktop.Plugins.MedicineSaleBill.ReceiptPrintTypeCode`** (`Config.ReceiptPrintTypeCode`; SQL repo `database` `HIS_RS/0618.0/100.sql`):
+  - **Để trống** (mặc định): như 15/10 — in biên lai bằng `Mps000092` (hỏi chọn tệp mẫu); Lưu ký / Lưu xem trước, Lưu In in thẳng.
+  - **`Mps000527`** (BVNTP): biên nhận là mã mẫu in riêng. Lưu ký / Lưu / Lưu In đều **in thẳng** (`PreviewType.PrintNow`) ra máy in đã chọn cho `Mps000527` (`GlobalVariables.dicPrinter`), không hỏi chọn mẫu (mã có 1 tệp mẫu), không xem trước; Lưu In không in thêm `Mps000092`. Menu In → "In biên lai" in lại bằng `Mps000527` theo chế độ in chung. Code: `frmMedicineSaleBill__BienNhan.cs`.
+- `Mps000092` giữ nguyên: vẫn là phiếu xuất bán (menu In → "Phiếu xuất bán") và phiếu phát thuốc ở màn Xuất bán.
+
 ## 3. EFMODEL Sử Dụng
 
 | Entity | Loại | Mục đích |
@@ -116,12 +124,16 @@ In HĐĐT: link PDF từ nhà cung cấp → DocumentViewerManager (viewer khi L
 
 | Loại in | PrintTypeCode | Ghi chú |
 |---------|--------------|---------|
+| Biên nhận thanh toán nhà thuốc (việc 55506) | **Mps000527** | Mã mẫu in mới, processor/PDO chép từ `Mps000092` (cùng dữ liệu: phiếu xuất, thuốc, vật tư, giao dịch, phiếu nhập thu hồi; giữ khóa `<#INVOICE_LOOKUP_CODE_QR;>`). `SAR_PRINT_TYPE` "Biên nhận thanh toán (nhà thuốc)", SQL repo `database` `SAR_RS/0051.0/2.sql`. Tệp mẫu: tệp biên nhận TCKT của viện (`Mps000527_BienNhanThanhToan_A4D_TCKT.xlsx`) đặt vào thư mục `Tmp/Mps/Mps000527/` của bản cài; chỉ một tệp thì không hiện hộp chọn mẫu. Ảnh QR trên mẫu đặt tên `<#INVOICE_LOOKUP_CODE_QR;>` (giá trị lấy từ `INVOICE_LOOKUP_CODE` của giao dịch, trống thì không có ảnh). Dùng khi khóa `ReceiptPrintTypeCode` = `Mps000527` (mục 2) |
+| Phiếu xuất bán / biên lai (cũ) | Mps000092 | Menu In → "Phiếu xuất bán"; "In biên lai" khi khóa `ReceiptPrintTypeCode` để trống |
 | Phiếu thanh toán nhà thuốc (việc 59437) | Mps000339 | Menu In → "In phiếu thu" (`onClickInPhieuThanhToan`, file `frmMedicineSaleBill__PhieuThanhToan.cs`), dữ liệu dùng chung `InHoaDonXuatBan` (từ 16/10 truyền thêm danh sách phiếu xuất). Key mới ở processor 339: `BILL_GOODS_DESCRIPTION` = `Tên (SL) [thành tiền], …`, `BILL_GOODS_DESCRIPTION_UNIT`, `BILL_GOODS_NAMES`, `EXP_MEST_CODES`, `SALE_PATIENT_NAME/_ADDRESS/_YEAR/_CODE/_GENDER_NAME`, `SALE_HEIN_CARD_NUMBER`. Mẫu `Mps000339_PhieuThanhToan_NhaThuoc_HAGL.xlsx`. Ô tích **"In phiếu thu"** (`chkPrintPaymentSlip`, ControlState): tích → Lưu in in như cũ rồi in thêm 339, Lưu in 339, Lưu ký thành công (`ManualFlow` / `Success`) in 339 — gọi trong `BtnSaveSign_Click`, không trong `ProcessSaveSignPrintCore`, nên chế độ tự động (form ẩn) không in. **Độc lập** với ô "In biên lai" (`chkPrintReceipt`, Mps000092, BVNTP). |
 
 ## 8. Changelog
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 25/11/2026 | thongdq | **Việc 55506 (BVNTP)** — biên nhận thanh toán thành mã mẫu in riêng **Mps000527** (`MPS.Processor.Mps000527` + `.PDO` chép từ Mps000092, thêm vào `MPS.sln`; PDO thêm vào repo `lib` `MPSv2/MPS.PDO`). Khóa mới `HIS.Desktop.Plugins.MedicineSaleBill.ReceiptPrintTypeCode` (để trống = như cũ). Khóa = `Mps000527` + tích "In biên lai": Lưu ký / Lưu / Lưu In in thẳng biên nhận ra máy in của mã mới, không hỏi mẫu, không xem trước; menu "In biên lai" in lại bằng mã mới. Partial mới `frmMedicineSaleBill__BienNhan.cs` (`PrintReceiptOwnPrintType`, `InBienNhanThanhToan`, `LoadSaleBillPrintData`); sửa `PrintReceiptAfterSave`, `deletePrintTemplate`, `onClickInBienLai`, `Config.cs`. Không sửa giao diện. SQL repo `database`: `SAR_RS/0051.0/2.sql`, `HIS_RS/0618.0/100.sql` |
+| 15/10/2026 | (BVNTP) | Ô **"Không hiển thị HĐ ĐT"** (`chkHideHddt`) — Lưu ký không mở HĐĐT; ô **"In biên lai"** (`chkPrintReceipt`) — sau Lưu ký / Lưu mở chọn mẫu Mps000092 + xem trước, Lưu In in thẳng; QR không tự in (commit `621d39f76`, ghi bổ sung 25/11/2026) |
 | 16/10/2026 | huannh | Việc 59437 sửa sau test: (1) ô tích đổi nhãn "In phiếu thu" → **"In hóa đơn xuất bán"**, dời sang cạnh "In biên lai"; xếp lại hàng nút (Ngoài giờ 85, Không hiển thị HĐ ĐT 147, In biên lai 83, In hóa đơn xuất bán 140, In 50, QR 40, Lưu ký 93, Lưu 96, Lưu In 99, In 100, Mới 101 — nhãn đo GDI+ dư ≥ 6px); (2) Lưu in in thẳng Mps000339 (`paymentSlipPreviewType` = PrintNow, dùng trong `InHoaDonXuatBan`); (3) sửa lỗi cũ: `cboCashierRoom_Closed` / `KeyUp(Enter)` / `txtCashierRoomCode_PreviewKeyDown` không còn Focus + ShowPopup lại combo sau khi chọn, chuyển focus sang `cboPayFrom`. |
 | 16/10/2026 | huannh | Việc 59437 (BV ĐH Y Dược - HAGL): ô tích **"In phiếu thu"** (`chkPrintPaymentSlip` / `lciPrintPaymentSlip`, ControlState) + mục menu In → "In phiếu thu", cùng in Mps000339 (phiếu thanh toán nhà thuốc); tích → Lưu in / Lưu / Lưu ký (thành công) tự in; chế độ Lưu ký tự động (form ẩn) không in. Chạy độc lập với ô "In biên lai" của BVNTP. Hàng nút dưới xếp lại: "Ngoài giờ" 85→79, ô mới 82→175, "Không hiển thị HĐ ĐT" 165→138, "In biên lai" dời 253→313 (giữ kích thước), "In:" dời 336→396, nút QR 100→40; các nút Lưu ký trở đi không đổi. Partial mới `frmMedicineSaleBill__PhieuThanhToan.cs`; `InHoaDonXuatBan` truyền thêm `expMests` vào PDO 339; 3 khóa ngôn ngữ vi/en. Kèm MPS Mps000339: thêm key nội dung thu + người bệnh theo phiếu xuất. |
 | 09/10/2026 | dangth2 | Việc 59724 (BVND115): Phòng TN mặc định là phòng thu ngân đã chọn lần trước trên cùng máy (ControlState KEY `cboCashierRoom`), không còn quyền/không hoạt động thì về phòng đầu tiên như cũ. Thêm `GetSavedCashierRoom`, `SaveCashierRoomState`, cờ `isSettingDefaultCashierRoom`. Không đổi DB/BE/resource. |
@@ -147,6 +159,15 @@ In HĐĐT: link PDF từ nhà cung cấp → DocumentViewerManager (viewer khi L
 - [ ] Config bật: bấm **Lưu** (Ctrl S) → không đụng gì tới HĐĐT.
 - [ ] Config tắt + `PrintNow` = `Mps000339`: nút Lưu In giữ nguyên luồng cũ (vẫn tải HĐĐT).
 - [ ] Cả 2 màn Xuất bán (V1 + V2): checkbox "Xuất biên lai/hóa đơn" dùng bình thường như code gốc (khóa 08/08 đã gỡ 29/08); màn V1 bấm "Lưu ký in" khi đang tick → cảnh báo, không chạy.
+
+### Việc 55506 — biên nhận thanh toán Mps000527 (25/11/2026)
+- [ ] Khóa `ReceiptPrintTypeCode` trống, tích "In biên lai": Lưu ký → hỏi chọn mẫu Mps000092, xem trước (như cũ)
+- [ ] Khóa = `Mps000527`, tích "In biên lai" + "Không hiển thị HĐ ĐT": Lưu ký → không mở HĐĐT, biên nhận in thẳng ra máy in của Mps000527, không hỏi mẫu, không xem trước; có mã QR số bảo mật
+- [ ] Khóa = `Mps000527`: Lưu và Lưu In → in thẳng biên nhận đúng 1 lần, Lưu In không in thêm Mps000092
+- [ ] Hình thức thanh toán QR (pay form 8 theo danh mục chuẩn) → không tự in biên nhận. Lưu ý: DB HKPRO/NTP đã đổi tên danh mục HIS_PAY_FORM (ID 6 thành "QR - code", ID 8 thành "Payoo") nên phải test bằng dòng ID 8
+- [ ] Menu In → "In biên lai" ở giao dịch vừa lưu → in mẫu Mps000527
+- [ ] Không tích "In biên lai" → Lưu In in Mps000092 như cũ
+- [ ] Viện khác (khóa trống): menu "In biên lai", ô "In hóa đơn xuất bán" (59437) như cũ; màn Xuất bán in phiếu phát thuốc Mps000092 như cũ
 
 ### Việc 59724 (09/10/2026)
 - [ ] Máy chưa chọn bao giờ: Phòng TN = phòng đầu tiên.
