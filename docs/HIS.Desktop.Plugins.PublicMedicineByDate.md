@@ -40,11 +40,11 @@ Việc 57972 — dòng bù thuốc lẻ (`IS_NOT_PRES = 1`): `MOS.HIS_MEDI_STOCK
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 09/10/2026 | dangth2 (Claude) | Việc 59727 (NTP): lúc in lấy hoạt chất danh mục của thuốc trên phiếu (`GetMedicineTypeAcins`) gán vào PDO |
-| 26/11/2026 | thongdq (Claude) | Việc 57972 (NTP): khóa `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` = 1 thì chỉ lấy phiếu xuất trạng thái EXECUTE/DONE (`EXP_MEST_STT_IDs`) và không nạp thuốc/vật tư tự mua (bỏ `CreateThreadLoadDataNgoaiKho`). Mặc định 0 = như cũ |
+| 26/11/2026 | thongdq (Claude) | Việc 57972 (NTP): khóa `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` = 1 thì dòng thuốc lĩnh kho chỉ lấy phiếu xuất trạng thái EXECUTE/DONE (`EXP_MEST_STT_IDs` trong `LoadDataMedicine`) và không nạp thuốc tự mua (`LoadDataMedicineNgoaiKho`). Vật tư, vật tư tự mua như cũ. Mặc định 0 = như cũ |
 
 ## 9. Test Cases
 
-- [ ] Việc 57972: khóa = 1 → chỉ in thuốc của phiếu lĩnh kho đã duyệt, không có thuốc tự mua; khóa = 0 → như cũ
+- [ ] Việc 57972: khóa = 1 → chỉ in thuốc của phiếu lĩnh kho đã duyệt, không có thuốc tự mua; vật tư như cũ; khóa = 0 → như cũ
 - [ ] Thuốc lĩnh kho và thuốc tự mua có khai hoạt chất → key `ACTIVE_INGREDIENT_NAMES` có giá trị ở cả danh sách gộp và chi tiết
 - [ ] Thuốc ngoài danh mục, vật tư → key hoạt chất trống, không gọi API nếu phiếu không có thuốc có mã
 - [ ] Mẫu cũ → in như trước

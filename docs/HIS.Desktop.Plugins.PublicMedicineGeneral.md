@@ -18,9 +18,9 @@
 ### Khóa cấu hình (việc 57972)
 
 `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` (HIS_CONFIG, đọc ở `Base/HisConfigCFG.cs` khi Load form):
-- `1`: chỉ lấy phiếu xuất trạng thái `ID__EXECUTE` (kho đã duyệt) hoặc `ID__DONE`.
-  - Mps000177 lọc `EXP_MEST_STT_IDs` cho cả phiếu cha và phiếu con.
-  - Mps000486 bỏ thuốc/vật tư ngoài kho. Dòng thuốc/vật tư chỉ giữ khi `EXP_MEST_MEDICINE_ID`/`EXP_MEST_MATERIAL_ID` thuộc phiếu xuất đã duyệt (`FilterApprovedSereServs`), vì một y lệnh có thể có nhiều phiếu ở nhiều kho. Số lượng lấy `SERE_SERV.AMOUNT`: backend cập nhật cùng dòng phiếu xuất khi kho sửa số trước lúc duyệt (`HisExpMestUpdatePresInApprove`), nên đúng số kho duyệt.
+- `1`: chỉ in **thuốc** thuộc phiếu xuất trạng thái `ID__EXECUTE` (kho đã duyệt) hoặc `ID__DONE`; không in thuốc tự mua / ngoài kho. Vật tư, máu in như cũ.
+  - Mps000177: dòng thuốc (`HisExpMestMedicineViewFilter`) lọc `EXP_MEST_STT_IDs`.
+  - Mps000486: bỏ thuốc ngoài kho (`HisServiceReqMety`); dòng dịch vụ thuốc chỉ giữ khi `EXP_MEST_MEDICINE_ID` thuộc phiếu xuất đã duyệt (`FilterApprovedMedicineSereServs`). Vật tư ngoài kho (`HisServiceReqMaty`) giữ như cũ. Số lượng lấy `SERE_SERV.AMOUNT`: backend cập nhật cùng dòng phiếu xuất khi kho sửa số trước lúc duyệt (`HisExpMestUpdatePresInApprove`), nên đúng số kho duyệt.
 - `0` / trống: như cũ.
 
 Dòng bù thuốc lẻ (`IS_NOT_PRES = 1`): với `MOS.HIS_MEDI_STOCK.ODD_MEDICINE_MANAGEMENT_OPTION` = 3/4 dòng bù gắn vào phiếu con của bệnh nhân nên được in cùng phiếu; = 1/2 dòng bù nằm ở phiếu tổng / phiếu bù lẻ, không thuộc bệnh nhân nên không in. DB HKPRO (26/11/2026): khóa để trống (mặc định 1), không có kho lẻ, không có dòng `IS_NOT_PRES = 1`.
@@ -42,10 +42,11 @@ Bộ lọc thời gian, khoa, mã phiếu, mã bệnh nhân; grid bệnh nhân c
 
 | Action | URI |
 |--------|-----|
-| Phiếu xuất | `Base.GlobaStore.HisExpMestGet` (`EXP_MEST_STT_IDs` khi bật khóa 57972) |
+| Phiếu xuất | `Base.GlobaStore.HisExpMestGet` |
+| Dòng thuốc | api/HisExpMestMedicine/GetView (`EXP_MEST_STT_IDs` khi bật khóa 57972; Mps000486 lọc theo `IDs`) |
 | Y lệnh | api/HisServiceReq/Get |
 | Dịch vụ | api/HisSereServ/GetView2 |
-| Ngoài kho | api/HisServiceReqMety/Get, api/HisServiceReqMaty/Get (không dùng khi bật khóa 57972) |
+| Ngoài kho | api/HisServiceReqMety/Get (không dùng khi bật khóa 57972), api/HisServiceReqMaty/Get |
 
 ## 6. Dependencies
 
@@ -62,11 +63,11 @@ Không mở plugin khác.
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
-| 26/11/2026 | thongdq (Claude) | Tạo tài liệu. Việc 57972 (NTP): khóa `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` = 1 thì chỉ in phiếu xuất đã được kho duyệt (EXECUTE/DONE), Mps000486 không in thuốc ngoài kho. Mặc định 0 = như cũ |
+| 26/11/2026 | thongdq (Claude) | Tạo tài liệu. Việc 57972 (NTP): khóa `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` = 1 thì chỉ in thuốc của phiếu xuất đã được kho duyệt (EXECUTE/DONE), không in thuốc tự mua/ngoài kho; vật tư, máu như cũ. Mặc định 0 = như cũ |
 
 ## 9. Test Cases
 
 - [ ] Khóa = 0 → in như cũ (cả phiếu chưa duyệt, cả thuốc ngoài kho ở Mps000486)
-- [ ] Khóa = 1, Mps000177 → phiếu lĩnh chưa duyệt không lên; phiếu tổng hợp đã duyệt → thuốc của các phiếu con lên đủ
-- [ ] Khóa = 1, Mps000486 → không có thuốc tự mua/ngoài kho; y lệnh chưa duyệt không lên
+- [ ] Khóa = 1, Mps000177 → thuốc của phiếu lĩnh chưa duyệt không lên; vật tư, máu vẫn in như cũ
+- [ ] Khóa = 1, Mps000486 → không có thuốc tự mua/ngoài kho, không có thuốc chưa duyệt; vật tư (kể cả vật tư ngoài kho) như cũ
 - [ ] Chọn nhiều bệnh nhân → in một loạt

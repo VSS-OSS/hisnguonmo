@@ -30,7 +30,7 @@ namespace HIS.Desktop.Plugins.PublicMedicineByPhased.Config
         private const string CONFIG_KEY__PATIENT_TYPE_CODE__BHYT = "MOS.HIS_PATIENT_TYPE.PATIENT_TYPE_CODE.BHYT";//Doi tuong BHYT
         private const string CONFIG_KEY__PHIEU_CONG_KHAI_THUOC__DAY_SIZE = "HIS.PHIEU_CONG_KHAI_THUOC.DAY_SIZE";
         internal static long PatientTypeId__BHYT;
-        /// <summary>Viec 57972: 1 = print only exp mests approved by the stock (EXECUTE or DONE); 0 = current behavior</summary>
+        /// <summary>Viec 57972: 1 = print only medicines of exp mests approved by the stock (EXECUTE or DONE); 0 = current behavior</summary>
         private const string CONFIG_KEY__ONLY_APPROVED_EXP_MEST = "HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest";
         internal static int congKhaiThuoc_DaySize;
         internal static bool IsOnlyApprovedExpMest;

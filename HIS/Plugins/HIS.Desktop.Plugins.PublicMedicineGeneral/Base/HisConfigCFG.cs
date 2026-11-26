@@ -24,7 +24,7 @@ namespace HIS.Desktop.Plugins.PublicMedicineGeneral.Base
     internal class HisConfigCFG
     {
         /// <summary>
-        /// Viec 57972: 1 = print only medicines/materials of exp mests approved by the stock (EXECUTE or DONE)
+        /// Viec 57972: 1 = print only medicines of exp mests approved by the stock (EXECUTE or DONE)
         /// and skip out-of-stock / self-bought drugs; 0 = current behavior
         /// </summary>
         private const string CONFIG_KEY__ONLY_APPROVED_EXP_MEST = "HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest";

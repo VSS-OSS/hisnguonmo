@@ -319,6 +319,9 @@ namespace HIS.Desktop.Plugins.PublicMedicineByPhased
                 bool checkIsNoExcute = false;
                 MOS.Filter.HisExpMestMedicineViewFilter expMestMediFilter = new HisExpMestMedicineViewFilter();
                 expMestMediFilter.EXP_MEST_IDs = _expMestIds;
+                // Viec 57972: only medicines of exp mests approved by the stock (materials, blood unchanged)
+                if (Config.Config.IsOnlyApprovedExpMest)
+                    expMestMediFilter.EXP_MEST_STT_IDs = Config.Config.ApprovedExpMestSttIds;
                 if (lstHisPatientTypeSelecteds != null && lstHisPatientTypeSelecteds.Count > 0)
                 {
                     expMestMediFilter.PATIENT_TYPE_IDs = (from m in lstHisPatientTypeSelecteds select m.ID).ToList();
@@ -715,8 +718,6 @@ namespace HIS.Desktop.Plugins.PublicMedicineByPhased
                     List<long> serReqIds = new List<long>();
                     serReqIds = serReqs.Select(p => p.ID).ToList();
                     filter.SERVICE_REQ_IDs = serReqIds;
-                    if (Config.Config.IsOnlyApprovedExpMest)
-                        filter.EXP_MEST_STT_IDs = Config.Config.ApprovedExpMestSttIds;
                     this._ExpMests = new List<HIS_EXP_MEST>();
                     this._ExpMests = new BackendAdapter(param).Get<List<HIS_EXP_MEST>>(HisRequestUriStore.HIS_EXP_MEST_GET, ApiConsumers.MosConsumer, filter, param);
 

@@ -18,7 +18,7 @@
 ### Khóa cấu hình (việc 57972)
 
 `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` (đọc ở `Config/Config.cs`):
-- `1`: `GetExpMests` lọc `EXP_MEST_STT_IDs` = `ID__EXECUTE`, `ID__DONE`, nên chỉ in thuốc/vật tư của phiếu lĩnh đã được kho duyệt.
+- `1`: `GetExpMestMedicines` lọc `EXP_MEST_STT_IDs` = `ID__EXECUTE`, `ID__DONE`, nên chỉ in thuốc của phiếu lĩnh đã được kho duyệt. Vật tư, hóa chất, máu in như cũ.
 - `0` / trống: như cũ.
 
 Màn này không in thuốc ngoài kho.
@@ -42,8 +42,8 @@ Bộ lọc thời gian, khoa/phòng chỉ định, loại; grid bệnh nhân ch�
 
 | Action | URI |
 |--------|-----|
-| Phiếu xuất | RequestUriStore.HIS_EXP_MEST_GET (`EXP_MEST_STT_IDs` khi bật khóa 57972) |
-| Dòng xuất | HIS_EXP_MEST_MEDICINE_GETVIEW, HIS_EXP_MEST_MATERIAL_GETVIEW |
+| Phiếu xuất | RequestUriStore.HIS_EXP_MEST_GET |
+| Dòng xuất | HIS_EXP_MEST_MEDICINE_GETVIEW (`EXP_MEST_STT_IDs` khi bật khóa 57972), HIS_EXP_MEST_MATERIAL_GETVIEW |
 | Dịch vụ | HIS_SERE_SERV_GETVIEW |
 
 ## 6. Dependencies
@@ -60,9 +60,9 @@ Không mở plugin khác.
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
-| 26/11/2026 | thongdq (Claude) | Tạo tài liệu. Việc 57972 (NTP): khóa `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` = 1 thì chỉ lấy phiếu xuất đã được kho duyệt (EXECUTE/DONE). Mặc định 0 = như cũ |
+| 26/11/2026 | thongdq (Claude) | Tạo tài liệu. Việc 57972 (NTP): khóa `HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest` = 1 thì chỉ in thuốc của phiếu xuất đã được kho duyệt (EXECUTE/DONE); vật tư, hóa chất, máu như cũ. Mặc định 0 = như cũ |
 
 ## 9. Test Cases
 
 - [ ] Khóa = 0 → in như cũ
-- [ ] Khóa = 1 → phiếu lĩnh chưa duyệt không lên; bệnh nhân không còn dòng nào → báo không có dữ liệu
+- [ ] Khóa = 1 → thuốc của phiếu lĩnh chưa duyệt không lên, vật tư vẫn in; bệnh nhân không còn dòng nào → báo không có dữ liệu

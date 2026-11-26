@@ -30,7 +30,7 @@ namespace HIS.Desktop.Plugins.PublicMedicineMultiPatient.Config
         private const int DAY_SIZE_DEFAULT = 10;
 
         /// <summary>
-        /// Viec 57972: 1 = print only medicines/materials of exp mests approved by the stock (EXECUTE or DONE); 0 = current behavior
+        /// Viec 57972: 1 = print only medicines of exp mests approved by the stock (EXECUTE or DONE); 0 = current behavior
         /// </summary>
         private const string CONFIG_KEY__ONLY_APPROVED_EXP_MEST = "HIS.Desktop.Plugins.PublicMedicine.OnlyApprovedExpMest";
 
