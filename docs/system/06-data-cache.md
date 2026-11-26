@@ -120,6 +120,8 @@ Chỉ chạy khi kho cục bộ bật (biến thể 1 hoặc 2). Có ba bộ h�
 
 Khoảng ngẫu nhiên được chọn một lần cho cả phiên, mục đích là để các máy trạm không gọi server cùng lúc.
 
+Các bộ hẹn giờ tạo lại mỗi lần mở phần mềm, nên với chu kỳ đồng bộ toàn bộ dài (vd 8 ngày) thì đồng bộ toàn bộ gần như không bao giờ chạy. Từ việc 57984, nếu cấu hình "đồng bộ toàn bộ khi mở phần mềm" = 1 thì ngay sau khi tạo các bộ hẹn giờ, client khởi chạy tiến trình đồng bộ ngoài **một lần** với cờ tải lại toàn bộ = 1 (chạy nền, không chặn người dùng; vẫn theo quy tắc chỉ một tiến trình tại một thời điểm). Dữ liệu mới lên RAM ở lần đồng bộ lên RAM kế tiếp. Giá trị khác 1: như cũ. Không xóa kho cục bộ khi tắt phần mềm vì tắt đột ngột dễ hỏng tệp và lần mở sau phải nạp lại toàn bộ.
+
 Tiến trình đồng bộ ngoài chỉ được khởi chạy khi chưa có bản nào đang chạy. Client truyền cho nó địa chỉ các backend, mã ứng dụng, token phiên, biến thể kho, kiểu lưu, namespace và cờ tải lại toàn bộ (xem 4.6). Client không chờ kết quả.
 
 ```mermaid
@@ -305,6 +307,7 @@ Cách nạp từng lớp cấu hình: xem [07-configuration.md](07-configuration
 |------|-----|---------|
 | `CONFIG_KEY__HIS_DESKTOP_IS_USE_CACHE_LOCAL` | Cấu hình theo người dùng | 1 = kho cục bộ biến thể 1, 2 = biến thể 2, khác = tắt |
 | `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_ALL` | Cấu hình theo người dùng | Chu kỳ đồng bộ toàn bộ (ms) |
+| `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_SYNC_ALL_ON_START` | Cấu hình theo người dùng | 1 = đồng bộ toàn bộ một lần khi vào màn hình chính; khác (mặc định 0) = như cũ (việc 57984) |
 | `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_BY_CACHE_MONITOR` | Cấu hình theo người dùng | Chu kỳ đồng bộ theo bản ghi theo dõi (ms) |
 | `CONFIG_KEY__HIS_DESKTOP__TIME_CACHE_SYNC_TO_RAM` | Cấu hình theo người dùng | Chu kỳ đồng bộ lên RAM (ms) |
 | `HIS__CONFIG_KEY_IS_USE_ZIP_API` | Cấu hình toàn viện | 1 = dùng biến thể nén cho các loại hỗ trợ |

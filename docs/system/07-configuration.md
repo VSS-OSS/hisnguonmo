@@ -372,7 +372,7 @@ Shell tự khai báo khóa ở hai lớp (E48):
 | L5 | `HIS.Desktop.IsUseRedisCacheServer`, `HIS.Desktop.IsRunInBackgroundLoadDataToRamAfterLogin` | Chế độ cache |
 | L5 | `HIS.Desktop.TimerAutoCheckConnectServer`, `HIS.Desktop.IsUsingSingleSession`, `HIS.Desktop.IsAllowOpenMpsTemplate` | Hành vi shell |
 | L7 | `CONFIG_KEY__HIS_DESKTOP__AUTO_TOKEN_LOGOUT_WHILE_CLOSE_APPLICATION` | Tự đăng xuất khi đóng ứng dụng |
-| L7 | `CONFIG_KEY__HIS_DESKTOP_IS_USE_CACHE_LOCAL`, `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_ALL`, `CONFIG_KEY__HIS_DESKTOP__TIME_CACHE_SYNC_TO_RAM`, `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_BY_CACHE_MONITOR` | Cache cục bộ và chu kỳ đồng bộ, xem [06-data-cache.md](06-data-cache.md) |
+| L7 | `CONFIG_KEY__HIS_DESKTOP_IS_USE_CACHE_LOCAL`, `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_ALL`, `CONFIG_KEY__HIS_DESKTOP__TIME_CACHE_SYNC_TO_RAM`, `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_BY_CACHE_MONITOR`, `CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_SYNC_ALL_ON_START` | Cache cục bộ, chu kỳ đồng bộ và đồng bộ toàn bộ khi mở phần mềm, xem [06-data-cache.md](06-data-cache.md) |
 | L7 | `CONFIG_KEY__HIS_DESKTOP__AUTO_SHOW_NOTIFY`, `CONFIG_KEY__HIS_DESKTOP__OPTION_FORM_NOTIFY` | Thông báo tự động |
 | L7 | `CONFIG_KEY__HIS_DESKTOP__AUTO_RUN_MODULE_LINKS` | Danh sách định danh module (phân cách `;`) tự mở khi người dùng chỉ chọn một phòng làm việc (`HIS/HIS.Desktop/Modules/Main/frmMain.cs:1283-1296`) |
 | L7 | `CONFIG_KEY__HIS_DESKTOP__TIME_LOG_ACTION` | Chu kỳ ghi nhật ký dung lượng bộ nhớ |

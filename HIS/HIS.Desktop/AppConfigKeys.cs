@@ -29,6 +29,9 @@ namespace HIS.Desktop
         //Thời gian tự động gọi đến service đồng bộ tất cả dữ liệu giữa server và DB local
         public const string CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_ALL = "CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_TIME_SYNC_ALL";
 
+        //Đồng bộ toàn bộ cache cục bộ một lần ngay khi vào màn hình chính (chạy nền). 1: bật, giá trị khác: tắt (như cũ)
+        public const string CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_SYNC_ALL_ON_START = "CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_SYNC_ALL_ON_START";
+
         //TThời gian đồng bộ từ DB Sqlite về Ram
         public const string CONFIG_KEY__HIS_DESKTOP__TIME_CACHE_SYNC_TO_RAM = "CONFIG_KEY__HIS_DESKTOP__TIME_CACHE_SYNC_TO_RAM";
 

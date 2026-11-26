@@ -78,6 +78,29 @@ namespace HIS.Desktop.Modules.Main
                     timerSyncToRAM.Tick += timerSyncToRAM_Tick;
                     timerSyncToRAM.Start();
 
+                    this.SyncAllOnStart();
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// Task 57984: when CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_SYNC_ALL_ON_START = 1, run a full sync
+        /// of the local cache once right after entering the main screen (background process
+        /// HLS.WCFClient, so the user is not blocked). Only one HLS.WCFClient runs at a time.
+        /// </summary>
+        private void SyncAllOnStart()
+        {
+            try
+            {
+                short isSyncAllOnStart = ConfigApplicationWorker.Get<short>(AppConfigKeys.CONFIG_KEY__HIS_DESKTOP__CACHE_LOCAL_SYNC_ALL_ON_START);
+                LogSystem.Info(LogUtil.TraceData(LogUtil.GetMemberName(() => isSyncAllOnStart), isSyncAllOnStart));
+                if (isSyncAllOnStart == 1)
+                {
+                    TheadProcessSyncAllData(1);
                 }
             }
             catch (Exception ex)
