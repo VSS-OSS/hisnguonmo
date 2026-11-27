@@ -170,7 +170,11 @@ namespace HIS.Desktop.Plugins.Library.PrintPrescription
                     foreach (var item in ExpMests)
                     {
                         this.HisExpMest = item;
-                        item.NUM_ORDER = phatThuocNumOrder;//STT phát thuốc (lấy từ phiếu xuất THPK) để mps44 hiển thị qua key EXP_MEST_NUM_ORDER
+                        //Việc 57983: chưa có phiếu THPK thì giữ nguyên số của phiếu đơn, không ghi đè null
+                        if (phatThuocNumOrder.HasValue)
+                        {
+                            item.NUM_ORDER = phatThuocNumOrder;//STT phát thuốc (lấy từ phiếu xuất THPK) để mps44 hiển thị qua key EXP_MEST_NUM_ORDER
+                        }
                         expMestCode = item.EXP_MEST_CODE;
                         //Thong tin thuoc / vat tu
                         List<ExpMestMedicineSDO> lstMedicineExpmestTypeADO = new List<ExpMestMedicineSDO>();
