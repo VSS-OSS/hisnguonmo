@@ -68,5 +68,7 @@ namespace MPS.Processor.Mps000527
 
         //QR ma tra cuu hoa don dien tu - chua So bao mat (INVOICE_LOOKUP_CODE)
         internal static string INVOICE_LOOKUP_CODE_QR = "INVOICE_LOOKUP_CODE_QR";
+        /// <summary>So hoa don dien tu: day chu so cuoi cua EINVOICE_NUM_ORDER (vd 2C26MAB245357 -> 245357)</summary>
+        internal static string EINVOICE_NUMBER = "EINVOICE_NUMBER";
     }
 }

@@ -172,6 +172,32 @@ namespace MPS.Processor.Mps000527
             return result;
         }
 
+        /// <summary>
+        /// Trailing digits of EINVOICE_NUM_ORDER (symbol + number without separator); whole value if no trailing digit
+        /// </summary>
+        private string GetEInvoiceNumber(string einvoiceNumOrder)
+        {
+            string result = "";
+            try
+            {
+                if (!String.IsNullOrWhiteSpace(einvoiceNumOrder))
+                {
+                    string value = einvoiceNumOrder.Trim();
+                    int start = value.Length;
+                    while (start > 0 && Char.IsDigit(value[start - 1]))
+                    {
+                        start--;
+                    }
+                    result = start < value.Length ? value.Substring(start) : value;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
         private void SetSingleKey()
         {
             try
@@ -334,6 +360,7 @@ namespace MPS.Processor.Mps000527
                 SetSingleKey(new KeyValue(Mps000527ExtendSingleKey.TRANSACTION_NUM_ORDER, transNumOrder));
                 rdo.listAdo = rdo.listAdo.OrderBy(o => o.NUM_ORDER).ThenByDescending(t => t.TYPE_ID).ToList();
                 if (rdo.Transaction != null) AddObjectKeyIntoListkey<V_HIS_TRANSACTION>(rdo.Transaction, false);
+                if (rdo.Transaction != null) SetSingleKey(new KeyValue(Mps000527ExtendSingleKey.EINVOICE_NUMBER, GetEInvoiceNumber(rdo.Transaction.EINVOICE_NUM_ORDER)));
                 //AddObjectKeyIntoListkey<V_HIS_EXP_MEST>(rdo._SaleExpMest, false);
             }
             catch (Exception ex)
