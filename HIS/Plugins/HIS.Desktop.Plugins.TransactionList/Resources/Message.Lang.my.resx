@@ -153,4 +153,7 @@
   <data name="Plugins_TransactionList__GuiThongTinBangKeThatBai" xml:space="preserve">
     <value>Failed to send the bordereau information.</value>
   </data>
+  <data name="Plugins_TransactionList__TienBenhNhanTraBangKhong" xml:space="preserve">
+    <value>Zero payments are not e-billed</value>
+  </data>
 </root>

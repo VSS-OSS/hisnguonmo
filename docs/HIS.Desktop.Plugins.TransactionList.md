@@ -69,6 +69,7 @@ Việc 56294: Mps000317, Mps000318, Mps000092, Mps000527 có thêm khóa `<#EINV
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 28/11/2026 | datht2 | Việc 56296 (TK-115): "Xuất hóa đơn điện tử" (chuột phải và Ctrl D) không phát hành cho giao dịch thanh toán có thực thu (`AMOUNT - KC_AMOUNT - TDL_BILL_FUND_AMOUNT - EXEMPTION`, làm tròn theo `NumberSeperator`) ≤ 0: chuột phải báo "Tiền bệnh nhân phải trả bằng 0 không xuất hóa đơn điện tử", Ctrl D tính là lỗi kèm lý do. Theo khóa `HIS.Desktop.Plugins.TransactionBill.AllowToCreateNoPriceTransaction` (rỗng = chặn, "1" = như cũ). Hàm `IsNoPriceTransactionWithoutEinvoice` trong `frmTransactionList__Plus__Print.cs`. |
 | 07/08/2026 | nampp | Việc 3082: thêm `ExpMestRestoreStockWorker` + `RestoreExpMestAfterCancelInvoice` — sau khi hủy giao dịch (hóa đơn nhà thuốc) thành công, tự động hoàn kho (Unexport) và hủy duyệt (Unapprove) để phiếu xuất bán về trạng thái Yêu cầu. Chỉ chạy khi config `SaveSignPrintAutoExport` = 1 và giao dịch đã thực sự bị hủy (`IS_CANCEL = 1`). |
 | 27/11/2026 | thongdq (Claude) | Việc 56294 (NTP): thêm cột Số hóa đơn; xếp cột theo thứ tự viện gửi, cố định trái Mã giao dịch, Số hóa đơn, Mã điều trị, Bệnh nhân (bỏ cố định Số tiền); nới Mã giao dịch, Mã điều trị, Bệnh nhân; cột nút QR, Đổi hình thức, Khôi phục chỉ hiện khi trang có dòng cần nút; khóa `EINVOICE_NUMBER` trong Mps000317, Mps000318, Mps000092, Mps000527 |
 | (trước 2026) | team | Tạo plugin danh sách giao dịch. |

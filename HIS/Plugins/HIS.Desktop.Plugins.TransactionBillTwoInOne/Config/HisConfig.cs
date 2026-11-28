@@ -60,6 +60,11 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne.Config
         private const string ElectronicInvoicePublishingDelayTimeCFG = "HIS.Desktop.Plugins.TransactionBill.ElectronicInvoicePublishingDelayTime";
 
         private const string SelectPayFormByAccountBook = "HIS.Desktop.Plugins.TransactionTwoBill.SelectPayFormByAccountBook";
+        /// <summary>
+        /// Viec 56296: same key as the one-book screen (TransactionBill). "1" = e-invoice also for a transaction whose
+        /// actual payment is 0; other / empty = no e-invoice for it.
+        /// </summary>
+        private const string ALLOW_TO_CREATE_NO_PRICE_TRANSACTION = "HIS.Desktop.Plugins.TransactionBill.AllowToCreateNoPriceTransaction";
         private const string AutoLoadOrgAndTaxCodeByPatient = "HIS.Desktop.Plugins.TransactionBill.AutoLoadOrgAndTaxCodeByPatient";
         private const string ENABLE_MULTI_DISCOUNT = "MOS.HIS_TRANSACTION_ENABLE_MULTI_DISCOUNT";
         private const string ENABLE_MULTI_PAYFORM = "MOS.HIS_TRANSACTION.MULTI_PAYFORM";
@@ -84,6 +89,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne.Config
 
         internal static string PatientTypeCode__BHYT;
         internal static string SelectPayForm;
+        /// <summary>Viec 56296: value of HIS.Desktop.Plugins.TransactionBill.AllowToCreateNoPriceTransaction</summary>
+        internal static string AllowToCreateNoPriceTransaction;
         internal static long PatientTypeId__BHYT;
         internal static string IsketChuyenCFG;
         internal static string IsEditTransactionBillCFG;
@@ -180,6 +187,7 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne.Config
                 IsCheckAutoRepayAsDefault = GetValue(HIS_IS_CHECK_AUTO_REPAY_AS_DEFAULT) == "1";
 
                 SelectPayForm = GetValue(SelectPayFormByAccountBook);
+                AllowToCreateNoPriceTransaction = GetValue(ALLOW_TO_CREATE_NO_PRICE_TRANSACTION);
 
                 E_BILL__PRINT_NUM_COPY = HIS.Desktop.LocalStorage.ConfigApplication.ConfigApplicationWorker.Get<int>(ELECTRONIC_BILL__PRINT_NUM_COPY);
                 PlatformOption = HisConfigs.Get<int>(PlatformOptionCFG);

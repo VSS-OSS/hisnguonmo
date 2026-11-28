@@ -171,4 +171,7 @@
   <data name="Plugins_TransactionBillTwoInOne__ChiPhiBaoHiemThayDoiSauChot" xml:space="preserve">
     <value>Dịch vụ đã phân bổ cho bảo hiểm có chi phí thay đổi sau khi chốt phân bổ. Vui lòng Sửa sau chốt để phân bổ lại trước khi thanh toán.</value>
   </data>
+  <data name="Plugins_TransactionBillTwoInOne__TienBenhNhanTraBangKhong" xml:space="preserve">
+    <value>Tiền bệnh nhân phải trả bằng 0 không xuất hóa đơn điện tử</value>
+  </data>
 </root>
