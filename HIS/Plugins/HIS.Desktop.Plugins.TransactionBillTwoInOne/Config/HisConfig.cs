@@ -51,6 +51,8 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne.Config
         private const string CFG_BILL_TWO_BOOK__COPAY_AFTER_TREATMENT_FINISH = "MOS.HIS_TRANSACTION.BILL_TWO_BOOK.COPAY_AFTER_TREATMENT_FINISH";
         //Cho phép thu phần còn thiếu sau khi tính lại giá (vượt ngưỡng 15% lương cơ sở)
         private const string CFG_BILL_TWO_BOOK__ALLOW_COLLECT_SHORTFALL = "MOS.HIS_TRANSACTION.BILL_TWO_BOOK.ALLOW_COLLECT_SHORTFALL";
+        //Thuốc, vật tư y tế luôn vào sổ biên lai, mọi đối tượng thanh toán (việc TK-162)
+        private const string CFG_BILL_TWO_BOOK__MEDICINE_MATERIAL_ALWAYS_RECIEPT = "MOS.HIS_TRANSACTION.BILL_TWO_BOOK.MEDICINE_MATERIAL_ALWAYS_RECIEPT";
         private const string CONFIG__IS_USING_PAYLATER = "MOS.HIS_TRANSACTION.IS_USING_PAYLATER";
         private const string HIS_IS_CHECK_AUTO_REPAY_AS_DEFAULT = "HIS.Desktop.Plugins.TransactionBill.IsCheckedAutoRepayAsDefault";
 
@@ -121,6 +123,14 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne.Config
         /// PHẢI khớp với HisTransactionCFG.COPAY_AFTER_TREATMENT_FINISH bên MOS.
         /// </summary>
         internal static bool COPAY_AFTER_TREATMENT_FINISH;
+
+        /// <summary>
+        /// BẬT (=1): dòng thuốc, vật tư y tế LUÔN vào sổ biên lai, mọi đối tượng thanh toán,
+        /// kể cả đối tượng khác BHYT/Thu phí và dòng có phụ thu (việc TK-162, BV Nguyễn Tri Phương).
+        /// Máu, khám, kỹ thuật, giường... chia sổ theo BILL_TWO_BOOK.OPTION như cũ.
+        /// PHẢI khớp với HisTransactionCFG.MEDICINE_MATERIAL_ALWAYS_RECIEPT bên MOS.
+        /// </summary>
+        internal static bool MEDICINE_MATERIAL_ALWAYS_RECIEPT;
         internal static string OLD_SYSTEM__OPTION;
         internal static bool IsCheckAutoRepayAsDefault;
         internal static decimal ElectronicInvoicePublishingDelayTime;
@@ -165,6 +175,7 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne.Config
                 //backend chặn ngay hóa đơn đầu tiên, và phần đã hoãn sau đó không thu lại được.
                 COPAY_AFTER_TREATMENT_FINISH = Get(GetValue(CFG_BILL_TWO_BOOK__COPAY_AFTER_TREATMENT_FINISH))
                     && ALLOW_COLLECT_SHORTFALL;
+                MEDICINE_MATERIAL_ALWAYS_RECIEPT = Get(GetValue(CFG_BILL_TWO_BOOK__MEDICINE_MATERIAL_ALWAYS_RECIEPT));
                 OLD_SYSTEM__OPTION = GetValue(INTEGRATION_TYPE_CFG);
 
                 HcmPoorFund__Vcn = GetListValue(VCN_ACCEPTED_SERVICE_CODE_CFG);

@@ -1319,6 +1319,16 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                             hisSereServForCalc.TDL_SERVICE_TYPE_ID = item.TDL_SERVICE_TYPE_ID;
                             hisSereServForCalc.VIR_TOTAL_PATIENT_PRICE = item.VIR_TOTAL_PATIENT_PRICE;
                             hisSereServForCalc.VIR_TOTAL_PATIENT_PRICE_BHYT = item.VIR_TOTAL_PATIENT_PRICE_BHYT;
+                            // MEDICINE_ID/MATERIAL_ID: nhận biết thuốc, vật tư (khóa MEDICINE_MATERIAL_ALWAYS_RECIEPT).
+                            // AMOUNT/VAT_RATIO/LIMIT_PRICE: nhánh "Thu phí có phụ thu" tính theo 3 field này,
+                            // thiếu một field là frontend ra số khác backend -> giao dịch bị từ chối.
+                            hisSereServForCalc.MEDICINE_ID = item.MEDICINE_ID;
+                            hisSereServForCalc.MATERIAL_ID = item.MATERIAL_ID;
+                            hisSereServForCalc.BLOOD_ID = item.BLOOD_ID;
+                            hisSereServForCalc.AMOUNT = item.AMOUNT;
+                            hisSereServForCalc.VAT_RATIO = item.VAT_RATIO;
+                            hisSereServForCalc.LIMIT_PRICE = item.LIMIT_PRICE;
+                            hisSereServForCalc.TDL_BILL_OPTION = item.TDL_BILL_OPTION;
                             BillCalcResult billCalcResult = billCalculator.Calculate(new BillCalcInput
                             {
                                 SereServ = hisSereServForCalc,
@@ -1327,15 +1337,23 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                                 PatientTypeIdBhyt = HisConfig.PatientTypeId__BHYT,
                                 PatientTypeIdFee = HisConfig.PATIENT_TYPE_ID__IS_FEE,
                                 PatientTypeIdService = HisConfig.PATIENT_TYPE_ID__SERVICE,
-                                LstPatientType = lstPaty
+                                LstPatientType = lstPaty,
+                                IsMedicineMaterialAlwaysReciept = HisConfig.MEDICINE_MATERIAL_ALWAYS_RECIEPT
                             });
 
                             // Bật công tắc: chỉ còn phải thu phần chênh giữa số tiền của sổ và số đã thu trên sổ đó.
                             // Tắt công tắc: giữ hành vi cũ — dịch vụ đã có bất kỳ chứng từ nào thì bỏ hẳn khỏi cây.
+                            // Dòng thuốc/vật tư đã lỡ thu ở sổ hóa đơn TRƯỚC khi bật khóa TK-162: khoản đó
+                            // nay thuộc sổ biên lai, phải trừ luôn vào sổ biên lai để không đòi thu lần hai.
+                            // Công thức phải giống hệt backend (HisTransactionBillTwoBookCreate).
+                            bool goodsToReciept = HisConfig.MEDICINE_MATERIAL_ALWAYS_RECIEPT
+                                && (item.MEDICINE_ID.HasValue || item.MATERIAL_ID.HasValue);
+                            decimal paidForReciept = goodsToReciept ? paidReciept + paidInvoice : paidReciept;
+
                             decimal recieptRemain, invoiceRemain;
                             if (HisConfig.ALLOW_COLLECT_SHORTFALL)
                             {
-                                recieptRemain = billCalcResult.RecieptAmount - paidReciept;
+                                recieptRemain = billCalcResult.RecieptAmount - paidForReciept;
                                 if (recieptRemain < 0) recieptRemain = 0;
                                 invoiceRemain = billCalcResult.InvoiceAmount - paidInvoice;
                                 if (invoiceRemain < 0) invoiceRemain = 0;
