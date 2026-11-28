@@ -97,6 +97,7 @@ namespace HIS.Desktop.Plugins.PublicMedicineGeneral
         {
             try
             {
+                Base.HisConfigCFG.LoadConfig();
                 LoadDataPatient();
 
                 InitControlState();
@@ -887,6 +888,9 @@ namespace HIS.Desktop.Plugins.PublicMedicineGeneral
                 CommonParam param = new CommonParam();
                 MOS.Filter.HisExpMestMedicineViewFilter expMestMediFilter = new HisExpMestMedicineViewFilter();
                 expMestMediFilter.EXP_MEST_IDs = _expMests.Select(p => p.ID).Distinct().ToList();
+                // Viec 57972: only medicines of exp mests approved by the stock (materials, blood unchanged)
+                if (Base.HisConfigCFG.IsOnlyApprovedExpMest)
+                    expMestMediFilter.EXP_MEST_STT_IDs = Base.HisConfigCFG.ApprovedExpMestSttIds;
                 var _ExpMestMedicines = new BackendAdapter(param).Get<List<V_HIS_EXP_MEST_MEDICINE>>("api/HisExpMestMedicine/GetView", ApiConsumers.MosConsumer, expMestMediFilter, param);
 
 
@@ -1281,6 +1285,56 @@ namespace HIS.Desktop.Plugins.PublicMedicineGeneral
         }
 
 
+        /// <summary>
+        /// Viec 57972: medicine rows (EXP_MEST_MEDICINE_ID) are kept only when their exp mest is approved by the stock
+        /// (EXECUTE or DONE); other rows (materials, blood) unchanged. Amount: SERE_SERV.AMOUNT is updated by the backend
+        /// together with the exp mest line when the stock edits it before approving.
+        /// </summary>
+        private List<V_HIS_SERE_SERV_2> FilterApprovedMedicineSereServs(List<V_HIS_SERE_SERV_2> sereServs)
+        {
+            List<V_HIS_SERE_SERV_2> result = sereServs;
+            try
+            {
+                if (sereServs == null || sereServs.Count == 0)
+                    return result;
+                List<long> expMestMedicineIds = sereServs.Where(o => o.EXP_MEST_MEDICINE_ID.HasValue).Select(o => o.EXP_MEST_MEDICINE_ID.Value).Distinct().ToList();
+                if (expMestMedicineIds.Count == 0)
+                    return result;
+                CommonParam param = new CommonParam();
+                HashSet<long> approvedMedicineIds = new HashSet<long>();
+                foreach (var ids in SplitChunk(expMestMedicineIds))
+                {
+                    HisExpMestMedicineViewFilter mediFilter = new HisExpMestMedicineViewFilter();
+                    mediFilter.IDs = ids;
+                    mediFilter.EXP_MEST_STT_IDs = Base.HisConfigCFG.ApprovedExpMestSttIds;
+                    var medicines = new BackendAdapter(param).Get<List<V_HIS_EXP_MEST_MEDICINE>>("api/HisExpMestMedicine/GetView", ApiConsumers.MosConsumer, mediFilter, param);
+                    if (medicines != null)
+                        approvedMedicineIds.UnionWith(medicines.Select(o => o.ID));
+                }
+                result = sereServs.Where(o => !o.EXP_MEST_MEDICINE_ID.HasValue || approvedMedicineIds.Contains(o.EXP_MEST_MEDICINE_ID.Value)).ToList();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return result;
+        }
+
+        private List<List<long>> SplitChunk(List<long> ids)
+        {
+            List<List<long>> result = new List<List<long>>();
+            try
+            {
+                for (int start = 0; start < ids.Count; start += Base.GlobaStore.MAX_REQUEST_LENGTH_PARAM)
+                    result.Add(ids.Skip(start).Take(Base.GlobaStore.MAX_REQUEST_LENGTH_PARAM).ToList());
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
         private void PrintMps486(string printTypeCode, string fileName, ref bool result)
         {
             try
@@ -1353,6 +1407,13 @@ namespace HIS.Desktop.Plugins.PublicMedicineGeneral
                     }
                     start += Base.GlobaStore.MAX_REQUEST_LENGTH_PARAM;
                     count -= Base.GlobaStore.MAX_REQUEST_LENGTH_PARAM;
+                }
+                // Viec 57972: drop self-bought / out-of-stock medicines and keep only medicines of exp mests approved by the stock
+                // (materials, blood unchanged). Service reqs left without any row are removed below (remainingReqIds)
+                if (Base.HisConfigCFG.IsOnlyApprovedExpMest)
+                {
+                    listServiceReqMety = new List<HIS_SERVICE_REQ_METY>();
+                    listSereServView2 = FilterApprovedMedicineSereServs(listSereServView2);
                 }
                 if (listserviceReqs == null || listserviceReqs.Count == 0)
                 {

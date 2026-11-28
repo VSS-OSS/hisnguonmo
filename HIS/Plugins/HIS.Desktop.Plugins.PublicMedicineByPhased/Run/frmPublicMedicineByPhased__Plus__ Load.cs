@@ -319,6 +319,9 @@ namespace HIS.Desktop.Plugins.PublicMedicineByPhased
                 bool checkIsNoExcute = false;
                 MOS.Filter.HisExpMestMedicineViewFilter expMestMediFilter = new HisExpMestMedicineViewFilter();
                 expMestMediFilter.EXP_MEST_IDs = _expMestIds;
+                // Viec 57972: only medicines of exp mests approved by the stock (materials, blood unchanged)
+                if (Config.Config.IsOnlyApprovedExpMest)
+                    expMestMediFilter.EXP_MEST_STT_IDs = Config.Config.ApprovedExpMestSttIds;
                 if (lstHisPatientTypeSelecteds != null && lstHisPatientTypeSelecteds.Count > 0)
                 {
                     expMestMediFilter.PATIENT_TYPE_IDs = (from m in lstHisPatientTypeSelecteds select m.ID).ToList();
