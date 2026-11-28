@@ -13,12 +13,19 @@
 ## 2. Quy Trình Nghiệp Vụ
 
 ### Luồng chính
-1. Lọc giao dịch: Mã giao dịch, Từ khóa, Trạng thái (Tất cả / Đã nộp / Chưa nộp — mặc định Chưa nộp), **Phòng thu ngân** (chọn nhiều), Sổ thu chi (chọn nhiều), Giao dịch viên, Từ số – Đến số, Từ ngày – Đến ngày → **Tìm kiếm (Ctrl F)**.
+1. Lọc giao dịch: Mã giao dịch, **Số hóa đơn**, **Mã điều trị** (việc TK-165), Từ khóa, Trạng thái (Tất cả / Đã nộp / Chưa nộp — mặc định Chưa nộp), **Phòng thu ngân** (chọn nhiều), Sổ thu chi (chọn nhiều), Giao dịch viên, Từ số – Đến số, Từ ngày – Đến ngày → **Tìm kiếm (Ctrl F)**.
 2. Tích từng giao dịch, hoặc tích **ô trên tiêu đề cột tích** để chọn **mọi giao dịch chưa nộp thỏa bộ lọc (tất cả các trang)**. Danh sách chọn giữ nguyên khi chuyển trang.
 3. Lưới bên phải = các giao dịch sẽ nộp; **Tổng số tiền** tính lại mỗi lần chọn/bỏ.
 4. Chọn **Ngày nộp** (ngày + giờ + giây `dd/MM/yyyy HH:mm:ss`, mặc định thời điểm hiện tại) → **Nộp mới (Ctrl N)** → `api/HisCashout/Create`.
 5. Sửa phiếu: chọn phiếu ở lưới nộp quỹ → lưới phải nạp giao dịch của phiếu, ô Ngày nộp nạp `CASHOUT_TIME` → đổi ngày, tích thêm giao dịch hoặc bấm X để bỏ giao dịch → **Sửa (Ctrl S)** → `api/HisCashout/Update`. Bỏ hết giao dịch rồi Sửa = xóa phiếu.
-6. **Làm lại (Ctrl C)**: xóa bộ lọc (kể cả Phòng thu ngân), xóa danh sách chọn, về chế độ nộp mới.
+6. **Làm lại (Ctrl C)**: xóa bộ lọc (kể cả Phòng thu ngân, Số hóa đơn, Mã điều trị), xóa danh sách chọn, về chế độ nộp mới.
+
+### Tìm giao dịch theo mã, số hóa đơn, mã điều trị (việc TK-165)
+- **Mã giao dịch** → `TRANSACTION_CODE__EXACT`, **Mã điều trị** → `TREATMENT_CODE__EXACT`: khớp chính xác, gõ thiếu số 0 đầu tự đủ 12 ký tự.
+- **Số hóa đơn** → `EINVOICE_NUM_ORDER__ENDS_WITH` (trường lọc mới của MOS): `EINVOICE_NUM_ORDER` kết thúc bằng giá trị nhập, nhập `73109` hay `2C26MAC73109` đều ra. Cần MOS có trường này; MOS cũ bỏ qua trường lạ, kết quả như không nhập.
+- Ba ô nằm trong `BuildTransactionFilter()` nên chuyển trang, Tích ALL dùng đúng bộ lọc. Enter trong ô thì tìm.
+- Lọc **Đã nộp** gửi `HAS_CASHOUT = true` (trước gửi `CASHOUT_IDs` = ID mọi phiếu nộp quỹ), kết quả như cũ.
+- Cột **Số hóa đơn** (`EINVOICE_NUMBER_STR`, unbound, `EInvoiceNumberUtil`) sau Mã giao dịch ở lưới trái và lưới giao dịch của phiếu: dãy chữ số cuối của `EINVOICE_NUM_ORDER`. Cột **Số** là số biên lai (`NUM_ORDER`), không phải số hóa đơn.
 
 ### Danh sách chọn (việc 55505)
 - Plugin giữ giao dịch đã chọn theo ID (`dicSelectedTransaction`), độc lập với trang đang xem; trang nào tải lên cũng đánh dấu tích theo danh sách này.
@@ -55,8 +62,9 @@
 ### Sơ đồ giao diện
 ```
 +----------------------------------------------------------------------------------------------+
-| [Mã GD][Từ khóa][Trạng thái][Phòng thu ngân ▼][Sổ thu chi ▼] |                                |
-| [Giao dịch viên][Từ số][Đến số][Từ ngày][Đến ngày]           | [Tìm kiếm][Tổng số tiền][Người nộp][Ngày nộp dd/MM/yyyy HH:mm:ss] |
+| [Mã GD][Số hóa đơn][Mã điều trị][Từ khóa][Trạng thái]       |                                |
+| [Phòng thu ngân ▼][Sổ thu chi ▼][Giao dịch viên]             |
+| [Từ số][Đến số][Từ ngày][Đến ngày]                           | [Tìm kiếm][Tổng số tiền][Người nộp][Ngày nộp dd/MM/yyyy HH:mm:ss] |
 +--------------------------------------------------------------+-------------------------------+
 | Lưới giao dịch (UC HIS.UC.CashCollect)                       | Lưới phiếu nộp quỹ            |
 | [☑ tiêu đề = Tích ALL] STT | Mã GD | Số tiền | ...           | X | Tên đăng nhập | Thời gian nộp quỹ | Số tiền |
@@ -86,7 +94,7 @@
 
 | Action | URI | Consumer | Filter / Dữ liệu |
 |--------|-----|----------|------------------|
-| Giao dịch (phân trang) | `api/HisTransaction/GetView` | MosConsumer | `HisTransactionViewFilter` (+ `CASHIER_ROOM_IDs`) |
+| Giao dịch (phân trang) | `api/HisTransaction/GetView` | MosConsumer | `HisTransactionViewFilter` (+ `CASHIER_ROOM_IDs`, `TREATMENT_CODE__EXACT`, `EINVOICE_NUM_ORDER__ENDS_WITH`, `HAS_CASHOUT`) |
 | Tích ALL (không phân trang) | `api/HisTransaction/GetView` | MosConsumer | bộ lọc lần Tìm kiếm gần nhất + `HAS_CASHOUT = false` |
 | Giao dịch của phiếu | `api/HisTransaction/GetView` | MosConsumer | `CASHOUT_ID` |
 | Phiếu nộp quỹ | `api/HisCashout/Get` | MosConsumer | `HisCashoutFilter` (lọc người đăng nhập ở máy trạm) |
@@ -111,6 +119,7 @@ Không có chức năng in.
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 28/11/2026 | thongdq (Claude) | Việc TK-165 (NTP): bộ lọc thêm ô **Số hóa đơn** (`EINVOICE_NUM_ORDER__ENDS_WITH`, cần MOS mới) và **Mã điều trị** (`TREATMENT_CODE__EXACT`, tự đủ 12 ký tự), xếp lại 3 hàng; cột **Số hóa đơn** sau Mã giao dịch ở lưới trái và lưới giao dịch của phiếu; lọc Đã nộp đổi sang `HAS_CASHOUT = true`; Làm lại xóa 2 ô mới |
 | 07/10/2026 | dangth2 (Claude) | Combo **Phòng thu ngân** thêm **Chọn tất cả**: popup hiện hàng tiêu đề, tích ô tiêu đề (`GridCheckMarksSelection1`) hoặc bấm chữ "Chọn tất cả" (`CashierRoomView_MouseUp`) → chọn / bỏ chọn mọi phòng đang hiện trong popup (theo ô tìm). Khóa ngôn ngữ `UCCashCollect.cboCashierRoom.colCashierRoomName.Caption` (vi "Chọn tất cả", en "Select all") |
 | 07/10/2026 | dangth2 (Claude) | Sửa theo test 59333 (chị Hân): ô tìm trong popup **Phòng thu ngân** và **Sổ thu chi** khớp khi mã + tên chứa **đủ mọi từ đã gõ**, không phân biệt hoa thường, có dấu hay không dấu (`UCCashCollect___ComboSearch.cs`, `CustomRowFilter`; ô tìm DevExpress 15.2 nối các từ bằng HOẶC nên gõ thêm từ không thu hẹp được); popup Phòng thu ngân chỉ hiện cột tên giống Sổ thu chi, có tooltip liệt kê các phòng đã chọn; **Ngày nộp** chọn được giây (`dd/MM/yyyy HH:mm:ss`, ô giờ trong lịch `HH:mm:ss`); nới ô Phòng thu ngân và ô Ngày nộp ở độ rộng 1366 px |
 | 06/10/2026 | dangth2 (Claude) | Việc 55505 (NTP): thêm lọc **Phòng thu ngân** (chọn nhiều, `CASHIER_ROOM_IDs`); **Ngày nộp** chọn ngày + giờ, lưu đúng giá trị chọn (bỏ ép 23:59:59), lưới "Thời gian nộp quỹ" hiển thị `CASHOUT_TIME` (trước hiển thị nhầm `CREATE_TIME`); **Tích ALL theo điều kiện lọc** (ô tích trên tiêu đề cột, chọn mọi trang); danh sách chọn giữ qua các trang; một hàm tính tổng tiền theo công thức BE. Sửa kèm luồng Sửa: không còn gửi giao dịch của phiếu sửa trước, không lặp dòng khi xóa rồi tích thêm, ngày nộp không phụ thuộc định dạng vùng của máy; Ctrl N không tạo phiếu khi đang sửa; Sửa xóa phiếu khi không còn giao dịch (thay cho điều kiện tổng tiền = 0). UC `HIS.UC.CashCollect`: `CheckAll_Click`, `SetCheckAll`; khôi phục 2 ảnh `Resources/cancel_16x16*.png` bị hỏng trong git (thiếu byte `0D` ở header PNG, làm build lỗi MSB3103) |
@@ -124,6 +133,14 @@ Không có chức năng in.
 - [ ] Mở popup Phòng thu ngân → tích "Chọn tất cả" → mọi phòng được chọn, ô combo hiện đủ tên → Tìm kiếm ra giao dịch của các phòng đó
 - [ ] Bấm "Chọn tất cả" lần nữa → bỏ chọn hết
 - [ ] Gõ ô tìm "quầy 2" rồi bấm "Chọn tất cả" → chỉ chọn phòng khớp
+
+### Tìm theo mã (TK-165)
+- [ ] Cột Số hóa đơn ở 2 lưới: `2C26MAC73109` → `73109`; chưa phát hành → trống
+- [ ] Đã nộp + Số hóa đơn `73109` hoặc `2C26MAC73109` → ra giao dịch đó
+- [ ] Đã nộp + Mã giao dịch / Mã điều trị (gõ thiếu số 0) → chỉ giao dịch đã nộp đúng mã
+- [ ] Đã nộp không nhập mã → số dòng như trước khi sửa
+- [ ] Chưa nộp + Số hóa đơn → chuyển trang, Tích ALL theo đúng bộ lọc
+- [ ] Làm lại xóa 2 ô mới; màn 1366 ba hàng lọc không tràn, Tab đúng thứ tự
 
 ### Tích ALL
 - [ ] Kết quả nhiều trang → tích ô tiêu đề → lưới phải đủ số dòng bằng tổng ở thanh phân trang, Tổng số tiền đúng; sang trang khác dòng vẫn tích

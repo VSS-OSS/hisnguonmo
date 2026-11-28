@@ -150,4 +150,19 @@
   <data name="UCCashCollect.cboCashierRoom.colCashierRoomName.Caption" xml:space="preserve">
     <value>Chọn tất cả</value>
   </data>
+  <data name="UCCashCollect.txtFindTransactionCode.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Mã giao dịch</value>
+  </data>
+  <data name="UCCashCollect.txtFindEinvoiceNumber.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Số hóa đơn</value>
+  </data>
+  <data name="UCCashCollect.txtFindTreatmentCode.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Mã điều trị</value>
+  </data>
+  <data name="UCCashCollect.gridColumnEinvoiceNumber.Caption" xml:space="preserve">
+    <value>Số hóa đơn</value>
+  </data>
+  <data name="UCCashCollect.colSoHoaDon.Caption" xml:space="preserve">
+    <value>Số hóa đơn</value>
+  </data>
 </root>
