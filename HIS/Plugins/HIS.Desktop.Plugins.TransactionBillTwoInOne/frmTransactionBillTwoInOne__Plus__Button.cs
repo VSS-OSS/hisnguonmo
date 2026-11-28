@@ -684,7 +684,17 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                         List<string> einvoiceErrors = new List<string>();
                         foreach (var item in rs)
                         {
-                            if (isLuuKy && TransactionBillConfig.InvoiceTypeCreate == invoiceTypeCreate__CreateInvoiceVnpt && item.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT)
+                            // Viec 56296: no e-invoice for a book whose actual payment is 0 (transaction still saved)
+                            bool isNoPriceSkipped = isLuuKy && TransactionBillConfig.InvoiceTypeCreate == invoiceTypeCreate__CreateInvoiceVnpt
+                                && item.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT
+                                && this.IsNoPriceTransactionWithoutEinvoice(item);
+                            if (isNoPriceSkipped)
+                            {
+                                string noPriceMessage = Base.ResourceMessageLang.TienBenhNhanTraBangKhong;
+                                if (!param.Messages.Contains(noPriceMessage))
+                                    param.Messages.Add(noPriceMessage);
+                            }
+                            if (!isNoPriceSkipped && isLuuKy && TransactionBillConfig.InvoiceTypeCreate == invoiceTypeCreate__CreateInvoiceVnpt && item.TRANSACTION_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TRANSACTION_TYPE.ID__TT)
                             {
                                 //Tao hoa don dien thu ben thu3
                                 ElectronicBillResult electronicBillResult = null;
@@ -2332,6 +2342,34 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
             {
                 isSavePrint = false;
             }
+        }
+
+        /// <summary>
+        /// Viec 56296: true when key AllowToCreateNoPriceTransaction is not "1" and the actual payment of the transaction
+        /// is &lt;= 0. Actual payment = AMOUNT - KC_AMOUNT - TDL_BILL_FUND_AMOUNT - EXEMPTION (column "Thực thu" of the
+        /// transaction list), rounded like the screen (ConfigApplications.NumberSeperator): 1,919,249.06 with an exemption
+        /// of 1,919,249 shows 0 and gets no e-invoice.
+        /// </summary>
+        private bool IsNoPriceTransactionWithoutEinvoice(V_HIS_TRANSACTION transaction)
+        {
+            try
+            {
+                if (transaction == null || HisConfig.AllowToCreateNoPriceTransaction == "1")
+                    return false;
+                decimal actualPaid = transaction.AMOUNT - (transaction.KC_AMOUNT ?? 0) - (transaction.TDL_BILL_FUND_AMOUNT ?? 0) - (transaction.EXEMPTION ?? 0);
+                decimal shown = Math.Round(actualPaid, Math.Max(0, ConfigApplications.NumberSeperator), MidpointRounding.AwayFromZero);
+                if (shown > 0)
+                    return false;
+                Inventec.Common.Logging.LogSystem.Info("Viec 56296: thuc thu <= 0, khong phat hanh hoa don dien tu. TRANSACTION_CODE=" + transaction.TRANSACTION_CODE
+                    + " AMOUNT=" + transaction.AMOUNT + " KC_AMOUNT=" + transaction.KC_AMOUNT + " TDL_BILL_FUND_AMOUNT=" + transaction.TDL_BILL_FUND_AMOUNT
+                    + " EXEMPTION=" + transaction.EXEMPTION);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return false;
         }
 
         /// <summary>TK-112: transaction created locked (IS_ACTIVE = 0) until the patient pays the QR code</summary>

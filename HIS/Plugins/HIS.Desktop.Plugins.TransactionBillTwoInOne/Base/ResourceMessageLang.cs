@@ -296,6 +296,23 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne.Base
             }
         }
 
+        /// <summary>Viec 56296: Tiền bệnh nhân phải trả bằng 0 không xuất hóa đơn điện tử</summary>
+        internal static string TienBenhNhanTraBangKhong
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("Plugins_TransactionBillTwoInOne__TienBenhNhanTraBangKhong", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
         internal static string ChiPhiBaoHiemThayDoiSauChot
         {
             get
