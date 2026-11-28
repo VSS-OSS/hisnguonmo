@@ -118,6 +118,12 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="Kind.Medicine" xml:space="preserve">
+    <value>Medicine</value>
+  </data>
+  <data name="Kind.Material" xml:space="preserve">
+    <value>Material</value>
+  </data>
   <data name="UCSupplyOrderList.lblStock.Text" xml:space="preserve">
     <value>Medi stock:</value>
   </data>
@@ -165,6 +171,9 @@
   </data>
   <data name="UCSupplyOrderList.btnDeleteDraft.Text" xml:space="preserve">
     <value>Delete draft</value>
+  </data>
+  <data name="UCSupplyOrderList.btnPrint.Text" xml:space="preserve">
+    <value>Print order</value>
   </data>
   <data name="UCSupplyOrderList.cboStock.NullText" xml:space="preserve">
     <value>All supply stocks</value>
@@ -298,6 +307,9 @@
   <data name="UCSupplyOrderList.Message.MailError" xml:space="preserve">
     <value>Sending mail failed: {0}</value>
   </data>
+  <data name="UCSupplyOrderList.Message.AttachFailed" xml:space="preserve">
+    <value>Could not create the purchase order file to attach (check that print template Mps000528 is declared). Send the email without attachment?</value>
+  </data>
   <data name="frmCancelReason.Text" xml:space="preserve">
     <value>Cancel supply order</value>
   </data>
@@ -336,6 +348,9 @@
   </data>
   <data name="frmSendMail.btnCancel.Text" xml:space="preserve">
     <value>Close</value>
+  </data>
+  <data name="frmSendMail.chkAttach.Text" xml:space="preserve">
+    <value>Attach purchase order ({0})</value>
   </data>
   <data name="frmSendMail.Subject" xml:space="preserve">
     <value>Supply order {0} - {1}</value>

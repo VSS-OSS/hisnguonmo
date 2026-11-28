@@ -205,6 +205,9 @@
   <data name="frmSupplyAnticipateCreate.btnClose.Text" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="frmSupplyAnticipateCreate.btnPrint.Text" xml:space="preserve">
+    <value>Print</value>
+  </data>
   <data name="frmSupplyAnticipateCreate.Column.Stt" xml:space="preserve">
     <value>No.</value>
   </data>
