@@ -39,6 +39,11 @@ Khi config `HIS.Desktop.Plugins.MedicineSaleBill.SaveSignPrintAutoExport` = 1 (n
 
 Bộ lọc (mã điều trị, khoảng ngày, sổ, loại giao dịch, phòng thu) + grid giao dịch với các nút icon trên dòng: in, hủy giao dịch, khôi phục, sửa thông tin, đổi hình thức thanh toán.
 
+Thứ tự cột của lưới (việc 56294): các cột nút ở đầu, rồi Mã giao dịch, Số hóa đơn, Mã điều trị, Bệnh nhân, Số tiền, Thực thu, Giao dịch viên, Thời gian giao dịch, Phòng thu ngân, Số chứng từ, Mã sổ, Tên sổ, Hình thức, Loại giao dịch, Hình thức thanh toán, Ngày sinh, Giới tính, Địa chỉ, Mã bệnh nhân; các cột khác theo thứ tự cũ; 4 cột audit ở cuối. Cố định trái: các cột nút, Mã giao dịch, Số hóa đơn, Mã điều trị, Bệnh nhân.
+
+- **Số hóa đơn** (`EINVOICE_NUMBER_STR`, unbound): dãy chữ số cuối của `EINVOICE_NUM_ORDER` (`Base/EInvoiceNumberUtil`), ví dụ `2C26MAB245357` → `245357`; không có chữ số cuối thì hiện nguyên chuỗi; chưa phát hành thì trống.
+- **Cột nút theo trang** (`frmTransactionList__Plus__IconColumn.cs`, gọi sau khi gán dữ liệu lưới): cột Đổi hình thức chỉ hiện khi trang có giao dịch QR chưa thanh toán chưa có mã giao dịch ngân hàng; cột QR khi trang có thanh toán/tạm ứng QR chưa thanh toán; cột Khôi phục khi trang có giao dịch đã hủy. Cột Khôi phục yêu cầu hủy theo cấu hình như cũ. Điều kiện bật nút không đổi.
+
 ## 5. API Endpoints
 
 | Action | URI | Consumer |
@@ -58,11 +63,14 @@ Bộ lọc (mã điều trị, khoảng ngày, sổ, loại giao dịch, phòng 
 
 In biên lai/hóa đơn qua MPS + Library.ElectronicBill.
 
+Việc 56294: Mps000317, Mps000318, Mps000092, Mps000527 có thêm khóa `<#EINVOICE_NUMBER;>` (số hóa đơn, cùng cách tách như cột lưới). Khóa `<#EINVOICE_NUM_ORDER;>` giữ nguyên.
+
 ## 8. Changelog
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 07/08/2026 | nampp | Việc 3082: thêm `ExpMestRestoreStockWorker` + `RestoreExpMestAfterCancelInvoice` — sau khi hủy giao dịch (hóa đơn nhà thuốc) thành công, tự động hoàn kho (Unexport) và hủy duyệt (Unapprove) để phiếu xuất bán về trạng thái Yêu cầu. Chỉ chạy khi config `SaveSignPrintAutoExport` = 1 và giao dịch đã thực sự bị hủy (`IS_CANCEL = 1`). |
+| 27/11/2026 | thongdq (Claude) | Việc 56294 (NTP): thêm cột Số hóa đơn; xếp cột theo thứ tự viện gửi, cố định trái Mã giao dịch, Số hóa đơn, Mã điều trị, Bệnh nhân (bỏ cố định Số tiền); nới Mã giao dịch, Mã điều trị, Bệnh nhân; cột nút QR, Đổi hình thức, Khôi phục chỉ hiện khi trang có dòng cần nút; khóa `EINVOICE_NUMBER` trong Mps000317, Mps000318, Mps000092, Mps000527 |
 | (trước 2026) | team | Tạo plugin danh sách giao dịch. |
 
 ## 9. Test Cases
@@ -71,3 +79,7 @@ In biên lai/hóa đơn qua MPS + Library.ElectronicBill.
 - [ ] Config bật, hủy hóa đơn của phiếu xuất bán ĐÃ THỰC XUẤT: tồn kho tăng lại đúng SL; phiếu về **Yêu cầu**; phiếu vẫn còn.
 - [ ] Hủy giao dịch KHÔNG phải hóa đơn nhà thuốc (viện phí thường): không đụng gì tới phiếu xuất.
 - [ ] Đóng màn Hủy giao dịch mà không hủy: không gọi Unexport/Unapprove.
+- [ ] Việc 56294: thứ tự cột đúng danh sách viện; Mã giao dịch hiện đủ 12 số; 4 cột Mã giao dịch, Số hóa đơn, Mã điều trị, Bệnh nhân đứng yên khi kéo ngang.
+- [ ] Việc 56294: giao dịch `EINVOICE_NUM_ORDER` = `2C26MAB245357` → Số hóa đơn `245357`; chưa phát hành → trống.
+- [ ] Việc 56294: trang không có QR chưa thanh toán, không có giao dịch hủy → không còn cột trắng; lọc ra các giao dịch đó → cột nút hiện, bấm chạy như cũ.
+- [ ] Việc 56294: in Mps000317/318/092/527 → `<#EINVOICE_NUMBER;>` = `245357`, `<#EINVOICE_NUM_ORDER;>` như cũ.

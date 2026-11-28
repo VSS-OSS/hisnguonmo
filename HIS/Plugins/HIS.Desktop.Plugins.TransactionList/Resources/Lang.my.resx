@@ -498,6 +498,9 @@
   <data name="IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TRANSACTION_CODE" xml:space="preserve">
     <value>ကုန်သွယ်မှုကုဒ်</value>
   </data>
+  <data name="IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_EINVOICE_NUMBER" xml:space="preserve">
+    <value>ငွေတောင်းခံလွှာနံပါတ်</value>
+  </data>
   <data name="IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TRANSACTION_TIME" xml:space="preserve">
     <value>ငွေလွှဲချိန်</value>
   </data>

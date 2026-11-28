@@ -44,5 +44,7 @@ namespace MPS.Processor.Mps000317
         internal const string SERVICE_TYPE_AMOUNTs = "SERVICE_TYPE_AMOUNTs";
         /// <summary>So tien da thu tach theo tung loai dich vu - MOI loai co phat sinh, ke ca tien = 0</summary>
         internal const string SERVICE_TYPE_AMOUNT_ALLs = "SERVICE_TYPE_AMOUNT_ALLs";
+        /// <summary>So hoa don dien tu: day chu so cuoi cua EINVOICE_NUM_ORDER (vd 2C26MAB245357 -> 245357)</summary>
+        internal const string EINVOICE_NUMBER = "EINVOICE_NUMBER";
     }
 }

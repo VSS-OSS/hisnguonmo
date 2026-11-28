@@ -325,6 +325,7 @@
     <Compile Include="ADO\HisTransactionADO.cs" />
     <Compile Include="ADO\LoaiHoaDon.cs" />
     <Compile Include="Base\ControlCode.cs" />
+    <Compile Include="Base\EInvoiceNumberUtil.cs" />
     <Compile Include="Base\GlobalStore.cs" />
     <Compile Include="Base\InvoiceSysType.cs" />
     <Compile Include="Base\ResourceLangManager.cs" />
@@ -361,6 +362,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmTransactionList__Plus__CashierFilter.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmTransactionList__Plus__IconColumn.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmTransactionReasonEdit.cs">
