@@ -77,6 +77,32 @@ namespace MPS.Processor.Mps000318
             return result;
         }
 
+        /// <summary>
+        /// Trailing digits of EINVOICE_NUM_ORDER (symbol + number without separator); whole value if no trailing digit
+        /// </summary>
+        private string GetEInvoiceNumber(string einvoiceNumOrder)
+        {
+            string result = "";
+            try
+            {
+                if (!String.IsNullOrWhiteSpace(einvoiceNumOrder))
+                {
+                    string value = einvoiceNumOrder.Trim();
+                    int start = value.Length;
+                    while (start > 0 && Char.IsDigit(value[start - 1]))
+                    {
+                        start--;
+                    }
+                    result = start < value.Length ? value.Substring(start) : value;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
         void ProcessSingleKey()
         {
             try
@@ -84,6 +110,7 @@ namespace MPS.Processor.Mps000318
                 if (rdo._Transaction != null)
                 {
                     AddObjectKeyIntoListkey<V_HIS_TRANSACTION>(rdo._Transaction, false);
+                    SetSingleKey(new KeyValue(Mps000318ExtendSingleKey.EINVOICE_NUMBER, GetEInvoiceNumber(rdo._Transaction.EINVOICE_NUM_ORDER)));
                     string amountStr = string.Format("{0:0.####}", Inventec.Common.Number.Convert.NumberToNumberRoundMax4(rdo._Transaction.AMOUNT));
                     SetSingleKey(new KeyValue(Mps000318ExtendSingleKey.AMOUNT_TEXT_UPPER_FIRST, Inventec.Common.String.Convert.CurrencyToVneseString(amountStr)));
                     decimal amountAfterExem = rdo._Transaction.AMOUNT - (rdo._Transaction.EXEMPTION ?? 0);

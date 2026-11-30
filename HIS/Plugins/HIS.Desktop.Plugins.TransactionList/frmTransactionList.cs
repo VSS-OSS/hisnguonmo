@@ -751,6 +751,7 @@ namespace HIS.Desktop.Plugins.TransactionList
                 gridControlTransaction.BeginUpdate();
                 gridControlTransaction.DataSource = listTransaction;
                 gridControlTransaction.EndUpdate();
+                ApplyIconColumnVisible(listTransaction);
             }
             catch (Exception ex)
             {
@@ -947,6 +948,7 @@ namespace HIS.Desktop.Plugins.TransactionList
                 gridControlTransaction.BeginUpdate();
                 gridControlTransaction.DataSource = listTransaction;
                 gridControlTransaction.EndUpdate();
+                ApplyIconColumnVisible(listTransaction);
             }
             catch (Exception ex)
             {
@@ -1152,6 +1154,10 @@ namespace HIS.Desktop.Plugins.TransactionList
                             {
                                 Inventec.Common.Logging.LogSystem.Error(ex);
                             }
+                        }
+                        else if (e.Column.FieldName == "EINVOICE_NUMBER_STR")
+                        {
+                            e.Value = Base.EInvoiceNumberUtil.GetEInvoiceNumber(data.EINVOICE_NUM_ORDER);
                         }
                         else if (e.Column.FieldName == "THUC_THU_STR")
                         {
@@ -2389,6 +2395,7 @@ namespace HIS.Desktop.Plugins.TransactionList
                 this.gridColumn_Transaction_PayFormName.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_PAY_FORM_NAME", Base.ResourceLangManager.LanguageFrmTransactionList, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
                 this.gridColumn_Transaction_Stt.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_STT", Base.ResourceLangManager.LanguageFrmTransactionList, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
                 this.gridColumn_Transaction_TransactionCode.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TRANSACTION_CODE", Base.ResourceLangManager.LanguageFrmTransactionList, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                this.gridColumn_Transaction_EInvoiceNumber.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_EINVOICE_NUMBER", Base.ResourceLangManager.LanguageFrmTransactionList, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
                 this.gridColumn_Transaction_TransactionTime.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TRANSACTION_TIME", Base.ResourceLangManager.LanguageFrmTransactionList, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
                 this.gridColumn_Transaction_TransactionTypeName.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TRANSACTION_TYPE_NAME", Base.ResourceLangManager.LanguageFrmTransactionList, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
                 this.gridColumn_Transaction_TreatmentCode.Caption = Inventec.Common.Resource.Get.Value("IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TREATMENT_CODE", Base.ResourceLangManager.LanguageFrmTransactionList, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());

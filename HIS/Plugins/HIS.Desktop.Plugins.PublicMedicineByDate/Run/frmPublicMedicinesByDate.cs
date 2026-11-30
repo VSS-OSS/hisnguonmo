@@ -167,6 +167,7 @@ namespace HIS.Desktop.Plugins.PublicMedicineByDate
             try
             {
                 WaitingManager.Show();
+                HisConfigCFG.LoadConfig();
                 CommonParam param = new CommonParam();
                 this._MedicalInstruction = "";
                 this._IntructionTimeByServiceReqId = new Dictionary<long, long?>();

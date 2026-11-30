@@ -171,4 +171,7 @@
   <data name="Plugins_TransactionBillTwoInOne__ChiPhiBaoHiemThayDoiSauChot" xml:space="preserve">
     <value>A service allocated to the insurer changed its cost after the allocation was finalized. Please use Edit after finalize to reallocate before payment.</value>
   </data>
+  <data name="Plugins_TransactionBillTwoInOne__TienBenhNhanTraBangKhong" xml:space="preserve">
+    <value>Zero payments are not e-billed</value>
+  </data>
 </root>

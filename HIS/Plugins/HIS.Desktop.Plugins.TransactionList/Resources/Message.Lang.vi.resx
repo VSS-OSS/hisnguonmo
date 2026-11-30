@@ -153,4 +153,7 @@
   <data name="Plugins_TransactionList__GuiThongTinBangKeThatBai" xml:space="preserve">
     <value>Gửi thông tin bảng kê thất bại.</value>
   </data>
+  <data name="Plugins_TransactionList__TienBenhNhanTraBangKhong" xml:space="preserve">
+    <value>Tiền bệnh nhân phải trả bằng 0 không xuất hóa đơn điện tử</value>
+  </data>
 </root>

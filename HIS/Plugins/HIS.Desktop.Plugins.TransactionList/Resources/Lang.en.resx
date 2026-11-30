@@ -498,6 +498,9 @@
   <data name="IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TRANSACTION_CODE" xml:space="preserve">
     <value>Transaction code</value>
   </data>
+  <data name="IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_EINVOICE_NUMBER" xml:space="preserve">
+    <value>Invoice number</value>
+  </data>
   <data name="IVT_LANGUAGE_KEY__FRM_TRANSACTION_LIST__GRID_TRANSACTION__COLUMN_TRANSACTION_TIME" xml:space="preserve">
     <value>Transaction time</value>
   </data>
