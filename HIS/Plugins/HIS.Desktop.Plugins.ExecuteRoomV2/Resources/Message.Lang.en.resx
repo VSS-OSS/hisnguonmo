@@ -1,0 +1,224 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="VuiLongChonMotDong" xml:space="preserve">
+    <value>Please select a row in the list!</value>
+  </data>
+  <data name="KhongLayDuocThongTinYLenh" xml:space="preserve">
+    <value>Cannot get the service request.</value>
+  </data>
+  <data name="YLenhThuocPhongKhac" xml:space="preserve">
+    <value>This service request may belong to another room, so it cannot be processed in the working room.</value>
+  </data>
+  <data name="DangGoiBenhNhan" xml:space="preserve">
+    <value>A patient is being called</value>
+  </data>
+  <data name="VuiLongKyPhieuChiDinhTruocKhiXuLy" xml:space="preserve">
+    <value>Please sign the assignment form before processing the service</value>
+  </data>
+  <data name="ThoiGianBatDauKhongDuocNhoHonThoiGianYLenh" xml:space="preserve">
+    <value>The start time must not be earlier than the instruction time</value>
+  </data>
+  <data name="XacNhanKhamSomLichHenApp" xml:space="preserve">
+    <value>The patient has an appointment at {0} and arrived {1} minutes early. Do you want to examine now?</value>
+  </data>
+  <data name="BanDaKhamQuaSoBenhNhanBanCoMuonTiepTuc" xml:space="preserve">
+    <value>The desk has examined more than {0} patients today. Do you want to continue?</value>
+  </data>
+  <data name="DaKhamDuSoLuongBNChoPhepTrongNgay" xml:space="preserve">
+    <value>The allowed number of patients for today has been reached. Are you sure you want to continue?</value>
+  </data>
+  <data name="DaKhamDuSoLuongBNBHYTChoPhepTrongNgay" xml:space="preserve">
+    <value>The allowed number of health insurance patients for today has been reached. Are you sure you want to continue?</value>
+  </data>
+  <data name="BanDaKhamQuaSoBenhNhanTrongNgay" xml:space="preserve">
+    <value>The desk has examined more than {0} patients today</value>
+  </data>
+  <data name="BanDaXuLyQuaSoYeuCauTrongNgay" xml:space="preserve">
+    <value>You have processed more than {0} requests today</value>
+  </data>
+  <data name="BanDaXuLyQuaSoYeuCauBhytTrongNgay" xml:space="preserve">
+    <value>You have processed more than {0} health insurance requests today</value>
+  </data>
+  <data name="DichVuChuaKeThuocVatTu" xml:space="preserve">
+    <value>Service {0} has no medicine/material prescribed</value>
+  </data>
+  <data name="BanCoMuonTiepTuc" xml:space="preserve">
+    <value>{0} Do you want to continue?</value>
+  </data>
+  <data name="YLenhChuaCoVanBan" xml:space="preserve">
+    <value>The request has no signed electronic document and cannot be processed.</value>
+  </data>
+  <data name="YLenhChuaCoVanBanQues" xml:space="preserve">
+    <value>The request has no signed electronic document. Do you want to continue?</value>
+  </data>
+  <data name="BanCoMuonDongTienKhong" xml:space="preserve">
+    <value>{0} Do you want to pay now?</value>
+  </data>
+  <data name="KhongTimThayModule" xml:space="preserve">
+    <value>Module not found!</value>
+  </data>
+  <data name="ChuaGanModuleLinkTuongUngVoiYeuCau" xml:space="preserve">
+    <value>No module link is assigned to this request!</value>
+  </data>
+  <data name="KhongCoQuyenHuyBatDauYLenhCls" xml:space="preserve">
+    <value>The account is not allowed to unstart a paraclinical request.</value>
+  </data>
+  <data name="BanCoMuonHuyBatDauKhong" xml:space="preserve">
+    <value>Do you want to unstart?</value>
+  </data>
+  <data name="XacNhanHuyBatDau" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="KhongCoManHinhCho" xml:space="preserve">
+    <value>Room {0} has no default waiting screen</value>
+  </data>
+  <data name="SoLuongBhytTrongNgay" xml:space="preserve">
+    <value>You have processed {0} health insurance requests today</value>
+  </data>
+  <data name="SoLuongTrongNgay" xml:space="preserve">
+    <value>You have processed {0} requests today</value>
+  </data>
+  <data name="TaiKhoanKhongCoQuyenHuyKetThucCls" xml:space="preserve">
+    <value>The account is not allowed to unfinish a subclinical service request.</value>
+  </data>
+  <data name="TaiKhoanKhongCoQuyenHuyBatDauCls" xml:space="preserve">
+    <value>The account is not allowed to unstart a subclinical service request.</value>
+  </data>
+  <data name="YLenhDaTonTaiVanBanKy" xml:space="preserve">
+    <value>The service request already has a signed document; continuing will delete it. Do you want to continue?</value>
+  </data>
+  <data name="KhongTonTaiPhieuDaKy" xml:space="preserve">
+    <value>There are no signed results sheets</value>
+  </data>
+  <data name="ChuaChonKhoTieuHao" xml:space="preserve">
+    <value>The expend medi stock has not been chosen</value>
+  </data>
+  <data name="BanChuaChonDichVu" xml:space="preserve">
+    <value>You have not ticked any service.</value>
+  </data>
+  <data name="YLenhKhongThuocLoaiChoPhepChonMay" xml:space="preserve">
+    <value>The service requests {0} are not of one of these types: {1}</value>
+  </data>
+  <data name="BNDangCoPhieuHoiChanChuaHoanTat" xml:space="preserve">
+    <value>The patient has a pending consultation invitation with department {0}. Do you want to create a new one?</value>
+  </data>
+  <data name="ChucNangDangPhatTrienLienHeQuanTri" xml:space="preserve">
+    <value>This feature is under development. Please contact the administrator.</value>
+  </data>
+  <data name="DichVuDaDuocKeVoiYLenh" xml:space="preserve">
+    <value>The service has already been prescribed for medical order {0}. Do you want to edit that prescription? Yes to edit, No to create a new prescription, Cancel to skip.</value>
+  </data>
+  <data name="DichVuCoDTPTBatBuocNhungKhongCoChinhSachGia" xml:space="preserve">
+    <value>The service has a mandatory surcharge {0} but no corresponding pricing policy.</value>
+  </data>
+  <data name="DichVuCoDTTTBatBuocNhungKhongCoChinhSachGia" xml:space="preserve">
+    <value>The service has a mandatory payer {0} but no corresponding pricing policy</value>
+  </data>
+</root>
