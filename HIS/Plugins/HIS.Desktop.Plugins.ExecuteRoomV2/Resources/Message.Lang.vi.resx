@@ -1,0 +1,224 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="VuiLongChonMotDong" xml:space="preserve">
+    <value>Vui lòng chọn một dòng trong danh sách!</value>
+  </data>
+  <data name="KhongLayDuocThongTinYLenh" xml:space="preserve">
+    <value>Không lấy được thông tin y lệnh.</value>
+  </data>
+  <data name="YLenhThuocPhongKhac" xml:space="preserve">
+    <value>Y lệnh này có thể thuộc phòng khác nên không thao tác được tại phòng đang làm việc.</value>
+  </data>
+  <data name="DangGoiBenhNhan" xml:space="preserve">
+    <value>Đang gọi bệnh nhân</value>
+  </data>
+  <data name="VuiLongKyPhieuChiDinhTruocKhiXuLy" xml:space="preserve">
+    <value>Vui lòng ký phiếu chỉ định trước khi xử lý dịch vụ</value>
+  </data>
+  <data name="ThoiGianBatDauKhongDuocNhoHonThoiGianYLenh" xml:space="preserve">
+    <value>Thời gian bắt đầu không được nhỏ hơn thời gian y lệnh</value>
+  </data>
+  <data name="XacNhanKhamSomLichHenApp" xml:space="preserve">
+    <value>Người bệnh có lịch hẹn khám lúc {0}, hiện đến sớm hơn {1} phút. Bạn có muốn xử trí khám ngay bây giờ không?</value>
+  </data>
+  <data name="BanDaKhamQuaSoBenhNhanBanCoMuonTiepTuc" xml:space="preserve">
+    <value>Bàn đã khám quá {0} bệnh nhân trong ngày, bạn có muốn tiếp tục?</value>
+  </data>
+  <data name="DaKhamDuSoLuongBNChoPhepTrongNgay" xml:space="preserve">
+    <value>Đã khám đủ số lượng bn cho phép trong ngày, bạn có chắc chắn muốn tiếp tục xử lý hay không?</value>
+  </data>
+  <data name="DaKhamDuSoLuongBNBHYTChoPhepTrongNgay" xml:space="preserve">
+    <value>Đã khám đủ số lượng bn BHYT cho phép trong ngày, bạn có chắc chắn muốn tiếp tục xử lý hay không?</value>
+  </data>
+  <data name="BanDaKhamQuaSoBenhNhanTrongNgay" xml:space="preserve">
+    <value>Bàn đã khám quá {0} bệnh nhân trong ngày</value>
+  </data>
+  <data name="BanDaXuLyQuaSoYeuCauTrongNgay" xml:space="preserve">
+    <value>Bạn đã xử lý quá {0} yêu cầu trong ngày</value>
+  </data>
+  <data name="BanDaXuLyQuaSoYeuCauBhytTrongNgay" xml:space="preserve">
+    <value>Bạn đã xử lý quá {0} yêu cầu BHYT trong ngày</value>
+  </data>
+  <data name="DichVuChuaKeThuocVatTu" xml:space="preserve">
+    <value>Dịch vụ {0} chưa kê thuốc/vật tư</value>
+  </data>
+  <data name="BanCoMuonTiepTuc" xml:space="preserve">
+    <value>{0} Bạn có muốn tiếp tục?</value>
+  </data>
+  <data name="YLenhChuaCoVanBan" xml:space="preserve">
+    <value>Y lệnh chưa có văn bản ký điện tử không cho phép xử lý.</value>
+  </data>
+  <data name="YLenhChuaCoVanBanQues" xml:space="preserve">
+    <value>Y lệnh chưa có văn bản ký điện tử. Bạn có muốn tiếp tục xử lý?</value>
+  </data>
+  <data name="BanCoMuonDongTienKhong" xml:space="preserve">
+    <value>{0} Bạn có muốn đóng tiền không?</value>
+  </data>
+  <data name="KhongTimThayModule" xml:space="preserve">
+    <value>Không tìm thấy module!</value>
+  </data>
+  <data name="ChuaGanModuleLinkTuongUngVoiYeuCau" xml:space="preserve">
+    <value>Chưa gán Module Link tương ứng với yêu cầu!</value>
+  </data>
+  <data name="KhongCoQuyenHuyBatDauYLenhCls" xml:space="preserve">
+    <value>Tài khoản không có quyền hủy bắt đầu y lệnh cận lâm sàng.</value>
+  </data>
+  <data name="BanCoMuonHuyBatDauKhong" xml:space="preserve">
+    <value>Bạn có muốn hủy bắt đầu không?</value>
+  </data>
+  <data name="XacNhanHuyBatDau" xml:space="preserve">
+    <value>Cảnh báo</value>
+  </data>
+  <data name="KhongCoManHinhCho" xml:space="preserve">
+    <value>Phòng {0} chưa thiết lập màn hình chờ mặc định</value>
+  </data>
+  <data name="SoLuongBhytTrongNgay" xml:space="preserve">
+    <value>Bạn đã xử lý {0} yêu cầu BHYT trong ngày</value>
+  </data>
+  <data name="SoLuongTrongNgay" xml:space="preserve">
+    <value>Bạn đã xử lý {0} yêu cầu trong ngày</value>
+  </data>
+  <data name="TaiKhoanKhongCoQuyenHuyKetThucCls" xml:space="preserve">
+    <value>Tài khoản không có quyền hủy kết thúc y lệnh cận lâm sàng.</value>
+  </data>
+  <data name="TaiKhoanKhongCoQuyenHuyBatDauCls" xml:space="preserve">
+    <value>Tài khoản không có quyền hủy bắt đầu y lệnh cận lâm sàng.</value>
+  </data>
+  <data name="YLenhDaTonTaiVanBanKy" xml:space="preserve">
+    <value>Y lệnh đã tồn tại văn bản ký, tiếp tục sẽ tự động Xóa văn bản ký hiện tại. Bạn có muốn tiếp tục?</value>
+  </data>
+  <data name="KhongTonTaiPhieuDaKy" xml:space="preserve">
+    <value>Không tồn tại phiếu kết quả đã ký nào</value>
+  </data>
+  <data name="ChuaChonKhoTieuHao" xml:space="preserve">
+    <value>Chưa chọn kho tiêu hao</value>
+  </data>
+  <data name="BanChuaChonDichVu" xml:space="preserve">
+    <value>Bạn chưa chọn dịch vụ.</value>
+  </data>
+  <data name="YLenhKhongThuocLoaiChoPhepChonMay" xml:space="preserve">
+    <value>Các y lệnh {0} không thuộc 1 trong các loại sau: {1}</value>
+  </data>
+  <data name="BNDangCoPhieuHoiChanChuaHoanTat" xml:space="preserve">
+    <value>Bệnh nhân đang có phiếu hội chẩn chưa hoàn tất với khoa {0}. Bạn có muốn tạo thêm phiếu mới không?</value>
+  </data>
+  <data name="ChucNangDangPhatTrienLienHeQuanTri" xml:space="preserve">
+    <value>Chức năng đang phát triển. Vui lòng liên hệ quản trị.</value>
+  </data>
+  <data name="DichVuDaDuocKeVoiYLenh" xml:space="preserve">
+    <value>Dịch vụ đã được kê đơn ứng với y lệnh {0}. Bạn có muốn sửa đơn? Có để sửa đơn. Không để kê đơn mới. Hủy để không xử lý</value>
+  </data>
+  <data name="DichVuCoDTPTBatBuocNhungKhongCoChinhSachGia" xml:space="preserve">
+    <value>Dịch vụ có đối tượng phụ thu bắt buộc {0} nhưng không có chính sách giá tương ứng.</value>
+  </data>
+  <data name="DichVuCoDTTTBatBuocNhungKhongCoChinhSachGia" xml:space="preserve">
+    <value>Dịch vụ có đối tượng thanh toán bắt buộc {0} nhưng không có chính sách giá tương ứng</value>
+  </data>
+</root>

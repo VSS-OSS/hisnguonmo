@@ -31,6 +31,10 @@ namespace HIS.Desktop.ADO
         public V_HIS_SERVICE_REQ ServiceReq { get; set; }
         public bool? IsExecuter { get; set; }
         public bool? IsReadResult { get; set; }
+        /// <summary>
+        /// ID of the HIS_SERE_SERV to select when the screen opens. Null: select the first service.
+        /// </summary>
+        public long? SereServId { get; set; }
 
         public ServiceExecuteADO(V_HIS_SERVICE_REQ ServiceReq, DelegateRefresh RefreshData)
         {

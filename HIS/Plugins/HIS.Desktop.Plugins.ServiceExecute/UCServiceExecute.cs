@@ -153,6 +153,7 @@ namespace HIS.Desktop.Plugins.ServiceExecute
 
         private int positionHandle = -1;
         private bool? isExecuter = null, isReadResult = null;
+        private long? sereServIdConstruct = null;
 
 
         private string positionProtect = "";
@@ -215,7 +216,7 @@ namespace HIS.Desktop.Plugins.ServiceExecute
         #endregion
 
         #region Construct
-        public UCServiceExecute(Inventec.Desktop.Common.Modules.Module moduleData, MOS.EFMODEL.DataModels.V_HIS_SERVICE_REQ serviceReq, HIS.Desktop.Common.DelegateRefresh RefreshData, bool? isExecuter, bool? isReadResult)
+        public UCServiceExecute(Inventec.Desktop.Common.Modules.Module moduleData, MOS.EFMODEL.DataModels.V_HIS_SERVICE_REQ serviceReq, HIS.Desktop.Common.DelegateRefresh RefreshData, bool? isExecuter, bool? isReadResult, long? sereServId = null)
             : base(moduleData)
         {
             InitializeComponent();
@@ -229,6 +230,7 @@ namespace HIS.Desktop.Plugins.ServiceExecute
                 }
                 this.isExecuter = isExecuter;
                 this.isReadResult = isReadResult;
+                this.sereServIdConstruct = sereServId;
                 Resources.ResourceLanguageManager.InitResourceLanguageManager();
                 InitUcWord();
 
@@ -1287,7 +1289,27 @@ namespace HIS.Desktop.Plugins.ServiceExecute
                 ReLoadSereServ();
 
                 if (listServiceADO != null && listServiceADO.Count > 0)
-                    SereServClickRow(listServiceADO[0]);
+                {
+                    ADO.ServiceADO selected = null;
+                    if (this.sereServIdConstruct.HasValue)
+                    {
+                        selected = listServiceADO.FirstOrDefault(o => o.ID == this.sereServIdConstruct.Value);
+                    }
+
+                    if (selected != null)
+                    {
+                        SereServClickRow(selected);
+                        int rowHandle = gridViewSereServ.FindRow(selected);
+                        if (rowHandle >= 0)
+                        {
+                            gridViewSereServ.FocusedRowHandle = rowHandle;
+                        }
+                    }
+                    else
+                    {
+                        SereServClickRow(listServiceADO[0]);
+                    }
+                }
             }
             catch (Exception ex)
             {

@@ -1,0 +1,734 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UCExecuteRoomV2.txtPatientKey.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Patient code (F8), patient name, bed code</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtSearchKey.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Keyword (F2)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnSearch.Text" xml:space="preserve">
+    <value>Search (Ctrl F)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnRefresh.Text" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="UCExecuteRoomV2.colCall.Caption" xml:space="preserve">
+    <value>Call</value>
+  </data>
+  <data name="UCExecuteRoomV2.colCall.ToolTip" xml:space="preserve">
+    <value>Call patient</value>
+  </data>
+  <data name="UCExecuteRoomV2.colSTT.Caption" xml:space="preserve">
+    <value>No.</value>
+  </data>
+  <data name="UCExecuteRoomV2.colSTT.ToolTip" xml:space="preserve">
+    <value>Order number of the service request</value>
+  </data>
+  <data name="UCExecuteRoomV2.colStatus.Caption" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientName.Caption" xml:space="preserve">
+    <value>Patient name</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBarcode.Caption" xml:space="preserve">
+    <value>Mã vạch</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBarcode.ToolTip" xml:space="preserve">
+    <value>Xem mã vạch số Accession</value>
+  </data>
+  <data name="UCExecuteRoomV2.colAccessionNumber.Caption" xml:space="preserve">
+    <value>Accession</value>
+  </data>
+  <data name="UCExecuteRoomV2.colAccessionNumber.ToolTip" xml:space="preserve">
+    <value>Số Accession (mã dịch vụ gửi sang PACS)</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPrint.Caption" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPrint.ToolTip" xml:space="preserve">
+    <value>In biểu mẫu dịch vụ CLS (Mps000503)</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceCode.Caption" xml:space="preserve">
+    <value>Service code</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceCode.ToolTip" xml:space="preserve">
+    <value>Service code</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceName.Caption" xml:space="preserve">
+    <value>Requested service</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBeginTime.Caption" xml:space="preserve">
+    <value>Begin time</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBeginTime.ToolTip" xml:space="preserve">
+    <value>Begin time</value>
+  </data>
+  <data name="UCExecuteRoomV2.colEndTime.Caption" xml:space="preserve">
+    <value>End time</value>
+  </data>
+  <data name="UCExecuteRoomV2.colEndTime.ToolTip" xml:space="preserve">
+    <value>End time</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPrice.Caption" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="UCExecuteRoomV2.colInstructionNote.Caption" xml:space="preserve">
+    <value>Requester note</value>
+  </data>
+  <data name="UCExecuteRoomV2.colDob.Caption" xml:space="preserve">
+    <value>YOB</value>
+  </data>
+  <data name="UCExecuteRoomV2.colDob.ToolTip" xml:space="preserve">
+    <value>Year of birth</value>
+  </data>
+  <data name="UCExecuteRoomV2.colGender.Caption" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="UCExecuteRoomV2.colGender.ToolTip" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientCode.Caption" xml:space="preserve">
+    <value>Patient code</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientCode.ToolTip" xml:space="preserve">
+    <value>Patient code</value>
+  </data>
+  <data name="UCExecuteRoomV2.colTreatmentCode.Caption" xml:space="preserve">
+    <value>Treatment code</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceReqCode.Caption" xml:space="preserve">
+    <value>Request code</value>
+  </data>
+  <data name="UCExecuteRoomV2.colDepartment.Caption" xml:space="preserve">
+    <value>Request department</value>
+  </data>
+  <data name="UCExecuteRoomV2.colRoom.Caption" xml:space="preserve">
+    <value>Request room</value>
+  </data>
+  <data name="UCExecuteRoomV2.colIntructionTime.Caption" xml:space="preserve">
+    <value>Request time</value>
+  </data>
+  <data name="UCExecuteRoomV2.colIntructionTime.ToolTip" xml:space="preserve">
+    <value>Request time</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientType.Caption" xml:space="preserve">
+    <value>Patient type</value>
+  </data>
+  <data name="UCExecuteRoomV2.colMachine.Caption" xml:space="preserve">
+    <value>Machine</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnExportExcel.Text" xml:space="preserve">
+    <value>Export Excel</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnAddService.ToolTip" xml:space="preserve">
+    <value>Assign more services for the selected request</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnAddService.Text" xml:space="preserve">
+    <value>Assign</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkPriorityTime.ToolTip" xml:space="preserve">
+    <value>Sort by request time and processing time</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkPriorityTime.Properties.Caption" xml:space="preserve">
+    <value>Priority by time</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkScreenSaver.Properties.Caption" xml:space="preserve">
+    <value>Open waiting screen automatically</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnCallPatient.Text" xml:space="preserve">
+    <value>Call (F6)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnRecallPatient.Text" xml:space="preserve">
+    <value>Recall (F7)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnMissCall.ToolTip" xml:space="preserve">
+    <value>Call missed patients</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnMissCall.Text" xml:space="preserve">
+    <value>Call missed</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnNotEnter.ToolTip" xml:space="preserve">
+    <value>Patient does not enter</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnNotEnter.Text" xml:space="preserve">
+    <value>Not entering</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtGateNumber.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Gate</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtStepNumber.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Step</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtSecretaryLoginname.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Login name</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnUnStart.Text" xml:space="preserve">
+    <value>Cancel start</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnServiceReqList.Text" xml:space="preserve">
+    <value>Request list</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnTreatmentHistory.Text" xml:space="preserve">
+    <value>Treatment history</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnRoomTran.Text" xml:space="preserve">
+    <value>Change room</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnBordereau.Text" xml:space="preserve">
+    <value>Bordereau (F5)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnProcess.Text" xml:space="preserve">
+    <value>Process (Ctrl X)</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboTimeType.Text" xml:space="preserve">
+    <value>Time:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboStatus.Text" xml:space="preserve">
+    <value>Status:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboDepartment.Text" xml:space="preserve">
+    <value>Req. dept:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboRoom.Text" xml:space="preserve">
+    <value>Req. room:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboPatientType.Text" xml:space="preserve">
+    <value>Patient type:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtPatientKey.Text" xml:space="preserve">
+    <value>Bệnh nhân:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtSearchKey.Text" xml:space="preserve">
+    <value>Từ khóa:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboServiceType.Text" xml:space="preserve">
+    <value>Service type:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboMachine.Text" xml:space="preserve">
+    <value>Machine:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboGender.Text" xml:space="preserve">
+    <value>Gender:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPatientName.Text" xml:space="preserve">
+    <value>Patient:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPatientCode.Text" xml:space="preserve">
+    <value>Code:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoDob.Text" xml:space="preserve">
+    <value>Date of birth:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoGender.Text" xml:space="preserve">
+    <value>Gender:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoAge.Text" xml:space="preserve">
+    <value>Age:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPatientType.Text" xml:space="preserve">
+    <value>Patient type:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoBloodType.Text" xml:space="preserve">
+    <value>Blood type:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoStatus.Text" xml:space="preserve">
+    <value>Status:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoAddress.Text" xml:space="preserve">
+    <value>Address:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoInDepartment.Text" xml:space="preserve">
+    <value>Admission dept:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoHeinCard.Text" xml:space="preserve">
+    <value>Card no. / expiry:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoIcdMain.Text" xml:space="preserve">
+    <value>Main diagnosis:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoIcdSub.Text" xml:space="preserve">
+    <value>Sub diagnosis:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoNote.Text" xml:space="preserve">
+    <value>Note:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgPatientInfo.Text" xml:space="preserve">
+    <value>Patient information</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblAdditionTotal.Text" xml:space="preserve">
+    <value>Total:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgAddition.Text" xml:space="preserve">
+    <value>Additional requests</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblServiceReqCount.Text" xml:space="preserve">
+    <value>Requests processed / max:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblSereServCount.Text" xml:space="preserve">
+    <value>Services processed:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtCallPatientCPA.Text" xml:space="preserve">
+    <value>Calling:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtSecretaryLoginname.Text" xml:space="preserve">
+    <value>Secretary:</value>
+  </data>
+  <data name="Status.Wait" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Status.Doing" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Status.Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="StatusFilter.NotFinished" xml:space="preserve">
+    <value>Not finished</value>
+  </data>
+  <data name="StatusFilter.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="StatusFilter.MissCall" xml:space="preserve">
+    <value>Missed call</value>
+  </data>
+  <data name="TimeType.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="TimeType.Month" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="TimeType.Range" xml:space="preserve">
+    <value>Date range</value>
+  </data>
+  <data name="Card.All" xml:space="preserve">
+    <value>All {0}</value>
+  </data>
+  <data name="Card.Wait" xml:space="preserve">
+    <value>Waiting {0}</value>
+  </data>
+  <data name="Card.Doing" xml:space="preserve">
+    <value>In progress {0}</value>
+  </data>
+  <data name="Card.Done" xml:space="preserve">
+    <value>Done {0}</value>
+  </data>
+  <data name="PageInfo" xml:space="preserve">
+    <value>Showing {0}–{1} / {2} services · {3} patients</value>
+  </data>
+  <data name="Combo.Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Combo.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Combo.LoginName" xml:space="preserve">
+    <value>Login name</value>
+  </data>
+  <data name="Combo.UserName" xml:space="preserve">
+    <value>Full name</value>
+  </data>
+  <data name="Combo.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Export.Title" xml:space="preserve">
+    <value>Export Excel</value>
+  </data>
+  <data name="Export.FileName" xml:space="preserve">
+    <value>DiagnosticImagingRoom</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblServiceReqCount.Desk.Text" xml:space="preserve">
+    <value>Desk requests processed/Maximum:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lblServiceReqCount.Desk.ToolTip" xml:space="preserve">
+    <value>Number of requests processed at the desk/Maximum</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.DetailMedicalRecord" xml:space="preserve">
+    <value>Medical record details</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.MoiKhamChuyenKhoa" xml:space="preserve">
+    <value>Invite specialist examination</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.PhanLoaiBenhNhan" xml:space="preserve">
+    <value>Patient classification</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.HisTransReqList" xml:space="preserve">
+    <value>QR list</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.TuberclusisTreatment" xml:space="preserve">
+    <value>Tuberculosis treatment information</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.KeDonCanLamSang" xml:space="preserve">
+    <value>Subclinical prescription</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.DoiDichVu" xml:space="preserve">
+    <value>Request service change</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.ChonMayXuLy" xml:space="preserve">
+    <value>Choose the machine for the ticked services</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.DoThiLuc" xml:space="preserve">
+    <value>Optometry</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboService.Text" xml:space="preserve">
+    <value>Service:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboTreatmentType.Text" xml:space="preserve">
+    <value>Treatment type:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboKskContract.Text" xml:space="preserve">
+    <value>KSK contract:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboSubclinicalPres.Text" xml:space="preserve">
+    <value>CLS prescription:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboSubclinicalPres.ToolTip" xml:space="preserve">
+    <value>Whether the medicines/materials of the paraclinical services are fully prescribed</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboInDebt.Text" xml:space="preserve">
+    <value>Hospital fee debt:</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkIsResult.Properties.Caption" xml:space="preserve">
+    <value>Has result</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkIsResult.ToolTip" xml:space="preserve">
+    <value>Only requests that have a result</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkAutoReload.Properties.Caption" xml:space="preserve">
+    <value>Auto reload</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkAutoReload.ToolTip" xml:space="preserve">
+    <value>Reload the list after the configured time; the number in brackets is the remaining seconds</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnDepositReq.Text" xml:space="preserve">
+    <value>Deposit request</value>
+  </data>
+  <data name="TreatmentTypeFilter.Exam" xml:space="preserve">
+    <value>Examination</value>
+  </data>
+  <data name="TreatmentTypeFilter.InPatient" xml:space="preserve">
+    <value>Inpatient treatment</value>
+  </data>
+  <data name="TreatmentTypeFilter.OutPatient" xml:space="preserve">
+    <value>Outpatient treatment</value>
+  </data>
+  <data name="DebtFilter.NotInDebt" xml:space="preserve">
+    <value>Not in debt</value>
+  </data>
+  <data name="DebtFilter.InDebt" xml:space="preserve">
+    <value>In debt</value>
+  </data>
+  <data name="SubclinicalPresFilter.NotEnough" xml:space="preserve">
+    <value>Not fully prescribed</value>
+  </data>
+  <data name="SubclinicalPresFilter.Enough" xml:space="preserve">
+    <value>Fully prescribed</value>
+  </data>
+  <data name="ServiceFilter.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Status.WaitChild" xml:space="preserve">
+    <value>{0} - waiting for CLS</value>
+  </data>
+  <data name="Status.HaveResultChild" xml:space="preserve">
+    <value>{0} - CLS results ready</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPhone.Text" xml:space="preserve">
+    <value>Phone number:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoExamEndType.Text" xml:space="preserve">
+    <value>Exam outcome:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoExamTreatmentEndType.Text" xml:space="preserve">
+    <value>Discharge type:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoExamTreatmentResult.Text" xml:space="preserve">
+    <value>Discharge result:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoTransferInMediOrg.Text" xml:space="preserve">
+    <value>Transferred from:</value>
+  </data>
+  <data name="ExamEndType.AddExam" xml:space="preserve">
+    <value>Additional examination</value>
+  </data>
+  <data name="ExamEndType.Hospitalize" xml:space="preserve">
+    <value>Hospitalized</value>
+  </data>
+  <data name="ExamEndType.EndTreatment" xml:space="preserve">
+    <value>Treatment ended</value>
+  </data>
+  <data name="ExamEndType.EndExam" xml:space="preserve">
+    <value>Examination ended</value>
+  </data>
+  <data name="AdditionTab.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgDocumentReq.Text" xml:space="preserve">
+    <value>Assignment form</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgDocumentResult.Text" xml:space="preserve">
+    <value>Result form</value>
+  </data>
+  <data name="PatientChip.Age" xml:space="preserve">
+    <value>{0} y</value>
+  </data>
+  <data name="PatientChip.Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="PatientChip.Emergency" xml:space="preserve">
+    <value>Emergency</value>
+  </data>
+  <data name="PatientChip.Inpatient" xml:space="preserve">
+    <value>Inpatient</value>
+  </data>
+  <data name="UCExecuteRoomV2.colExecuteChip.Caption" xml:space="preserve">
+    <value>Execution</value>
+  </data>
+  <data name="UCExecuteRoomV2.colExecuteChip.ToolTip" xml:space="preserve">
+    <value>Status icon; begin time, end time, machine</value>
+  </data>
+  <data name="ServiceChip.Accession" xml:space="preserve">
+    <value>Acc {0}</value>
+  </data>
+  <data name="UCExecuteRoomV2.colCallChip.ToolTip" xml:space="preserve">
+    <value>Number of the request; click to call the patient</value>
+  </data>
+  <data name="ExecuteChip.Begin" xml:space="preserve">
+    <value>Begin</value>
+  </data>
+  <data name="ExecuteChip.End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="ServiceChip.Price" xml:space="preserve">
+    <value>{0} VND</value>
+  </data>
+  <data name="PatientCard.Patient" xml:space="preserve">
+    <value>Patient</value>
+  </data>
+  <data name="PatientCard.Insurance" xml:space="preserve">
+    <value>Insurance</value>
+  </data>
+  <data name="PatientCard.Diagnosis" xml:space="preserve">
+    <value>Diagnosis</value>
+  </data>
+  <data name="PatientCard.Treatment" xml:space="preserve">
+    <value>Treatment</value>
+  </data>
+  <data name="PatientCard.CardNumber" xml:space="preserve">
+    <value>Card number</value>
+  </data>
+  <data name="PatientCard.CardExpiry" xml:space="preserve">
+    <value>Card expiry</value>
+  </data>
+  <data name="Card.NotFinished" xml:space="preserve">
+    <value>Not finished {0}</value>
+  </data>
+  <data name="Card.MissCall" xml:space="preserve">
+    <value>Missed call {0}</value>
+  </data>
+  <data name="ExamTab.Title" xml:space="preserve">
+    <value>Examination</value>
+  </data>
+  <data name="ExamTab.HospitalizationReason" xml:space="preserve">
+    <value>Reason for visit</value>
+  </data>
+  <data name="ExamTab.PathologicalProcess" xml:space="preserve">
+    <value>Pathological process</value>
+  </data>
+  <data name="ExamTab.PathologicalHistory" xml:space="preserve">
+    <value>Medical history</value>
+  </data>
+  <data name="ExamTab.FullExam" xml:space="preserve">
+    <value>General examination</value>
+  </data>
+  <data name="ExamTab.PartExam" xml:space="preserve">
+    <value>Organ examination</value>
+  </data>
+  <data name="ExamTab.Pulse" xml:space="preserve">
+    <value>Pulse</value>
+  </data>
+  <data name="ExamTab.Temperature" xml:space="preserve">
+    <value>Temperature</value>
+  </data>
+  <data name="ExamTab.BloodPressure" xml:space="preserve">
+    <value>Blood pressure</value>
+  </data>
+  <data name="ExamTab.BreathRate" xml:space="preserve">
+    <value>Breath rate</value>
+  </data>
+  <data name="ExamTab.Weight" xml:space="preserve">
+    <value>Weight</value>
+  </data>
+  <data name="ExamTab.Height" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="ExamTab.Bmi" xml:space="preserve">
+    <value>BMI</value>
+  </data>
+  <data name="ExamTab.Subclinical" xml:space="preserve">
+    <value>Subclinical summary</value>
+  </data>
+  <data name="ExamTab.ProvisionalDiagnosis" xml:space="preserve">
+    <value>Provisional diagnosis</value>
+  </data>
+  <data name="ExamTab.NextTreatmentInstruction" xml:space="preserve">
+    <value>Treatment direction</value>
+  </data>
+  <data name="ExamTab.Icd" xml:space="preserve">
+    <value>Initial diagnosis</value>
+  </data>
+  <data name="ExamTab.IcdCause" xml:space="preserve">
+    <value>External cause</value>
+  </data>
+  <data name="ExamTab.IcdSub" xml:space="preserve">
+    <value>Secondary diseases</value>
+  </data>
+  <data name="ExamTab.UnitPerMinute" xml:space="preserve">
+    <value>per minute</value>
+  </data>
+  <data name="ExamTab.Bmi.Underweight3" xml:space="preserve">
+    <value>Underweight grade III</value>
+  </data>
+  <data name="ExamTab.Bmi.Underweight2" xml:space="preserve">
+    <value>Underweight grade II</value>
+  </data>
+  <data name="ExamTab.Bmi.Underweight1" xml:space="preserve">
+    <value>Underweight grade I</value>
+  </data>
+  <data name="ExamTab.Bmi.Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="ExamTab.Bmi.Overweight" xml:space="preserve">
+    <value>Overweight</value>
+  </data>
+  <data name="ExamTab.Bmi.Obese1" xml:space="preserve">
+    <value>Obesity grade I</value>
+  </data>
+  <data name="ExamTab.Bmi.Obese2" xml:space="preserve">
+    <value>Obesity grade II</value>
+  </data>
+  <data name="ExamTab.Bmi.Obese3" xml:space="preserve">
+    <value>Obesity grade III</value>
+  </data>
+  <data name="AdditionTree.Stt" xml:space="preserve">
+    <value>STT</value>
+  </data>
+  <data name="AdditionTree.ServiceCode" xml:space="preserve">
+    <value>Service code</value>
+  </data>
+  <data name="AdditionTree.ServiceName" xml:space="preserve">
+    <value>Service name</value>
+  </data>
+  <data name="AdditionTree.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="AdditionTree.TicketNumber" xml:space="preserve">
+    <value>Ticket number</value>
+  </data>
+</root>
