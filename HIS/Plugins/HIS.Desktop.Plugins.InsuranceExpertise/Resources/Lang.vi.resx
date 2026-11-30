@@ -369,6 +369,9 @@
   <data name="UCInsuranceExpertise.gridColumn_Treatment_OutTime.Caption" xml:space="preserve">
     <value>Thời gian ra viện</value>
   </data>
+  <data name="UCInsuranceExpertise.gridColumn_Treatment_EndDepartmentName.Caption" xml:space="preserve">
+    <value>Khoa kết thúc</value>
+  </data>
   <data name="UCInsuranceExpertise.gridColumn_Treatment_PatientCode.Caption" xml:space="preserve">
     <value>Mã bệnh nhân</value>
   </data>

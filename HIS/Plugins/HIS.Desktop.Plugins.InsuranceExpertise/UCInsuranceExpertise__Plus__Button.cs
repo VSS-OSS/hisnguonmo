@@ -74,6 +74,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                 bool success = false;
 
                 positionHandleControl = -1;
+                ClearStoreBordereauCodeRuleManual();
                 if (!dxValidationProvider1.Validate())
                     return;
                 WaitingManager.Show();
@@ -98,7 +99,8 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                 {
                     sdo.HeinLockTime = null;
                 }
-                if (!String.IsNullOrWhiteSpace(txtStoreBordereauCode.Text))
+                // Manual mode (config 3): lock without the code, the user saves it with Save (F5)
+                if (!Config.HisConfigCFG.IsManualStoreBordereauCode && !String.IsNullOrWhiteSpace(txtStoreBordereauCode.Text))
                 {
                     string code = txtStoreBordereauCode.Text.Trim();
                     if (code.Length < 5)
@@ -114,6 +116,9 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                     success = true;
                     this.currentTreatment.IS_LOCK_HEIN = rs.IS_LOCK_HEIN;
                     this.currentTreatment.STORE_BORDEREAU_CODE = rs.STORE_BORDEREAU_CODE;
+                    // Manual mode: Save (F5) builds the seed code from the lock time
+                    if (Config.HisConfigCFG.IsManualStoreBordereauCode)
+                        this.currentTreatment.HEIN_LOCK_TIME = rs.HEIN_LOCK_TIME;
                     if (this.currentTreatment.IS_LOCK_HEIN == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE)
                     {
                         btnUnLockHein.Enabled = true;
@@ -124,6 +129,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                         btnLockHein.Enabled = true;
                         btnUnLockHein.Enabled = false;
                     }
+                    EnableStoreButtonManual();
                     if (Config.HisConfigCFG.OptionStoreBordereauCode == "2" || Config.HisConfigCFG.OptionStoreBordereauCode == "3")
                     {
                         ChangeEnableButtonOption2();
@@ -181,6 +187,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                         btnLockHein.Enabled = true;
                         btnUnLockHein.Enabled = false;
                     }
+                    EnableStoreButtonManual();
                     if (Config.HisConfigCFG.OptionStoreBordereauCode == "2" || Config.HisConfigCFG.OptionStoreBordereauCode == "3")
                     {
                         ChangeEnableButtonOption2();
