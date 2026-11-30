@@ -453,15 +453,24 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         #endregion
 
         #region Tabs
+        private const string DOCUMENT_REQ_TAB_TAG = "DOC_REQ";
+        private const string DOCUMENT_RESULT_TAB_TAG = "DOC_RESULT";
+
         /// <summary>
-        /// "Tat ca", "Kham benh" (examination request only), then one tab per service type of the services in the tree,
-        /// text "type (finished/total)"; keep the selected tab when it is still there.
+        /// One row of tabs above the bottom right panel (the tab headers of tabRightBottom are hidden):
+        /// first the tabs of "Chi dinh them" ("Tat ca", "Kham benh" for an examination request, one tab per service type
+        /// of the services in the tree, text "type (finished/total)"), then "Phieu chi dinh", "Phieu tra ket qua".
+        /// Keep the selected tab when it is still there.
         /// </summary>
         private void BindAdditionTabs(bool isExamRequest)
         {
             try
             {
-                object selectedTag = tabAdditionType.SelectedTabPage != null ? tabAdditionType.SelectedTabPage.Tag : null;
+                object selectedTag;
+                if (tabAdditionType.TabPages.Count > 0)
+                    selectedTag = tabAdditionType.SelectedTabPage != null ? tabAdditionType.SelectedTabPage.Tag : null;
+                else
+                    selectedTag = GetTabTagOfRightBottomPage();
                 HashSet<long> typeIdsInTree = new HashSet<long>(additionTreeProcessor.GetListAll(additionTreeAll)
                     .Where(o => o.IsLeaf == true).Select(o => o.TDL_SERVICE_TYPE_ID));
                 List<HIS_SERVICE_TYPE> types = BackendDataWorker.Get<HIS_SERVICE_TYPE>()
@@ -488,6 +497,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                         DevExpress.XtraTab.XtraTabPage page = AddAdditionTab(type.SERVICE_TYPE_NAME + " " + additionTreeProcessor.GetTitleCount(tree), (long?)type.ID);
                         if (selectedTag is long && (long)selectedTag == type.ID) selectedPage = page;
                     }
+                    DevExpress.XtraTab.XtraTabPage reqPage = AddAdditionTab(GetLang("UCExecuteRoomV2.lcgDocumentReq.Text"), DOCUMENT_REQ_TAB_TAG);
+                    if (DOCUMENT_REQ_TAB_TAG.Equals(selectedTag)) selectedPage = reqPage;
+                    DevExpress.XtraTab.XtraTabPage resultPage = AddAdditionTab(GetLang("UCExecuteRoomV2.lcgDocumentResult.Text"), DOCUMENT_RESULT_TAB_TAG);
+                    if (DOCUMENT_RESULT_TAB_TAG.Equals(selectedTag)) selectedPage = resultPage;
                     tabAdditionType.SelectedTabPage = selectedPage;
                 }
                 finally
@@ -495,7 +508,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     tabAdditionType.EndUpdate();
                     isBuildingAdditionTabs = false;
                 }
-                ShowAdditionOfSelectedTab();
+                ShowSelectedTab();
             }
             catch (Exception ex)
             {
@@ -518,7 +531,36 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 if (isBuildingAdditionTabs) return;
-                ShowAdditionOfSelectedTab();
+                ShowSelectedTab();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private object GetTabTagOfRightBottomPage()
+        {
+            if (tabRightBottom.SelectedTabPage == lcgDocumentReq) return DOCUMENT_REQ_TAB_TAG;
+            if (tabRightBottom.SelectedTabPage == lcgDocumentResult) return DOCUMENT_RESULT_TAB_TAG;
+            return null;
+        }
+
+        private bool IsDocumentTab(object tag)
+        {
+            return DOCUMENT_REQ_TAB_TAG.Equals(tag) || DOCUMENT_RESULT_TAB_TAG.Equals(tag);
+        }
+
+        /// <summary>Page of tabRightBottom for the selected tab (its change loads the documents and is kept with ControlState), then the tree.</summary>
+        private void ShowSelectedTab()
+        {
+            try
+            {
+                object tag = tabAdditionType.SelectedTabPage != null ? tabAdditionType.SelectedTabPage.Tag : null;
+                DevExpress.XtraLayout.LayoutControlGroup page = DOCUMENT_REQ_TAB_TAG.Equals(tag) ? lcgDocumentReq
+                    : DOCUMENT_RESULT_TAB_TAG.Equals(tag) ? lcgDocumentResult : lcgAddition;
+                if (tabRightBottom.SelectedTabPage != page) tabRightBottom.SelectedTabPage = page;
+                if (!IsDocumentTab(tag)) ShowAdditionOfSelectedTab();
             }
             catch (Exception ex)
             {
@@ -534,7 +576,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 UserControl tree;
                 return additionTreeByType.TryGetValue((long)tag, out tree) ? tree : null;
             }
-            return EXAM_TAB_TAG.Equals(tag) ? null : additionTreeAll;
+            return (EXAM_TAB_TAG.Equals(tag) || IsDocumentTab(tag)) ? null : additionTreeAll;
         }
 
         /// <summary>Show the tree of the selected tab (or the examination detail); the total is the total of the services of the tree.</summary>

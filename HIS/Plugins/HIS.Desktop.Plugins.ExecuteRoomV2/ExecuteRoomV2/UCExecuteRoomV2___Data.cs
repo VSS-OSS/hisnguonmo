@@ -547,6 +547,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 row.PRIORITY = sr.PRIORITY;
                 row.ORDER_TIME = sr.ORDER_TIME;
                 row.INTRUCTION_DATE = sr.INTRUCTION_DATE;
+                // GetViewGpbl does not always fill the treatment of the row; the request has it
+                if (!row.TDL_TREATMENT_ID.HasValue) row.TDL_TREATMENT_ID = sr.TREATMENT_ID;
+                if (String.IsNullOrEmpty(row.TDL_TREATMENT_CODE)) row.TDL_TREATMENT_CODE = sr.TDL_TREATMENT_CODE;
             }
         }
 

@@ -114,8 +114,11 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 SetDefaultValueControl();
                 InitAutoReload();
                 InitDepositReqButton();
+                InitAddServiceButton();
                 InitExamInfo();
                 InitControlState();
+                // tab row of the bottom right panel (all, documents) before the first row is focused
+                FillAddition(null, false);
                 InitSecretaryControlState();
                 InitCallPatientControl();
                 isLoadingControl = false;
