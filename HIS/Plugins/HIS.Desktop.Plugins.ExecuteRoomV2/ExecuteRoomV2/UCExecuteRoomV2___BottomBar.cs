@@ -54,7 +54,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                         new BaseLayoutItem[] { lciTxtCallPatientCPA, lciTxtSecretaryLoginname, lciCboSecretary } },
                     new BaseLayoutItem[][] {
                         new BaseLayoutItem[] { lciBtnCallPatient, lciBtnRecallPatient, lciBtnMissCall, lciBtnNotEnter, lciTxtGateNumber, lciTxtStepNumber },
-                        new BaseLayoutItem[] { lciBtnDepositReq, lciBtnUnStart, lciBtnServiceReqList, lciBtnTreatmentHistory, lciBtnRoomTran, lciBtnBordereau, lciBtnProcess } } };
+                        new BaseLayoutItem[] { lciBtnDepositReq, lciBtnUnStart, lciBtnAddService, lciBtnServiceReqList, lciBtnTreatmentHistory, lciBtnRoomTran, lciBtnBordereau, lciBtnProcess } } };
                 layoutControl1.BeginUpdate();
                 try
                 {

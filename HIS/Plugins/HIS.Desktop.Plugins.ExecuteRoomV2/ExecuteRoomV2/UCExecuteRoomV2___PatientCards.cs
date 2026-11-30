@@ -29,6 +29,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
     public partial class UCExecuteRoomV2
     {
         private static readonly Color PATIENT_PANEL_BACK = Color.FromArgb(238, 241, 245);
+        /// <summary>Background of the panel when no row is selected (no card): plain white, not the grey under the cards.</summary>
+        private static readonly Color PATIENT_PANEL_EMPTY_BACK = Color.White;
         /// <summary>Smallest width of the card view.</summary>
         private const int PATIENT_CARDS_MIN_WIDTH = 200;
         /// <summary>Width of the panel taken by its border and padding.</summary>
@@ -60,7 +62,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 if (patientCardView != null) return;
                 patientCardView = new PatientCardView();
                 patientCardView.Name = "patientCardView";
-                patientCardView.BackColor = PATIENT_PANEL_BACK;
+                patientCardView.BackColor = PATIENT_PANEL_EMPTY_BACK;
                 patientCardView.Font = DevExpress.Utils.AppearanceObject.DefaultFont;
                 patientCardView.NaturalHeightChanged += patientCardView_NaturalHeightChanged;
                 layoutControl1.BeginUpdate();
@@ -181,7 +183,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 if (lciPatientCards == null || patientCardView == null) return;
-                int column = lcgPatientInfo.Height + tabRightBottom.Height;
+                int column = lcgPatientInfo.Height + lciTabAdditionType.Height + tabRightBottom.Height;
                 int max = Math.Max(PATIENT_PANEL_MIN_HEIGHT, (int)(column * PATIENT_PANEL_MAX_SHARE));
                 int height = Math.Max(PATIENT_PANEL_MIN_HEIGHT, Math.Min(max, patientCardView.NaturalHeight + 2));
                 if (lciPatientCards.MinSize.Height == height && lciPatientCards.MaxSize.Height == height && patientCardView.Height <= height) return;
@@ -285,6 +287,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     }
                     if (treatment.Fields.Count > 0) cards.Add(treatment);
                 }
+                patientCardView.BackColor = cards.Count > 0 ? PATIENT_PANEL_BACK : PATIENT_PANEL_EMPTY_BACK;
                 patientCardView.SetCards(cards);
             }
             catch (Exception ex)

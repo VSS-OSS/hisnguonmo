@@ -197,7 +197,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 SereServRowADO row = GetFocusedRow();
                 L_HIS_SERVICE_REQ serviceReq = GetServiceReqOfFocusedRow(true);
                 if (row == null || serviceReq == null) return;
-                HIS.Desktop.ADO.AssignServiceADO ado = new HIS.Desktop.ADO.AssignServiceADO(serviceReq.TREATMENT_ID, serviceReq.INTRUCTION_TIME, serviceReq.ID);
+                // instruction time = now, as btnAssignService_Click of the old screen
+                long intructionTime = Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(DateTime.Now) ?? 0;
+                HIS.Desktop.ADO.AssignServiceADO ado = new HIS.Desktop.ADO.AssignServiceADO(serviceReq.TREATMENT_ID, intructionTime, serviceReq.ID);
                 List<object> listArgs = new List<object>();
                 listArgs.Add(ado);
                 HIS.Desktop.ModuleExt.PluginInstanceBehavior.ShowModule(ModuleLinkString.AssignService, GetRoomId(), GetRoomTypeId(), listArgs);

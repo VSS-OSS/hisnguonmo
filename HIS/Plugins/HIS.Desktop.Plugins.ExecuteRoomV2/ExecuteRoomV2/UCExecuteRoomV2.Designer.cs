@@ -1874,6 +1874,7 @@
             this.splitterMain,
             this.lcgPatientInfo,
             this.splitterInfo,
+            this.lciTabAdditionType,
             this.tabRightBottom,
             this.lciLblServiceReqCount,
             this.lciLblSereServCount,
@@ -1891,6 +1892,7 @@
             this.lciTxtStepNumber,
             this.emptySpaceItem3,
             this.lciBtnUnStart,
+            this.lciBtnAddService,
             this.lciBtnServiceReqList,
             this.lciBtnTreatmentHistory,
             this.lciBtnRoomTran,
@@ -2790,9 +2792,9 @@
             // lciGridControlAddition
             //
             this.lciGridControlAddition.Control = this.panelAdditionTree;
-            this.lciGridControlAddition.Location = new System.Drawing.Point(0, 26);
+            this.lciGridControlAddition.Location = new System.Drawing.Point(0, 0);
             this.lciGridControlAddition.Name = "lciGridControlAddition";
-            this.lciGridControlAddition.Size = new System.Drawing.Size(175, 206);
+            this.lciGridControlAddition.Size = new System.Drawing.Size(175, 232);
             this.lciGridControlAddition.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
             this.lciGridControlAddition.TextSize = new System.Drawing.Size(0, 0);
             this.lciGridControlAddition.TextVisible = false;
@@ -2800,9 +2802,9 @@
             // lciGridControlExam
             //
             this.lciGridControlExam.Control = this.gridControlExam;
-            this.lciGridControlExam.Location = new System.Drawing.Point(175, 26);
+            this.lciGridControlExam.Location = new System.Drawing.Point(175, 0);
             this.lciGridControlExam.Name = "lciGridControlExam";
-            this.lciGridControlExam.Size = new System.Drawing.Size(175, 206);
+            this.lciGridControlExam.Size = new System.Drawing.Size(175, 232);
             this.lciGridControlExam.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
             this.lciGridControlExam.TextSize = new System.Drawing.Size(0, 0);
             this.lciGridControlExam.TextVisible = false;
@@ -2830,7 +2832,7 @@
             this.emptySpaceItem2.AllowHotTrack = false;
             this.emptySpaceItem2.Location = new System.Drawing.Point(140, 232);
             this.emptySpaceItem2.Name = "emptySpaceItem2";
-            this.emptySpaceItem2.Size = new System.Drawing.Size(140, 28);
+            this.emptySpaceItem2.Size = new System.Drawing.Size(210, 28);
             this.emptySpaceItem2.MaxSize = new System.Drawing.Size(0, 28);
             this.emptySpaceItem2.MinSize = new System.Drawing.Size(5, 28);
             this.emptySpaceItem2.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
@@ -2839,12 +2841,13 @@
             // lciBtnAddService
             //
             this.lciBtnAddService.Control = this.btnAddService;
-            this.lciBtnAddService.Location = new System.Drawing.Point(280, 232);
+            this.lciBtnAddService.Location = new System.Drawing.Point(885, 670);
             this.lciBtnAddService.Name = "lciBtnAddService";
-            this.lciBtnAddService.Size = new System.Drawing.Size(70, 28);
+            this.lciBtnAddService.Size = new System.Drawing.Size(83, 30);
             this.lciBtnAddService.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
-            this.lciBtnAddService.MaxSize = new System.Drawing.Size(70, 28);
-            this.lciBtnAddService.MinSize = new System.Drawing.Size(70, 28);
+            this.lciBtnAddService.MaxSize = new System.Drawing.Size(83, 30);
+            this.lciBtnAddService.MinSize = new System.Drawing.Size(83, 30);
+            this.lciBtnAddService.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             this.lciBtnAddService.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciBtnAddService.TextSize = new System.Drawing.Size(0, 0);
             this.lciBtnAddService.TextVisible = false;
@@ -2852,9 +2855,9 @@
             // lciTabAdditionType
             //
             this.lciTabAdditionType.Control = this.tabAdditionType;
-            this.lciTabAdditionType.Location = new System.Drawing.Point(0, 0);
+            this.lciTabAdditionType.Location = new System.Drawing.Point(1006, 276);
             this.lciTabAdditionType.Name = "lciTabAdditionType";
-            this.lciTabAdditionType.Size = new System.Drawing.Size(350, 26);
+            this.lciTabAdditionType.Size = new System.Drawing.Size(360, 26);
             this.lciTabAdditionType.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 0);
             this.lciTabAdditionType.MaxSize = new System.Drawing.Size(0, 26);
             this.lciTabAdditionType.MinSize = new System.Drawing.Size(50, 26);
@@ -2904,11 +2907,12 @@
             //
             // tabRightBottom
             //
-            this.tabRightBottom.Location = new System.Drawing.Point(1006, 276);
+            this.tabRightBottom.Location = new System.Drawing.Point(1006, 302);
             this.tabRightBottom.Name = "tabRightBottom";
             this.tabRightBottom.SelectedTabPage = this.lcgAddition;
             this.tabRightBottom.SelectedTabPageIndex = 0;
-            this.tabRightBottom.Size = new System.Drawing.Size(360, 368);
+            this.tabRightBottom.Size = new System.Drawing.Size(360, 342);
+            this.tabRightBottom.ShowTabHeader = DevExpress.Utils.DefaultBoolean.False;
             this.tabRightBottom.TabPages.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
             this.lcgAddition,
             this.lcgDocumentReq,
@@ -2921,12 +2925,10 @@
             this.lcgAddition.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
             this.lcgAddition.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
             this.lcgAddition.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
-            this.lciTabAdditionType,
             this.lciGridControlAddition,
             this.lciGridControlExam,
             this.lciLblAdditionTotal,
-            this.emptySpaceItem2,
-            this.lciBtnAddService});
+            this.emptySpaceItem2});
             this.lcgAddition.Location = new System.Drawing.Point(0, 0);
             this.lcgAddition.Name = "lcgAddition";
             this.lcgAddition.Size = new System.Drawing.Size(354, 264);

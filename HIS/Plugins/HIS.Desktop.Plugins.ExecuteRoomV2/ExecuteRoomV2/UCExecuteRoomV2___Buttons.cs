@@ -327,6 +327,30 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
+        /// <summary>
+        /// "Chi dinh" (bottom button row) only in a room that executes diagnostic imaging, ultrasound, endoscopy or
+        /// functional exploration services (V_HIS_SERVICE_ROOM of the working room).
+        /// </summary>
+        private void InitAddServiceButton()
+        {
+            try
+            {
+                long roomId = GetRoomId();
+                HashSet<long> imagingTypes = new HashSet<long> {
+                    IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__CDHA,
+                    IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__SA,
+                    IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__NS,
+                    IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__TDCN };
+                bool isImagingRoom = BackendDataWorker.Get<V_HIS_SERVICE_ROOM>()
+                    .Any(o => o.ROOM_ID == roomId && imagingTypes.Contains(o.SERVICE_TYPE_ID));
+                lciBtnAddService.Visibility = isImagingRoom ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
         private void btnDepositReq_Click(object sender, EventArgs e)
         {
             try
@@ -389,6 +413,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     btnUnStart.Enabled = false;
                     btnServiceReqList.Enabled = false;
                     btnDepositReq.Enabled = false;
+                    btnAddService.Enabled = false;
                 }
                 else
                 {
@@ -401,6 +426,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     btnTreatmentHistory.Enabled = true;
                     btnServiceReqList.Enabled = true;
                     btnDepositReq.Enabled = true;
+                    btnAddService.Enabled = true;
                 }
 
                 SetTextButtonExecute(row);
