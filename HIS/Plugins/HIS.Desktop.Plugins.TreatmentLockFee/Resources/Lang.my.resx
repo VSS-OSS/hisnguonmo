@@ -132,6 +132,12 @@
   <data name="frmTreatmentLockFee.chkPrintPrescription.ToolTip" xml:space="preserve">
     <value>ဆေးရုံအခကြေးငွေသော့ကို အောင်မြင်စွာအတည်ပြုပြီးနောက် ဆေးခန်းဆေးစာများကို အလိုအလျောက်ပုံနှိပ်ပါ။</value>
   </data>
+  <data name="frmTreatmentLockFee.chkPrintTHPK.Properties.Caption" xml:space="preserve">
+    <value>:Print THPK</value>
+  </data>
+  <data name="frmTreatmentLockFee.chkPrintTHPK.ToolTip" xml:space="preserve">
+    <value>Automatically print the dispensing queue number slip (clinic summary prescription) after successful approval of hospital fee lock</value>
+  </data>
   <data name="frmTreatmentLockFee.layoutControl1.Text" xml:space="preserve">
     <value>အပြင်အဆင်ထိန်းချုပ်မှု ၁</value>
   </data>
