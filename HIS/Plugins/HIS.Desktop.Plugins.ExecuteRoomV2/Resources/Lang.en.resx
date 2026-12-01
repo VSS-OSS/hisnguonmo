@@ -411,10 +411,10 @@
     <value>All {0}</value>
   </data>
   <data name="Card.Wait" xml:space="preserve">
-    <value>Waiting {0}</value>
+    <value>Wait {0}</value>
   </data>
   <data name="Card.Doing" xml:space="preserve">
-    <value>In progress {0}</value>
+    <value>Doing {0}</value>
   </data>
   <data name="Card.Done" xml:space="preserve">
     <value>Done {0}</value>
@@ -627,10 +627,10 @@
     <value>Card expiry</value>
   </data>
   <data name="Card.NotFinished" xml:space="preserve">
-    <value>Not finished {0}</value>
+    <value>Open {0}</value>
   </data>
   <data name="Card.MissCall" xml:space="preserve">
-    <value>Missed call {0}</value>
+    <value>Missed {0}</value>
   </data>
   <data name="ExamTab.Title" xml:space="preserve">
     <value>Examination</value>
@@ -730,5 +730,38 @@
   </data>
   <data name="AdditionTree.TicketNumber" xml:space="preserve">
     <value>Ticket number</value>
+  </data>
+  <data name="Card.All.ToolTip" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Card.Wait.ToolTip" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Card.Doing.ToolTip" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Card.Done.ToolTip" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Card.NotFinished.ToolTip" xml:space="preserve">
+    <value>Not finished (waiting and in progress)</value>
+  </data>
+  <data name="Card.MissCall.ToolTip" xml:space="preserve">
+    <value>Missed call</value>
+  </data>
+  <data name="AdditionCard.ResultToolTip" xml:space="preserve">
+    <value>View result</value>
+  </data>
+  <data name="AdditionCard.ResendToolTip" xml:space="preserve">
+    <value>Resend test request</value>
+  </data>
+  <data name="AdditionCard.Empty" xml:space="preserve">
+    <value>No service</value>
+  </data>
+  <data name="AdditionCard.Order" xml:space="preserve">
+    <value>No. {0}</value>
+  </data>
+  <data name="AdditionChip.ToolTip" xml:space="preserve">
+    <value>{0} requests finished</value>
   </data>
 </root>

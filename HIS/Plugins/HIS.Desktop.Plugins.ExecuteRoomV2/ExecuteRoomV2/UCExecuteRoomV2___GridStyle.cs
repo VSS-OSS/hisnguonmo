@@ -404,6 +404,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             /// <summary>Third line, small text with its tags (treatment code of the patient chip, request code of the request chip).</summary>
             internal string Info2;
             internal List<KeyValuePair<string, Color>> Info2Tags = new List<KeyValuePair<string, Color>>();
+            /// <summary>Line of tags only, from the left, under the other lines (emergency, priority, inpatient, patient type of the patient chip).</summary>
+            internal List<KeyValuePair<string, Color>> TagLine = new List<KeyValuePair<string, Color>>();
             /// <summary>Status icon at the left of the execution chip; StatusText is shown when the execution has not begun.</summary>
             internal Image StatusIcon;
             internal string StatusText;
@@ -412,7 +414,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
             internal bool IsEmpty
             {
-                get { return String.IsNullOrEmpty(Title) && String.IsNullOrEmpty(Info) && TopTags.Count == 0 && BottomTags.Count == 0 && LabeledLines.Count == 0 && String.IsNullOrEmpty(Footer) && RequestLines.Count == 0 && String.IsNullOrEmpty(Info2) && StatusIcon == null && String.IsNullOrEmpty(StatusText); }
+                get { return String.IsNullOrEmpty(Title) && String.IsNullOrEmpty(Info) && TopTags.Count == 0 && BottomTags.Count == 0 && LabeledLines.Count == 0 && String.IsNullOrEmpty(Footer) && RequestLines.Count == 0 && String.IsNullOrEmpty(Info2) && TagLine.Count == 0 && StatusIcon == null && String.IsNullOrEmpty(StatusText); }
             }
         }
 
@@ -456,16 +458,17 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             ChipContent chip = new ChipContent();
             if (column == colPatientName)
             {
-                // name, emergency, priority / gender, age, patient code / treatment code, inpatient, patient type
+                // name / gender, age, patient code / treatment code / emergency, priority, inpatient, patient type:
+                // the tags have their own line under the treatment code, so that they do not widen the column
                 chip.Title = row.TDL_PATIENT_NAME;
                 chip.TitleColor = row.ROW_FORE_COLOR ?? CHIP2_TEXT;
-                if (row.IS_EMERGENCY_ROW) chip.TopTags.Add(new KeyValuePair<string, Color>(GetLang("PatientChip.Emergency"), TAG_EMERGENCY));
-                if (row.IS_PRIORITY_ROW) chip.TopTags.Add(new KeyValuePair<string, Color>(GetLang("PatientChip.Priority"), TAG_PRIORITY));
                 string age = String.IsNullOrEmpty(row.AGE_DISPLAY) ? null : FormatLang("PatientChip.Age", row.AGE_DISPLAY);
                 chip.Info = JoinParts(row.TDL_PATIENT_GENDER_NAME, String.IsNullOrEmpty(age) ? row.AGE_DISPLAY : age, row.TDL_PATIENT_CODE);
                 chip.Info2 = row.TDL_TREATMENT_CODE;
-                if (row.IS_INPATIENT_ROW) chip.Info2Tags.Add(new KeyValuePair<string, Color>(GetLang("PatientChip.Inpatient"), TAG_INPATIENT));
-                if (!String.IsNullOrEmpty(row.PATIENT_TYPE_NAME)) chip.Info2Tags.Add(new KeyValuePair<string, Color>(row.PATIENT_TYPE_NAME, GetPatientTagColor(row.PATIENT_TAG)));
+                if (row.IS_EMERGENCY_ROW) chip.TagLine.Add(new KeyValuePair<string, Color>(GetLang("PatientChip.Emergency"), TAG_EMERGENCY));
+                if (row.IS_PRIORITY_ROW) chip.TagLine.Add(new KeyValuePair<string, Color>(GetLang("PatientChip.Priority"), TAG_PRIORITY));
+                if (row.IS_INPATIENT_ROW) chip.TagLine.Add(new KeyValuePair<string, Color>(GetLang("PatientChip.Inpatient"), TAG_INPATIENT));
+                if (!String.IsNullOrEmpty(row.PATIENT_TYPE_NAME)) chip.TagLine.Add(new KeyValuePair<string, Color>(row.PATIENT_TYPE_NAME, GetPatientTagColor(row.PATIENT_TAG)));
             }
             else if (column == colServiceName)
             {
@@ -540,9 +543,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             int infoHeight = chipSmallFont.Height + 2;
             List<string> noteLines = WrapWords(content.Note, chipNoteFont, wrapWidth);
             bool hasInfo2 = !String.IsNullOrEmpty(content.Info2) || content.Info2Tags.Count > 0;
+            bool hasTagLine = content.TagLine.Count > 0;
             List<string> requestLines = new List<string>();
             foreach (string text in content.RequestLines) requestLines.AddRange(WrapWords(text, chipSmallFont, wrapWidth));
-            bool hasServicePart = titleLines > 0 || hasInfo || hasInfo2 || noteLines.Count > 0;
+            bool hasServicePart = titleLines > 0 || hasInfo || hasInfo2 || hasTagLine || noteLines.Count > 0;
             int divider = (hasServicePart && requestLines.Count > 0) ? CHIP_DIVIDER_SPACE : 0;
             // text from the top of the chip, so the lines of the chips of a row start at the same height
             int y = chip.Y + CHIP_TOP_PADDING;
@@ -573,6 +577,11 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 TextRenderer.DrawText(g, content.Info2 ?? "", chipSmallFont, line, CHIP2_INFO, flags);
                 y += infoHeight;
             }
+            if (hasTagLine)
+            {
+                DrawChipTagsFromLeft(g, content.TagLine, new Rectangle(inner.X, y, inner.Width, infoHeight));
+                y += infoHeight;
+            }
             foreach (string noteLine in noteLines)
             {
                 TextRenderer.DrawText(g, noteLine, chipNoteFont, new Rectangle(inner.X, y, inner.Width, chipNoteFont.Height), CHIP2_NOTE, flags);
@@ -595,29 +604,37 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             g.SmoothingMode = oldMode;
         }
 
-        /// <summary>
-        /// Width of the widest label, plus the gap before the values; "Bat dau" and "Ket thuc" are always measured,
-        /// so that the times start at the same place on every row.
-        /// </summary>
-        private int GetLabelWidth(List<KeyValuePair<string, string>> lines)
+        /// <summary>Most lines the machine name of the execution chip wraps to; a longer name ends with "...".</summary>
+        private const int FOOTER_MAX_LINES = 3;
+
+        /// <summary>Room the status icon takes at the left of the lines of the execution chip.</summary>
+        private const int STATUS_ICON_ROOM = CALL_CHIP_ICON + CALL_CHIP_ICON_GAP + 2;
+
+        /// <summary>Lines of the machine name, wrapped between words to the width, at most FOOTER_MAX_LINES (the last one then ends with "...").</summary>
+        private List<string> WrapFooter(string footer, int width)
         {
-            int width = Math.Max(TextRenderer.MeasureText(GetLang("ExecuteChip.Begin") ?? "", chipSmallFont).Width,
-                TextRenderer.MeasureText(GetLang("ExecuteChip.End") ?? "", chipSmallFont).Width);
-            foreach (KeyValuePair<string, string> pair in lines)
-            {
-                width = Math.Max(width, TextRenderer.MeasureText(pair.Key ?? "", chipSmallFont).Width);
-            }
-            return width + 6;
+            List<string> lines = WrapWords(footer, chipSmallFont, Math.Max(1, width));
+            if (lines.Count <= FOOTER_MAX_LINES) return lines;
+            List<string> kept = lines.GetRange(0, FOOTER_MAX_LINES);
+            // the rest of the name goes on the last line, which the drawing cuts with "..."
+            kept[FOOTER_MAX_LINES - 1] = String.Join(" ", lines.GetRange(FOOTER_MAX_LINES - 1, lines.Count - FOOTER_MAX_LINES + 1));
+            return kept;
+        }
+
+        /// <summary>Number of text lines of the execution chip: a label line and a value line per time, the status text, the machine lines.</summary>
+        private int GetLabeledLineCount(ChipContent content, int textWidth)
+        {
+            return content.LabeledLines.Count * 2 + WrapFooter(content.Footer, textWidth).Count + (String.IsNullOrEmpty(content.StatusText) ? 0 : 1);
         }
 
         /// <summary>
-        /// Lines "label value" (label muted, value in the text colour, values aligned) and a muted footer line, from the top of the chip.
+        /// Lines "label" then "value" under it (label muted, value in the text colour), and a muted footer line, from the top of the chip;
+        /// the value goes under its label so that the column stays narrow.
         /// </summary>
         private void DrawLabeledLines(Graphics g, ChipContent content, Rectangle inner)
         {
             int lineHeight = chipSmallFont.Height + 2;
             bool hasStatusText = !String.IsNullOrEmpty(content.StatusText);
-            int lines = content.LabeledLines.Count + (String.IsNullOrEmpty(content.Footer) ? 0 : 1) + (hasStatusText ? 1 : 0);
             int y = inner.Y + CHIP_TOP_PADDING;
             // status icon at the left of the first line; the lines start after it
             if (content.StatusIcon != null)
@@ -625,7 +642,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 g.DrawImage(content.StatusIcon, new Rectangle(inner.X, y + (lineHeight - CALL_CHIP_ICON) / 2, CALL_CHIP_ICON, CALL_CHIP_ICON));
                 inner = new Rectangle(inner.X + CALL_CHIP_ICON + CALL_CHIP_ICON_GAP + 2, inner.Y, Math.Max(0, inner.Width - CALL_CHIP_ICON - CALL_CHIP_ICON_GAP - 2), inner.Height);
             }
-            int labelWidth = GetLabelWidth(content.LabeledLines);
             TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine;
             if (hasStatusText)
             {
@@ -634,13 +650,16 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
             foreach (KeyValuePair<string, string> pair in content.LabeledLines)
             {
-                TextRenderer.DrawText(g, pair.Key ?? "", chipSmallFont, new Rectangle(inner.X, y, Math.Min(labelWidth, inner.Width), lineHeight), CHIP2_LABEL, flags);
-                TextRenderer.DrawText(g, pair.Value ?? "", chipSmallFont, new Rectangle(inner.X + labelWidth, y, Math.Max(0, inner.Width - labelWidth), lineHeight), CHIP2_TEXT, flags);
+                TextRenderer.DrawText(g, pair.Key ?? "", chipSmallFont, new Rectangle(inner.X, y, inner.Width, lineHeight), CHIP2_LABEL, flags);
+                y += lineHeight;
+                TextRenderer.DrawText(g, pair.Value ?? "", chipSmallFont, new Rectangle(inner.X, y, inner.Width, lineHeight), CHIP2_TEXT, flags);
                 y += lineHeight;
             }
-            if (!String.IsNullOrEmpty(content.Footer))
+            // the machine name wraps under the times (at most FOOTER_MAX_LINES lines), so it does not widen the column
+            foreach (string footerLine in WrapFooter(content.Footer, inner.Width))
             {
-                TextRenderer.DrawText(g, content.Footer, chipSmallFont, new Rectangle(inner.X, y, inner.Width, lineHeight), CHIP2_INFO, flags);
+                TextRenderer.DrawText(g, footerLine, chipSmallFont, new Rectangle(inner.X, y, inner.Width, lineHeight), CHIP2_INFO, flags);
+                y += lineHeight;
             }
         }
 
@@ -674,11 +693,12 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             int infoHeight = chipSmallFont.Height + 2;
             bool hasInfo = !String.IsNullOrEmpty(content.Info) || content.BottomTags.Count > 0;
             bool hasInfo2 = !String.IsNullOrEmpty(content.Info2) || content.Info2Tags.Count > 0;
+            bool hasTagLine = content.TagLine.Count > 0;
             int noteLines = WrapWords(content.Note, chipNoteFont, wrapWidth).Count;
             int requestLines = 0;
             foreach (string text in content.RequestLines) requestLines += WrapWords(text, chipSmallFont, wrapWidth).Count;
-            bool hasServicePart = titleLines > 0 || hasInfo || hasInfo2 || noteLines > 0;
-            return titleLines * titleFont.Height + (hasInfo ? infoHeight : 0) + (hasInfo2 ? infoHeight : 0) + noteLines * chipNoteFont.Height
+            bool hasServicePart = titleLines > 0 || hasInfo || hasInfo2 || hasTagLine || noteLines > 0;
+            return titleLines * titleFont.Height + (hasInfo ? infoHeight : 0) + (hasInfo2 ? infoHeight : 0) + (hasTagLine ? infoHeight : 0) + noteLines * chipNoteFont.Height
                 + ((hasServicePart && requestLines > 0) ? CHIP_DIVIDER_SPACE : 0) + requestLines * chipSmallFont.Height;
         }
 
@@ -707,8 +727,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         /// <summary>
-        /// A row whose service chip (name, details, note of the ordering doctor, request lines) needs more lines than the row has is made taller,
-        /// so that everything shows whole;
+        /// A row whose chips need more lines than the row has is made taller, so that everything shows whole:
+        /// the service chip (name, details, note of the ordering doctor, request lines), the patient chip (with its line of tags)
+        /// and the execution chip (label and time on two lines);
         /// the other rows keep the height of three text lines.
         /// </summary>
         private void gridViewSereServ_CalcRowHeight(object sender, DevExpress.XtraGrid.Views.Grid.RowHeightEventArgs e)
@@ -719,12 +740,28 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 SereServRowADO row = gridViewSereServ.GetRow(e.RowHandle) as SereServRowADO;
                 if (row == null) return;
                 EnsureChipFonts(gridViewSereServ.Appearance.Row.GetFont());
-                // the chip as it is drawn: same text, same wrap width as DrawChipCell
-                ChipContent content = GetChipContent(colServiceName, row);
-                if (content == null || content.IsEmpty || content.LabeledLines.Count > 0) return;
-                int width = GetChipWrapWidth(colServiceName, content.HasActions);
-                if (width <= 0) return;
-                int needed = MeasureChipTextHeight(content, width) + CHIP_TOP_PADDING * 2 + CHIP2_MARGIN * 2 + 2;
+                int extra = CHIP_TOP_PADDING * 2 + CHIP2_MARGIN * 2 + 2;
+                int needed = 0;
+                // the chips as they are drawn: same text, same wrap width as DrawChipCell
+                foreach (DevExpress.XtraGrid.Columns.GridColumn column in new[] { colServiceName, colPatientName })
+                {
+                    if (!column.Visible) continue;
+                    ChipContent content = GetChipContent(column, row);
+                    if (content == null || content.IsEmpty) continue;
+                    int width = GetChipWrapWidth(column, content.HasActions);
+                    if (width <= 0) continue;
+                    needed = Math.Max(needed, MeasureChipTextHeight(content, width) + extra);
+                }
+                if (colBeginTime.Visible)
+                {
+                    ChipContent execute = GetChipContent(colBeginTime, row);
+                    if (execute != null && !execute.IsEmpty)
+                    {
+                        // the lines are drawn right of the status icon
+                        int textWidth = GetChipWrapWidth(colBeginTime, false) - (execute.StatusIcon != null ? STATUS_ICON_ROOM : 0);
+                        needed = Math.Max(needed, GetLabeledLineCount(execute, textWidth) * (chipSmallFont.Height + 2) + extra);
+                    }
+                }
                 if (needed > e.RowHeight) e.RowHeight = needed;
             }
             catch (Exception ex)
@@ -818,6 +855,30 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             return Math.Max(0, right - line.X);
         }
 
+        /// <summary>Tags from the left of a line, left to right; tags that do not fit are not drawn.</summary>
+        private void DrawChipTagsFromLeft(Graphics g, List<KeyValuePair<string, Color>> tags, Rectangle line)
+        {
+            int left = line.X;
+            foreach (KeyValuePair<string, Color> item in tags)
+            {
+                if (String.IsNullOrEmpty(item.Key)) continue;
+                Size size = TextRenderer.MeasureText(item.Key, chipSmallFont);
+                int height = Math.Min(line.Height - 2, size.Height + 1);
+                Rectangle tag = new Rectangle(left, line.Y + (line.Height - height) / 2, size.Width + CHIP2_TAG_PADDING, height);
+                if (tag.Right > line.Right) break;
+                // secondary information: light background, text in the colour of the tag; only "Cap cuu" stays solid red
+                bool solid = item.Value == TAG_EMERGENCY;
+                using (System.Drawing.Drawing2D.GraphicsPath path = RoundedRect(tag, 6))
+                using (SolidBrush brush = new SolidBrush(solid ? item.Value : Color.FromArgb(TAG_SOFT_ALPHA, item.Value)))
+                {
+                    g.FillPath(brush, path);
+                }
+                TextRenderer.DrawText(g, item.Key, chipSmallFont, tag, solid ? Color.White : item.Value,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                left = tag.Right + CHIP2_TAG_GAP;
+            }
+        }
+
         /// <summary>Width of a line of a chip: text plus its tags.</summary>
         private int MeasureChipLine(string text, Font font, List<KeyValuePair<string, Color>> tags)
         {
@@ -844,20 +905,19 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 int line1 = MeasureChipLine(chip.Title, chipBoldFont, chip.TopTags);
                 int line2 = MeasureChipLine(chip.Info, chipSmallFont, chip.BottomTags);
                 int line3 = MeasureChipLine(chip.Info2, chipSmallFont, chip.Info2Tags);
+                // the line of tags: the gap after the last tag is not part of the line
+                int line4 = chip.TagLine.Count > 0 ? MeasureChipLine(null, chipSmallFont, chip.TagLine) - CHIP2_TAG_GAP : 0;
                 int actions = chip.HasActions ? CHIP_ACTION_WIDTH : 0;
-                width = Math.Max(width, Math.Max(line1, Math.Max(line2, line3)) + actions);
-                fixedWidth = Math.Max(fixedWidth, Math.Max(line2, line3) + actions);
+                width = Math.Max(width, Math.Max(Math.Max(line1, line4), Math.Max(line2, line3)) + actions);
+                fixedWidth = Math.Max(fixedWidth, Math.Max(Math.Max(line2, line3), line4) + actions);
                 int statusIcon = chip.StatusIcon != null ? CALL_CHIP_ICON + CALL_CHIP_ICON_GAP + 2 : 0;
                 if (!String.IsNullOrEmpty(chip.StatusText)) width = Math.Max(width, statusIcon + TextRenderer.MeasureText(chip.StatusText, chipSmallFont).Width);
-                if (chip.LabeledLines.Count > 0)
+                // label and time are on lines of their own: the widest of them
+                foreach (KeyValuePair<string, string> pair in chip.LabeledLines)
                 {
-                    int labelWidth = GetLabelWidth(chip.LabeledLines);
-                    foreach (KeyValuePair<string, string> pair in chip.LabeledLines)
-                    {
-                        width = Math.Max(width, statusIcon + labelWidth + TextRenderer.MeasureText(pair.Value ?? "", chipSmallFont).Width);
-                    }
+                    width = Math.Max(width, statusIcon + Math.Max(TextRenderer.MeasureText(pair.Key ?? "", chipSmallFont).Width, TextRenderer.MeasureText(pair.Value ?? "", chipSmallFont).Width));
                 }
-                if (!String.IsNullOrEmpty(chip.Footer)) width = Math.Max(width, statusIcon + TextRenderer.MeasureText(chip.Footer, chipSmallFont).Width);
+                // the machine name wraps to the width of the times: it does not widen the column
             }
             int padding = (CHIP2_MARGIN + CHIP2_PADDING) * 2 + 2;
             return Math.Max(Math.Min(maxWidth, width + padding), fixedWidth + padding);
@@ -984,7 +1044,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 if (gridViewSereServ.VisibleColumns.Count == 0) return;
-                DevExpress.XtraGrid.Columns.GridColumn last = gridViewSereServ.VisibleColumns[gridViewSereServ.VisibleColumns.Count - 1];
+                // the room goes to the service column (its name then wraps on fewer lines), not to the execution chip,
+                // which stays as narrow as its times; without the service column, to the last column
+                DevExpress.XtraGrid.Columns.GridColumn last = colServiceName.Visible ? colServiceName
+                    : gridViewSereServ.VisibleColumns[gridViewSereServ.VisibleColumns.Count - 1];
                 if (stretchedColumn != null)
                 {
                     stretchedColumn.Width = Math.Max(10, stretchedColumn.Width - stretchExtra);
@@ -993,15 +1056,33 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 }
                 // the visible columns include the check box column of the grid
                 int columns = GetVisibleColumnsWidth();
-                // current width of the grid (its view info is still the old one during a resize), less the room of a
-                // vertical scroll bar and the borders
-                int available = gridControlSereServ.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4;
+                // current width of the grid (its view info is still the old one during a resize), less the borders; the
+                // slim scroll bar is outside the grid (InitGridScrollBar), the grid's own one only before it is set up
+                int available = gridControlSereServ.ClientSize.Width - (gridScrollBar != null ? 0 : SystemInformation.VerticalScrollBarWidth) - 4;
                 int extra = available - columns;
                 // a few pixels too many: the last column (a chip with room inside) gives them, so the grid does not scroll sideways
                 if (extra == 0 || (extra < 0 && (-extra > STRETCH_SHRINK_MAX || last.Width + extra < STRETCH_MIN_WIDTH))) return;
                 last.Width += extra;
                 stretchedColumn = last;
                 stretchExtra = extra;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// Second pass once the layout has settled: on the first load the grid still had its designer width when the panel
+        /// was fitted, so the list column came out too wide and the last column filled the extra room
+        /// (it was right only after the next reload). The panel is fitted again with the real widths, then the last column.
+        /// </summary>
+        private void RefitListAfterLayout()
+        {
+            try
+            {
+                FitPanelToGrid();
+                StretchLastColumn();
             }
             catch (Exception ex)
             {
@@ -1118,7 +1199,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 stretchExtra = 0;
                 FitPanelToGrid();
                 // after the layout has taken the new panel width
-                if (IsHandleCreated) BeginInvoke(new Action(StretchLastColumn));
+                if (IsHandleCreated) BeginInvoke(new Action(RefitListAfterLayout));
                 else StretchLastColumn();
             }
             catch (Exception ex)

@@ -567,41 +567,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>
-        /// Status cards as wide as the text they show (count included), so the row of cards does not hold the list column wide.
-        /// Called when the counts change.
-        /// </summary>
-        private void FitCardWidths()
-        {
-            try
-            {
-                Font bold = btnCardAll.Appearance.GetFont() ?? DevExpress.Utils.AppearanceObject.DefaultFont;
-                LayoutControlItem[] items = { lciBtnCardNotFinished, lciBtnCardAll, lciBtnCardWait, lciBtnCardDoing, lciBtnCardDone, lciBtnCardMissCall };
-                SimpleButton[] buttons = { btnCardNotFinished, btnCardAll, btnCardWait, btnCardDoing, btnCardDone, btnCardMissCall };
-                layoutControl1.BeginUpdate();
-                try
-                {
-                    for (int i = 0; i < items.Length; i++)
-                    {
-                        int width = Measure(buttons[i].Text ?? "", bold).Width + BUTTON_TEXT_PADDING + items[i].Padding.Left + items[i].Padding.Right;
-                        int height = items[i].MinSize.Height;
-                        if (items[i].MinSize.Width == width && items[i].MaxSize.Width == width) continue;
-                        items[i].SizeConstraintsType = SizeConstraintsType.Custom;
-                        items[i].MinSize = new Size(width, height);
-                        items[i].MaxSize = new Size(width, height);
-                    }
-                }
-                finally
-                {
-                    layoutControl1.EndUpdate();
-                }
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
         /// <summary>Rows of the first column: time, patient box, and the service box when it is shown.</summary>
         private int FilterFirstColumnRows
         {

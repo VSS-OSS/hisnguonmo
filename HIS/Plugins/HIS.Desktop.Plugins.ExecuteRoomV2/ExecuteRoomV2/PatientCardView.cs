@@ -99,7 +99,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         private Font baseFont, boldFont, headingFont, smallFont, titleFont;
         private int contentHeight = 0;
         private PatientCardCanvas canvas;
-        private DevExpress.XtraEditors.VScrollBar scrollBar;
+        private ThinScrollBar scrollBar;
         /// <summary>Width the cards are laid out for (the view less its vertical scroll bar when it shows).</summary>
         private int layoutWidth = 0;
         private int naturalHeight = 0;
@@ -124,7 +124,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             canvas.Location = new Point(0, 0);
             canvas.PaintCards = PaintCards;
             canvas.MouseWheel += canvas_MouseWheel;
-            scrollBar = new DevExpress.XtraEditors.VScrollBar();
+            scrollBar = new ThinScrollBar();
             scrollBar.Dock = DockStyle.Right;
             scrollBar.Visible = false;
             scrollBar.ValueChanged += scrollBar_ValueChanged;
@@ -159,6 +159,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         {
             base.OnBackColorChanged(e);
             if (canvas != null) canvas.BackColor = BackColor;
+            if (scrollBar != null) scrollBar.BackColor = BackColor;
         }
 
         public void SetCards(List<PatientCard> value)

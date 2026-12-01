@@ -95,6 +95,11 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 HIS.Desktop.Plugins.ExecuteRoomV2.Base.ResourceLangManager.InitResourceLanguageManager();
                 SetCaptionByLanguageKey();
                 ApplyLayoutSizing();
+                EnsureStatusChips();
+                InitGridScrollBar();
+                FitPagingItem();
+                // "Tim" never keeps the focus: no focused frame of the skin around it after a click (Ctrl+F calls the search itself)
+                btnSearch.AllowFocus = false;
                 InitBottomBar();
                 InitPatientCards();
                 layoutControl1.SizeChanged += lcgPatientInfo_SizeChanged;
@@ -558,6 +563,19 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 else if (sender == btnCardWait) status = StatusFilter.Wait;
                 else if (sender == btnCardDoing) status = StatusFilter.Doing;
                 else if (sender == btnCardDone) status = StatusFilter.Done;
+                SelectStatus(status);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Set the status combo to the status (from a status button or chip) and filter.</summary>
+        private void SelectStatus(StatusFilter status)
+        {
+            try
+            {
                 isSyncStatusControl = true;
                 cboStatus.EditValue = (long)status;
                 isSyncStatusControl = false;
@@ -585,6 +603,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 btnCardDone.Checked = (status == StatusFilter.Done);
                 btnCardNotFinished.Checked = (status == StatusFilter.NotFinished);
                 btnCardMissCall.Checked = (status == StatusFilter.MissCall);
+                if (statusChipBar != null) statusChipBar.SetSelected(status);
             }
             catch (Exception ex)
             {

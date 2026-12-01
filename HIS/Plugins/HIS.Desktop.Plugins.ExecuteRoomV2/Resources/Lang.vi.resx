@@ -411,13 +411,13 @@
     <value>Tất cả {0}</value>
   </data>
   <data name="Card.Wait" xml:space="preserve">
-    <value>Chờ thực hiện {0}</value>
+    <value>Chờ {0}</value>
   </data>
   <data name="Card.Doing" xml:space="preserve">
-    <value>Đang thực hiện {0}</value>
+    <value>Đang làm {0}</value>
   </data>
   <data name="Card.Done" xml:space="preserve">
-    <value>Đã thực hiện {0}</value>
+    <value>Xong {0}</value>
   </data>
   <data name="PageInfo" xml:space="preserve">
     <value>Hiển thị {0}–{1} / {2} dịch vụ · {3} bệnh nhân</value>
@@ -627,7 +627,7 @@
     <value>Hạn thẻ</value>
   </data>
   <data name="Card.NotFinished" xml:space="preserve">
-    <value>Chưa kết thúc {0}</value>
+    <value>Chưa xong {0}</value>
   </data>
   <data name="Card.MissCall" xml:space="preserve">
     <value>Gọi nhỡ {0}</value>
@@ -730,5 +730,38 @@
   </data>
   <data name="AdditionTree.TicketNumber" xml:space="preserve">
     <value>Số phiếu</value>
+  </data>
+  <data name="Card.All.ToolTip" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Card.Wait.ToolTip" xml:space="preserve">
+    <value>Chờ thực hiện</value>
+  </data>
+  <data name="Card.Doing.ToolTip" xml:space="preserve">
+    <value>Đang thực hiện</value>
+  </data>
+  <data name="Card.Done.ToolTip" xml:space="preserve">
+    <value>Đã thực hiện</value>
+  </data>
+  <data name="Card.NotFinished.ToolTip" xml:space="preserve">
+    <value>Chưa kết thúc (chờ và đang thực hiện)</value>
+  </data>
+  <data name="Card.MissCall.ToolTip" xml:space="preserve">
+    <value>Gọi nhỡ</value>
+  </data>
+  <data name="AdditionCard.ResultToolTip" xml:space="preserve">
+    <value>Xem kết quả</value>
+  </data>
+  <data name="AdditionCard.ResendToolTip" xml:space="preserve">
+    <value>Gửi lại yêu cầu xét nghiệm</value>
+  </data>
+  <data name="AdditionCard.Empty" xml:space="preserve">
+    <value>Không có dịch vụ</value>
+  </data>
+  <data name="AdditionCard.Order" xml:space="preserve">
+    <value>STT {0}</value>
+  </data>
+  <data name="AdditionChip.ToolTip" xml:space="preserve">
+    <value>Đã hoàn thành {0} phiếu</value>
   </data>
 </root>

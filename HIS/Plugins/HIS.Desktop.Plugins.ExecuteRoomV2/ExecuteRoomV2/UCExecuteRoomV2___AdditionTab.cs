@@ -37,17 +37,13 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 {
     /// <summary>
     /// "Chi dinh them" panel, as "Dich vu chi dinh" of the old screen (UCExecuteRoom___Load.cs, LoadTreeListSereServChild):
-    /// the services of the treatment (api/HisSereServ/Get), shown by the tree UC HIS.UC.TreeSereServ7V2 for the requests
-    /// whose parent is the request of the row; tab "Tat ca", tab "Kham benh" for an examination request, one tab per service type
-    /// in the tree with "(finished/total)" requests; status icons, result button, resend of a test request.
+    /// all the services of the treatment (api/HisSereServ/Get), drawn as request cards grouped by service type (ServiceReqCardView);
+    /// a bar of chips above (AdditionChipBar): "Tat ca", "Kham benh" for an examination request, one chip per service type
+    /// (green when its requests are finished, amber with "finished/total" else) that filters the cards, then the two documents;
+    /// status icons, "view result" icon, resend of a test request.
     /// </summary>
     public partial class UCExecuteRoomV2
     {
-        private const int SERVICE_CODE__MAX_LENGTH = 6;
-        private const int SERVICE_REQ_CODE__MAX_LENGTH = 9;
-        private const string TREE_COLUMN__RESEND = "SendTestServiceReq";
-        private const string TREE_COLUMN__TICKET_NUMBER = "SO_PHIEU";
-
         private class AdditionTreatmentData
         {
             internal List<TreeSereServADO> SereServs = new List<TreeSereServADO>();
@@ -55,14 +51,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         private Dictionary<long, AdditionTreatmentData> additionTreatmentCache = new Dictionary<long, AdditionTreatmentData>();
-        private TreeSereServ7V2Processor additionTreeProcessor;
-        private UserControl additionTreeAll;
-        private Dictionary<long, UserControl> additionTreeByType = new Dictionary<long, UserControl>();
         private List<TreeSereServADO> additionSereServs = new List<TreeSereServADO>();
-        private List<L_HIS_SERVICE_REQ> additionChildReqs = new List<L_HIS_SERVICE_REQ>();
         private SereServRowADO additionRow;
-        /// <summary>Set while the tabs are rebuilt, so the page change does not show several times.</summary>
-        private bool isBuildingAdditionTabs = false;
 
         private void ClearAdditionCache()
         {
@@ -84,16 +74,12 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             {
                 additionRow = row;
                 additionSereServs = new List<TreeSereServADO>();
-                additionChildReqs = new List<L_HIS_SERVICE_REQ>();
                 if (row != null && row.SERVICE_REQ_ID.HasValue && row.TDL_TREATMENT_ID.HasValue)
                 {
                     AdditionTreatmentData data = GetAdditionTreatmentData(row.TDL_TREATMENT_ID.Value, reload);
-                    long serviceReqId = row.SERVICE_REQ_ID.Value;
                     additionSereServs = data.SereServs;
-                    additionChildReqs = data.ServiceReqs.Where(o => o.PARENT_ID == serviceReqId).ToList();
                 }
-                EnsureAdditionTreeAll();
-                additionTreeProcessor.Reload(additionTreeAll, additionSereServs, additionChildReqs);
+                EnsureAdditionViews();
                 BindAdditionTabs(row != null && row.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH);
             }
             catch (Exception ex)
@@ -205,98 +191,84 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             return result;
         }
 
-        #region Trees
-        private void EnsureAdditionTreeAll()
-        {
-            if (additionTreeProcessor == null) additionTreeProcessor = new TreeSereServ7V2Processor();
-            if (additionTreeAll != null) return;
-            additionTreeAll = CreateAdditionTree(false, false);
-        }
+        #region Request cards
+        /// <summary>Images of imageCollectionTree: request status and "view result".</summary>
+        private const int IMAGE_NOT_PROCESSED = 0;
+        private const int IMAGE_PROCESSING = 1;
+        private const int IMAGE_SAMPLE_RECEIVED = 2;
+        private const int IMAGE_FINISHED = 4;
+        private const int IMAGE_SAMPLE_TAKEN = 5;
+        private const int IMAGE_VIEW_RESULT = 6;
 
-        private UserControl CreateAdditionTree(bool isNotGroup, bool hasOrderColumn)
-        {
-            UserControl tree = (UserControl)additionTreeProcessor.Run(InitAdditionTree(isNotGroup, hasOrderColumn));
-            if (tree != null)
-            {
-                tree.Dock = DockStyle.Fill;
-                tree.Visible = false;
-                panelAdditionTree.Controls.Add(tree);
-            }
-            return tree;
-        }
+        /// <summary>Chip bar in place of the row of tabs, card view in place of the trees.</summary>
+        private AdditionChipBar additionChipBar;
+        private ServiceReqCardView additionCardView;
+        /// <summary>Key of the selected chip: null for "Tat ca" (the chip selected when the screen opens), a service type id, EXAM_TAB_TAG or a document tag.</summary>
+        private object additionSelectedKey;
 
-        /// <summary>Tree of one service type, created when the type first appears (as the tabs of the old screen).</summary>
-        private UserControl GetAdditionTreeOfType(long serviceTypeId)
+        /// <summary>Creates the chip bar (in the place of the tab row) and the card view (in the panel of the trees), once.</summary>
+        private void EnsureAdditionViews()
         {
-            UserControl tree;
-            if (!additionTreeByType.TryGetValue(serviceTypeId, out tree) || tree == null)
-            {
-                tree = CreateAdditionTree(true, serviceTypeId == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH);
-                additionTreeByType[serviceTypeId] = tree;
-            }
-            return tree;
-        }
+            if (additionCardView != null) return;
+            HideAdditionTotal();
+            additionCardView = new ServiceReqCardView();
+            additionCardView.Dock = DockStyle.Fill;
+            additionCardView.Font = DevExpress.Utils.AppearanceObject.DefaultFont;
+            additionCardView.ResultImage = imageCollectionTree.Images[IMAGE_VIEW_RESULT];
+            additionCardView.ResendImage = repositoryItemButtonResend.Buttons.Count > 0 ? repositoryItemButtonResend.Buttons[0].Image : null;
+            additionCardView.ResultToolTip = GetLang("AdditionCard.ResultToolTip");
+            additionCardView.ResendToolTip = GetLang("AdditionCard.ResendToolTip");
+            additionCardView.EmptyText = GetLang("AdditionCard.Empty");
+            additionCardView.ViewResultClicked += additionCardView_ViewResultClicked;
+            additionCardView.ResendClicked += additionCardView_ResendClicked;
+            panelAdditionTree.Controls.Add(additionCardView);
 
-        /// <summary>Columns and events of the tree, as InitTreeSereServ of the old screen.</summary>
-        private TreeSereServ7ADO InitAdditionTree(bool isNotGroup, bool hasOrderColumn)
-        {
-            TreeSereServ7ADO ado = new TreeSereServ7ADO();
+            additionChipBar = new AdditionChipBar();
+            additionChipBar.Font = DevExpress.Utils.AppearanceObject.DefaultFont;
+            additionChipBar.ChipClicked += additionChipBar_ChipClicked;
+            additionChipBar.NaturalHeightChanged += additionChipBar_NaturalHeightChanged;
+            layoutControl1.BeginUpdate();
             try
             {
-                ado.SelectImageCollection = this.imageCollectionTree;
-                ado.StateImageCollection = this.imageCollectionTree;
-                ado.TreeSereServ7_GetStateImage = additionTree_GetStateImage;
-                ado.TreeSereServ7_StateImageClick = additionTree_StateImageClick;
-                ado.TreeSereServ7_GetSelectImage = additionTree_GetSelectImage;
-                ado.TreeSereServ7_CustomNodeCellEdit = additionTree_CustomNodeCellEdit;
-                ado.SereServNodeCellStyle = additionTree_NodeCellStyle;
-                ado.TreeSereServ7_CustomUnboundColumnData = additionTree_CustomUnboundColumnData;
-                ado.TreeSereServ7_ReloadFilter = additionTree_ReloadFilter;
-                ado.IsShowSearchPanel = false;
-                ado.IsNotGroupServiceType = isNotGroup;
-                ado.TreeSereServ7Columns = new List<TreeSereServ7V2Column>();
+                // the item takes the chip bar in place of the tab control; assigning Control adds it to the layout,
+                // and the tab control is taken out of the layout (a control left in Controls without an item of its
+                // own is put in a new item by the layout, which showed as an empty box over the chips)
+                lciTabAdditionType.Control = additionChipBar;
+                layoutControl1.Controls.Remove(tabAdditionType);
+                tabAdditionType.Visible = false;
+                lciTabAdditionType.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+                FillRightBottomPages();
+            }
+            finally
+            {
+                layoutControl1.EndUpdate();
+            }
+        }
 
-                int index = 1;
-                TreeSereServ7V2Column resendCol = new TreeSereServ7V2Column("   ", TREE_COLUMN__RESEND, 30, true);
-                resendCol.VisibleIndex = index++;
-                ado.TreeSereServ7Columns.Add(resendCol);
-                if (hasOrderColumn)
+        /// <summary>
+        /// The pages under the chips (cards, request documents, result documents) fill their area without a frame:
+        /// the tab group draws a frame around its page that no setting hides (its headers are already hidden), so its
+        /// content items leave it for the column where it stands and the tab group is hidden. The tab group still holds
+        /// the selected page (the documents load reads it); ShowRightBottomItems shows the item of that page.
+        /// The area takes the background of the patient panel, the cards stand out on it.
+        /// </summary>
+        private void FillRightBottomPages()
+        {
+            try
+            {
+                DevExpress.XtraLayout.Utils.Padding none = new DevExpress.XtraLayout.Utils.Padding(0, 0, 0, 0);
+                lciEmrDocumentResult.Move(tabRightBottom, DevExpress.XtraLayout.Utils.InsertType.Bottom);
+                lciEmrDocumentReq.Move(tabRightBottom, DevExpress.XtraLayout.Utils.InsertType.Bottom);
+                lciGridControlAddition.Move(tabRightBottom, DevExpress.XtraLayout.Utils.InsertType.Bottom);
+                lciGridControlExam.Move(lciGridControlAddition, DevExpress.XtraLayout.Utils.InsertType.Right);
+                tabRightBottom.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                foreach (DevExpress.XtraLayout.LayoutControlItem item in new DevExpress.XtraLayout.LayoutControlItem[] { lciGridControlAddition, lciGridControlExam, lciEmrDocumentReq, lciEmrDocumentResult })
                 {
-                    TreeSereServ7V2Column orderCol = new TreeSereServ7V2Column(GetLang("AdditionTree.Stt"), "NUM_ORDER", 40, false);
-                    orderCol.VisibleIndex = index++;
-                    orderCol.UnboundColumnType = DevExpress.XtraTreeList.Data.UnboundColumnType.Bound;
-                    ado.TreeSereServ7Columns.Add(orderCol);
+                    item.Padding = none;
+                    item.Spacing = none;
                 }
-                TreeSereServ7V2Column codeCol = new TreeSereServ7V2Column(GetLang("AdditionTree.ServiceCode"), "TDL_SERVICE_CODE", 100, false);
-                codeCol.VisibleIndex = index++;
-                ado.TreeSereServ7Columns.Add(codeCol);
-                TreeSereServ7V2Column nameCol = new TreeSereServ7V2Column(GetLang("AdditionTree.ServiceName"), "TDL_SERVICE_NAME", 300, false);
-                nameCol.VisibleIndex = index++;
-                ado.TreeSereServ7Columns.Add(nameCol);
-                TreeSereServ7V2Column noteCol = new TreeSereServ7V2Column(GetLang("AdditionTree.Note"), "NOTE_ADO", 200, false);
-                noteCol.VisibleIndex = index++;
-                ado.TreeSereServ7Columns.Add(noteCol);
-                TreeSereServ7V2Column ticketCol = new TreeSereServ7V2Column(GetLang("AdditionTree.TicketNumber"), TREE_COLUMN__TICKET_NUMBER, 250, false);
-                ticketCol.VisibleIndex = index++;
-                ticketCol.UnboundColumnType = DevExpress.XtraTreeList.Data.UnboundColumnType.String;
-                ado.TreeSereServ7Columns.Add(ticketCol);
-
-                var workPlace = HIS.Desktop.LocalStorage.LocalData.WorkPlace.WorkPlaceSDO
-                    .FirstOrDefault(o => o.RoomId == GetRoomId());
-                if (workPlace != null) ado.DepartmentID = workPlace.DepartmentId;
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-            return ado;
-        }
-
-        private void additionTree_ReloadFilter()
-        {
-            try
-            {
-                FillAddition(additionRow, false);
+                panelAdditionTree.BackColor = PATIENT_PANEL_BACK;
+                additionCardView.BackColor = PATIENT_PANEL_BACK;
             }
             catch (Exception ex)
             {
@@ -304,20 +276,41 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>Request node: white (not processed; green for a test with sample taken), yellow (processing; orange for a test with sample received), red (finished).</summary>
-        private void additionTree_GetSelectImage(TreeSereServADO data, DevExpress.XtraTreeList.GetSelectImageEventArgs e)
+        /// <summary>Shows the item of the selected chip under the chips: cards, examination detail, or one of the two document pages.</summary>
+        private void ShowRightBottomItems(object tag)
+        {
+            bool isReq = DOCUMENT_REQ_TAB_TAG.Equals(tag);
+            bool isResult = DOCUMENT_RESULT_TAB_TAG.Equals(tag);
+            bool isExam = EXAM_TAB_TAG.Equals(tag);
+            layoutControl1.BeginUpdate();
+            try
+            {
+                lciGridControlAddition.Visibility = (!isReq && !isResult && !isExam) ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                lciGridControlExam.Visibility = isExam ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                lciEmrDocumentReq.Visibility = isReq ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                lciEmrDocumentResult.Visibility = isResult ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            }
+            finally
+            {
+                layoutControl1.EndUpdate();
+            }
+        }
+
+        /// <summary>The "Tong tien" line under the tabs is not shown: the cards take its room.</summary>
+        private void HideAdditionTotal()
         {
             try
             {
-                e.NodeImageIndex = -1;
-                if (data == null || data.SERVICE_REQ_STT_ID <= 0 || !e.Node.HasChildren) return;
-                bool isTest = data.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN;
-                if (data.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL)
-                    e.NodeImageIndex = (isTest && data.SAMPLE_TIME != null) ? 5 : 0;
-                else if (data.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL)
-                    e.NodeImageIndex = (isTest && data.RECEIVE_SAMPLE_TIME != null) ? 2 : 1;
-                else if (data.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT)
-                    e.NodeImageIndex = 4;
+                layoutControl1.BeginUpdate();
+                try
+                {
+                    lciLblAdditionTotal.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                    emptySpaceItem2.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                }
+                finally
+                {
+                    layoutControl1.EndUpdate();
+                }
             }
             catch (Exception ex)
             {
@@ -325,21 +318,169 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>Service node: "view result" icon, except medicine and material.</summary>
-        private void additionTree_GetStateImage(TreeSereServADO data, DevExpress.XtraTreeList.GetStateImageEventArgs e)
+        /// <summary>The chip bar is as tall as its lines of chips.</summary>
+        private void additionChipBar_NaturalHeightChanged(object sender, EventArgs e)
         {
             try
             {
-                e.NodeImageIndex = -1;
-                if (data == null || e.Node.HasChildren) return;
-                if (data.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__THUOC
-                    || data.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__VT) return;
-                if (CanShowAdditionResult(data)) e.NodeImageIndex = 6;
+                int height = Math.Max(additionChipBar.Font.Height + 12, additionChipBar.NaturalHeight);
+                if (lciTabAdditionType.MinSize.Height == height && lciTabAdditionType.MaxSize.Height == height) return;
+                layoutControl1.BeginUpdate();
+                try
+                {
+                    lciTabAdditionType.MinSize = new Size(Math.Max(1, lciTabAdditionType.MinSize.Width), height);
+                    lciTabAdditionType.MaxSize = new Size(0, height);
+                }
+                finally
+                {
+                    layoutControl1.EndUpdate();
+                }
             }
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Warn(ex);
             }
+        }
+
+        private void additionChipBar_ChipClicked(object key)
+        {
+            try
+            {
+                additionSelectedKey = key;
+                ShowSelectedTab();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Service types of the services of the treatment, in the order of the service type list.</summary>
+        private List<HIS_SERVICE_TYPE> GetAdditionServiceTypes()
+        {
+            HashSet<long> typeIds = new HashSet<long>(additionSereServs.Select(o => o.TDL_SERVICE_TYPE_ID));
+            return BackendDataWorker.Get<HIS_SERVICE_TYPE>()
+                .Where(o => typeIds.Contains(o.ID))
+                .OrderBy(o => o.NUM_ORDER ?? long.MaxValue).ThenBy(o => o.ID).ToList();
+        }
+
+        /// <summary>Requests of the services of one type: finished ones and all (as the tab title "(finished/total)" of the tree).</summary>
+        private static void CountRequests(List<TreeSereServADO> services, out int finished, out int total)
+        {
+            finished = 0;
+            total = 0;
+            foreach (IGrouping<long?, TreeSereServADO> request in services.GroupBy(o => o.SERVICE_REQ_ID))
+            {
+                TreeSereServADO first = request.First();
+                if (first.SERVICE_REQ_STT_ID <= 0) continue;
+                total++;
+                if (first.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT) finished++;
+            }
+        }
+
+        /// <summary>
+        /// One chip per entry above the right bottom panel: "Tat ca", "Kham benh" for an examination request, one per service type
+        /// (green when all its requests are finished, amber with "finished/total" else), then "Phieu chi dinh", "Phieu tra ket qua".
+        /// The selected chip is kept when it is still there.
+        /// </summary>
+        private void BindAdditionTabs(bool isExamRequest)
+        {
+            try
+            {
+                List<AdditionChip> chips = new List<AdditionChip>();
+                chips.Add(new AdditionChip() { Key = null, Text = GetLang("AdditionTab.All"), Kind = AdditionChipKind.Neutral });
+                if (isExamRequest) chips.Add(new AdditionChip() { Key = EXAM_TAB_TAG, Text = GetLang("ExamTab.Title"), Kind = AdditionChipKind.Neutral });
+                foreach (HIS_SERVICE_TYPE type in GetAdditionServiceTypes())
+                {
+                    int finished, total;
+                    CountRequests(additionSereServs.Where(o => o.TDL_SERVICE_TYPE_ID == type.ID).ToList(), out finished, out total);
+                    bool done = total > 0 && finished == total;
+                    chips.Add(new AdditionChip()
+                    {
+                        Key = type.ID,
+                        Text = done ? type.SERVICE_TYPE_NAME : String.Format("{0} {1}/{2}", type.SERVICE_TYPE_NAME, finished, total),
+                        Kind = done ? AdditionChipKind.Done : AdditionChipKind.Pending,
+                        ToolTip = FormatLang("AdditionChip.ToolTip", String.Format("{0}/{1}", finished, total))
+                    });
+                }
+                chips.Add(new AdditionChip() { Key = DOCUMENT_REQ_TAB_TAG, Text = GetLang("UCExecuteRoomV2.lcgDocumentReq.Text"), Kind = AdditionChipKind.Document });
+                chips.Add(new AdditionChip() { Key = DOCUMENT_RESULT_TAB_TAG, Text = GetLang("UCExecuteRoomV2.lcgDocumentResult.Text"), Kind = AdditionChipKind.Document });
+                if (!chips.Any(o => Equals(o.Key, additionSelectedKey))) additionSelectedKey = null;
+                additionChipBar.SetChips(chips, additionSelectedKey);
+                ShowSelectedTab();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Image of the request in imageCollectionTree, as the request node of the tree: white, green (sample taken), yellow, orange (sample received), red.</summary>
+        private static int GetRequestImageIndex(TreeSereServADO data)
+        {
+            if (data == null || data.SERVICE_REQ_STT_ID <= 0) return -1;
+            bool isTest = data.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN;
+            if (data.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__CXL)
+                return (isTest && data.SAMPLE_TIME != null) ? IMAGE_SAMPLE_TAKEN : IMAGE_NOT_PROCESSED;
+            if (data.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL)
+                return (isTest && data.RECEIVE_SAMPLE_TIME != null) ? IMAGE_SAMPLE_RECEIVED : IMAGE_PROCESSING;
+            if (data.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT) return IMAGE_FINISHED;
+            return -1;
+        }
+
+        /// <summary>Groups of request cards of the services, of one service type or of all.</summary>
+        private List<ReqCardGroup> BuildAdditionGroups(long? serviceTypeId)
+        {
+            List<ReqCardGroup> result = new List<ReqCardGroup>();
+            Dictionary<long, V_HIS_ROOM> rooms = BackendDataWorker.Get<V_HIS_ROOM>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
+            Dictionary<long, HIS_DEPARTMENT> departments = BackendDataWorker.Get<HIS_DEPARTMENT>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
+            foreach (HIS_SERVICE_TYPE type in GetAdditionServiceTypes())
+            {
+                if (serviceTypeId.HasValue && type.ID != serviceTypeId.Value) continue;
+                List<TreeSereServADO> ofType = additionSereServs.Where(o => o.TDL_SERVICE_TYPE_ID == type.ID).ToList();
+                int finished, total;
+                CountRequests(ofType, out finished, out total);
+                ReqCardGroup group = new ReqCardGroup();
+                group.Title = type.SERVICE_TYPE_NAME;
+                group.Summary = String.Format("{0}/{1}", finished, total);
+                group.IsDone = total > 0 && finished == total;
+                foreach (IGrouping<long?, TreeSereServADO> request in ofType.GroupBy(o => o.SERVICE_REQ_ID).OrderBy(o => o.First().TDL_SERVICE_REQ_CODE))
+                {
+                    group.Cards.Add(BuildRequestCard(type, request.ToList(), rooms, departments));
+                }
+                result.Add(group);
+            }
+            return result;
+        }
+
+        private ReqCard BuildRequestCard(HIS_SERVICE_TYPE type, List<TreeSereServADO> services, Dictionary<long, V_HIS_ROOM> rooms, Dictionary<long, HIS_DEPARTMENT> departments)
+        {
+            TreeSereServADO first = services.First();
+            ReqCard card = new ReqCard();
+            int image = GetRequestImageIndex(first);
+            card.StatusImage = image >= 0 ? imageCollectionTree.Images[image] : null;
+            card.Code = first.TDL_SERVICE_REQ_CODE;
+            if (type.ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__KH && first.NUM_ORDER.HasValue) card.Order = FormatLang("AdditionCard.Order", first.NUM_ORDER.Value.ToString());
+            V_HIS_ROOM room;
+            HIS_DEPARTMENT department;
+            rooms.TryGetValue(first.TDL_EXECUTE_ROOM_ID, out room);
+            departments.TryGetValue(first.TDL_EXECUTE_DEPARTMENT_ID, out department);
+            card.Place = JoinParts(room != null ? room.ROOM_NAME : null, department != null ? department.DEPARTMENT_NAME : null);
+            card.CanResend = type.ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN && first.SERVICE_REQ_ID.HasValue;
+            card.Tag = first.SERVICE_REQ_ID;
+            bool isMedicine = type.ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__THUOC || type.ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__VT;
+            foreach (TreeSereServADO service in services.OrderBy(o => o.TDL_SERVICE_CODE))
+            {
+                ReqCardService line = new ReqCardService();
+                line.Code = service.TDL_SERVICE_CODE;
+                line.Name = service.TDL_SERVICE_NAME;
+                // medicine and material: amount and unit, as the column "Chu y" of the tree
+                if (isMedicine) line.Note = JoinParts(service.AMOUNT.ToString("#,##0.####"), service.SERVICE_UNIT_NAME);
+                line.CanViewResult = !isMedicine && CanShowAdditionResult(service);
+                line.Tag = service;
+                card.Services.Add(line);
+            }
+            return card;
         }
 
         /// <summary>Config ShowResultWhenReqComplete: "1" finished requests only; "2" finished requests only for tests; other values always.</summary>
@@ -353,10 +494,11 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         /// <summary>View result: test indexes (SereServTein), examination result, other result (ServiceReqResultView).</summary>
-        private void additionTree_StateImageClick(TreeSereServADO data)
+        private void additionCardView_ViewResultClicked(object tag)
         {
             try
             {
+                TreeSereServADO data = tag as TreeSereServADO;
                 if (data == null || !CanShowAdditionResult(data)) return;
                 string moduleLink;
                 if (data.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN)
@@ -375,71 +517,17 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>Resend button on the node of a test request.</summary>
-        private void additionTree_CustomNodeCellEdit(TreeSereServADO data, DevExpress.XtraTreeList.GetCustomNodeCellEditEventArgs e)
-        {
-            try
-            {
-                if (data != null && e.Node.HasChildren && e.Column.FieldName == TREE_COLUMN__RESEND
-                    && data.TDL_SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__XN)
-                {
-                    e.RepositoryItem = repositoryItemButtonResend;
-                }
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
-        private void additionTree_NodeCellStyle(TreeSereServADO data, DevExpress.XtraTreeList.GetCustomNodeCellStyleEventArgs e)
-        {
-            try
-            {
-                if (data == null) return;
-                e.Appearance.ForeColor = Color.Black;
-                if (e.Node.HasChildren) e.Appearance.Font = new Font(e.Appearance.Font, FontStyle.Bold);
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
-        private void additionTree_CustomUnboundColumnData(TreeSereServADO data, DevExpress.XtraTreeList.TreeListCustomColumnDataEventArgs e)
-        {
-            try
-            {
-                if (data != null && e.Column.FieldName == TREE_COLUMN__TICKET_NUMBER && e.IsGetData)
-                {
-                    e.Value = String.Format("{0}-{1}", KeepCodeTail(data.TDL_SERVICE_REQ_CODE, SERVICE_REQ_CODE__MAX_LENGTH),
-                        KeepCodeTail(data.TDL_SERVICE_CODE, SERVICE_CODE__MAX_LENGTH));
-                }
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
-        private static string KeepCodeTail(string code, int maxLength)
-        {
-            if (!String.IsNullOrWhiteSpace(code) && code.Length >= maxLength) return code.Substring(code.Length - maxLength);
-            return code;
-        }
-
-        /// <summary>Resend the test request of the focused node to the analyser (Roche).</summary>
-        private void repositoryItemButtonResend_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
+        /// <summary>Resend the test request of the card to the analyser (Roche).</summary>
+        private void additionCardView_ResendClicked(object tag)
         {
             CommonParam param = new CommonParam();
             bool success = false;
             try
             {
-                UserControl tree = GetShownAdditionTree();
-                V_HIS_SERE_SERV_7 focused = tree != null ? additionTreeProcessor.GetValueFocus(tree) as V_HIS_SERE_SERV_7 : null;
-                if (focused == null || !focused.SERVICE_REQ_ID.HasValue) return;
+                long? serviceReqId = tag as long?;
+                if (!serviceReqId.HasValue) return;
                 WaitingManager.Show();
-                success = new BackendAdapter(param).Post<bool>(ExecuteRoomV2UriStore.HIS_TEST_SERVICE_REQ_RESEND, ApiConsumers.MosConsumer, focused.SERVICE_REQ_ID.Value, param);
+                success = new BackendAdapter(param).Post<bool>(ExecuteRoomV2UriStore.HIS_TEST_SERVICE_REQ_RESEND, ApiConsumers.MosConsumer, serviceReqId.Value, param);
                 WaitingManager.Hide();
                 MessageManager.Show(param, success);
                 SessionManager.ProcessTokenLost(param);
@@ -450,100 +538,22 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
+
+        /// <summary>The resend button of the tree is no longer shown (the card has its own icon); kept for the designer.</summary>
+        private void repositoryItemButtonResend_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
+        {
+            Inventec.Common.Logging.LogSystem.Debug("repositoryItemButtonResend_ButtonClick: replaced by the resend icon of the request card");
+        }
         #endregion
 
         #region Tabs
         private const string DOCUMENT_REQ_TAB_TAG = "DOC_REQ";
         private const string DOCUMENT_RESULT_TAB_TAG = "DOC_RESULT";
 
-        /// <summary>
-        /// One row of tabs above the bottom right panel (the tab headers of tabRightBottom are hidden):
-        /// first the tabs of "Chi dinh them" ("Tat ca", "Kham benh" for an examination request, one tab per service type
-        /// of the services in the tree, text "type (finished/total)"), then "Phieu chi dinh", "Phieu tra ket qua".
-        /// Keep the selected tab when it is still there.
-        /// </summary>
-        private void BindAdditionTabs(bool isExamRequest)
-        {
-            try
-            {
-                object selectedTag;
-                if (tabAdditionType.TabPages.Count > 0)
-                    selectedTag = tabAdditionType.SelectedTabPage != null ? tabAdditionType.SelectedTabPage.Tag : null;
-                else
-                    selectedTag = GetTabTagOfRightBottomPage();
-                HashSet<long> typeIdsInTree = new HashSet<long>(additionTreeProcessor.GetListAll(additionTreeAll)
-                    .Where(o => o.IsLeaf == true).Select(o => o.TDL_SERVICE_TYPE_ID));
-                List<HIS_SERVICE_TYPE> types = BackendDataWorker.Get<HIS_SERVICE_TYPE>()
-                    .Where(o => typeIdsInTree.Contains(o.ID))
-                    .OrderBy(o => o.NUM_ORDER ?? long.MaxValue).ThenBy(o => o.ID).ToList();
-
-                isBuildingAdditionTabs = true;
-                tabAdditionType.BeginUpdate();
-                try
-                {
-                    tabAdditionType.TabPages.Clear();
-                    DevExpress.XtraTab.XtraTabPage allPage = AddAdditionTab(GetLang("AdditionTab.All"), null);
-                    DevExpress.XtraTab.XtraTabPage selectedPage = allPage;
-                    if (isExamRequest)
-                    {
-                        DevExpress.XtraTab.XtraTabPage examPage = AddAdditionTab(GetLang("ExamTab.Title"), EXAM_TAB_TAG);
-                        if (EXAM_TAB_TAG.Equals(selectedTag)) selectedPage = examPage;
-                    }
-                    foreach (HIS_SERVICE_TYPE type in types)
-                    {
-                        UserControl tree = GetAdditionTreeOfType(type.ID);
-                        List<TreeSereServADO> ofType = additionSereServs.Where(o => o.TDL_SERVICE_TYPE_ID == type.ID).ToList();
-                        additionTreeProcessor.Reload(tree, ofType, additionChildReqs);
-                        DevExpress.XtraTab.XtraTabPage page = AddAdditionTab(type.SERVICE_TYPE_NAME + " " + additionTreeProcessor.GetTitleCount(tree), (long?)type.ID);
-                        if (selectedTag is long && (long)selectedTag == type.ID) selectedPage = page;
-                    }
-                    DevExpress.XtraTab.XtraTabPage reqPage = AddAdditionTab(GetLang("UCExecuteRoomV2.lcgDocumentReq.Text"), DOCUMENT_REQ_TAB_TAG);
-                    if (DOCUMENT_REQ_TAB_TAG.Equals(selectedTag)) selectedPage = reqPage;
-                    DevExpress.XtraTab.XtraTabPage resultPage = AddAdditionTab(GetLang("UCExecuteRoomV2.lcgDocumentResult.Text"), DOCUMENT_RESULT_TAB_TAG);
-                    if (DOCUMENT_RESULT_TAB_TAG.Equals(selectedTag)) selectedPage = resultPage;
-                    tabAdditionType.SelectedTabPage = selectedPage;
-                }
-                finally
-                {
-                    tabAdditionType.EndUpdate();
-                    isBuildingAdditionTabs = false;
-                }
-                ShowSelectedTab();
-            }
-            catch (Exception ex)
-            {
-                isBuildingAdditionTabs = false;
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
-        private DevExpress.XtraTab.XtraTabPage AddAdditionTab(string text, object tag)
-        {
-            DevExpress.XtraTab.XtraTabPage page = new DevExpress.XtraTab.XtraTabPage();
-            page.Text = text;
-            page.Tag = tag;
-            tabAdditionType.TabPages.Add(page);
-            return page;
-        }
-
+        /// <summary>The row of tabs is replaced by the chip bar; kept for the designer.</summary>
         private void tabAdditionType_SelectedPageChanged(object sender, DevExpress.XtraTab.TabPageChangedEventArgs e)
         {
-            try
-            {
-                if (isBuildingAdditionTabs) return;
-                ShowSelectedTab();
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
-        private object GetTabTagOfRightBottomPage()
-        {
-            if (tabRightBottom.SelectedTabPage == lcgDocumentReq) return DOCUMENT_REQ_TAB_TAG;
-            if (tabRightBottom.SelectedTabPage == lcgDocumentResult) return DOCUMENT_RESULT_TAB_TAG;
-            return null;
+            Inventec.Common.Logging.LogSystem.Debug("tabAdditionType_SelectedPageChanged: replaced by the chip bar");
         }
 
         private bool IsDocumentTab(object tag)
@@ -551,16 +561,18 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             return DOCUMENT_REQ_TAB_TAG.Equals(tag) || DOCUMENT_RESULT_TAB_TAG.Equals(tag);
         }
 
-        /// <summary>Page of tabRightBottom for the selected tab (its change loads the documents and is kept with ControlState), then the tree.</summary>
+        /// <summary>Page of tabRightBottom for the selected chip (its change loads the documents and is kept with ControlState), then the cards.</summary>
         private void ShowSelectedTab()
         {
             try
             {
-                object tag = tabAdditionType.SelectedTabPage != null ? tabAdditionType.SelectedTabPage.Tag : null;
+                object tag = additionSelectedKey;
                 DevExpress.XtraLayout.LayoutControlGroup page = DOCUMENT_REQ_TAB_TAG.Equals(tag) ? lcgDocumentReq
                     : DOCUMENT_RESULT_TAB_TAG.Equals(tag) ? lcgDocumentResult : lcgAddition;
                 if (tabRightBottom.SelectedTabPage != page) tabRightBottom.SelectedTabPage = page;
-                if (!IsDocumentTab(tag)) ShowAdditionOfSelectedTab();
+                ShowRightBottomItems(tag);
+                if (IsDocumentTab(tag)) LoadEmrDocumentOfRow(GetFocusedRow());
+                else ShowAdditionOfSelectedTab();
             }
             catch (Exception ex)
             {
@@ -568,45 +580,18 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        private UserControl GetShownAdditionTree()
-        {
-            object tag = tabAdditionType.SelectedTabPage != null ? tabAdditionType.SelectedTabPage.Tag : null;
-            if (tag is long)
-            {
-                UserControl tree;
-                return additionTreeByType.TryGetValue((long)tag, out tree) ? tree : null;
-            }
-            return (EXAM_TAB_TAG.Equals(tag) || IsDocumentTab(tag)) ? null : additionTreeAll;
-        }
-
-        /// <summary>Show the tree of the selected tab (or the examination detail); the total is the total of the services of the tree.</summary>
+        /// <summary>Cards of the selected service type (all for "Tat ca"), or the examination detail.</summary>
         private void ShowAdditionOfSelectedTab()
         {
             try
             {
-                bool isExamTab = tabAdditionType.SelectedTabPage != null && EXAM_TAB_TAG.Equals(tabAdditionType.SelectedTabPage.Tag);
-                UserControl shown = GetShownAdditionTree();
-                foreach (Control control in panelAdditionTree.Controls)
+                bool isExamTab = EXAM_TAB_TAG.Equals(additionSelectedKey);
+                if (isExamTab)
                 {
-                    control.Visible = control == shown;
+                    FillExamDetail(additionRow);
+                    return;
                 }
-                // a tree reloaded while hidden keeps its nodes collapsed
-                if (shown != null) additionTreeProcessor.Expand(shown, true);
-                layoutControl1.BeginUpdate();
-                try
-                {
-                    lciGridControlAddition.Visibility = isExamTab ? DevExpress.XtraLayout.Utils.LayoutVisibility.Never : DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-                    lciGridControlExam.Visibility = isExamTab ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
-                }
-                finally
-                {
-                    layoutControl1.EndUpdate();
-                }
-                if (isExamTab) FillExamDetail(additionRow);
-
-                List<TreeSereServADO> rows = shown != null ? additionTreeProcessor.GetListAll(shown) : additionTreeProcessor.GetListAll(additionTreeAll);
-                decimal total = rows.Where(o => o.IsLeaf == true).Sum(o => o.VIR_TOTAL_PRICE ?? 0);
-                lblAdditionTotal.Text = total.ToString("#,##0.####");
+                additionCardView.SetGroups(BuildAdditionGroups(additionSelectedKey as long?));
             }
             catch (Exception ex)
             {

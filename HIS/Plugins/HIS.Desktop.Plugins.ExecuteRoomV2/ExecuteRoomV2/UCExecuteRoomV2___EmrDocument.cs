@@ -47,28 +47,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         {
             try
             {
-                if (!isNotLoadWhileChangeControlStateInFirst)
-                {
-                    SaveControlState(tabRightBottom.Name, tabRightBottom.SelectedTabPageIndex.ToString());
-                }
                 LoadEmrDocumentOfRow(GetFocusedRow());
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
-        /// <summary>Selected tab restored from ControlState.</summary>
-        private void RestoreRightBottomTab(string value)
-        {
-            try
-            {
-                int index;
-                if (int.TryParse(value, out index) && index >= 0 && index < tabRightBottom.TabPages.Count)
-                {
-                    tabRightBottom.SelectedTabPageIndex = index;
-                }
             }
             catch (Exception ex)
             {
