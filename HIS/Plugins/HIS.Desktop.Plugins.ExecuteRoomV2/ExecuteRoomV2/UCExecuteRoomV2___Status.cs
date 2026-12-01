@@ -92,10 +92,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                         {
                             chkScreenSaver.Checked = (item.VALUE == "1");
                         }
-                        else if (item.KEY == tabRightBottom.Name)
-                        {
-                            RestoreRightBottomTab(item.VALUE);
-                        }
                         else if (item.KEY == chkAutoReload.Name)
                         {
                             chkAutoReload.Checked = (item.VALUE == "1") && HisConfigCFG.MaxTimeAutoReload > 0;

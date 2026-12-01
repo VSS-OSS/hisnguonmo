@@ -339,6 +339,15 @@
     <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___ProcessCheckHeinCard.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="ExecuteRoomV2\AdditionChipBar.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ExecuteRoomV2\ThinScrollBar.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ExecuteRoomV2\ServiceReqCardView.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="ExecuteRoomV2\PatientCardView.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -386,6 +395,12 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___Status.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___GridScroll.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___StatusChips.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <!--

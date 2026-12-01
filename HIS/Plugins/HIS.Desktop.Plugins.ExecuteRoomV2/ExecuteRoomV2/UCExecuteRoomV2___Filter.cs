@@ -99,14 +99,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 else if (row.ROW_STATUS == (int)RowStatus.Done) done++;
                 if (IsMissCall(row)) missCall++;
             }
-            btnCardNotFinished.Text = String.Format(GetLang("Card.NotFinished"), (wait + doing).ToString("#,##0"));
-            btnCardMissCall.Text = String.Format(GetLang("Card.MissCall"), missCall.ToString("#,##0"));
-            btnCardAll.Text = String.Format(GetLang("Card.All"), baseList.Count.ToString("#,##0"));
-            btnCardWait.Text = String.Format(GetLang("Card.Wait"), wait.ToString("#,##0"));
-            btnCardDoing.Text = String.Format(GetLang("Card.Doing"), doing.ToString("#,##0"));
-            btnCardDone.Text = String.Format(GetLang("Card.Done"), done.ToString("#,##0"));
-            // cards as wide as their text: the row of cards does not hold the list column wide
-            FitCardWidths();
+            // status chips in place of the status buttons: short names, the full name on the tooltip
+            BindStatusChips(baseList.Count, wait, doing, done, missCall);
         }
 
         /// <summary>
@@ -142,6 +136,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 param.Limit = rowCount;
                 param.Count = dataTotal;
                 ucPaging1.Init(LoadPage, param, pageSize, this.gridControlSereServ);
+                FitPagingItem();
             }
             catch (Exception ex)
             {

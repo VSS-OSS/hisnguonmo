@@ -29,8 +29,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
     public partial class UCExecuteRoomV2
     {
         private static readonly Color PATIENT_PANEL_BACK = Color.FromArgb(238, 241, 245);
-        /// <summary>Background of the panel when no row is selected (no card): plain white, not the grey under the cards.</summary>
-        private static readonly Color PATIENT_PANEL_EMPTY_BACK = Color.White;
         /// <summary>Smallest width of the card view.</summary>
         private const int PATIENT_CARDS_MIN_WIDTH = 200;
         /// <summary>Width of the panel taken by its border and padding.</summary>
@@ -62,7 +60,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 if (patientCardView != null) return;
                 patientCardView = new PatientCardView();
                 patientCardView.Name = "patientCardView";
-                patientCardView.BackColor = PATIENT_PANEL_EMPTY_BACK;
+                patientCardView.BackColor = PATIENT_PANEL_BACK;
                 patientCardView.Font = DevExpress.Utils.AppearanceObject.DefaultFont;
                 patientCardView.NaturalHeightChanged += patientCardView_NaturalHeightChanged;
                 layoutControl1.BeginUpdate();
@@ -74,6 +72,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     {
                         item.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
                     }
+                    // no caption bar or border around the patient cards: the room goes to the cards and the chips below
+                    lcgPatientInfo.GroupBordersVisible = false;
+                    lcgPatientInfo.Padding = new DevExpress.XtraLayout.Utils.Padding(0, 0, 0, 0);
+                    lcgPatientInfo.Spacing = new DevExpress.XtraLayout.Utils.Padding(0, 0, 0, 0);
                     lciPatientCards = lcgPatientInfo.AddItem(String.Empty, patientCardView);
                     lciPatientCards.Name = "lciPatientCards";
                     lciPatientCards.TextVisible = false;
@@ -116,9 +118,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 // visible columns with the check box column, without the room the last column took to fill the grid
                 int columns = GetVisibleColumnsWidth();
                 if (stretchedColumn != null && stretchedColumn.Visible) columns -= stretchExtra;
-                int gridNeeded = columns + System.Windows.Forms.SystemInformation.VerticalScrollBarWidth + 4;
+                int gridNeeded = columns + GridScrollRoom + 4;
                 int listWidth = GetListColumnWidth();
-                int listNeeded = gridNeeded + Math.Max(0, listWidth - gridControlSereServ.Width);
+                int listNeeded = gridNeeded + Math.Max(0, listWidth - GridOuterWidth);
                 int filterFloor = Math.Max(filterTimeTypeWidth + filterDateFromMin, filterFirstBoxMin) + filterButtonOuter
                     + FILTER_COLUMNS_WITH_WIDE_PANEL * Math.Max(filterOtherMin, 1) + lcgFilter.Padding.Left + lcgFilter.Padding.Right + FILTER_TABLE_SLACK;
                 // the row of status cards is in the list column too
@@ -127,6 +129,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 {
                     if (card.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) cardsWidth += card.MinSize.Width;
                 }
+                // the status chips (in the item of "Tat ca", the other card items hidden): their width on one line
+                if (statusChipBar != null) cardsWidth = Math.Max(cardsWidth, statusChipBar.SingleLineWidth + 8);
+                // the row under the list (page info, paging, "Xuat Excel") too: the paging scrolls when it gets less
+                cardsWidth = Math.Max(cardsWidth, PagingRowWidth);
                 List<LayoutControlItem> filterBoxes = new List<LayoutControlItem>();
                 foreach (LayoutControlItem box in GetFilterOtherItems()) if (box.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) filterBoxes.Add(box);
                 if (IsSingleRowFilter(filterBoxes)) filterFloor = GetSingleRowFilterMinWidth();
@@ -287,7 +293,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     }
                     if (treatment.Fields.Count > 0) cards.Add(treatment);
                 }
-                patientCardView.BackColor = cards.Count > 0 ? PATIENT_PANEL_BACK : PATIENT_PANEL_EMPTY_BACK;
+                patientCardView.BackColor = PATIENT_PANEL_BACK;
                 patientCardView.SetCards(cards);
             }
             catch (Exception ex)
