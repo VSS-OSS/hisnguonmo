@@ -261,4 +261,7 @@
   <data name="HIS_UC_UCPatientRaw_YeuCauNhapDayDuNgayThangNamSinhVoiBNDuoi6Tuoi" xml:space="preserve">
     <value>အသက် 6 နှစ်အောက် လူနာများအတွက် မွေးရက်/လ/နှစ် အပြည့်အစုံ လိုအပ်ပါသည်။</value>
   </data>
+  <data name="HIS_UC_UCPatientRaw_HoTenCoKyTuLaHoacSaiBangMa" xml:space="preserve">
+    <value>The name has invalid characters or a wrong encoding (separated diacritics, hidden characters, extra spaces). Please delete and re-type the name (use a precomposed Unicode input method).</value>
+  </data>
 </root>

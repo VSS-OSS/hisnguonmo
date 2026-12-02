@@ -270,4 +270,7 @@
   <data name="HIS_UC_UCPatientRaw_YeuCauNhapDayDuNgayThangNamSinhVoiBNDuoi6Tuoi" xml:space="preserve">
     <value>Yêu cầu nhập đầy đủ ngày/tháng/năm sinh với bệnh nhân dưới 6 tuổi</value>
   </data>
+  <data name="HIS_UC_UCPatientRaw_HoTenCoKyTuLaHoacSaiBangMa" xml:space="preserve">
+    <value>Họ tên có ký tự lạ hoặc sai bảng mã (dấu gõ tách rời, ký tự ẩn, dấu cách thừa). Vui lòng xóa và gõ lại họ tên (bộ gõ dùng bảng mã Unicode dựng sẵn).</value>
+  </data>
 </root>
