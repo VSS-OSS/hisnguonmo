@@ -19,6 +19,8 @@ using HIS.Desktop.ApiConsumer;
 using HIS.Desktop.Controls.Session;
 using HIS.Desktop.LocalStorage.BackendData;
 using HIS.Desktop.LocalStorage.ConfigApplication;
+using HIS.Desktop.LocalStorage.ConfigSystem;
+using HIS.Desktop.LocalStorage.LocalData;
 using HIS.Desktop.LocalStorage.Location;
 using Inventec.Common.Adapter;
 using Inventec.Core;
@@ -50,6 +52,7 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
         HIS.Desktop.Library.CacheClient.ControlStateWorker controlStateWorker;
         List<HIS.Desktop.Library.CacheClient.ControlStateRDO> currentControlStateRDO;
         bool isNotLoadWhileChangeControlStateInFirst;
+        List<HIS_EXP_MEST> listExpMestTHPK = null;
 
         public frmTreatmentLockFee(Inventec.Desktop.Common.Modules.Module module, long data)
             : base(module)
@@ -133,6 +136,10 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
                         {
                             chkPrintPrescription.Checked = item.VALUE == "1";
                         }
+                        else if (item.KEY == chkPrintTHPK.Name)
+                        {
+                            chkPrintTHPK.Checked = item.VALUE == "1";
+                        }
                     }
                 }
                 isNotLoadWhileChangeControlStateInFirst = false;
@@ -152,6 +159,7 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
                 WaitingManager.Show();
                 CommonParam param = new CommonParam();
                 bool success = false;
+                bool isNotOweFee = false;//#56293: khong con thieu vien phi, dieu kien in don THPK
 
                 HisTreatmentFeeViewFilter _feeFilter = new HisTreatmentFeeViewFilter();
                 _feeFilter.ID = treatmentId;
@@ -162,6 +170,7 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
                     decimal totalReceive = ((dataFee.TOTAL_DEPOSIT_AMOUNT ?? 0) + (dataFee.TOTAL_BILL_AMOUNT ?? 0) - (dataFee.TOTAL_BILL_TRANSFER_AMOUNT ?? 0) - (dataFee.TOTAL_BILL_FUND ?? 0) - (dataFee.TOTAL_REPAY_AMOUNT ?? 0)) - (dataFee.TOTAL_BILL_EXEMPTION ?? 0);
 
                     decimal totalReceiveMore = (dataFee.TOTAL_PATIENT_PRICE ?? 0) - totalReceive - (dataFee.TOTAL_BILL_FUND ?? 0) - (dataFee.TOTAL_BILL_EXEMPTION ?? 0);
+                    isNotOweFee = totalReceiveMore <= MinRound;
 
                     if (totalReceiveMore > MinRound)
                     {
@@ -213,6 +222,11 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
                         {
                             PrintPrescription();
                         }
+                        //#56293: in phieu so thu tu phat thuoc (don tong hop phong kham)
+                        if (chkPrintTHPK.Checked && this.treatment.IS_PAUSE == 1 && isNotOweFee)
+                        {
+                            PrintTHPK();
+                        }
                     }
                 }
                 WaitingManager.Hide();
@@ -260,6 +274,8 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
                 this.bbtnRCSave.Caption = Inventec.Common.Resource.Get.Value("frmTreatmentLockFee.bbtnRCSave.Caption", Base.ResourceLangManager.LanguageFrmTreatmentLockFee, LanguageManager.GetCulture());
                 this.chkPrintPrescription.Properties.Caption = Inventec.Common.Resource.Get.Value("frmTreatmentLockFee.chkPrintPrescription.Properties.Caption", Base.ResourceLangManager.LanguageFrmTreatmentLockFee, LanguageManager.GetCulture());
                 this.chkPrintPrescription.ToolTip = Inventec.Common.Resource.Get.Value("frmTreatmentLockFee.chkPrintPrescription.ToolTip", Base.ResourceLangManager.LanguageFrmTreatmentLockFee, LanguageManager.GetCulture());
+                this.chkPrintTHPK.Properties.Caption = Inventec.Common.Resource.Get.Value("frmTreatmentLockFee.chkPrintTHPK.Properties.Caption", Base.ResourceLangManager.LanguageFrmTreatmentLockFee, LanguageManager.GetCulture());
+                this.chkPrintTHPK.ToolTip = Inventec.Common.Resource.Get.Value("frmTreatmentLockFee.chkPrintTHPK.ToolTip", Base.ResourceLangManager.LanguageFrmTreatmentLockFee, LanguageManager.GetCulture());
                 this.Text = Inventec.Common.Resource.Get.Value("frmTreatmentLockFee.Text", Base.ResourceLangManager.LanguageFrmTreatmentLockFee, LanguageManager.GetCulture());
 
             }
@@ -353,6 +369,127 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
                 }
                 this.controlStateWorker.SetData(this.currentControlStateRDO);
                 WaitingManager.Hide();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        private void chkPrintTHPK_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (isNotLoadWhileChangeControlStateInFirst)
+                {
+                    return;
+                }
+                WaitingManager.Show();
+                HIS.Desktop.Library.CacheClient.ControlStateRDO csAddOrUpdate = (this.currentControlStateRDO != null && this.currentControlStateRDO.Count > 0) ? this.currentControlStateRDO.Where(o => o.KEY == chkPrintTHPK.Name && o.MODULE_LINK == currentModule.ModuleLink).FirstOrDefault() : null;
+                Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => csAddOrUpdate), csAddOrUpdate));
+                if (csAddOrUpdate != null)
+                {
+                    csAddOrUpdate.VALUE = (chkPrintTHPK.Checked ? "1" : "");
+                }
+                else
+                {
+                    csAddOrUpdate = new HIS.Desktop.Library.CacheClient.ControlStateRDO();
+                    csAddOrUpdate.KEY = chkPrintTHPK.Name;
+                    csAddOrUpdate.VALUE = (chkPrintTHPK.Checked ? "1" : "");
+                    csAddOrUpdate.MODULE_LINK = currentModule.ModuleLink;
+                    if (this.currentControlStateRDO == null)
+                        this.currentControlStateRDO = new List<HIS.Desktop.Library.CacheClient.ControlStateRDO>();
+                    this.currentControlStateRDO.Add(csAddOrUpdate);
+                }
+                this.controlStateWorker.SetData(this.currentControlStateRDO);
+                WaitingManager.Hide();
+            }
+            catch (Exception ex)
+            {
+                WaitingManager.Hide();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// #56293: in phieu so thu tu phat thuoc (Mps000479) cho cac phieu tong hop phong kham cua ho so
+        /// </summary>
+        private void PrintTHPK()
+        {
+            try
+            {
+                if (this.treatment == null)
+                    return;
+
+                CommonParam param = new CommonParam();
+                HisExpMestFilter filter = new HisExpMestFilter();
+                filter.TDL_TREATMENT_ID = this.treatment.ID;
+                filter.EXP_MEST_TYPE_ID = IMSys.DbConfig.HIS_RS.HIS_EXP_MEST_TYPE.ID__THPK;
+                this.listExpMestTHPK = new BackendAdapter(param).Get<List<HIS_EXP_MEST>>("api/HisExpMest/Get", ApiConsumers.MosConsumer, filter, param);
+                if (this.listExpMestTHPK == null || this.listExpMestTHPK.Count == 0)
+                {
+                    Inventec.Common.Logging.LogSystem.Info("PrintTHPK: ho so khong co phieu tong hop phong kham. TREATMENT_ID: " + this.treatment.ID);
+                    return;
+                }
+
+                Inventec.Common.RichEditor.RichEditorStore store = new Inventec.Common.RichEditor.RichEditorStore(ApiConsumers.SarConsumer, ConfigSystems.URI_API_SAR, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetLanguage(), GlobalVariables.TemnplatePathFolder);
+                store.RunPrintTemplate("Mps000479", DelegatePrintTemplateTHPK);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        private bool DelegatePrintTemplateTHPK(string printTypeCode, string fileName)
+        {
+            bool result = false;
+            try
+            {
+                switch (printTypeCode)
+                {
+                    case "Mps000479":
+                        InMps479(printTypeCode, fileName, ref result);
+                        break;
+                    default:
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return result;
+        }
+
+        private void InMps479(string printTypeCode, string fileName, ref bool result)
+        {
+            try
+            {
+                if (this.listExpMestTHPK == null || this.listExpMestTHPK.Count == 0)
+                    return;
+
+                string printerName = "";
+                if (GlobalVariables.dicPrinter.ContainsKey(printTypeCode))
+                {
+                    printerName = GlobalVariables.dicPrinter[printTypeCode];
+                }
+
+                foreach (var item in this.listExpMestTHPK)
+                {
+                    MPS.Processor.Mps000479.PDO.Mps000479PDO rdo = new MPS.Processor.Mps000479.PDO.Mps000479PDO(item);
+
+                    Inventec.Common.SignLibrary.ADO.InputADO inputADO = new HIS.Desktop.Plugins.Library.EmrGenerate.EmrGenerateProcessor().GenerateInputADOWithPrintTypeCode((this.treatment != null ? this.treatment.TREATMENT_CODE : ""), printTypeCode, currentModule != null ? currentModule.RoomId : 0);
+
+                    if (ConfigApplications.CheDoInChoCacChucNangTrongPhanMem == 2)
+                    {
+                        result = MPS.MpsPrinter.Run(new MPS.ProcessorBase.Core.PrintData(printTypeCode, fileName, rdo, MPS.ProcessorBase.PrintConfig.PreviewType.PrintNow, printerName) { EmrInputADO = inputADO });
+                    }
+                    else
+                    {
+                        result = MPS.MpsPrinter.Run(new MPS.ProcessorBase.Core.PrintData(printTypeCode, fileName, rdo, MPS.ProcessorBase.PrintConfig.PreviewType.ShowDialog, printerName) { EmrInputADO = inputADO });
+                    }
+                }
             }
             catch (Exception ex)
             {
