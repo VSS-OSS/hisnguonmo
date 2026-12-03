@@ -671,6 +671,7 @@ namespace HIS.UC.UCPatientRaw
                 }
                 else
                     this.txtPatientName.Text = dataHein.PatientName;
+                this.CheckPatientName();
 
                 if (!String.IsNullOrEmpty(dataHein.Dob))
                 {

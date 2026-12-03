@@ -174,6 +174,7 @@ namespace HIS.UC.UCPatientRaw
             {
                 Inventec.Common.Logging.LogSystem.Debug("UCPatientRaw .1");
                 InitializeComponent();
+                this.txtPatientName.Leave += new System.EventHandler(this.txtPatientName_Leave);
                 Inventec.Common.Logging.LogSystem.Debug("UCPatientRaw .2");
             }
             catch (Exception ex)
@@ -1329,6 +1330,43 @@ namespace HIS.UC.UCPatientRaw
             }
         }
 
+        private void txtPatientName_Leave(object sender, EventArgs e)
+        {
+            try
+            {
+                this.CheckPatientName();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// TK-272: ho ten co dau to hop (go VNI), ky tu an, khoang trang dac biet, dau cach thua (khac ban chuan hoa)
+        /// thi hien canh bao canh o de nguoi dung tu go lai. Khong sua ten tren o.
+        /// Goi khi roi o ho ten va sau cac cho code tu dien ten (QR, CCCD, the BHYT, tim benh nhan cu).
+        /// </summary>
+        private void CheckPatientName()
+        {
+            try
+            {
+                string patientName = this.txtPatientName.Text;
+                if (String.IsNullOrEmpty(patientName))
+                    return;
+                string normalizedName = PatientNameUtil.NormalizeName(patientName);
+                if (!String.Equals((normalizedName ?? "").ToUpper(), patientName.Trim().ToUpper()))
+                {
+                    Inventec.Common.Logging.LogSystem.Info("TK-272 Ho ten benh nhan co ky tu la/sai bang ma, canh bao nguoi dung go lai");
+                    this.dxErrorProviderControl.SetError(this.txtPatientName, ResourceMessage.HoTenCoKyTuLaHoacSaiBangMa, DevExpress.XtraEditors.DXErrorProvider.ErrorType.Warning);
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
         #endregion
 
         #region Event PatientType
@@ -1816,6 +1854,8 @@ namespace HIS.UC.UCPatientRaw
         {
             try
             {
+                //TK-272: nguoi dung sua o thi bo canh bao ho ten, roi o se kiem lai
+                this.dxErrorProviderControl.SetError(this.txtPatientName, "");
                 if (!string.IsNullOrEmpty(txtPatientName.Text) && this.dlgSendPatientName != null)
                 {
                     this.dlgSendPatientName(txtPatientName.Text.Trim());

@@ -67,6 +67,13 @@ namespace HIS.UC.UCPatientRaw.Valid
 							valid = false;
 							strError += ((!String.IsNullOrEmpty(strError) ? "\r\n" : "") + String.Format(ResourceMessage.HoDemBNVuotQuaMaxLength, 70));
 						}
+						//TK-272: ten co dau to hop (go VNI), ky tu an, khoang trang dac biet... thi bao de nguoi dung tu go lai, khong sua ten
+						string normalizedName = HIS.UC.UCPatientRaw.Base.PatientNameUtil.NormalizeName(txtPatientName.Text);
+						if (!String.Equals((normalizedName ?? "").ToUpper(), patientName.ToUpper()))
+						{
+							valid = false;
+							strError += ((!String.IsNullOrEmpty(strError) ? "\r\n" : "") + ResourceMessage.HoTenCoKyTuLaHoacSaiBangMa);
+						}
 					}
 
 					this.ErrorText = strError;
