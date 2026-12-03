@@ -171,6 +171,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
             this.gridColumn_Treatment_Dob = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn_Treatment_InTime = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn_Treatment_OutTime = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.gridColumn_Treatment_EndDepartmentName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.repositoryItemImgApprovaled = new DevExpress.XtraEditors.Repository.RepositoryItemImageEdit();
             this.repositoryItemImgNotApproval = new DevExpress.XtraEditors.Repository.RepositoryItemImageEdit();
             this.repositoryItemImgIsLockHein = new DevExpress.XtraEditors.Repository.RepositoryItemImageEdit();
@@ -868,7 +869,8 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
             this.gridColumn_Treatment_GenderName,
             this.gridColumn_Treatment_Dob,
             this.gridColumn_Treatment_InTime,
-            this.gridColumn_Treatment_OutTime});
+            this.gridColumn_Treatment_OutTime,
+            this.gridColumn_Treatment_EndDepartmentName});
             this.gridViewTreatment.GridControl = this.gridControlTreatment;
             this.gridViewTreatment.Name = "gridViewTreatment";
             this.gridViewTreatment.OptionsBehavior.EditorShowMode = DevExpress.Utils.EditorShowMode.MouseUp;
@@ -1073,6 +1075,16 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
             this.gridColumn_Treatment_OutTime.Visible = true;
             this.gridColumn_Treatment_OutTime.VisibleIndex = 13;
             this.gridColumn_Treatment_OutTime.Width = 120;
+            // 
+            // gridColumn_Treatment_EndDepartmentName
+            // 
+            this.gridColumn_Treatment_EndDepartmentName.Caption = "Khoa kết thúc";
+            this.gridColumn_Treatment_EndDepartmentName.FieldName = "END_DEPARTMENT_NAME";
+            this.gridColumn_Treatment_EndDepartmentName.Name = "gridColumn_Treatment_EndDepartmentName";
+            this.gridColumn_Treatment_EndDepartmentName.OptionsColumn.AllowEdit = false;
+            this.gridColumn_Treatment_EndDepartmentName.Visible = true;
+            this.gridColumn_Treatment_EndDepartmentName.VisibleIndex = 14;
+            this.gridColumn_Treatment_EndDepartmentName.Width = 150;
             // 
             // repositoryItemImgApprovaled
             // 
@@ -1777,6 +1789,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Treatment_Dob;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Treatment_InTime;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Treatment_OutTime;
+        private DevExpress.XtraGrid.Columns.GridColumn gridColumn_Treatment_EndDepartmentName;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_HeinCard_HeinCardNumber;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_HeinCard_HeinCardFromTime;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn_HeinCard_HeinCardToTime;

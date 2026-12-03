@@ -363,6 +363,9 @@
   <data name="UCInsuranceExpertise.gridColumn_Treatment_OutTime.Caption" xml:space="preserve">
     <value>Hospital discharge time</value>
   </data>
+  <data name="UCInsuranceExpertise.gridColumn_Treatment_EndDepartmentName.Caption" xml:space="preserve">
+    <value>End department</value>
+  </data>
   <data name="UCInsuranceExpertise.gridColumn_Treatment_PatientCode.Caption" xml:space="preserve">
     <value>Patient code</value>
   </data>

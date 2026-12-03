@@ -34,6 +34,21 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise.Config
         private const string CONFIG_KEY = "MOS.HIS_TREATMENT.AUTO_LOCK_AFTER_HEIN_APPROVAL";
         public static string isGenerateStoreBordereauCodeWhenLockHein;
         public static string OptionStoreBordereauCode;
+
+        /// <summary>GENERATE_STORE_BORDEREAU_CODE_WHEN_LOCK_HEIN = 3: lock without store bordereau code, user enters the code and saves it manually</summary>
+        internal const string GENERATE_STORE_BORDEREAU_CODE__MANUAL = "3";
+
+        /// <summary>Store bordereau code is entered and saved manually (config value 3)</summary>
+        internal static bool IsManualStoreBordereauCode
+        {
+            get { return isGenerateStoreBordereauCodeWhenLockHein == GENERATE_STORE_BORDEREAU_CODE__MANUAL; }
+        }
+
+        /// <summary>Show the store bordereau code box (config value 1, 2 or 3)</summary>
+        internal static bool IsShowStoreBordereauCode
+        {
+            get { return isGenerateStoreBordereauCodeWhenLockHein == "1" || isGenerateStoreBordereauCodeWhenLockHein == "2" || IsManualStoreBordereauCode; }
+        }
         internal static void LoadConfig()
         {
 
