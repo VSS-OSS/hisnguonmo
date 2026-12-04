@@ -17,6 +17,8 @@
          MpsPdo        MPS\MPS.Processor\*.PDO           (print data objects used by plugins)
          MpsProcessor  MPS\MPS.Processor\* (not .PDO)    (print processors, Plugins\MpsProcessor)
          His           HIS\HIS.Desktop.sln               (main app, plugins, UC, libraries)
+         Ngoai         projects outside HIS.Desktop.sln (this repo and ..\common) whose DLL HIS ships
+                       (already in the run folder), plus every desktop plugin of this repo
     3. Copy outputs over the run folder (Plugins\Module, Plugins\MpsProcessor, Plugins\FrdProcessor, ReferencedAssemblies, root).
        Projects that fail to compile keep the prebuilt DLL from the base runtime.
 
@@ -30,7 +32,7 @@
 param(
     [string]$Configuration = 'Debug',
     [string]$BaseRuntime = '',          # prebuilt runtime used to seed the run folder (needed only the first time)
-    [string[]]$Stage = @('All'),        # All, MpsCore, MpsPdo, MpsProcessor, His (several: -Stage MpsPdo,His)
+    [string[]]$Stage = @('All'),        # All, MpsCore, MpsPdo, MpsProcessor, His, Ngoai (several: -Stage MpsPdo,His)
     [switch]$SkipBuild,
     [switch]$SkipLayout,
     [int]$MaxCpu = 0,
@@ -41,8 +43,8 @@ param(
 $ErrorActionPreference = 'Stop'
 # "powershell -File ... -Stage a,b" passes one string "a,b": split it here
 $Stage = @($Stage | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-$bad = @($Stage | Where-Object { $_ -notin 'All', 'MpsCore', 'MpsPdo', 'MpsProcessor', 'His' })
-if ($bad) { throw "-Stage khong hop le: $($bad -join ', ') (chon: All, MpsCore, MpsPdo, MpsProcessor, His)" }
+$bad = @($Stage | Where-Object { $_ -notin 'All', 'MpsCore', 'MpsPdo', 'MpsProcessor', 'His', 'Ngoai' })
+if ($bad) { throw "-Stage khong hop le: $($bad -join ', ') (chon: All, MpsCore, MpsPdo, MpsProcessor, His, Ngoai)" }
 $BuildDir = $PSScriptRoot
 $Repo = Split-Path $BuildDir -Parent
 $Root = Split-Path $Repo -Parent
@@ -95,6 +97,33 @@ $sets = [ordered]@{
     MpsProcessor = @($mpsAll | Where-Object { (Name $_) -notmatch '\.PDO$' -and (Name $_) -notin 'MPS', 'MPS.ProcessorBase' })
     His          = @($slnAll | Where-Object { Test-Path (Join-Path $slnDir $_) } | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $slnDir $_)) })
 }
+function Get-AssemblyName($csproj) {
+    $xml = Get-Content $csproj -Raw
+    if ($xml -match '<AssemblyName>([^<]+)</AssemblyName>') { return $Matches[1] }
+    return Name $csproj
+}
+# Projects outside HIS.Desktop.sln (about 780: plugins, UC, Common, ..\common) would otherwise reach histest only when someone
+# builds them by hand. Taken: a DLL HIS already ships (same name in the run folder), or a desktop plugin of this repo (new ones too).
+# An assembly the sln (or another project found first) already builds is skipped, so an old copy never overwrites it.
+$shipped = @{}
+foreach ($d in $Run, $RA, (Join-Path $Run 'Plugins\Module'), (Join-Path $Run 'Plugins\MpsProcessor'), (Join-Path $Run 'Plugins\FrdProcessor')) {
+    Get-ChildItem "$d\*" -File -Include *.dll, *.exe -ErrorAction SilentlyContinue | ForEach-Object { $shipped[$_.BaseName.ToLowerInvariant()] = 1 }
+}
+$taken = @{}
+foreach ($p in $sets.His + $mpsAll) { $taken[(Get-AssemblyName $p).ToLowerInvariant()] = 1; $taken[$p.ToLowerInvariant()] = 1 }
+$sets.Ngoai = @(foreach ($src in $Repo, (Join-Path $Root 'common')) {
+    if (-not (Test-Path $src)) { continue }
+    foreach ($f in Get-ChildItem $src -Recurse -Filter *.csproj | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) {
+        if ($taken.ContainsKey($f.FullName.ToLowerInvariant())) { continue }
+        $asm = Get-AssemblyName $f.FullName
+        $key = $asm.ToLowerInvariant()
+        if ($taken.ContainsKey($key)) { continue }
+        $plugin = $src -eq $Repo -and $asm -match '\.Desktop\.Plugins\.' -and $asm -notmatch '\.Library\.'
+        if (-not ($shipped.ContainsKey($key) -or $plugin)) { continue }
+        $taken[$key] = 1
+        $f.FullName
+    }
+})
 # full path -> path as written in HIS.Desktop.sln (a .slnf must list the sln's own relative paths)
 $slnRel = @{}
 foreach ($r in $slnAll) { $slnRel[[IO.Path]::GetFullPath((Join-Path $slnDir $r)).ToLowerInvariant()] = $r }
@@ -214,7 +243,9 @@ $items
   </Target>
 </Project>
 "@ | Set-Content -Encoding UTF8 $proj
-            & $msbuild $proj $m /nr:false /v:q /nologo "@$rsp" '/p:Platform=AnyCPU' "/flp:errorsonly;logfile=$errLog" "/flp1:verbosity=minimal;logfile=$log" | Out-Null
+            # Ngoai: each project's own default platform (some are x86 only)
+            $plat = if ($st -eq 'Ngoai') { @() } else { @('/p:Platform=AnyCPU') }
+            & $msbuild $proj $m /nr:false /v:q /nologo "@$rsp" @plat "/flp:errorsonly;logfile=$errLog" "/flp1:verbosity=minimal;logfile=$log" | Out-Null
         }
         $failed = @(if (Test-Path $errLog) { Select-String -Path $errLog -Pattern '\[([^\]]+\.csproj)\]\s*$' | ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique })
         if ($LASTEXITCODE -ne 0 -and $failed.Count -eq 0) {
