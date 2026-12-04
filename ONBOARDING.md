@@ -355,17 +355,16 @@ Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên m�
 
 ```
 release ──► feature/1234-bed-assign ──► MR vào release (changelog, 2 lượt approve)
- (khớp bản
-  đang chạy ở viện)
-release ──► hotfix/1270-sua-in-phieu ──► build, gửi bản vá cho bộ phận xử lý triển khai
-                                     └─► trong 2 giờ làm việc: MR vào release ([Hotfix])
+
+nhãn bản viện đang chạy ──► hotfix/1270-sua-in-phieu ──► build, gửi bản vá cho bộ phận xử lý triển khai
+(vd 2026.12.04)                                     └─► trong 2 giờ làm việc: MR vào release ([Hotfix])
 ```
 
 | Nhánh | Dùng để | Đưa code vào bằng |
 |---|---|---|
 | `release` | Mã nguồn chính thức của các tính năng và bản vá đã phát hành cho viện, luôn khớp bản viện đang chạy. Bản giao cho viện phải build từ commit có trên nhánh này | Merge request, chỉ trưởng nhóm được merge |
 | `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, **rẽ từ `release`** | Người làm tự commit, push |
-| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, **rẽ từ `release`** | Như trên |
+| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, **rẽ từ nhãn bản phát hành viện đang chạy** | Như trên |
 
 `release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. Push hay merge thẳng vào `release` không qua merge request là vi phạm quy trình.
 
@@ -444,39 +443,50 @@ Chỉ làm hotfix khi có **đủ cả ba**:
 
 Thiếu một trong ba thì làm như việc thường.
 
+Rẽ từ **nhãn của bản viện đang chạy**, không rẽ từ đầu `release`: sau lần phát hành đó `release` có thể đã có thêm việc chưa giao cho viện, rẽ từ đầu nhánh thì bản vá kéo theo cả những việc đó.
+
 Các bước:
-1. Rẽ `hotfix/<mã việc>-<mô tả ngắn>` từ `origin/release`, sửa, build bản vá và gửi bộ phận Vận hành triển khai.
-2. Trong 02 giờ làm việc kể từ khi triển khai báo thành công: tạo merge request vào `release`, changelog `[Hotfix]` kèm mã task, gửi vào Nhóm duyệt release.
-3. Trưởng nhóm theo dõi đến khi mã nguồn bản vá đã có trên `release`.
+1. Tìm nhãn của bản viện đang chạy: viện cài gói SVN bản số mấy thì tìm nhãn có ghi số đó (`git tag -n99 | findstr "r1234"`, mục Nhãn phát hành).
+2. Rẽ nhánh từ nhãn đó, sửa, build bản vá và gửi bộ phận Vận hành triển khai:
+
+```bash
+git checkout -b hotfix/1270-sua-in-phieu 2026.12.04
+```
+
+3. Trong 02 giờ làm việc kể từ khi triển khai báo thành công: tạo merge request từ nhánh hotfix vào `release`, changelog `[Hotfix]` kèm mã task, gửi vào Nhóm duyệt release.
+4. Trưởng nhóm theo dõi đến khi mã nguồn bản vá đã có trên `release`.
+
+**Merge request hotfix báo xung đột** (sau nhãn đó, `release` đã có việc khác sửa đúng những dòng này): không gỡ trên nhánh hotfix, vì nhánh đó là bản đã giao cho viện. Rẽ nhánh mới từ `origin/release`, chép bản vá sang rồi gỡ xung đột ở đó, tạo merge request nhánh mới vào `release`:
+
+```bash
+git checkout -b hotfix/1270-sua-in-phieu-vao-release origin/release
+```
+
+```bash
+git cherry-pick <commit bản vá>
+```
+
+Việc khác trên `release` đã sửa chính lỗi này theo cách khác thì giữ cách sửa đó, bỏ bản vá; merge request vẫn tạo, changelog `[Hotfix]` ghi rõ lỗi đã được sửa ở việc nào. Lần phát hành sau từ `release` phải chạy thử lại đúng lỗi đã vá.
 
 ### Nhãn phát hành
 
-Nhãn được đánh **ngay lúc phát hành**, ở **cả hai repo, cùng một tên**:
-
-| Repo | Nhãn cho biết |
-|---|---|
-| `test/histest` | Viện đang chạy đúng những tệp nào. **Bắt buộc**, vì máy chủ viện lấy theo nhãn này |
-| `frontend/hisnguonmo` | Commit trên `release` đã dựng ra bản đó |
-
-Tên nhãn theo ngày phát hành, dạng `yyyy.MM.dd`:
+Mỗi lần phát hành gói SVN `ChuongTrinh/HIS` (mục 14.2), đánh nhãn **trên đúng commit đã build** ở **mọi repo đã dùng, cùng một tên**. Bước cuối của script phát hành in sẵn các lệnh, mỗi repo một lệnh, kèm mã commit, ví dụ:
 
 ```bash
-cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.11.17 origin/release -m "Ban phat hanh BV Nguyen Tri Phuong"; git push origin 2026.11.17
+cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.12.04 a709295e -m "Phat hanh ChuongTrinh/HIS r1234"; git push origin 2026.12.04
 ```
 
-```bash
-cd D:\linksoft\code\test\histest; git tag -a 2026.11.17 -m "Ban phat hanh BV Nguyen Tri Phuong"; git push origin 2026.11.17
-```
+Tên nhãn theo ngày phát hành, dạng `yyyy.MM.dd`; lời nhãn ghi số bản SVN của gói (`r1234`). Phát hành nhiều lần trong ngày thì thêm hậu tố: `2026.12.04.2`.
 
-Phát hành nhiều lần trong ngày thì thêm hậu tố: `2026.11.17.2`.
+Nhãn ở `test/histest` ghi lại bản dựng sẵn đã lấy cho những tệp build không sinh ra.
 
 **Chỉ Maintainer đánh được nhãn**. Mọi repo đã đặt quy tắc bảo vệ nhãn, thành viên khác không tạo hay xóa nhãn được.
 
 | Cần gì | Lệnh |
 |---|---|
-| Xem viện đang chạy bản nào | `git describe --tags` tại thư mục phát hành trên máy chủ |
-| Xem một bản gồm những gì | `git log 2026.11.10..2026.11.17` |
-| Lùi về bản trước | `git checkout 2026.11.10` |
+| Tìm nhãn của gói SVN bản `r1234` | `git tag -n99 \| findstr "r1234"` |
+| Xem một bản gồm những gì | `git log 2026.11.10..2026.12.04` |
+| Rẽ hotfix cho viện đang chạy bản đó | `git checkout -b hotfix/1270-sua-in-phieu 2026.12.04` |
 
 ### Trước khi tạo merge request, tự kiểm
 
@@ -646,9 +656,10 @@ Mục này dành cho **người phát hành** (Maintainer: dựng gói, commit S
 
 ```
 GitLab (mã nguồn)                 SVN (bản để cài)                      Máy chủ viện
-backend/*, report/mrs ─ build ─┐
-database ──────────────────────┼─► ChuongTrinh/HIS ──┐
-test/histest (duyệt DLL) ──────┘   (gói phát hành)   ├─► HisSetup ─► API, HIS máy trạm, database
+backend/*, report/mrs ─ build ─┐  (nhánh release)
+database ──────────────────────┤
+frontend/hisnguonmo ── build ──┼─► ChuongTrinh/HIS ──┐
+test/histest (bản dựng sẵn) ───┘   (gói phát hành)   ├─► HisSetup ─► API, HIS máy trạm, database
 tools/his-setup ─── build ───────► ChuongTrinh/HisSetup ┘   (bộ cài, tự cập nhật)
 ```
 
@@ -673,26 +684,31 @@ git clone -b develop https://gitlab.hkpro.vn/linksoft/tools/his-setup.git D:\lin
 git clone -b release https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\code\database
 ```
 
-   Cùng mẫu đó, lấy các repo backend có trong `tools\his-setup\phat-hanh\phat-hanh.json`: `backend/acs`, `aup`, `dms`, `emr`, `fss`, `mch`, `mos`, `sar`, `sda`. Mỗi repo đặt ở `D:\linksoft\code\backend\<tên>`.
+   Cùng mẫu đó (nhánh `release`), lấy các repo backend có trong `tools\his-setup\phat-hanh\phat-hanh.json`: `backend/acs`, `aup`, `dms`, `emr`, `fss`, `mch`, `mos`, `sar`, `sda`. Mỗi repo đặt ở `D:\linksoft\code\backend\<tên>`.
 
 ### 14.2 Phát hành
 
-**Phát hành** là dựng lại gói SVN `ChuongTrinh/HIS` để viện nâng cấp. Nguồn từng phần:
+**Phát hành** là dựng lại gói SVN `ChuongTrinh/HIS` để viện nâng cấp. Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải **build từ commit có trên nhánh `release` và truy được về commit đó**, trừ hotfix. Nguồn từng phần:
 
 | Phần trong gói | Lấy từ | Cách lấy |
 |---|---|---|
-| `BACKEND\<API>` | `backend/<api>`, `report/mrs`, nhánh `develop` | Luôn bản mới nhất: script build bằng MSBuild. Cấu hình trong gói giữ giá trị cũ, chỉ thêm khóa mới. DLL chỉ có trong gói (chép tay lên máy chủ) được giữ |
+| `BACKEND\<API>` | `backend/<api>`, `report/mrs`, nhánh `release` | Script build bằng MSBuild. Cấu hình trong gói giữ giá trị cũ, chỉ thêm khóa mới. DLL chỉ có trong gói (chép tay lên máy chủ) được giữ |
 | `BACKEND\AUPCore`, `WS`, `MOS_PACS` | (chưa có mã nguồn trên GitLab) | Giữ nguyên bản trong gói |
-| `DATABASE\*_RS` | `database`, nhánh `develop` | Luôn bản mới nhất |
-| `DESKTOP\x64` | `test/histest`, nhánh `test` | **Duyệt từng commit**: script liệt kê mọi DLL khác gói kèm người commit, người phát hành hỏi từng người rồi chọn lấy hay bỏ |
+| `DATABASE\*_RS` | `database`, nhánh `release` | Tệp đổi trong git từ lần phát hành trước |
+| `DESKTOP\x64` | `frontend/hisnguonmo`, `frontend/common`, nhánh `release` | Build bằng `build\build.ps1` (cả bước `Ngoai`, mục 9) |
+| `DESKTOP\x64`, tệp build không sinh ra | `test/histest`, nhánh `test` (bản dựng sẵn) | DLL không có mã nguồn, project chưa build được (mục 12), ảnh, mẫu, `Integrate`… Gói chưa có thì thêm; **gói đã có mà khác thì phải duyệt** |
+
+`frontend/lib` (DLL dựng sẵn mà các project tham chiếu) chưa có nhánh `release`, script dùng `develop`.
 
 Danh sách repo, nhánh và project nằm ở `tools\his-setup\phat-hanh\phat-hanh.json`. Đổi nguồn thì sửa tệp này, không sửa script.
 
-**Cách nhanh nhất:** mở Claude Code trong `frontend\hisnguonmo` và gõ `phát hành` (skill `/phat-hanh`). Claude sẽ chạy 3 bước dưới đây, trình bày danh sách DLL cần duyệt theo người commit, và chờ người phát hành quyết định trước khi commit.
+**Truy về commit:** mã commit của từng repo đã dùng được ghi vào `phat-hanh.json` trong gói (kèm danh sách tệp dựng sẵn và commit `histest` của từng tệp) và vào lời commit SVN. Sau khi commit gói, đánh nhãn trên đúng các commit đó.
+
+**Cách nhanh nhất:** mở Claude Code trong `frontend\hisnguonmo` và gõ `phát hành` (skill `/phat-hanh`). Claude sẽ chạy 3 bước dưới đây, trình bày danh sách tệp dựng sẵn cần duyệt theo người commit, và chờ người phát hành quyết định trước khi commit.
 
 **Chạy tay**, trong PowerShell:
 
-1. **Chuẩn bị** (lâu: lần đầu tải gói SVN và mã nguồn vài GB):
+1. **Chuẩn bị** (lâu: build DESKTOP hơn 1.400 project khoảng 1 giờ; lần đầu còn tải gói SVN và mã nguồn vài GB):
 
 ```bash
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1
@@ -700,11 +716,12 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 
    Script làm những việc sau, chưa ghi gì vào gói:
    - lấy gói SVN về `tools\his-setup\.phat-hanh\ChuongTrinh-HIS`;
-   - lấy mã nguồn mới nhất bằng `git worktree` vào `.phat-hanh\nguon`, không đụng thư mục làm việc của mình;
+   - lấy mã nguồn nhánh `release` bằng `git worktree` vào `.phat-hanh\nguon`, không đụng thư mục làm việc của mình;
    - build các API, chép DATABASE;
-   - ghi danh sách duyệt ra `.phat-hanh\ket-qua\duyet-desktop.csv`.
+   - build DESKTOP vào `.phat-hanh\nguon\test\histest\x64` (khởi đầu bằng bản dựng sẵn của `histest`), log ở `.phat-hanh\ket-qua\build\DESKTOP.log`, project lỗi ở `DESKTOP-project-loi.txt`;
+   - ghi danh sách tệp dựng sẵn khác gói ra `.phat-hanh\ket-qua\duyet-dung-san.csv`.
 
-2. **Duyệt DESKTOP:** mở `duyet-desktop.csv` bằng Excel. Mỗi dòng là một commit `histest` có DLL khác gói. Hỏi người commit xem DLL đó đã chạy thử xong chưa, rồi điền cột `Lay`: `C` (lấy) hoặc `K` (bỏ). Commit bỏ thì lần phát hành sau vẫn hiện lại, cho tới khi được lấy. Sau đó chạy:
+2. **Duyệt tệp dựng sẵn:** mở `duyet-dung-san.csv` bằng Excel. Mỗi dòng là một commit `histest` có tệp mà build không sinh ra và khác bản trong gói (thường là DLL của project chưa build được). Hỏi người commit tệp đó đã được duyệt, chạy thử xong chưa, rồi điền cột `Lay`: `C` (lấy) hoặc `K` (bỏ). Không có dòng nào thì bỏ qua bước điền. Sau đó chạy:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc ap-dung
@@ -718,7 +735,7 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -LoiCommit "Phát hành 2026.11.25: <tóm tắt>"
 ```
 
-   Script commit gói, rồi in lệnh đánh nhãn `yyyy.MM.dd` cho `test/histest` và `frontend/hisnguonmo` theo mục 10 (Nhãn phát hành).
+   Script commit gói (lời commit tự thêm mục "Nguồn" gồm mã commit của từng repo), rồi in lệnh đánh nhãn `yyyy.MM.dd` trên đúng commit đã build ở từng repo, theo mục 10 (Nhãn phát hành).
 
 Lỗi thường gặp:
 
@@ -727,6 +744,7 @@ Lỗi thường gặp:
 | `Chưa có repo ...` | Clone đúng lệnh script in ra (mục 14.1) |
 | `svn checkout lỗi` | Tài khoản SVN chưa có quyền, hoặc chưa lưu mật khẩu trong TortoiseSVN (mục 14.1) |
 | Một API `build lỗi` | Gói giữ bản cũ của API đó. Xem `.phat-hanh\ket-qua\build\<API>.log`, sửa ở repo rồi phát hành lại |
+| `Build DESKTOP không ra HIS.exe` | Xem `.phat-hanh\ket-qua\build\DESKTOP.log` |
 | `Gói trên máy còn thay đổi chưa commit` | Lần trước chưa commit xong: chạy `-Buoc xong`, hoặc Revert trong TortoiseSVN rồi chạy lại |
 
 ### 14.3 Cài đặt, nâng cấp ở viện (HisSetup)
