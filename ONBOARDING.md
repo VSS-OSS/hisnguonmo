@@ -695,7 +695,7 @@ git clone -b release https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\c
 | `BACKEND\<API>` | `backend/<api>`, `report/mrs`, nhánh `release` | Script build bằng MSBuild. Cấu hình trong gói giữ giá trị cũ, chỉ thêm khóa mới. DLL chỉ có trong gói (chép tay lên máy chủ) được giữ |
 | `BACKEND\AUPCore`, `WS`, `MOS_PACS` | (chưa có mã nguồn trên GitLab) | Giữ nguyên bản trong gói |
 | `DATABASE\*_RS` | `database`, nhánh `release` | Tệp đổi trong git từ lần phát hành trước |
-| `DESKTOP\x64` | `frontend/hisnguonmo`, `frontend/common`, nhánh `release` | Build bằng `build\build.ps1` (cả bước `Ngoai`, mục 9) |
+| `DESKTOP\x64` | `frontend/hisnguonmo`, `frontend/common`, nhánh `release` | Build bằng `build\build.ps1` (cả bước `Ngoai`, mục 9). Chỉ đưa vào gói DLL của project có tệp đổi trong git từ commit của lần phát hành trước (ghi trong `phat-hanh.json` của gói), project tham chiếu project đổi, và tệp gói chưa có. Lần đầu phát hành build từ `release` thì đưa mọi tệp build, làm mốc |
 | `DESKTOP\x64`, tệp build không sinh ra | `test/histest`, nhánh `test` (bản dựng sẵn) | DLL không có mã nguồn, project chưa build được (mục 12), ảnh, mẫu, `Integrate`… Gói chưa có thì thêm; **gói đã có mà khác thì phải duyệt** |
 
 `frontend/lib` (DLL dựng sẵn mà các project tham chiếu) chưa có nhánh `release`, script dùng `develop`.
