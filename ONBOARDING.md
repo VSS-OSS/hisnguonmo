@@ -102,7 +102,7 @@ git clone https://gitlab.hkpro.vn/linksoft/tools/dev-tools.git D:\linksoft\code\
 Chạy trong PowerShell. Repo `lib` và `histest` khá lớn (vài GB), lần đầu mất khá lâu.
 
 ```bash
-git clone -b develop https://gitlab.hkpro.vn/linksoft/frontend/hisnguonmo.git D:\linksoft\code\frontend\hisnguonmo
+git clone -b release https://gitlab.hkpro.vn/linksoft/frontend/hisnguonmo.git D:\linksoft\code\frontend\hisnguonmo
 ```
 
 ```bash
@@ -114,11 +114,11 @@ git clone -b test https://gitlab.hkpro.vn/linksoft/test/histest.git D:\linksoft\
 ```
 
 ```bash
-git clone -b develop https://gitlab.hkpro.vn/linksoft/frontend/common.git D:\linksoft\code\frontend\common
+git clone -b release https://gitlab.hkpro.vn/linksoft/frontend/common.git D:\linksoft\code\frontend\common
 ```
 
 ```bash
-git clone -b develop https://gitlab.hkpro.vn/linksoft/report/mrs.git D:\linksoft\code\report\mrs
+git clone -b release https://gitlab.hkpro.vn/linksoft/report/mrs.git D:\linksoft\code\report\mrs
 ```
 
 **Repo khác** (lấy khi cần), cùng một mẫu:
@@ -303,7 +303,7 @@ powershell -ExecutionPolicy Bypass -File build\build.ps1 -Stage His -Project HIS
 
 Sửa mẫu in thì build bước MPS tương ứng (ví dụ mẫu in `Mps000123`: `-Stage MpsPdo,MpsProcessor -Project "*Mps000123*"`). Sau khi `git pull` nhiều thay đổi thì build đầy đủ lại.
 
-Script dùng thư viện trong `frontend\lib`, build xong thì chép DLL vào thư mục chạy `test\histest\x64`. Build theo 4 bước, bước sau dùng DLL của bước trước:
+Script dùng thư viện trong `frontend\lib`, build xong thì chép DLL vào thư mục chạy `test\histest\x64`. Build theo 5 bước, bước sau dùng DLL của bước trước:
 
 | Bước (`-Stage`) | Nội dung | Chép vào `test\histest\x64\` |
 |---|---|---|
@@ -311,6 +311,7 @@ Script dùng thư viện trong `frontend\lib`, build xong thì chép DLL vào th
 | `MpsPdo` | Mọi `MPS\**\*.PDO` | `ReferencedAssemblies` |
 | `MpsProcessor` | Các processor còn lại trong `MPS\` | `Plugins\MpsProcessor` |
 | `His` | `HIS\HIS.Desktop.sln` (bỏ qua project có trong `.sln` nhưng không có trong repo) | `Plugins\Module`, `ReferencedAssemblies`, `HIS.exe`; tệp ngôn ngữ `<tên>.resources.dll` vào `vi\`, `en\`, `my\` |
+| `Ngoai` | Project không có trong `HIS.Desktop.sln` (repo này và `frontend\common`) mà HIS đang dùng DLL (đã có tệp cùng tên trong `x64`), cùng mọi plugin desktop của repo kể cả plugin mới. Bỏ qua project trùng tên DLL với project đã build ở bước `His` hoặc MPS | Như bước `His` |
 
 Mẫu in (MPS) được build trước HIS, vì plugin phải biên dịch với PDO đúng phiên bản trong repo.
 
@@ -331,7 +332,7 @@ Project build lỗi thì giữ nguyên DLL dựng sẵn.
 
 | Tuỳ chọn | Tác dụng |
 |---|---|
-| `-Stage His` | Chỉ chạy một bước (nhiều bước: `-Stage MpsPdo,His`) |
+| `-Stage His` | Chỉ chạy một bước (nhiều bước: `-Stage MpsPdo,His`; plugin ngoài solution: `-Stage Ngoai`) |
 | `-Project "HIS.Desktop.Plugins.Camera,*BedAssign*"` | Chỉ build project khớp tên (dùng được `*`) |
 | `-RetryFailed` | Chỉ build lại các project trong `failed-projects.txt` |
 | `-SkipBuild` | Không build, chỉ chép lại output |
@@ -348,39 +349,119 @@ Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên m�
 
 ## 10. Nhánh và đẩy code
 
-### `frontend/hisnguonmo`
+Áp dụng **Quy trình quản lý source code, release và hotfix** (VSS-QT-DEV-01, ban hành kèm Quyết định 0212/2026/VSS-QĐ, hiệu lực từ 02/12/2026) cho mã nguồn HIS và EMR. Mục này hướng dẫn làm theo quy trình đó; chỗ nào khác nhau thì theo quy trình.
+
+### `frontend/hisnguonmo` và các repo có nhánh `release`
 
 ```
-feature/1234-bed-assign ─┐
-feature/1250-in-phieu  ──┼─► develop ──► build, đẩy DLL sang repo histest
-feature/1261-sua-loi   ──┘   (gom code)   (nơi test, cũng là nguồn phát hành)
-     rẽ nhánh từ develop
-                             hotfix/1270-... rẽ từ nhãn đang chạy ở viện ─► develop
+release ──► feature/1234-bed-assign ──► MR vào release (changelog, 2 lượt approve)
+ (khớp bản
+  đang chạy ở viện)
+release ──► hotfix/1270-sua-in-phieu ──► build, gửi bản vá cho bộ phận xử lý triển khai
+                                     └─► trong 2 giờ làm việc: MR vào release ([Hotfix])
 ```
 
 | Nhánh | Dùng để | Đưa code vào bằng |
 |---|---|---|
-| `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, rẽ từ `develop` | Người làm tự commit, push |
-| `develop` | Gom code của mọi người, phải build được | Merge request từ `feature/...`, người duyệt (Maintainer) duyệt và merge |
-| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện | Rẽ từ nhãn viện đang chạy, merge request vào `develop` |
+| `release` | Mã nguồn chính thức của các tính năng và bản vá đã phát hành cho viện, luôn khớp bản viện đang chạy. Bản giao cho viện phải build từ commit có trên nhánh này | Merge request, chỉ trưởng nhóm được merge |
+| `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, **rẽ từ `release`** | Người làm tự commit, push |
+| `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, **rẽ từ `release`** | Như trên |
 
-`develop` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. **Người duyệt và merge là Maintainer của repo.** Người làm chỉ tạo merge request vào `develop`, không cần gán Reviewer hay Assignee: người duyệt theo dõi cả nhóm `linksoft` nên nhận thông báo mọi merge request mới.
+`release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. Push hay merge thẳng vào `release` không qua merge request là vi phạm quy trình.
 
-**Không còn nhánh `uat` và `release`** (bỏ ngày 17/11/2026), cũng không còn `master` và `main`. Mỗi repo chỉ một nhánh: `develop`, riêng `histest` là `test`. Vai trò của `uat` và `release` chuyển sang nơi khác: môi trường test chính là repo `histest`, còn mốc phát hành ghi bằng **nhãn**.
+Xung đột với `release` thì gộp `origin/release` vào nhánh của mình rồi gỡ.
+
+Việc sửa cả mã nguồn lẫn script `database` thì rẽ nhánh **cùng tên** ở hai repo, tạo merge request ở cả hai, để hai bên vào `release` cùng lúc.
+
+Việc cần dùng code của một việc khác chưa vào `release` thì rẽ từ nhánh của việc đó, hoặc chờ việc đó vào `release` rồi mới rẽ.
+
+### Làm một việc
+
+```bash
+git fetch origin
+```
+
+```bash
+git checkout -b feature/1234-bed-assign origin/release
+```
+
+Sửa code, build phần mình sửa (mục 9), chạy thử. Xong thì đẩy nhánh và **tạo merge request vào `release`** (Claude được phép chạy lệnh này, xem `.claude/settings.json`):
+
+```bash
+git push -u origin feature/1234-bed-assign -o merge_request.create -o merge_request.target=release -o merge_request.remove_source_branch "-o" "merge_request.title=Việc 1234: <mô tả ngắn>"
+```
+
+Lệnh in ra link merge request. Lệnh lỗi thì tạo bằng tay trên GitLab. Sau đó:
+
+1. **Ghi changelog vào phần mô tả** merge request, đúng mẫu ở dưới.
+2. **Gửi link merge request và changelog vào Nhóm duyệt release**, theo mẫu ở dưới. Merge request gửi ngoài nhóm không được tính là đã gửi duyệt.
+3. **Tự gỡ xung đột** trên nhánh của mình, kể cả xung đột phát sinh sau khi đã mở merge request.
+4. Merge xong thì **xóa nhánh làm việc** (lệnh trên đã tích "Delete source branch").
+
+Merge request vào `release` chỉ được merge khi đủ cả ba:
+- không còn xung đột;
+- đã ghi changelog trong mô tả;
+- được **cả hai trưởng nhóm phụ trách approve trên GitLab**. Đồng ý qua tin nhắn, lời nói không tính là approve. Người tạo merge request không tự approve; trưởng nhóm là người tạo thì người duyệt thay theo Điều 8 của quy trình, và việc ủy quyền phải báo trong Nhóm duyệt release trước.
+
+Chỉ trưởng nhóm merge vào `release`.
+
+### Changelog
+
+Mỗi tính năng hoặc bản sửa một dòng: loại (`[Tính năng]`, `[Sửa lỗi]`, `[Hotfix]`), mã công việc, phân hệ, nội dung người dùng hoặc bộ phận Vận hành cần biết. Có cấu hình hoặc script SQL cần chạy khi triển khai thì ghi thêm ngay dưới, trong mục "Yêu cầu triển khai".
+
+```
+- [Tính năng] HIS-1234 | Viện phí | Bổ sung bộ lọc theo khoa trên báo cáo thu viện phí.
+- [Sửa lỗi] HIS-1250 | Khám bệnh | Sửa lỗi in phiếu chỉ định khi hồ sơ có nhiều dịch vụ.
+
+Yêu cầu triển khai
+- Chạy script SQL HIS-1234.sql trước khi cập nhật ứng dụng.
+```
+
+### Mẫu gửi vào Nhóm duyệt release
+
+| Mục | Nội dung |
+|---|---|
+| Loại | Release / Hotfix |
+| Phiên bản | vX.Y.Z |
+| Link merge request | [link] |
+| Mã task | [mã task] (bắt buộc với hotfix, kèm xác nhận `Right Now` của Kinh doanh) |
+| Changelog | Thêm: … / Sửa: … / Thay đổi: … |
+| Ghi chú | Ảnh hưởng, lưu ý khi triển khai (nếu có) |
+
+### Hạn tạo merge request vào `release`
+
+- **Gửi bản có tính năng mới cho bộ phận Vận hành triển khai**: trong **02 giờ làm việc** kể từ lúc gửi, phải tạo merge request vào `release` với changelog `[Tính năng]` kèm mã task.
+- **Hotfix**: trong **02 giờ làm việc** kể từ khi bộ phận xử lý triển khai báo thành công, phải tạo merge request vào `release` với changelog `[Hotfix]` kèm mã task.
+
+Bản giao cho viện mà mã nguồn chưa có trên `release` thì viện chạy code không có trong `release` (lệch code). Quy trình trừ điểm KPI cho trường hợp này.
+
+### Hotfix
+
+Chỉ làm hotfix khi có **đủ cả ba**:
+1. đã có task cho yêu cầu sửa lỗi trên hệ thống quản lý công việc;
+2. có xác nhận của Bộ phận Kinh doanh (trên task hoặc kênh trao đổi chính thức);
+3. task được xác nhận mức `Right Now`.
+
+Thiếu một trong ba thì làm như việc thường.
+
+Các bước:
+1. Rẽ `hotfix/<mã việc>-<mô tả ngắn>` từ `origin/release`, sửa, build bản vá và gửi bộ phận Vận hành triển khai.
+2. Trong 02 giờ làm việc kể từ khi triển khai báo thành công: tạo merge request vào `release`, changelog `[Hotfix]` kèm mã task, gửi vào Nhóm duyệt release.
+3. Trưởng nhóm theo dõi đến khi mã nguồn bản vá đã có trên `release`.
 
 ### Nhãn phát hành
 
-Nhãn được đánh **ngay lúc phát hành**, không phải một bước chuẩn bị từ trước, nên không có gì để quên. Đánh ở **cả hai repo, cùng một tên**, vì mỗi repo trả lời một câu khác nhau:
+Nhãn được đánh **ngay lúc phát hành**, ở **cả hai repo, cùng một tên**:
 
 | Repo | Nhãn cho biết |
 |---|---|
 | `test/histest` | Viện đang chạy đúng những tệp nào. **Bắt buộc**, vì máy chủ viện lấy theo nhãn này |
-| `frontend/hisnguonmo` | Mã nguồn nào đã dựng ra bản đó, để sau này vá đúng nền viện đang chạy |
+| `frontend/hisnguonmo` | Commit trên `release` đã dựng ra bản đó |
 
 Tên nhãn theo ngày phát hành, dạng `yyyy.MM.dd`:
 
 ```bash
-cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.11.17 -m "Ban phat hanh BV Nguyen Tri Phuong"; git push origin 2026.11.17
+cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.11.17 origin/release -m "Ban phat hanh BV Nguyen Tri Phuong"; git push origin 2026.11.17
 ```
 
 ```bash
@@ -389,63 +470,31 @@ cd D:\linksoft\code\test\histest; git tag -a 2026.11.17 -m "Ban phat hanh BV Ngu
 
 Phát hành nhiều lần trong ngày thì thêm hậu tố: `2026.11.17.2`.
 
-**Chỉ Maintainer đánh được nhãn**. Mọi repo đã đặt quy tắc bảo vệ nhãn, thành viên khác không tạo hay xóa nhãn được, để nhãn luôn là mốc tin cậy.
-
-**Dùng nhãn về sau:**
+**Chỉ Maintainer đánh được nhãn**. Mọi repo đã đặt quy tắc bảo vệ nhãn, thành viên khác không tạo hay xóa nhãn được.
 
 | Cần gì | Lệnh |
 |---|---|
 | Xem viện đang chạy bản nào | `git describe --tags` tại thư mục phát hành trên máy chủ |
 | Xem một bản gồm những gì | `git log 2026.11.10..2026.11.17` |
 | Lùi về bản trước | `git checkout 2026.11.10` |
-| Sửa gấp cho viện | `git checkout -b hotfix/1270-sua-in-phieu 2026.11.17` |
 
-Rẽ `hotfix` từ nhãn chứ không từ `develop`, vì `develop` thường đang có việc dang dở của người khác, kéo xuống viện là thừa và rủi ro. Sửa xong vẫn tạo merge request về `develop` như bình thường.
+### Trước khi tạo merge request, tự kiểm
 
-**Làm một việc:**
-
-```bash
-git checkout develop
-```
-
-```bash
-git pull
-```
-
-```bash
-git checkout -b feature/1234-bed-assign
-```
-
-Sửa code, build phần mình sửa (mục 9), chạy thử. Xong thì đẩy nhánh lên:
-
-```bash
-git push -u origin feature/1234-bed-assign
-```
-
-Trước khi đẩy, `git pull origin develop` vào nhánh của mình để gỡ xung đột trước.
-
-Đẩy nhánh và **tạo luôn merge request**, không cần mở trang GitLab (Claude được phép chạy lệnh này, xem `.claude/settings.json`):
-
-```bash
-git push -u origin feature/1234-bed-assign -o merge_request.create -o merge_request.target=develop -o merge_request.remove_source_branch -o "merge_request.title=Việc 1234: <mô tả ngắn>" -o "merge_request.description=<đã sửa gì, đã chạy thử những gì>"
-```
-
-Lệnh in ra link merge request vừa tạo. Lệnh lỗi hoặc không tạo được merge request thì tạo bằng tay trên GitLab từ `feature/1234-bed-assign` vào `develop`.
-
-Claude của thành viên **không được** push vào `develop`, `test`, push đè (`--force`) hay xóa nhánh trên GitLab; `develop` còn được GitLab bảo vệ nên có lỡ chạy cũng bị từ chối.
-
-**Trước khi tạo merge request, tự kiểm:**
 - Build được phần mình sửa, không phát sinh lỗi mới.
 - Đã chạy `HIS.exe` thử đúng chức năng sửa.
 - Không commit file cấu hình riêng của máy, `bin\`, `obj\`, `build\logs\`.
+- Nhánh rẽ từ `release`: `git log --oneline origin/release..HEAD` chỉ ra commit của việc mình.
+
+Claude của thành viên **không được** push vào `release`, `test`, push đè (`--force`), merge hay approve merge request.
 
 ### Các repo khác
 
 | Repo | Nhánh làm việc | Cách đẩy code |
 |---|---|---|
+| `frontend/common`, `report/mrs`, `database`, `backend/acs`, `backend/aup`, `backend/dms`, `backend/emr`, `backend/fss`, `backend/lis`, `backend/mch`, `backend/mos`, `backend/sar`, `backend/sda`, `backend/vtq` | `release` | Như `frontend/hisnguonmo`: rẽ `feature/...` từ `release`, merge request vào `release` |
 | `frontend/lib` | `develop` | Push thẳng vào `develop`; không tạo được nhánh mới |
 | `test/histest` | `test` | Push thẳng vào `test`; không tạo được nhánh mới |
-| `frontend/common`, `report/mrs` và các repo còn lại | `develop` | Rẽ nhánh `feature/...`, tạo merge request vào `develop` |
+| Các repo còn lại | `develop` | Rẽ nhánh `feature/...` từ `develop`, merge request vào `develop`. Cần sửa repo nào thì báo trưởng nhóm để tạo nhánh `release` cho repo đó trước |
 
 Tên nhánh ở mọi repo đều viết thường. Với `frontend/lib` và `test/histest`: `git pull` trước khi push, GitLab không cho ghi đè lịch sử (`git push --force`).
 
@@ -466,7 +515,12 @@ Log của HIS nằm ở `D:\linksoft\code\test\histest\x64\Logs\LogSystem.txt`. 
 
 ## 12. Project chưa build được
 
-Build đầy đủ nhánh `develop`: **55 trên 1.407 project chưa build được**, gồm 9 project HIS và 46 project MPS. Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
+Build đầy đủ nhánh `release` ngày 04/12/2026 (cả bước `Ngoai`): **206 project chưa build được**:
+- 55 project HIS và MPS liệt kê ở dưới;
+- 148 project khác ngoài `HIS.Desktop.sln` (bước `Ngoai`), phần lớn dùng kiểu, trường backend không còn;
+- 3 project trong `HIS.Desktop.sln` mới lỗi: `HIS.Desktop.Plugins.AssignService`, `HIS.Desktop.Plugins.ReportTypeList`, `His.Bhyt.ExportXml.XML130`.
+
+Các chức năng tương ứng vẫn chạy bằng DLL dựng sẵn trong `test\histest\x64`, nhưng DLL đó không build từ `release`. **Việc phải sửa một project trong danh sách thì phải làm cho project đó build được trước**, không thì bản sửa không vào được bản phát hành build từ `release`. Danh sách mới nhất sau mỗi lần build nằm ở `build\logs\failed-projects.txt`, lỗi chi tiết ở `build\logs\errors-<bước>.log`.
 
 ### HIS (9 project)
 
@@ -573,13 +627,15 @@ báo lỗi build nếu có, rồi nhắc tôi chạy HIS.exe để thử.
 **Đẩy code:**
 
 ```
-Tạo nhánh feature/1234-bed-assign từ develop, commit phần đã sửa
-(không commit cấu hình máy, bin, obj, build\logs), push và tạo merge request vào develop.
+Tạo nhánh feature/1234-bed-assign từ origin/release, commit phần đã sửa
+(không commit cấu hình máy, bin, obj, build\logs), push và tạo merge request vào release,
+tích xóa nhánh nguồn, ghi changelog vào mô tả theo mục 10 ([Tính năng] hoặc [Sửa lỗi], mã việc, phân hệ, nội dung),
+rồi soạn tin gửi Nhóm duyệt release theo mẫu ở mục 10.
 ```
 
 ### Quy tắc khi dùng Claude
 
-- **Luôn làm trên nhánh `feature/...`**, không để Claude push thẳng `develop` (GitLab cũng chặn).
+- **Luôn làm trên nhánh `feature/...` rẽ từ `release`**, không để Claude push thẳng `release` (GitLab cũng chặn).
 - **Dữ liệu DB là dữ liệu thật của viện**: chỉ cho Claude đọc. Muốn sửa dữ liệu thì bảo Claude viết script kèm script khôi phục, mình đọc lại rồi mới chạy.
 - **Đọc lại thay đổi trước khi commit**: bảo Claude liệt kê file đã sửa và lý do.
 - Không dán mật khẩu hay dữ liệu bệnh nhân vào nơi công khai; tài liệu này chỉ dùng nội bộ.
@@ -614,7 +670,7 @@ git clone -b develop https://gitlab.hkpro.vn/linksoft/tools/his-setup.git D:\lin
 ```
 
 ```bash
-git clone -b develop https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\code\database
+git clone -b release https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\code\database
 ```
 
    Cùng mẫu đó, lấy các repo backend có trong `tools\his-setup\phat-hanh\phat-hanh.json`: `backend/acs`, `aup`, `dms`, `emr`, `fss`, `mch`, `mos`, `sar`, `sda`. Mỗi repo đặt ở `D:\linksoft\code\backend\<tên>`.
@@ -709,7 +765,7 @@ Lỗi thường gặp:
 
 ### 14.4 Sửa HisSetup
 
-- Mã nguồn ở repo `tools/his-setup` (nhánh `develop`, rẽ `feature/...` như mục 10). Mở `HisSetup.sln`, build ra `src\HisSetup\bin\Debug\net48`.
+- Mã nguồn ở repo `tools/his-setup` (nhánh `develop`, rẽ `feature/...` từ `develop`, merge request vào `develop`). Mở `HisSetup.sln`, build ra `src\HisSetup\bin\Debug\net48`.
 - Đưa bản mới cho viện: chép `HisSetup.exe` và `LIB\` vào bản checkout `ChuongTrinh/HisSetup` rồi commit SVN. Bộ cài ở viện tự cập nhật lần mở sau.
 - Chạy thử không cần quyền quản trị:
   - `HisSetup.exe --chup <thư mục>` vẽ 6 trang ra ảnh;
