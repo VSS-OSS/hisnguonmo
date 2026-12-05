@@ -660,7 +660,7 @@ backend/*, report/mrs ─ build ─┐  (nhánh release)
 database ──────────────────────┤
 frontend/hisnguonmo ── build ──┼─► Release/HIS ──────┐
 test/histest (bản dựng sẵn) ───┘   (gói phát hành)   ├─► HisSetup ─► API, HIS máy trạm, database
-tools/his-setup ─── build ───────► Release/HisSetup ────┘   (bộ cài, tự cập nhật)
+tools/his-setup ─── build ───────► Release/HisSetup ─┘   (bộ cài, tự cập nhật)
 ```
 
 **SVN** là `https://svn.hkpro.vn/svn/Linksoft/Release/...` (VisualSVN): `HIS`, `HisSetup`, `EMRRelease`, `MRS`, `EMR_DiBuong`. HisSetup ở viện đọc kho bằng tài khoản chỉ đọc dùng chung, có sẵn trong bộ cài.
