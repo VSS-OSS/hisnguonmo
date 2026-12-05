@@ -707,9 +707,9 @@ Danh sách repo, nhánh và project nằm ở `tools\his-setup\phat-hanh\phat-ha
 **Phiên bản:** mỗi lần phát hành là một phiên bản `a.b.c` (mục 10, Nhãn phát hành), giữ riêng một thư mục trên SVN:
 
 ```
-Release/HIS/                     bản mới nhất
-Release/PhienBan/HIS/2.425.0/    bản đã phát hành, giữ nguyên như lúc giao
-Release/PhienBan/HIS/2.425.1/    bản vá của 2.425.0
+Release/HIS/                  bản mới nhất
+Release/HisVersion/2.425.0/   bản đã phát hành, giữ nguyên như lúc giao
+Release/HisVersion/2.425.1/   bản vá của 2.425.0
 ```
 
 Thư mục phiên bản tạo bằng `svn copy` trên máy chủ nên không tốn thêm chỗ. Thư mục đã phát hành **không sửa đè**: vá thì tạo phiên bản mới. `phat-hanh.json` của mỗi thư mục ghi số phiên bản, tính năng (changelog), phần thay đổi và phiên bản gốc nếu là bản vá. HisSetup đọc các thư mục này để người cài chọn phiên bản (mục 14.3).
@@ -749,7 +749,7 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
    - lấy số phiên bản tiếp theo (số giữa của phiên bản cao nhất cộng 1; muốn số khác thì thêm `-PhienBan 2.430.0`);
    - ghi số phiên bản, tính năng, phần thay đổi vào `phat-hanh.json` của gói;
    - commit `Release/HIS` (lời commit kèm tính năng và mục "Nguồn" gồm mã commit của từng repo);
-   - sao thành `Release/PhienBan/HIS/<phiên bản>`;
+   - sao thành `Release/HisVersion/<phiên bản>`;
    - in lệnh đánh nhãn `<phiên bản>` trên đúng commit đã build ở từng repo, theo mục 10 (Nhãn phát hành).
 
 **Vá một phiên bản** (hotfix, mục 10): build nhánh hotfix, chép riêng các tệp cần vá vào một thư mục, **giữ cây thư mục như trong gói** (ví dụ `D:\va\DESKTOP\x64\HIS.Desktop.Plugins.AssignService.dll`, `D:\va\BACKEND\MOS\bin\MOS.API.dll`), ghi dòng `[Hotfix]` vào tệp tính năng, rồi chạy:
@@ -758,7 +758,7 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc va -Tu 2.425.0 -Tep D:\va -TinhNang D:\va.txt
 ```
 
-   Script sao `PhienBan/HIS/2.425.0` thành bản vá `2.425.1` (số cuối tiếp theo), chép các tệp vá vào, ghi thêm tính năng vào `phat-hanh.json` rồi commit. Chỉ tải về thư mục của các tệp vá, không tải cả gói. `2.425.0` và `Release/HIS` giữ nguyên. Sau đó đánh nhãn `2.425.1` trên commit nhánh hotfix đã build, và đưa bản vá vào `release` theo mục 10.
+   Script sao `HisVersion/2.425.0` thành bản vá `2.425.1` (số cuối tiếp theo), chép các tệp vá vào, ghi thêm tính năng vào `phat-hanh.json` rồi commit. Chỉ tải về thư mục của các tệp vá, không tải cả gói. `2.425.0` và `Release/HIS` giữ nguyên. Sau đó đánh nhãn `2.425.1` trên commit nhánh hotfix đã build, và đưa bản vá vào `release` theo mục 10.
 
 Lỗi thường gặp:
 

@@ -62,7 +62,7 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 
 - Số phiên bản tự lấy tiếp theo (`2.425.0` → `2.426.0`); người dùng muốn số khác thì thêm `-PhienBan`.
 - Lời commit không ghi công Claude. Script tự thêm tính năng và mục "Nguồn" (mã commit từng repo).
-- Script sao gói thành `Release/PhienBan/HIS/<phiên bản>` và in lệnh đánh nhãn `<phiên bản>` trên đúng commit đã build ở từng repo. Chỉ Maintainer đánh nhãn được.
+- Script sao gói thành `Release/HisVersion/<phiên bản>` và in lệnh đánh nhãn `<phiên bản>` trên đúng commit đã build ở từng repo. Chỉ Maintainer đánh nhãn được.
 - Hỏi người dùng có đánh nhãn ngay không. Không tự push nhãn khi chưa được đồng ý.
 
 ## Vá một phiên bản
