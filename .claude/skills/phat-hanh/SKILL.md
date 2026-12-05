@@ -52,15 +52,28 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 
 Báo số tệp thêm, sửa, xóa trong gói (`svn status`) và các API giữ nguyên. **Chờ người dùng đồng ý** rồi mới sang bước 3.
 
-## Bước 3: commit và đánh nhãn
+## Bước 3: commit, tạo phiên bản và đánh nhãn
+
+Soạn changelog của lần phát hành (mục 10 của `ONBOARDING.md`, mẫu Changelog) từ các merge request đã vào `release` kể từ nhãn phiên bản trước, trình bày cho người dùng duyệt, rồi ghi vào một tệp văn bản, mỗi dòng một dòng changelog.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -LoiCommit "Phát hành yyyy.MM.dd: <tóm tắt>"
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -TinhNang <tệp tính năng>
 ```
 
-- Lời commit không ghi công Claude. Script tự thêm mục "Nguồn" (mã commit từng repo).
-- Script in lệnh đánh nhãn `yyyy.MM.dd` trên đúng commit đã build ở từng repo. Chỉ Maintainer đánh nhãn được.
+- Số phiên bản tự lấy tiếp theo (`2.425.0` → `2.426.0`); người dùng muốn số khác thì thêm `-PhienBan`.
+- Lời commit không ghi công Claude. Script tự thêm tính năng và mục "Nguồn" (mã commit từng repo).
+- Script sao gói thành `Release/PhienBan/HIS/<phiên bản>` và in lệnh đánh nhãn `<phiên bản>` trên đúng commit đã build ở từng repo. Chỉ Maintainer đánh nhãn được.
 - Hỏi người dùng có đánh nhãn ngay không. Không tự push nhãn khi chưa được đồng ý.
+
+## Vá một phiên bản
+
+Người dùng nói vá phiên bản nào (`-Tu 2.425.0`), tệp vá ở đâu (thư mục giữ cây thư mục như trong gói) và dòng `[Hotfix]`. Chạy:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc va -Tu 2.425.0 -Tep <thư mục tệp vá> -TinhNang <tệp tính năng>
+```
+
+Script tạo bản vá `2.425.1`, không đụng `2.425.0` và `Release/HIS`. Nhắc người dùng đánh nhãn trên commit nhánh hotfix và đưa bản vá vào `release` trong 2 giờ làm việc.
 
 ## Không làm
 
