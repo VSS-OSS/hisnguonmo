@@ -1619,6 +1619,9 @@ namespace HIS.Desktop.Plugins.AssignService.AssignService
                 {
                     grcSampleType.VisibleIndex = -1;
                 }
+                //Cot Loai mau XN: an truoc, chi hien khi luoi co dich vu thuoc Loai dich vu bat co "Tach y lenh theo loai mau XN".
+                //Ap dung moi vien, khong phan biet cau hinh tich hop LIS (viec 63362).
+                grcSampleType.VisibleIndex = -1;
                 serviceTypeIdSplitReq = new List<long>();
                 serviceTypeIdRequired = new List<long>();
                 if (serviceTypeIds != null && serviceTypeIds.Count > 0)

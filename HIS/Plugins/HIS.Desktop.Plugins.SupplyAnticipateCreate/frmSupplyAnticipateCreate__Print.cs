@@ -5,24 +5,23 @@ using HIS.Desktop.LocalStorage.LocalData;
 using HIS.Desktop.LocalStorage.Location;
 using HIS.Desktop.Plugins.SupplyAnticipateCreate.ADO;
 using HIS.Desktop.Plugins.SupplyAnticipateCreate.Base;
-using Inventec.Common.RichEditor;
+using HIS.Desktop.Plugins.SupplyAnticipateCreate.Resources;
 using Inventec.Desktop.Common.LanguageManager;
+using Inventec.Desktop.Common.Message;
 using MOS.EFMODEL.DataModels;
 using MPS.Processor.Mps000529.PDO;
-using MPS.ProcessorBase.Core;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Forms;
 
 namespace HIS.Desktop.Plugins.SupplyAnticipateCreate
 {
+    /// <summary>
+    /// Việc 39336 (B2): In Phiếu dự trù cung ứng (Mps000529) — chỉ phiếu đã duyệt, nhóm theo nhà cung cấp, tiền theo SL duyệt
+    /// </summary>
     public partial class frmSupplyAnticipateCreate
     {
-        private const string PRINT_TYPE_CODE__ANTICIPATE = "Mps000529";
-
-        /// <summary>
-        /// Print the approved anticipate (Mps000529), lines grouped by supplier
-        /// </summary>
         private void btnPrint_Click(object sender, EventArgs e)
         {
             try
@@ -31,8 +30,9 @@ namespace HIS.Desktop.Plugins.SupplyAnticipateCreate
                 {
                     return;
                 }
-                RichEditorStore richEditorStore = new RichEditorStore(ApiConsumers.SarConsumer, ConfigSystems.URI_API_SAR, LanguageManager.GetLanguage(), PrintStoreLocation.ROOT_PATH);
-                richEditorStore.RunPrintTemplate(PRINT_TYPE_CODE__ANTICIPATE, this.DelegateRunPrinter);
+                Inventec.Common.RichEditor.RichEditorStore richEditor = new Inventec.Common.RichEditor.RichEditorStore(
+                    ApiConsumers.SarConsumer, ConfigSystems.URI_API_SAR, LanguageManager.GetLanguage(), PrintStoreLocation.ROOT_PATH);
+                richEditor.RunPrintTemplate(Mps000529PDO.printTypeCode, this.DelegateRunPrinter);
             }
             catch (Exception ex)
             {
@@ -47,7 +47,8 @@ namespace HIS.Desktop.Plugins.SupplyAnticipateCreate
             {
                 Mps000529PDO pdo = new Mps000529PDO(this.anticipate, this.BuildPrintLines());
                 string printerName = GlobalVariables.dicPrinter != null && GlobalVariables.dicPrinter.ContainsKey(printTypeCode) ? GlobalVariables.dicPrinter[printTypeCode] : "";
-                result = MPS.MpsPrinter.Run(new PrintData(printTypeCode, fileName, pdo, MPS.ProcessorBase.PrintConfig.PreviewType.ShowDialog, printerName));
+                MPS.ProcessorBase.Core.PrintData printData = new MPS.ProcessorBase.Core.PrintData(printTypeCode, fileName, pdo, MPS.ProcessorBase.PrintConfig.PreviewType.ShowDialog, printerName);
+                result = MPS.MpsPrinter.Run(printData);
             }
             catch (Exception ex)
             {
@@ -60,35 +61,35 @@ namespace HIS.Desktop.Plugins.SupplyAnticipateCreate
         {
             List<Mps000529LineADO> result = new List<Mps000529LineADO>();
             Dictionary<long, HIS_SUPPLIER> dicSupplier = new Dictionary<long, HIS_SUPPLIER>();
-            foreach (HIS_SUPPLIER supplier in (this.suppliers ?? new List<HIS_SUPPLIER>()).Concat(BackendDataWorker.Get<HIS_SUPPLIER>() ?? new List<HIS_SUPPLIER>()))
+            foreach (HIS_SUPPLIER s in (this.suppliers ?? new List<HIS_SUPPLIER>()).Concat(BackendDataWorker.Get<HIS_SUPPLIER>() ?? new List<HIS_SUPPLIER>()))
             {
-                if (supplier != null && !dicSupplier.ContainsKey(supplier.ID))
+                if (s != null && !dicSupplier.ContainsKey(s.ID))
                 {
-                    dicSupplier[supplier.ID] = supplier;
+                    dicSupplier[s.ID] = s;
                 }
             }
             foreach (SupplyLineADO line in this.lines)
             {
-                Mps000529LineADO printLine = new Mps000529LineADO();
-                printLine.SUPPLIER_ID = line.SUPPLIER_ID;
+                Mps000529LineADO ado = new Mps000529LineADO();
+                ado.SUPPLIER_ID = line.SUPPLIER_ID;
                 HIS_SUPPLIER supplier;
                 if (line.SUPPLIER_ID.HasValue && dicSupplier.TryGetValue(line.SUPPLIER_ID.Value, out supplier))
                 {
-                    printLine.SUPPLIER_CODE = supplier.SUPPLIER_CODE;
-                    printLine.SUPPLIER_NAME = supplier.SUPPLIER_NAME;
+                    ado.SUPPLIER_CODE = supplier.SUPPLIER_CODE;
+                    ado.SUPPLIER_NAME = supplier.SUPPLIER_NAME;
                 }
-                printLine.IS_MATERIAL = line.IS_MATERIAL;
-                printLine.KIND_NAME = line.KIND_NAME;
-                printLine.TYPE_CODE = line.TYPE_CODE;
-                printLine.TYPE_NAME = line.TYPE_NAME;
-                printLine.SERVICE_UNIT_NAME = line.SERVICE_UNIT_NAME;
-                printLine.PACKING = line.PACKING;
-                printLine.AMOUNT = line.AMOUNT;
-                printLine.APPROVAL_AMOUNT = line.APPROVAL_AMOUNT;
-                printLine.IMP_PRICE = line.IMP_PRICE;
-                printLine.IMP_VAT_RATIO = line.IMP_VAT_RATIO;
-                printLine.NOTE = line.NOTE;
-                result.Add(printLine);
+                ado.IS_MATERIAL = line.IS_MATERIAL;
+                ado.KIND_NAME = line.KIND_NAME;
+                ado.TYPE_CODE = line.TYPE_CODE;
+                ado.TYPE_NAME = line.TYPE_NAME;
+                ado.SERVICE_UNIT_NAME = line.SERVICE_UNIT_NAME;
+                ado.PACKING = line.PACKING;
+                ado.AMOUNT = line.AMOUNT;
+                ado.APPROVAL_AMOUNT = line.APPROVAL_AMOUNT;
+                ado.IMP_PRICE = line.IMP_PRICE;
+                ado.IMP_VAT_RATIO = line.IMP_VAT_RATIO;
+                ado.NOTE = line.NOTE;
+                result.Add(ado);
             }
             return result;
         }
