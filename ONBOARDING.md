@@ -470,10 +470,10 @@ Việc khác trên `release` đã sửa chính lỗi này theo cách khác thì 
 
 ### Nhãn phát hành
 
-Mỗi lần phát hành gói SVN `ChuongTrinh/HIS` (mục 14.2), đánh nhãn **trên đúng commit đã build** ở **mọi repo đã dùng, cùng một tên**. Bước cuối của script phát hành in sẵn các lệnh, mỗi repo một lệnh, kèm mã commit, ví dụ:
+Mỗi lần phát hành gói SVN `Release/HIS` (mục 14.2), đánh nhãn **trên đúng commit đã build** ở **mọi repo đã dùng, cùng một tên**. Bước cuối của script phát hành in sẵn các lệnh, mỗi repo một lệnh, kèm mã commit, ví dụ:
 
 ```bash
-cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.12.04 a709295e -m "Phat hanh ChuongTrinh/HIS r1234"; git push origin 2026.12.04
+cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.12.04 a709295e -m "Phat hanh Release/HIS r1234"; git push origin 2026.12.04
 ```
 
 Tên nhãn theo ngày phát hành, dạng `yyyy.MM.dd`; lời nhãn ghi số bản SVN của gói (`r1234`). Phát hành nhiều lần trong ngày thì thêm hậu tố: `2026.12.04.2`.
@@ -658,21 +658,21 @@ Mục này dành cho **người phát hành** (Maintainer: dựng gói, commit S
 GitLab (mã nguồn)                 SVN (bản để cài)                      Máy chủ viện
 backend/*, report/mrs ─ build ─┐  (nhánh release)
 database ──────────────────────┤
-frontend/hisnguonmo ── build ──┼─► ChuongTrinh/HIS ──┐
+frontend/hisnguonmo ── build ──┼─► Release/HIS ──────┐
 test/histest (bản dựng sẵn) ───┘   (gói phát hành)   ├─► HisSetup ─► API, HIS máy trạm, database
-tools/his-setup ─── build ───────► ChuongTrinh/HisSetup ┘   (bộ cài, tự cập nhật)
+tools/his-setup ─── build ───────► Release/HisSetup ────┘   (bộ cài, tự cập nhật)
 ```
 
-**SVN** là `https://14.224.177.62:4433/ChuongTrinh/...` (VisualSVN). Trong mạng nội bộ, cùng kho này còn có địa chỉ `https://192.168.104.19:8443/ChuongTrinh/...`.
+**SVN** là `https://svn.hkpro.vn/svn/Linksoft/Release/...` (VisualSVN): `HIS`, `HisSetup`, `EMRRelease`, `MRS`, `EMR_DiBuong`. HisSetup ở viện đọc kho bằng tài khoản chỉ đọc dùng chung, có sẵn trong bộ cài.
 
 ### 14.1 Chuẩn bị máy (một lần)
 
-Máy mới **chưa có** quyền vào SVN `ChuongTrinh/HIS` hay `ChuongTrinh/HisSetup`, và cũng chưa có các repo dùng cho phát hành. Cần làm:
+Máy mới **chưa có** quyền vào SVN `Release/HIS` hay `Release/HisSetup`, và cũng chưa có các repo dùng cho phát hành. Cần làm:
 
 1. **Tài khoản SVN:** nhờ quản trị SVN tạo tài khoản trên VisualSVN và cấp quyền:
-   - người phát hành: đọc, ghi `ChuongTrinh/HIS` và `ChuongTrinh/HisSetup`;
-   - người triển khai: đọc `ChuongTrinh/HisSetup`.
-2. **TortoiseSVN:** khi cài, chọn thêm **command line client tools** để có `svn.exe`. Mở `https://14.224.177.62:4433/ChuongTrinh/HIS` bằng TortoiseSVN (Repo-browser) một lần, nhập tài khoản và tích lưu mật khẩu. Script phát hành dùng tài khoản đã lưu này.
+   - người phát hành: đọc, ghi `Release/HIS` và `Release/HisSetup`;
+   - người triển khai: đọc `Release/HisSetup`.
+2. **TortoiseSVN:** khi cài, chọn thêm **command line client tools** để có `svn.exe`. Mở `https://svn.hkpro.vn/svn/Linksoft/Release/HIS` bằng TortoiseSVN (Repo-browser) một lần, nhập tài khoản và tích lưu mật khẩu. Script phát hành dùng tài khoản đã lưu này.
 3. **Visual Studio:** như mục 2, có thêm workload **ASP.NET and web development** để build được API.
 4. **Repo:** ngoài 5 repo ở mục 3, người phát hành lấy thêm:
 
@@ -688,7 +688,7 @@ git clone -b release https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\c
 
 ### 14.2 Phát hành
 
-**Phát hành** là dựng lại gói SVN `ChuongTrinh/HIS` để viện nâng cấp. Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải **build từ commit có trên nhánh `release` và truy được về commit đó**, trừ hotfix. Nguồn từng phần:
+**Phát hành** là dựng lại gói SVN `Release/HIS` để viện nâng cấp. Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải **build từ commit có trên nhánh `release` và truy được về commit đó**, trừ hotfix. Nguồn từng phần:
 
 | Phần trong gói | Lấy từ | Cách lấy |
 |---|---|---|
@@ -715,7 +715,7 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 ```
 
    Script làm những việc sau, chưa ghi gì vào gói:
-   - lấy gói SVN về `tools\his-setup\.phat-hanh\ChuongTrinh-HIS`;
+   - lấy gói SVN về `tools\his-setup\.phat-hanh\Release-HIS`;
    - lấy mã nguồn nhánh `release` bằng `git worktree` vào `.phat-hanh\nguon`, không đụng thư mục làm việc của mình;
    - build các API, chép DATABASE;
    - build DESKTOP vào `.phat-hanh\nguon\test\histest\x64` (khởi đầu bằng bản dựng sẵn của `histest`), log ở `.phat-hanh\ket-qua\build\DESKTOP.log`, project lỗi ở `DESKTOP-project-loi.txt`;
@@ -751,7 +751,7 @@ Lỗi thường gặp:
 
 **HisSetup** là bộ cài chạy ngay trên máy chủ API của viện, nâng cùng lúc API (IIS), HIS máy trạm (qua AUP), database và Vỏ bệnh án.
 
-**Lấy về máy chủ viện:** dùng TortoiseSVN checkout `https://14.224.177.62:4433/ChuongTrinh/HisSetup` vào `D:\HisSetup`. Cần tài khoản SVN có quyền đọc (mục 14.1).
+**Lấy về máy chủ viện:** dùng TortoiseSVN checkout `https://svn.hkpro.vn/svn/Linksoft/Release/HisSetup` vào `D:\HisSetup`. Cần tài khoản SVN có quyền đọc (mục 14.1).
 
 | Thư mục, tệp | Nội dung |
 |---|---|
@@ -784,7 +784,7 @@ Lỗi thường gặp:
 ### 14.4 Sửa HisSetup
 
 - Mã nguồn ở repo `tools/his-setup` (nhánh `develop`, rẽ `feature/...` từ `develop`, merge request vào `develop`). Mở `HisSetup.sln`, build ra `src\HisSetup\bin\Debug\net48`.
-- Đưa bản mới cho viện: chép `HisSetup.exe` và `LIB\` vào bản checkout `ChuongTrinh/HisSetup` rồi commit SVN. Bộ cài ở viện tự cập nhật lần mở sau.
+- Đưa bản mới cho viện: chép `HisSetup.exe` và `LIB\` vào bản checkout `Release/HisSetup` rồi commit SVN. Bộ cài ở viện tự cập nhật lần mở sau.
 - Chạy thử không cần quyền quản trị:
   - `HisSetup.exe --chup <thư mục>` vẽ 6 trang ra ảnh;
   - `HisSetup.exe --kiem-cap-nhat <tệp nhật ký>` chỉ kiểm cập nhật.

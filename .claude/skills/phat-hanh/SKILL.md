@@ -1,6 +1,6 @@
 ---
 name: phat-hanh
-description: Phát hành gói ChuongTrinh/HIS theo quy trình VSS-QT-DEV-01: BACKEND, DATABASE, DESKTOP build từ nhánh release; tệp DESKTOP build không sinh ra lấy bản dựng sẵn của histest, tệp dựng sẵn khác gói thì duyệt theo người commit; commit SVN kèm commit nguồn và đánh nhãn
+description: Phát hành gói Release/HIS theo quy trình VSS-QT-DEV-01: BACKEND, DATABASE, DESKTOP build từ nhánh release; tệp DESKTOP build không sinh ra lấy bản dựng sẵn của histest, tệp dựng sẵn khác gói thì duyệt theo người commit; commit SVN kèm commit nguồn và đánh nhãn
 user-invocable: true
 argument-hint: <không bắt buộc, VD: "chỉ build lại MOS" hoặc "áp dụng" khi đã duyệt xong>
 ---
@@ -18,7 +18,7 @@ Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải build 
 1. Kiểm máy đủ điều kiện, ghi theo mục 14.1 của `ONBOARDING.md`:
    - đã clone `tools/his-setup`, `frontend/hisnguonmo`, `frontend/common`, `frontend/lib`, `database`, `test/histest` và các repo backend trong `phat-hanh.json`;
    - có `svn.exe`;
-   - tài khoản SVN đọc, ghi được `ChuongTrinh/HIS`;
+   - tài khoản SVN đọc, ghi được `Release/HIS`;
    - có Visual Studio kèm MSBuild.
 
    Thiếu gì thì báo người dùng đúng lệnh trong mục 14.1, không tự cài.
