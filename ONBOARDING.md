@@ -400,7 +400,7 @@ Lệnh in ra link merge request. Lệnh lỗi thì tạo bằng tay trên GitLab
 Merge request vào `release` chỉ được merge khi đủ cả ba:
 - không còn xung đột;
 - đã ghi changelog trong mô tả;
-- được **cả hai trưởng nhóm phụ trách approve trên GitLab**. Đồng ý qua tin nhắn, lời nói không tính là approve. Người tạo merge request không tự approve; trưởng nhóm là người tạo thì người duyệt thay theo Điều 8 của quy trình, và việc ủy quyền phải báo trong Nhóm duyệt release trước.
+- được **approve trên GitLab**: merge request của thành viên cần cả hai trưởng nhóm phụ trách approve, thành viên không tự approve; merge request do trưởng nhóm tạo thì trưởng nhóm tự approve. Đồng ý qua tin nhắn, lời nói không tính là approve.
 
 Chỉ trưởng nhóm merge vào `release`.
 
