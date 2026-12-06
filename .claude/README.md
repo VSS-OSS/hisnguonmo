@@ -58,8 +58,9 @@ E:\GitLab\
 
 ```bash
 cd hisnguonmo
-git checkout develop
-git checkout -b {TenBan}     # VD: git checkout -b Nampp
+git checkout release
+git pull
+git checkout -b feature/<mã việc>-<mô tả>     # VD: git checkout -b feature/61363-so-phieu-bang-ke
 ```
 
 ### Bước 3: Tạo settings.local.json

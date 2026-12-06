@@ -504,7 +504,7 @@ Claude của thành viên **không được** push vào `release`, `test`, push 
 | `frontend/common`, `report/mrs`, `database`, `backend/acs`, `backend/aup`, `backend/dms`, `backend/emr`, `backend/fss`, `backend/lis`, `backend/mch`, `backend/mos`, `backend/sar`, `backend/sda`, `backend/vtq` | `release` | Như `frontend/hisnguonmo`: rẽ `feature/...` từ `release`, merge request vào `release` |
 | `frontend/lib` | `develop` | Push thẳng vào `develop`; không tạo được nhánh mới |
 | `test/histest` | `test` | Push thẳng vào `test`; không tạo được nhánh mới |
-| Các repo còn lại | `develop` | Rẽ nhánh `feature/...` từ `develop`, merge request vào `develop`. Cần sửa repo nào thì báo trưởng nhóm để tạo nhánh `release` cho repo đó trước |
+| Các repo còn lại (chưa có nhánh `release`) | `develop` | Cần sửa repo nào thì báo trưởng nhóm để tạo nhánh `release` cho repo đó trước, rồi làm như các repo trên. Repo đã có `release` thì không rẽ nhánh từ `develop`, không merge request vào `develop` |
 
 Tên nhánh ở mọi repo đều viết thường. Với `frontend/lib` và `test/histest`: `git pull` trước khi push, GitLab không cho ghi đè lịch sử (`git push --force`).
 
