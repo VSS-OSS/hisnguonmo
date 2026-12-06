@@ -1,19 +1,9 @@
-﻿/* IVT
+/* IVT
  * @Project : hisnguonmo
- * Copyright (C) 2017 INVENTEC
- *  
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *  
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
- * GNU General Public License for more details.
- *  
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ * Copyright (C) 2026 INVENTEC
+ *
+ * Việc 39336 - Cung ứng hàng hóa: mẫu in Phiếu dự trù cung ứng (sau duyệt).
+ * Nhóm theo nhà cung cấp, tiền tính theo số lượng duyệt (PTTK_39336 BR05, Q09).
  */
 using MOS.EFMODEL.DataModels;
 using MPS.ProcessorBase.Core;
@@ -22,11 +12,18 @@ using System.Collections.Generic;
 
 namespace MPS.Processor.Mps000529.PDO
 {
-    public class Mps000529PDO : RDOBase
+    public partial class Mps000529PDO : RDOBase
     {
         public const string printTypeCode = "Mps000529";
 
+        /// <summary>
+        /// Phiếu dự trù cung ứng (HIS_ANTICIPATE có SUPPLY_STT)
+        /// </summary>
         public V_HIS_ANTICIPATE Anticipate { get; set; }
+
+        /// <summary>
+        /// Các dòng của phiếu (thuốc + vật tư). Dòng chưa chọn nhà cung cấp: SUPPLIER_ID = null
+        /// </summary>
         public List<Mps000529LineADO> Lines { get; set; }
 
         public Mps000529PDO(V_HIS_ANTICIPATE anticipate, List<Mps000529LineADO> lines)

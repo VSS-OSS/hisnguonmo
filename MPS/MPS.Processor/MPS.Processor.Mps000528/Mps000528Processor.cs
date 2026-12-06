@@ -1,19 +1,8 @@
-﻿/* IVT
+/* IVT
  * @Project : hisnguonmo
- * Copyright (C) 2017 INVENTEC
- *  
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *  
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
- * GNU General Public License for more details.
- *  
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ * Copyright (C) 2026 INVENTEC
+ *
+ * Việc 39336 - Cung ứng hàng hóa: Đơn đặt hàng gửi nhà cung cấp. Template: vùng "__Details__".
  */
 using Inventec.Core;
 using MOS.EFMODEL.DataModels;
@@ -46,12 +35,12 @@ namespace MPS.Processor.Mps000528
                 List<Mps000528DetailADO> details = rdo.Details != null ? rdo.Details.Where(o => o != null).ToList() : new List<Mps000528DetailADO>();
                 details = details.OrderBy(o => o.IS_MATERIAL ? 1 : 0).ThenBy(o => o.TYPE_NAME).ToList();
                 int stt = 1;
-                foreach (var detail in details)
+                foreach (Mps000528DetailADO d in details)
                 {
-                    detail.STT = stt++;
+                    d.STT = stt++;
                 }
 
-                SetSingleKeyPlus(details);
+                this.SetSingleKeyPlus(details);
                 store.ReadTemplate(System.IO.Path.GetFullPath(fileName));
                 singleTag.ProcessData(store, singleValueDictionary);
                 objectTag.AddObjectData(store, "Details", details);
@@ -64,27 +53,27 @@ namespace MPS.Processor.Mps000528
             return result;
         }
 
-        void SetSingleKeyPlus(List<Mps000528DetailADO> details)
+        private void SetSingleKeyPlus(List<Mps000528DetailADO> details)
         {
             try
             {
-                V_HIS_SUPPLY_ORDER supplyOrder = rdo.SupplyOrder;
-                if (supplyOrder != null)
+                V_HIS_SUPPLY_ORDER o = rdo.SupplyOrder;
+                if (o != null)
                 {
-                    SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.ORDER_TIME_STR, supplyOrder.ORDER_TIME.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToTimeString(supplyOrder.ORDER_TIME.Value) : ""));
-                    SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.ORDER_DATE_SEPARATE_STR, DateSeparateString(supplyOrder.ORDER_TIME)));
+                    SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.ORDER_TIME_STR, o.ORDER_TIME.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToTimeString(o.ORDER_TIME.Value) : ""));
+                    SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.ORDER_DATE_SEPARATE_STR, DateSeparateString(o.ORDER_TIME)));
                 }
 
-                decimal sumTotalPrice = details.Sum(o => o.TOTAL_PRICE);
-                decimal sumVatPrice = details.Sum(o => o.VAT_PRICE);
-                decimal sumTotalPriceWithVat = details.Sum(o => o.TOTAL_PRICE_WITH_VAT);
-                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_TOTAL_PRICE, sumTotalPrice));
-                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_VAT_PRICE, sumVatPrice));
-                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_TOTAL_PRICE_WITH_VAT, sumTotalPriceWithVat));
-                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_TOTAL_PRICE_WITH_VAT_TEXT, MoneyToText(sumTotalPriceWithVat)));
+                decimal sumPrice = details.Sum(d => d.TOTAL_PRICE);
+                decimal sumVat = details.Sum(d => d.VAT_PRICE);
+                decimal sumAll = details.Sum(d => d.TOTAL_PRICE_WITH_VAT);
+                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_TOTAL_PRICE, sumPrice));
+                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_VAT_PRICE, sumVat));
+                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_TOTAL_PRICE_WITH_VAT, sumAll));
+                SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.SUM_TOTAL_PRICE_WITH_VAT_TEXT, MoneyToText(sumAll)));
                 SetSingleKey(new KeyValue(Mps000528ExtendSingleKey.LINE_COUNT, details.Count));
 
-                AddObjectKeyIntoListkey(supplyOrder);
+                AddObjectKeyIntoListkey<V_HIS_SUPPLY_ORDER>(o);
             }
             catch (Exception ex)
             {
@@ -92,12 +81,12 @@ namespace MPS.Processor.Mps000528
             }
         }
 
-        static string MoneyToText(decimal money)
+        private static string MoneyToText(decimal money)
         {
             try
             {
-                string number = string.Format("{0:0.####}", Inventec.Common.Number.Convert.NumberToNumberRoundMax4(Math.Round(money, 0)));
-                return Inventec.Common.String.Convert.UppercaseFirst(Inventec.Common.String.Convert.CurrencyToVneseStringNoUpcase(number));
+                string str = string.Format("{0:0.####}", Inventec.Common.Number.Convert.NumberToNumberRoundMax4(Math.Round(money, 0)));
+                return Inventec.Common.String.Convert.UppercaseFirst(Inventec.Common.String.Convert.CurrencyToVneseStringNoUpcase(str));
             }
             catch (Exception ex)
             {
@@ -106,31 +95,34 @@ namespace MPS.Processor.Mps000528
             return "";
         }
 
-        static string DateSeparateString(long? time)
+        /// <summary>
+        /// "Ngày dd tháng MM năm yyyy"
+        /// </summary>
+        private static string DateSeparateString(long? time)
         {
             if (!time.HasValue || time.Value < 10000000000000)
             {
                 return "";
             }
-            string text = time.Value.ToString();
-            return "Ngày " + text.Substring(6, 2) + " tháng " + text.Substring(4, 2) + " năm " + text.Substring(0, 4);
+            string s = time.Value.ToString();
+            return "Ngày " + s.Substring(6, 2) + " tháng " + s.Substring(4, 2) + " năm " + s.Substring(0, 4);
         }
 
         public override string ProcessPrintLogData()
         {
-            string result = "";
+            string log = "";
             try
             {
                 if (rdo != null && rdo.SupplyOrder != null)
                 {
-                    result = "SUPPLY_ORDER_CODE: " + rdo.SupplyOrder.SUPPLY_ORDER_CODE;
+                    log = "SUPPLY_ORDER_CODE: " + rdo.SupplyOrder.SUPPLY_ORDER_CODE;
                 }
             }
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
-            return result;
+            return log;
         }
     }
 }
