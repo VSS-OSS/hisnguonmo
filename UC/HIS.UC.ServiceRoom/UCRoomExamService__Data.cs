@@ -205,11 +205,20 @@ namespace HIS.UC.ServiceRoom
                 foreach (var service in services)
                 {
                     var servicePaties = this.cachedServicePaty.Where(o => o.SERVICE_ID == service.SERVICE_ID).ToList();
-                    var applied = MOS.ServicePaty.ServicePatyUtil.GetApplied(servicePaties, branchId, null,
-                        requestRoomId > 0 ? requestRoomId : (long?)null,
-                        requestDepartmentId > 0 ? requestDepartmentId : (long?)null,
-                        instructionTime, instructionTime, service.SERVICE_ID, patientTypeId, null, null, null, null, this.PatientClassifyId, null);
-                    if (applied != null)
+                    bool isApplicableAllRooms = true;
+                    foreach (var room in checkedRooms)
+                    {
+                        var applied = MOS.ServicePaty.ServicePatyUtil.GetApplied(servicePaties, branchId, room.ROOM_ID,
+                            requestRoomId > 0 ? requestRoomId : (long?)null,
+                            requestDepartmentId > 0 ? requestDepartmentId : (long?)null,
+                            instructionTime, instructionTime, service.SERVICE_ID, patientTypeId, null, null, null, null, this.PatientClassifyId, null);
+                        if (applied == null)
+                        {
+                            isApplicableAllRooms = false;
+                            break;
+                        }
+                    }
+                    if (isApplicableAllRooms)
                     {
                         applicableIds.Add(service.SERVICE_ID);
                     }
@@ -482,7 +491,12 @@ namespace HIS.UC.ServiceRoom
 
                 var dataSource = this.cboExamService.Properties.DataSource as List<ServiceRoomWithPriceADO>;
                 var pickedId = GetSingleApplicableServiceId(dataSource, currentRoomExts);
-                if (pickedId.HasValue)
+                if (!pickedId.HasValue && isAutoPicked)
+                {
+                    this.autoPickedServiceId = null;
+                    this.cboExamService.EditValue = null;
+                }
+                else if (pickedId.HasValue)
                 {
                     this.autoPickedServiceId = pickedId;
                     if (isEmpty || Convert.ToInt64(this.cboExamService.EditValue) != pickedId.Value)
