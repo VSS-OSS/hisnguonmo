@@ -42,6 +42,7 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
             this.lblHint = new DevExpress.XtraEditors.LabelControl();
             this.btnCancel = new DevExpress.XtraEditors.SimpleButton();
             this.btnSend = new DevExpress.XtraEditors.SimpleButton();
+            this.chkAttach = new DevExpress.XtraEditors.CheckEdit();
             ((System.ComponentModel.ISupportInitialize)(this.panelTop)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.chkAttach.Properties)).BeginInit();
             this.panelTop.SuspendLayout();
