@@ -3369,12 +3369,58 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
+        /// <summary>
+        /// Vật tư có cấu hình "Không hao phí" (HIS_MATERIAL_TYPE.IS_NOT_EXPEND = 1, lấy qua D_HIS_MEDI_STOCK_1/2 đã tải
+        /// trong mediStockD1ADOs / mediMatyTypeAvailables): ép bỏ tích HP và khóa ô HP (IsExpend = false, NotExpend = true,
+        /// IsDisableExpend = true). Trước đây chỉ luồng Bổ sung (RowAdd) áp cờ này; dòng nạp từ đơn mẫu, bộ vật tư,
+        /// đơn cũ, mở sửa đơn không được áp nên người dùng vẫn tích được HP (việc 64502 - NTP, KIM302).
+        /// Trả về true khi dòng là vật tư Không hao phí (đã ép trạng thái).
+        /// </summary>
+        internal bool ApplyNotExpendByMaterialType(MediMatyTypeADO row)
+        {
+            try
+            {
+                if (row == null || row.SERVICE_ID <= 0)
+                    return false;
+                bool isMaterial = row.SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__VT
+                    || row.DataType == HIS.Desktop.LocalStorage.BackendData.ADO.MedicineMaterialTypeComboADO.VATTU
+                    || row.DataType == HIS.Desktop.LocalStorage.BackendData.ADO.MedicineMaterialTypeComboADO.VATTU_TSD;
+                if (!isMaterial)
+                    return false;
+                bool notExpend = false;
+                if (this.mediStockD1ADOs != null)
+                    notExpend = this.mediStockD1ADOs.Any(o => o != null && o.SERVICE_ID == row.SERVICE_ID && o.IS_NOT_EXPEND == 1);
+                if (!notExpend && this.mediMatyTypeAvailables != null)
+                    notExpend = this.mediMatyTypeAvailables.Any(o => o != null && o.SERVICE_ID == row.SERVICE_ID && o.IS_NOT_EXPEND == 1);
+                if (!notExpend)
+                    return false;
+                if (row.IsExpend || !row.NotExpend || !row.IsDisableExpend)
+                {
+                    Inventec.Common.Logging.LogSystem.Debug(string.Format(
+                        "ApplyNotExpendByMaterialType: ep Khong hao phi. SERVICE_ID={0}, CODE={1}, IsExpend truoc={2}",
+                        row.SERVICE_ID, row.MEDICINE_TYPE_CODE, row.IsExpend));
+                }
+                row.IsExpend = false;
+                row.NotExpend = true;
+                row.IsDisableExpend = true;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return false;
+            }
+        }
+
         public void ProcessMediStock(List<MediMatyTypeADO> mediMatyTypeADOs)
         {
             try
             {
                 foreach (var item in mediMatyTypeADOs)
                 {
+                    // Vật tư "Không hao phí": áp cho mọi luồng nạp lưới (đơn mẫu, bộ vật tư, đơn cũ, sửa đơn), không chỉ Bổ sung.
+                    if (this.ApplyNotExpendByMaterialType(item))
+                        continue;
                     if (!item.MEDI_STOCK_ID.HasValue)
                         continue;
                     // Bỏ qua khi HIS_DEPA_PATIENT_TYPE đã force trạng thái Hao phí (NotExpend=true)
