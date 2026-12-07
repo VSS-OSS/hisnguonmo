@@ -716,7 +716,6 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
                         sdo.AttachmentBase64 = base64;
                     }
                     else if (DevExpress.XtraEditors.XtraMessageBox.Show(ResourceLanguageManager.Get("UCSupplyOrderList.Message.AttachFailed"),
-                        ResourceLanguageManager.Get("Message.Title"), MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) != DialogResult.Yes)
                         ResourceLanguageManager.Get("Message.Title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                     {
                         return;
