@@ -17,7 +17,11 @@
  * 5 giờ rồi mở ngay màn này thì trạng thái vẫn là diện Khám). Chấp nhận được vì mọi đường
  * sinh tiền đều đã có chốt riêng; màn hình chỉ chậm tối đa một chu kỳ quét.
  *
- * Hai nhãn được tạo LÚC CHẠY và chèn vào layoutControl3 nên không đụng Designer.
+ * Một nhãn (thời gian lưu + trạng thái) được tạo LÚC CHẠY trong layoutControl3 nên không đụng Designer:
+ *   - combo Phân loại cấp cứu 1 đang ẩn: nhãn thế chỗ combo trong ô của combo, không thêm ô mới,
+ *     nên các cột xung quanh giữ nguyên. Chèn ô mới cạnh một ô đang ẩn làm vỡ bố cục
+ *     (nhãn bị đẩy xuống hàng Tóm tắt kết quả CLS, cột nút giãn ra).
+ *   - combo đang hiện: nhãn thành một hàng riêng ngay dưới combo.
  * Viện không khai số giờ thì không tạo gì, màn hình giữ nguyên như hiện tại.
  */
 using DevExpress.XtraEditors;
@@ -37,10 +41,8 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
 {
     public partial class ExamServiceReqExecuteControl : UserControlBase
     {
-        private LabelControl lblEmergencyStayTime;
-        private LabelControl lblEmergencyStayStatus;
-        private LayoutControlItem lciEmergencyStayTime;
-        private LayoutControlItem lciEmergencyStayStatus;
+        private LabelControl lblEmergencyStay;
+        private LayoutControlItem lciEmergencyStay;
 
         /// <summary>
         /// Lấy chuỗi hiển thị theo ngôn ngữ hiện tại cho vùng Lưu Cấp cứu
@@ -62,42 +64,51 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
         }
 
         /// <summary>
-        /// Tạo hai nhãn chỉ đọc và chèn vào layoutControl3, ngay sau combo Phân loại cấp cứu.
-        /// Gọi một lần khi nạp màn hình; gọi lại cũng không tạo trùng.
+        /// Tạo nhãn chỉ đọc trong layoutControl3, ở ô của combo Phân loại cấp cứu 1.
+        /// Gọi sau UpdateEmergencyClassifyVisibility để biết combo đang ẩn hay hiện; gọi lại cũng không tạo trùng.
         /// </summary>
         private void InitEmergencyInPatientArea()
         {
             try
             {
                 if (HisConfigCFG.EmergencyInPatientHours <= 0) return;
-                if (this.lblEmergencyStayTime != null) return;
+                if (this.lblEmergencyStay != null) return;
                 if (this.layoutControl3 == null || this.cboEmergencyClassifyId1 == null) return;
 
                 LayoutControlItem baseItem = this.layoutControl3.GetItemByControl(this.cboEmergencyClassifyId1) as LayoutControlItem;
                 if (baseItem == null) return;
 
-                // AutoSizeMode mặc định (Default) để nhãn tự giãn theo độ dài chữ. Đặt None mà không cho kích thước
-                // thì ô chỉ rộng 51px, chữ bị cắt cụt ("0 giờ 2 phú", "Chưa đủ 4") — autotest bắt được ở lần chạy 3156.
-                // KHÔNG ép MinSize cho ô layout: lần chạy 3159 cho thấy ép 240+330px làm hàng này vỡ,
-                // combo Phân loại cấp cứu bị co từ 199px xuống 50px và hai nhãn bị đẩy khỏi bố cục.
-                this.lblEmergencyStayTime = new LabelControl();
-                this.lblEmergencyStayTime.Name = "lblEmergencyStayTime";
-                this.lblEmergencyStayTime.AutoSizeMode = LabelAutoSizeMode.Default;
-
-                this.lblEmergencyStayStatus = new LabelControl();
-                this.lblEmergencyStayStatus.Name = "lblEmergencyStayStatus";
-                this.lblEmergencyStayStatus.AutoSizeMode = LabelAutoSizeMode.Default;
+                // Nhãn không tự giãn theo chữ (AutoSizeMode None) và ô không ép bề rộng tối thiểu,
+                // để chữ dài không đẩy các cột khác trong layoutControl3.
+                this.lblEmergencyStay = new LabelControl();
+                this.lblEmergencyStay.Name = "lblEmergencyStay";
+                this.lblEmergencyStay.AutoSizeMode = LabelAutoSizeMode.None;
+                this.lblEmergencyStay.AllowHtmlString = true;
+                this.lblEmergencyStay.Appearance.TextOptions.VAlignment = DevExpress.Utils.VertAlignment.Center;
+                this.lblEmergencyStay.Appearance.TextOptions.Trimming = DevExpress.Utils.Trimming.EllipsisCharacter;
+                this.lblEmergencyStay.Text = "—";
 
                 this.layoutControl3.BeginUpdate();
                 try
                 {
-                    this.lciEmergencyStayTime = this.layoutControl3.AddItem(
-                        this.GetEmergencyInPatientText("lciEmergencyStayTime.Text"),
-                        this.lblEmergencyStayTime, baseItem, InsertType.Right);
-
-                    this.lciEmergencyStayStatus = this.layoutControl3.AddItem(
-                        this.GetEmergencyInPatientText("lciEmergencyStayStatus.Text"),
-                        this.lblEmergencyStayStatus, this.lciEmergencyStayTime, InsertType.Right);
+                    if (baseItem.Visibility == LayoutVisibility.Always)
+                    {
+                        this.lciEmergencyStay = new LayoutControlItem();
+                        this.lciEmergencyStay.Name = "lciEmergencyStay";
+                        this.lciEmergencyStay.Control = this.lblEmergencyStay;
+                        this.lciEmergencyStay.SizeConstraintsType = SizeConstraintsType.Custom;
+                        this.lciEmergencyStay.MinSize = new Size(1, 20);
+                        this.lciEmergencyStay.MaxSize = new Size(0, 20);
+                        baseItem.Parent.AddItem(this.lciEmergencyStay, baseItem, InsertType.Bottom);
+                    }
+                    else
+                    {
+                        // Combo không dùng (khóa phân loại cấp cứu tắt hoặc không phải phòng Cấp cứu): nhãn thế chỗ combo
+                        this.cboEmergencyClassifyId1.Visible = false;
+                        baseItem.Control = this.lblEmergencyStay;
+                        this.lciEmergencyStay = baseItem;
+                    }
+                    this.lciEmergencyStay.TextVisible = false;
                 }
                 finally
                 {
@@ -117,7 +128,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
         {
             try
             {
-                if (this.lciEmergencyStayTime == null || this.lciEmergencyStayStatus == null) return;
+                if (this.lciEmergencyStay == null) return;
 
                 bool show = false;
                 if (HisConfigCFG.EmergencyInPatientHours > 0 && this.moduleData != null)
@@ -127,9 +138,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                     show = execRoom != null && execRoom.IS_EMERGENCY == 1;
                 }
 
-                LayoutVisibility visibility = show ? LayoutVisibility.Always : LayoutVisibility.Never;
-                this.lciEmergencyStayTime.Visibility = visibility;
-                this.lciEmergencyStayStatus.Visibility = visibility;
+                this.lciEmergencyStay.Visibility = show ? LayoutVisibility.Always : LayoutVisibility.Never;
             }
             catch (Exception ex)
             {
@@ -138,7 +147,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
         }
 
         /// <summary>
-        /// Đổ thời gian lưu và trạng thái diện điều trị hiện hành lên hai nhãn.
+        /// Đổ thời gian lưu và trạng thái diện điều trị hiện hành lên nhãn.
         /// Diện lấy theo dữ liệu máy chủ trả về (hồ sơ đã được rà soát trước khi trả),
         /// không tự suy ra từ số giờ để tránh lệch với dữ liệu thật.
         /// </summary>
@@ -146,42 +155,32 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
         {
             try
             {
-                if (this.lblEmergencyStayTime == null || this.lblEmergencyStayStatus == null) return;
+                if (this.lblEmergencyStay == null) return;
                 if (this.treatment == null) return;
 
                 int hours = HisConfigCFG.EmergencyInPatientHours;
 
+                string stayText = "—";
                 DateTime? inTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(this.treatment.IN_TIME);
                 if (inTime.HasValue)
                 {
                     TimeSpan stay = DateTime.Now - inTime.Value;
                     if (stay.TotalMinutes < 0) stay = TimeSpan.Zero;
-                    this.lblEmergencyStayTime.Text = string.Format(
+                    stayText = string.Format(
                         this.GetEmergencyInPatientText("lblEmergencyStayTime.Format"),
                         (int)stay.TotalHours, stay.Minutes);
-                }
-                else
-                {
-                    // Không để chuỗi rỗng: nhãn tự giãn theo chữ nên rỗng sẽ co về 0px, người dùng không thấy ô đâu
-                    // và cũng không kiểm được bằng autotest (lần chạy 3167 mất hẳn nhãn này).
-                    this.lblEmergencyStayTime.Text = "—";
                 }
 
                 bool isInPatient = this.treatment.TDL_TREATMENT_TYPE_ID.HasValue
                     && this.treatment.TDL_TREATMENT_TYPE_ID.Value == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU;
 
-                if (isInPatient)
-                {
-                    this.lblEmergencyStayStatus.Text = string.Format(
-                        this.GetEmergencyInPatientText("lblEmergencyStayStatus.Done"), hours);
-                    this.lblEmergencyStayStatus.ForeColor = Color.Green;
-                }
-                else
-                {
-                    this.lblEmergencyStayStatus.Text = string.Format(
-                        this.GetEmergencyInPatientText("lblEmergencyStayStatus.NotYet"), hours);
-                    this.lblEmergencyStayStatus.ForeColor = Color.Gray;
-                }
+                string statusText = string.Format(
+                    this.GetEmergencyInPatientText(isInPatient ? "lblEmergencyStayStatus.Done" : "lblEmergencyStayStatus.NotYet"), hours);
+
+                this.lblEmergencyStay.Text = string.Format("{0}: <b>{1}</b>    {2}: <color={3}>{4}</color>",
+                    this.GetEmergencyInPatientText("lciEmergencyStayTime.Text"), stayText,
+                    this.GetEmergencyInPatientText("lciEmergencyStayStatus.Text"),
+                    isInPatient ? "Green" : "Gray", statusText);
             }
             catch (Exception ex)
             {

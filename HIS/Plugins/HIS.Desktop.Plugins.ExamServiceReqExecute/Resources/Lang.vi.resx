@@ -1173,6 +1173,6 @@
     <value>Chưa đủ {0} giờ — diện Khám</value>
   </data>
   <data name="ExamServiceReqExecuteControl.lblEmergencyStayStatus.Done" xml:space="preserve">
-    <value>Đã đủ {0} giờ — đã chuyển diện Nội trú</value>
+    <value>Đã đủ {0} giờ — đã chuyển diện Nội trú (có thể kê giường)</value>
   </data>
 </root>
