@@ -271,6 +271,7 @@ namespace HIS.Desktop.Plugins.SupplyAnticipateCreate
                 this.btnApprove.Visible = approve;
                 this.btnReturn.Visible = approve;
                 this.btnReload.Visible = this.anticipate != null;
+                // In Phieu du tru cung ung chi khi phieu da duyet (BR05)
                 this.btnPrint.Visible = this.anticipate != null && stt == SupplyConstant.STT__APPROVED;
                 this.ArrangeButtons();
                 this.RefreshGrid();
