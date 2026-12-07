@@ -706,6 +706,7 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
                 }
                 if (attachOrder)
                 {
+                    // B3: kem Don dat hang (Mps000528, PDF); khong sinh duoc thi hoi gui khong kem tep
                     WaitingManager.Show();
                     string base64 = this.BuildOrderAttachmentBase64(row, details);
                     WaitingManager.Hide();
@@ -716,6 +717,7 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
                     }
                     else if (DevExpress.XtraEditors.XtraMessageBox.Show(ResourceLanguageManager.Get("UCSupplyOrderList.Message.AttachFailed"),
                         ResourceLanguageManager.Get("Message.Title"), MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) != DialogResult.Yes)
+                        ResourceLanguageManager.Get("Message.Title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                     {
                         return;
                     }

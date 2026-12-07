@@ -23,6 +23,7 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
 
         /// <summary>
         /// Attach the purchase order (Mps000528) as PDF to the mail
+        /// Người dùng chọn đính kèm Đơn đặt hàng (Mps000528, PDF). Tệp do màn danh sách sinh sau khi đóng form
         /// </summary>
         public bool AttachOrder { get; private set; }
 
