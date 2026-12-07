@@ -292,6 +292,14 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.Edit
 
         protected void SaveDataAndRefesh()
         {
+            // Sửa dòng không đi qua ProcessMediStock → áp lại cờ Không hao phí cho vật tư (việc 64502).
+            if (frmAssignPrescription.mediMatyTypeADOs != null)
+            {
+                foreach (var item in frmAssignPrescription.mediMatyTypeADOs)
+                {
+                    frmAssignPrescription.ApplyNotExpendByMaterialType(item);
+                }
+            }
 
             frmAssignPrescription.gridViewServiceProcess.BeginUpdate();
             frmAssignPrescription.gridViewServiceProcess.GridControl.DataSource = frmAssignPrescription.mediMatyTypeADOs.OrderBy(o => o.NUM_ORDER).ToList();
