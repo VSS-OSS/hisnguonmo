@@ -398,7 +398,7 @@ namespace HIS.Desktop.Plugins.ExpMestViewDetail.ExpMestViewDetail
 
                 var expMestMedicine = GroupExpMestMedicine(expMestMedicineSubs);
                 Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData("expMestMedicine input:", expMestMedicine));
-                expMestMedicine = (expMestMedicine != null && expMestMedicine.Count() > 0) ? expMestMedicine.OrderBy(o => o.NUM_ORDER).ToList() : expMestMedicine;
+                expMestMedicine = SortApprovalMedicineByPackage(expMestMedicine);
                 gridControlApprovalMedicine.DataSource = expMestMedicine;
                 if (expMestMedicinePrint165 == null || expMestMedicinePrint165.Count == 0)
                 {
@@ -452,6 +452,33 @@ namespace HIS.Desktop.Plugins.ExpMestViewDetail.ExpMestViewDetail
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Approval tab: keep the existing order (NUM_ORDER) between medicines, but keep lots of the same medicine
+        /// next to each other, by expiry date then package number.
+        /// </summary>
+        List<V_HIS_EXP_MEST_MEDICINE_1> SortApprovalMedicineByPackage(List<V_HIS_EXP_MEST_MEDICINE_1> expMestMedicines)
+        {
+            try
+            {
+                if (expMestMedicines == null || expMestMedicines.Count < 2)
+                    return expMestMedicines;
+                Dictionary<long, long> firstNumOrderByType = expMestMedicines
+                    .GroupBy(o => o.MEDICINE_TYPE_ID)
+                    .ToDictionary(g => g.Key, g => g.Min(o => o.NUM_ORDER ?? long.MaxValue));
+                return expMestMedicines
+                    .OrderBy(o => firstNumOrderByType[o.MEDICINE_TYPE_ID])
+                    .ThenBy(o => o.MEDICINE_TYPE_NAME)
+                    .ThenBy(o => o.EXPIRED_DATE ?? long.MaxValue)
+                    .ThenBy(o => o.PACKAGE_NUMBER)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return expMestMedicines;
             }
         }
 
