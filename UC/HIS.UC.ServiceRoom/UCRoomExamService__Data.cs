@@ -138,6 +138,7 @@ namespace HIS.UC.ServiceRoom
                 }
                 this.cboExamService.Properties.DataSource = dataSourceWithPrice;
                 this.cboExamService.EditValue = null;
+                this.autoPickedServiceId = null;
                 if (this.serviceId.HasValue &&
                     dataSourceWithPrice != null
                     && dataSourceWithPrice.Count > 0
@@ -145,6 +146,11 @@ namespace HIS.UC.ServiceRoom
                 {
                     this.cboExamService.EditValue = this.serviceId.Value;
                     this.serviceId = null;
+                }
+                else if (GetSingleApplicableServiceId(dataSourceWithPrice, currentRoomExts).HasValue)
+                {
+                    this.autoPickedServiceId = GetSingleApplicableServiceId(dataSourceWithPrice, currentRoomExts);
+                    this.cboExamService.EditValue = this.autoPickedServiceId.Value;
                 }
                 else if (dataSourceWithPrice != null && dataSourceWithPrice.Count == 1)
                 {
@@ -169,6 +175,54 @@ namespace HIS.UC.ServiceRoom
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
+        private long? autoPickedServiceId;
+
+        private long? GetSingleApplicableServiceId(List<ServiceRoomWithPriceADO> services, List<RoomExtADO> checkedRooms)
+        {
+            try
+            {
+                if (this.currentPatientTypeAlter == null || services == null || services.Count == 0
+                    || checkedRooms == null || checkedRooms.Count == 0 || this.cachedServicePaty == null)
+                    return null;
+
+                long instructionTime = 0;
+                if (this._intructionTimes.HasValue && this._intructionTimes.Value > 0)
+                {
+                    instructionTime = this._intructionTimes.Value;
+                }
+                else if (this.GetIntructionTime != null)
+                {
+                    instructionTime = Inventec.Common.TypeConvert.Parse.ToInt64(this.GetIntructionTime().ToString("yyyyMMddHHmmss"));
+                }
+                if (instructionTime <= 0) return null;
+
+                long branchId = HIS.Desktop.LocalStorage.LocalData.WorkPlace.GetBranchId();
+                long requestRoomId = HIS.Desktop.LocalStorage.LocalData.WorkPlace.GetRoomId();
+                long requestDepartmentId = HIS.Desktop.LocalStorage.LocalData.WorkPlace.GetDepartmentId();
+                long patientTypeId = this.currentPatientTypeAlter.PATIENT_TYPE_ID;
+
+                var applicableIds = new List<long>();
+                foreach (var service in services)
+                {
+                    var servicePaties = this.cachedServicePaty.Where(o => o.SERVICE_ID == service.SERVICE_ID).ToList();
+                    var applied = MOS.ServicePaty.ServicePatyUtil.GetApplied(servicePaties, branchId, null,
+                        requestRoomId > 0 ? requestRoomId : (long?)null,
+                        requestDepartmentId > 0 ? requestDepartmentId : (long?)null,
+                        instructionTime, instructionTime, service.SERVICE_ID, patientTypeId, null, null, null, null, this.PatientClassifyId, null);
+                    if (applied != null)
+                    {
+                        applicableIds.Add(service.SERVICE_ID);
+                    }
+                }
+                return applicableIds.Count == 1 ? applicableIds[0] : (long?)null;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                return null;
+            }
+        }
+
         /// <summary>
         /// Lấy giá dịch vụ theo đối tượng thanh toán hiện tại
         /// Điều kiện:
@@ -403,11 +457,42 @@ namespace HIS.UC.ServiceRoom
             try
             {
                 this._intructionTimes = _time;
+                ReselectExamServiceByTime();
                 SetDataSourceCboSurcharge();
             }
             catch (Exception ex)
             {
 
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        private void ReselectExamServiceByTime()
+        {
+            try
+            {
+                if (this.roomExts == null || this.cboExamService.Properties.DataSource == null) return;
+                var currentRoomExts = this.roomExts.Where(o => o.IsChecked).ToList();
+                if (currentRoomExts.Count == 0) return;
+
+                bool isEmpty = this.cboExamService.EditValue == null;
+                bool isAutoPicked = this.autoPickedServiceId.HasValue && this.cboExamService.EditValue != null
+                    && Convert.ToInt64(this.cboExamService.EditValue) == this.autoPickedServiceId.Value;
+                if (!isEmpty && !isAutoPicked) return;
+
+                var dataSource = this.cboExamService.Properties.DataSource as List<ServiceRoomWithPriceADO>;
+                var pickedId = GetSingleApplicableServiceId(dataSource, currentRoomExts);
+                if (pickedId.HasValue)
+                {
+                    this.autoPickedServiceId = pickedId;
+                    if (isEmpty || Convert.ToInt64(this.cboExamService.EditValue) != pickedId.Value)
+                    {
+                        this.cboExamService.EditValue = pickedId.Value;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
