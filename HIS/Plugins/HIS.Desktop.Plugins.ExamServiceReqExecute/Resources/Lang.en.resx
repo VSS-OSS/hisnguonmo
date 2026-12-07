@@ -1171,6 +1171,6 @@
     <value>Under {0} hours - Examination</value>
   </data>
   <data name="ExamServiceReqExecuteControl.lblEmergencyStayStatus.Done" xml:space="preserve">
-    <value>Over {0} hours - Switched to Inpatient</value>
+    <value>Over {0} hours - Switched to Inpatient (bed can be assigned)</value>
   </data>
 </root>
