@@ -68,6 +68,20 @@ Nhân viên check thẻ BHYT (cổng BHXH) qua Library CheckHeinGOV
 - Đổi "Loại" mà còn mã khớp "Loại" thì phần mềm tự chọn mã đó (hành vi cũ), chỉ bỏ trống khi không có mã khớp.
 - Không sửa luồng tự chọn thông tuyến `TuDongChonLoaiThongTuyen`, không sửa backend.
 
+### Tự chọn công khám khi chỉ có một công khám phù hợp (việc TK-579)
+
+Không có cấu hình bật/tắt, áp dụng mọi viện. Nằm trong UC dùng chung `HIS.UC.ServiceRoom` (`UCRoomExamService__Data.cs`), dùng cho `RegisterV2`, `RegisterV3`, `RegisterVaccination`.
+
+| Điều | Nội dung |
+|---|---|
+| Khi nào chạy | Sau khi chọn phòng khám (`SetDataSourceCboExamService`) và khi đổi thời gian y lệnh (`ReceiveIntructionTime`) |
+| Xác định công khám phù hợp | Với từng công khám trong danh sách của phòng, gọi `MOS.ServicePaty.ServicePatyUtil.GetApplied` trên `V_HIS_SERVICE_PATY` theo: đối tượng người bệnh (`currentPatientTypeAlter.PATIENT_TYPE_ID`), thời gian y lệnh (dùng cho cả thời gian điều trị), phân loại người bệnh, chi nhánh / phòng / khoa đang làm việc (`WorkPlace`). Truyền phòng thực hiện là từng phòng đang chọn (công khám chỉ tính là phù hợp khi áp dụng được cho mọi phòng đang chọn), không truyền số lần chỉ định, gói, điều kiện dịch vụ, giống cách backend kiểm khi lưu tiếp đón (`AttachmentProcessor`) |
+| Đúng 1 công khám có chính sách giá áp dụng | Tự chọn công khám đó vào ô "Yêu cầu" |
+| Không có hoặc có từ 2 công khám phù hợp | Giữ như cũ: công khám đã chọn từ lần trước (`serviceId`), phòng chỉ có 1 công khám thì chọn công khám đó, không thì công khám mặc định của phòng (`DEFAULT_SERVICE_ID`), không có thì để trống |
+| Đổi thời gian y lệnh | Tính lại, chỉ đổi khi ô đang trống hoặc đang là công khám do chương trình tự chọn; người dùng đã tự chọn công khám khác thì giữ nguyên. Công khám đã tự chọn mà không còn phù hợp ở thời gian mới (vd chính sách giá không áp dụng Chủ nhật) thì ô được xóa trống |
+| Chưa có đối tượng người bệnh | Bỏ qua bước tự chọn |
+| Không đổi | Danh sách công khám trong ô "Yêu cầu", giao diện, backend |
+
 ## 3. EFMODEL / Dữ liệu liên quan
 
 | Entity / Type | Mục đích |
@@ -95,6 +109,7 @@ Nhân viên check thẻ BHYT (cổng BHXH) qua Library CheckHeinGOV
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 07/12/2026 | hieunv | **Việc TK-579 (BV Nguyễn Tri Phương) — tự chọn công khám khi chỉ có một công khám phù hợp chính sách giá** (mục 2, không có cấu hình, áp dụng mọi viện). Chỉ sửa UC dùng chung `HIS.UC.ServiceRoom`: `UCRoomExamService__Data.cs` (`GetSingleApplicableServiceId` gọi `ServicePatyUtil.GetApplied` theo từng phòng đang chọn; thêm nhánh tự chọn trong `SetDataSourceCboExamService`; `ReselectExamServiceByTime` khi đổi thời gian y lệnh, xóa trống công khám tự chọn nếu không còn phù hợp), `HIS.UC.ServiceRoom.csproj` (tham chiếu `MOS.ServicePaty`). Không sửa giao diện, không sửa backend; build lại `RegisterV2`, `RegisterV3`, `RegisterVaccination` |
 | 20/11/2026 | thongdq | **Việc 57978 (BV Nguyễn Tri Phương) — khung BHYT: "Mã" quyết định "Loại"**, cấu hình mới `HIS.Desktop.Plugins.RegisterV2.HeinPatientTypeDecideRightRoute` (mặc định tắt, mục 2). Chỉ sửa UC dùng chung `HIS.UC.UCHeniInfo`: file mới `Design/UCHeinInfo__HeinPatientTypeRoute.cs`; `cboHeinPatientType_Closed` (bật cấu hình → gán Loại theo Mã, không hỏi), `InitializeComboHeinPatientType` (bỏ trống Mã lệch Loại). SQL ở repo `linksoft/database` `HIS_RS/0618.0/99.sql`. Áp dụng mọi màn dùng khung BHYT `UCHeinInfo` |
 | 27/10/2026 | vuongnd | **Để trống khu vực khi kiểm tra thẻ BHYT của đợt điều trị cũ** — thêm cấu hình `HIS.Desktop.Plugins.RegisterV2.IsClearLiveAreaWhenCheckHeinCardOldTreatment` (mặc định tắt). Sửa `Config/HisConfigCFG.cs`, `RunV3/UCRegister__CheckHeinGOV.cs` (`ProcessLiveAreaByGovResult`); thêm `UCHeinInfo.SetLiveAreaCode()` (`HIS.UC.UCHeniInfo`, chỉ thêm method). Thiết kế: `docs/B_KyThuat_RegisterV2_DeTrongKhuVucTheBHYT.md` |
 | 30/10/2026 | vuongnd | **Để trống khu vực — bổ sung**: cổng BHXH lỗi / mất kết nối / báo thẻ không hợp lệ cũng để trống khu vực (trước đây giữ khu vực cũ; test BN 0026003151 cổng lỗi `RegisToken` nên giữ K1). Gọi thêm ở luồng đọc thẻ KCB (`UCRegister__Load.cs`, overload `CheckTTProcessResultData(HeinCardData)`). Thêm log cho mọi nhánh của `ProcessLiveAreaByGovResult`. Chỉ sửa RegisterV2 |
@@ -235,6 +250,17 @@ Tra bằng cách tìm khóa `HIS_CONFIG` sẽ **không thấy** 2 cơ chế sau 
 - [ ] Config = 1 → chưa đăng ký khám / đang ở chế độ thêm mới → chọn mục → hiện thông báo "không có dữ liệu đăng ký khám" và dừng
 - [ ] Config = 1 → đã đăng ký nhiều phòng khám → chọn mục → phiếu MPS000515 gộp đủ tất cả phòng khám của BN
 - [ ] Checkbox "Xem trước" bật → hiện preview; tắt + CheDoInChoCacChucNangTrongPhanMem = 2 → in trực tiếp
+
+### Tự chọn công khám khi chỉ có một công khám phù hợp (việc TK-579)
+Dữ liệu thử trên HKPRO: phòng PKNTQ có `02.03` (chính sách giá cho đối tượng 01, 02, 06) và `02.03_DV` (01, 02, 03; đối tượng 03 không áp dụng Chủ nhật).
+- [ ] Đối tượng 06 CLS, chọn PKNTQ → ô "Yêu cầu" tự có `02.03`; lưu tiếp đón thành công
+- [ ] Đối tượng 03 Dịch vụ, chọn PKNTQ → ô "Yêu cầu" tự có `02.03_DV`
+- [ ] Đối tượng 03, đổi thời gian y lệnh sang Chủ nhật → `02.03_DV` không còn áp dụng, ô không tự chọn nó
+- [ ] Đối tượng 01 hoặc 02 (cả hai công khám đều phù hợp) → như trước khi sửa: công khám mặc định của phòng nếu có, không thì để trống
+- [ ] Phòng chỉ có một công khám → như trước khi sửa
+- [ ] Tự chọn xong, người dùng chọn công khám khác rồi đổi thời gian y lệnh → giữ công khám người dùng chọn
+- [ ] Danh sách công khám trong ô "Yêu cầu" vẫn đủ các công khám của phòng
+- [ ] Tiếp đón ở `RegisterV3`, `RegisterVaccination` vẫn chạy bình thường
 
 ## 7. Print — In ấn
 
