@@ -357,7 +357,7 @@ Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên m�
 release ──► feature/1234-bed-assign ──► MR vào release (changelog, 2 lượt approve)
 
 nhãn bản viện đang chạy ──► hotfix/1270-sua-in-phieu ──► build, gửi bản vá cho bộ phận xử lý triển khai
-(vd 2026.12.04)                                     └─► trong 2 giờ làm việc: MR vào release ([Hotfix])
+(vd 2.425.0)                                        └─► trong 2 giờ làm việc: MR vào release ([Hotfix])
 ```
 
 | Nhánh | Dùng để | Đưa code vào bằng |
@@ -446,11 +446,11 @@ Thiếu một trong ba thì làm như việc thường.
 Rẽ từ **nhãn của bản viện đang chạy**, không rẽ từ đầu `release`: sau lần phát hành đó `release` có thể đã có thêm việc chưa giao cho viện, rẽ từ đầu nhánh thì bản vá kéo theo cả những việc đó.
 
 Các bước:
-1. Tìm nhãn của bản viện đang chạy: viện cài gói SVN bản số mấy thì tìm nhãn có ghi số đó (`git tag -n99 | findstr "r1234"`, mục Nhãn phát hành).
-2. Rẽ nhánh từ nhãn đó, sửa, build bản vá và gửi bộ phận Vận hành triển khai:
+1. Tìm nhãn của bản viện đang chạy: nhãn trùng số phiên bản viện đã cài (biên bản nâng cấp của HisSetup ghi số này, ví dụ `2.425.0`; mục Nhãn phát hành).
+2. Rẽ nhánh từ nhãn đó, sửa, build, phát hành bản vá thành phiên bản mới `2.425.1` (mục 14.2, Vá một phiên bản) và gửi bộ phận Vận hành triển khai:
 
 ```bash
-git checkout -b hotfix/1270-sua-in-phieu 2026.12.04
+git checkout -b hotfix/1270-sua-in-phieu 2.425.0
 ```
 
 3. Trong 02 giờ làm việc kể từ khi triển khai báo thành công: tạo merge request từ nhánh hotfix vào `release`, changelog `[Hotfix]` kèm mã task, gửi vào Nhóm duyệt release.
@@ -473,10 +473,10 @@ Việc khác trên `release` đã sửa chính lỗi này theo cách khác thì 
 Mỗi lần phát hành gói SVN `Release/HIS` (mục 14.2), đánh nhãn **trên đúng commit đã build** ở **mọi repo đã dùng, cùng một tên**. Bước cuối của script phát hành in sẵn các lệnh, mỗi repo một lệnh, kèm mã commit, ví dụ:
 
 ```bash
-cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2026.12.04 a709295e -m "Phat hanh Release/HIS r1234"; git push origin 2026.12.04
+cd D:\linksoft\code\frontend\hisnguonmo; git tag -a 2.425.0 a709295e -m "Phat hanh HIS 2.425.0 (Release/HIS r1234)"; git push origin 2.425.0
 ```
 
-Tên nhãn theo ngày phát hành, dạng `yyyy.MM.dd`; lời nhãn ghi số bản SVN của gói (`r1234`). Phát hành nhiều lần trong ngày thì thêm hậu tố: `2026.12.04.2`.
+Tên nhãn là **số phiên bản** `a.b.c`, cùng số với thư mục phiên bản trên SVN (mục 14.2), nối tiếp cách đánh số HIS trước đây: mỗi lần phát hành tăng số giữa (`2.425.0` → `2.426.0`), bản vá một phiên bản tăng số cuối (`2.425.1`). Lời nhãn ghi số bản SVN của gói (`r1234`). Bản vá đánh nhãn trên commit của nhánh hotfix đã build.
 
 Nhãn ở `test/histest` ghi lại bản dựng sẵn đã lấy cho những tệp build không sinh ra.
 
@@ -484,9 +484,9 @@ Nhãn ở `test/histest` ghi lại bản dựng sẵn đã lấy cho những t�
 
 | Cần gì | Lệnh |
 |---|---|
-| Tìm nhãn của gói SVN bản `r1234` | `git tag -n99 \| findstr "r1234"` |
-| Xem một bản gồm những gì | `git log 2026.11.10..2026.12.04` |
-| Rẽ hotfix cho viện đang chạy bản đó | `git checkout -b hotfix/1270-sua-in-phieu 2026.12.04` |
+| Xem các phiên bản đã phát hành | `git tag -l "2.*" --sort=-v:refname` |
+| Xem một bản gồm những gì | `git log 2.425.0..2.426.0` |
+| Rẽ hotfix cho viện đang chạy bản đó | `git checkout -b hotfix/1270-sua-in-phieu 2.425.0` |
 
 ### Trước khi tạo merge request, tự kiểm
 
@@ -504,7 +504,7 @@ Claude của thành viên **không được** push vào `release`, `test`, push 
 | `frontend/common`, `report/mrs`, `database`, `backend/acs`, `backend/aup`, `backend/dms`, `backend/emr`, `backend/fss`, `backend/lis`, `backend/mch`, `backend/mos`, `backend/sar`, `backend/sda`, `backend/vtq` | `release` | Như `frontend/hisnguonmo`: rẽ `feature/...` từ `release`, merge request vào `release` |
 | `frontend/lib` | `develop` | Push thẳng vào `develop`; không tạo được nhánh mới |
 | `test/histest` | `test` | Push thẳng vào `test`; không tạo được nhánh mới |
-| Các repo còn lại | `develop` | Rẽ nhánh `feature/...` từ `develop`, merge request vào `develop`. Cần sửa repo nào thì báo trưởng nhóm để tạo nhánh `release` cho repo đó trước |
+| Các repo còn lại (chưa có nhánh `release`) | `develop` | Cần sửa repo nào thì báo trưởng nhóm để tạo nhánh `release` cho repo đó trước, rồi làm như các repo trên. Repo đã có `release` thì không rẽ nhánh từ `develop`, không merge request vào `develop` |
 
 Tên nhánh ở mọi repo đều viết thường. Với `frontend/lib` và `test/histest`: `git pull` trước khi push, GitLab không cho ghi đè lịch sử (`git push --force`).
 
@@ -704,6 +704,16 @@ Danh sách repo, nhánh và project nằm ở `tools\his-setup\phat-hanh\phat-ha
 
 **Truy về commit:** mã commit của từng repo đã dùng được ghi vào `phat-hanh.json` trong gói (kèm danh sách tệp dựng sẵn và commit `histest` của từng tệp) và vào lời commit SVN. Sau khi commit gói, đánh nhãn trên đúng các commit đó.
 
+**Phiên bản:** mỗi lần phát hành là một phiên bản `a.b.c` (mục 10, Nhãn phát hành), giữ riêng một thư mục trên SVN:
+
+```
+Release/HIS/                  bản mới nhất
+Release/HisVersion/2.425.0/   bản đã phát hành, giữ nguyên như lúc giao
+Release/HisVersion/2.425.1/   bản vá của 2.425.0
+```
+
+Thư mục phiên bản tạo bằng `svn copy` trên máy chủ nên không tốn thêm chỗ. Thư mục đã phát hành **không sửa đè**: vá thì tạo phiên bản mới. `phat-hanh.json` của mỗi thư mục ghi số phiên bản, tính năng (changelog), phần thay đổi và phiên bản gốc nếu là bản vá. HisSetup đọc các thư mục này để người cài chọn phiên bản (mục 14.3).
+
 **Cách nhanh nhất:** mở Claude Code trong `frontend\hisnguonmo` và gõ `phát hành` (skill `/phat-hanh`). Claude sẽ chạy 3 bước dưới đây, trình bày danh sách tệp dựng sẵn cần duyệt theo người commit, và chờ người phát hành quyết định trước khi commit.
 
 **Chạy tay**, trong PowerShell:
@@ -729,13 +739,26 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 
    Script ghi vào bản checkout gói, chạy `svn add`, `svn delete`, ghi `manifest.json` và `phat-hanh.json` (nguồn, commit đã dùng). Xem lại bằng TortoiseSVN (Check for modifications).
 
-3. **Commit và đánh nhãn:**
+3. **Commit, tạo phiên bản và đánh nhãn:** ghi changelog của lần phát hành vào một tệp văn bản, mỗi dòng một dòng changelog (mục 10, Changelog), rồi chạy:
 
 ```bash
-powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -LoiCommit "Phát hành 2026.11.25: <tóm tắt>"
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -TinhNang D:\tinh-nang.txt
 ```
 
-   Script commit gói (lời commit tự thêm mục "Nguồn" gồm mã commit của từng repo), rồi in lệnh đánh nhãn `yyyy.MM.dd` trên đúng commit đã build ở từng repo, theo mục 10 (Nhãn phát hành).
+   Script:
+   - lấy số phiên bản tiếp theo (số giữa của phiên bản cao nhất cộng 1; muốn số khác thì thêm `-PhienBan 2.430.0`);
+   - ghi số phiên bản, tính năng, phần thay đổi vào `phat-hanh.json` của gói;
+   - commit `Release/HIS` (lời commit kèm tính năng và mục "Nguồn" gồm mã commit của từng repo);
+   - sao thành `Release/HisVersion/<phiên bản>`;
+   - in lệnh đánh nhãn `<phiên bản>` trên đúng commit đã build ở từng repo, theo mục 10 (Nhãn phát hành).
+
+**Vá một phiên bản** (hotfix, mục 10): build nhánh hotfix, chép riêng các tệp cần vá vào một thư mục, **giữ cây thư mục như trong gói** (ví dụ `D:\va\DESKTOP\x64\HIS.Desktop.Plugins.AssignService.dll`, `D:\va\BACKEND\MOS\bin\MOS.API.dll`), ghi dòng `[Hotfix]` vào tệp tính năng, rồi chạy:
+
+```bash
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc va -Tu 2.425.0 -Tep D:\va -TinhNang D:\va.txt
+```
+
+   Script sao `HisVersion/2.425.0` thành bản vá `2.425.1` (số cuối tiếp theo), chép các tệp vá vào, ghi thêm tính năng vào `phat-hanh.json` rồi commit. Chỉ tải về thư mục của các tệp vá, không tải cả gói. `2.425.0` và `Release/HIS` giữ nguyên. Sau đó đánh nhãn `2.425.1` trên commit nhánh hotfix đã build, và đưa bản vá vào `release` theo mục 10.
 
 Lỗi thường gặp:
 
@@ -750,6 +773,8 @@ Lỗi thường gặp:
 ### 14.3 Cài đặt, nâng cấp ở viện (HisSetup)
 
 **HisSetup** là bộ cài chạy ngay trên máy chủ API của viện, nâng cùng lúc API (IIS), HIS máy trạm (qua AUP), database và Vỏ bệnh án.
+
+**Chọn phiên bản:** ở bước 1, bấm **Xem các phiên bản** để thấy các phiên bản đã phát hành kèm tính năng và BE thay đổi; chọn phiên bản cần cài rồi bấm Tải. Mặc định là bản mới nhất. Biên bản nâng cấp ghi phiên bản đã cài và tính năng đi kèm.
 
 **Lấy về máy chủ viện:** dùng TortoiseSVN checkout `https://svn.hkpro.vn/svn/Linksoft/Release/HisSetup` vào `D:\HisSetup`. Cần tài khoản SVN có quyền đọc (mục 14.1).
 
