@@ -135,6 +135,7 @@ namespace HIS.Desktop.Plugins.Camera
         {
             try
             {
+                CameraDiagnostics.Log(ApplicationCaptureTypeWorker.GetCaptureConnectType());
                 if (ApplicationCaptureTypeWorker.GetCaptureConnectType() == 2)
                 {
                     this.ucCameraDXC1 = new UCCameraDXC(DelegateCaptureImage);
@@ -167,6 +168,7 @@ namespace HIS.Desktop.Plugins.Camera
             try
             {
                 pnlLeft.Controls.Clear();
+                CameraDiagnostics.Log(connectionType);
                 if (connectionType == 2)
                 {
                     this.ucCameraDXC1 = new UCCameraDXC(DelegateCaptureImage);

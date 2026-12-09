@@ -707,6 +707,8 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                     }
                     if (btnLuuTru.Visible)
                         btnLuuTru.Enabled = this.currentTreatment.HEIN_LOCK_TIME != null && string.IsNullOrEmpty(this.currentTreatment.STORE_BORDEREAU_CODE);
+                    ClearStoreBordereauCodeRuleManual();
+                    EnableStoreButtonManual();
                     if (string.IsNullOrEmpty(this.currentTreatment.STORE_BORDEREAU_CODE))
                         GetNextStoreBordereauCode();
                     if (txtStoreBordereauCode.Visible)

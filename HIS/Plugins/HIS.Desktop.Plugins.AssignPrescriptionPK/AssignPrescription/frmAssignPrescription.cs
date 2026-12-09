@@ -923,8 +923,10 @@ namespace HIS.Desktop.Plugins.AssignPrescriptionPK.AssignPrescription
                 isNotLoadWhileChangeControlStateInFirst = true;
                 this.controlStateWorker = new HIS.Desktop.Library.CacheClient.ControlStateWorker();
                 this.currentControlStateRDO = controlStateWorker.GetData(moduleLink);
+                this.LimitPatientListHeight();
                 //this.lciLoiDanBacSi.MinSize = new Size(lciLoiDanBacSi.Width, lciLoiDanBacSi.Height);
                 //this.lciIcdTranditional.MinSize = new Size(lciForchkPreKidneyShift.Width + lciForchkPreKidneyShift.Width + lciForspinKidneyCount.Width, lciIcdTranditional.Height);
+                LimitPatientListHeight();
                 sizeInforPatient = new Size(layoutControlItem21.Width, layoutControlItem21.Height - 10);
                 sizeListPatient = new Size(layoutControlItem15.Width, layoutControlItem15.Height);
                 sizeExpMest = new Size(lciUCBottomPanel.Width, lciUCBottomPanel.Height);
@@ -13431,6 +13433,40 @@ o.SERVICE_ID == medi.SERVICE_ID && o.TDL_INTRUCTION_TIME.ToString().Substring(0,
                     this.lciUCBottomPanel.Size = sizeExpMest;// new Size(lciUCBottomPanel.Width, lciUCBottomPanel.Height - layoutControlItemDHSTInfo.Height);
                 }
                 this.layoutControlItem21.Size = sizeInforPatient;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// Inpatient prescription: patient list (layoutControlItem15) at most 250px high (scaled by DPI)
+        /// </summary>
+        //Max height of the patient list (search box + header + ~8 rows) at 96 DPI
+        private const int PATIENT_LIST_MAX_HEIGHT = 250;
+
+        //Inpatient prescription: cap the patient list height on every screen size so the
+        //remaining space goes to the previous prescription list (Don cu) below
+        private void LimitPatientListHeight()
+        {
+            try
+            {
+                if (!GlobalStore.IsTreatmentIn || GlobalStore.IsCabinet)
+                    return;
+                if (this.layoutControlItem15.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Never)
+                    return;
+
+                float dpiScale = 1f;
+                using (Graphics g = this.CreateGraphics())
+                {
+                    dpiScale = g.DpiY / 96f;
+                }
+                int maxHeight = Math.Max(this.layoutControlItem15.MinSize.Height, (int)(PATIENT_LIST_MAX_HEIGHT * dpiScale));
+                if (this.layoutControlItem15.MaxSize.Height == maxHeight)
+                    return;
+
+                this.layoutControlItem15.MaxSize = new Size(0, maxHeight);
             }
             catch (Exception ex)
             {

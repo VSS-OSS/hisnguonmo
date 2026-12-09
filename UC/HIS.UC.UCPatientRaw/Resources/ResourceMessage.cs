@@ -924,6 +924,23 @@ namespace HIS.UC.UCPatientRaw
             }
         }
 
+        /// <summary>TK-272: Họ tên có ký tự lạ hoặc sai bảng mã... Vui lòng xóa và gõ lại họ tên</summary>
+        internal static string HoTenCoKyTuLaHoacSaiBangMa
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("HIS_UC_UCPatientRaw_HoTenCoKyTuLaHoacSaiBangMa", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
         internal static string SaiDinhDangGioAge
         {
             get

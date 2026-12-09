@@ -76,6 +76,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControl3 = new DevExpress.XtraLayout.LayoutControl();
             this.layoutControlGroup2 = new DevExpress.XtraLayout.LayoutControlGroup();
             this.txtFindTransactionCode = new DevExpress.XtraEditors.TextEdit();
+            this.txtFindTreatmentCode = new DevExpress.XtraEditors.TextEdit();
+            this.txtFindEinvoiceNumber = new DevExpress.XtraEditors.TextEdit();
             this.txtKeyword = new DevExpress.XtraEditors.TextEdit();
             this.cboStatus = new DevExpress.XtraEditors.GridLookUpEdit();
             this.gridView1 = new DevExpress.XtraGrid.Views.Grid.GridView();
@@ -94,6 +96,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn2 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.repositoryItemButtonEdit_Delete = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.gridColumn3 = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.gridColumnEinvoiceNumber = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn4 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn5 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn6 = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -129,6 +132,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem2 = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciKeyword = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciFindTransactionCode = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciFindTreatmentCode = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciFindEinvoiceNumber = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem8 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem14 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
@@ -156,6 +161,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtFindTransactionCode.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtFindTreatmentCode.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtFindEinvoiceNumber.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtKeyword.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cboStatus.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridView1)).BeginInit();
@@ -186,6 +193,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciKeyword)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciFindTransactionCode)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciFindTreatmentCode)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciFindEinvoiceNumber)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem14)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).BeginInit();
@@ -211,6 +220,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControl1.Controls.Add(this.gridControlCashout);
             this.layoutControl1.Controls.Add(this.layoutControl3);
             this.layoutControl1.Controls.Add(this.txtFindTransactionCode);
+            this.layoutControl1.Controls.Add(this.txtFindTreatmentCode);
+            this.layoutControl1.Controls.Add(this.txtFindEinvoiceNumber);
             this.layoutControl1.Controls.Add(this.txtKeyword);
             this.layoutControl1.Controls.Add(this.cboStatus);
             this.layoutControl1.Controls.Add(this.cboCashier);
@@ -473,12 +484,36 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.txtFindTransactionCode.Location = new System.Drawing.Point(2, 2);
             this.txtFindTransactionCode.Margin = new System.Windows.Forms.Padding(2);
             this.txtFindTransactionCode.Name = "txtFindTransactionCode";
-            this.txtFindTransactionCode.Properties.NullValuePrompt = "Tìm kiếm theo mã";
+            this.txtFindTransactionCode.Properties.NullValuePrompt = "Mã giao dịch";
             this.txtFindTransactionCode.Properties.NullValuePromptShowForEmptyValue = true;
             this.txtFindTransactionCode.Size = new System.Drawing.Size(101, 20);
             this.txtFindTransactionCode.StyleController = this.layoutControl1;
             this.txtFindTransactionCode.TabIndex = 38;
             this.txtFindTransactionCode.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.txtFindTransactionCode_PreviewKeyDown);
+            // 
+            // txtFindEinvoiceNumber
+            // 
+            this.txtFindEinvoiceNumber.Location = new System.Drawing.Point(2, 2);
+            this.txtFindEinvoiceNumber.Margin = new System.Windows.Forms.Padding(2);
+            this.txtFindEinvoiceNumber.Name = "txtFindEinvoiceNumber";
+            this.txtFindEinvoiceNumber.Properties.NullValuePrompt = "Số hóa đơn";
+            this.txtFindEinvoiceNumber.Properties.NullValuePromptShowForEmptyValue = true;
+            this.txtFindEinvoiceNumber.Size = new System.Drawing.Size(146, 20);
+            this.txtFindEinvoiceNumber.StyleController = this.layoutControl1;
+            this.txtFindEinvoiceNumber.TabIndex = 39;
+            this.txtFindEinvoiceNumber.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.txtFindTransactionCode_PreviewKeyDown);
+            // 
+            // txtFindTreatmentCode
+            // 
+            this.txtFindTreatmentCode.Location = new System.Drawing.Point(2, 2);
+            this.txtFindTreatmentCode.Margin = new System.Windows.Forms.Padding(2);
+            this.txtFindTreatmentCode.Name = "txtFindTreatmentCode";
+            this.txtFindTreatmentCode.Properties.NullValuePrompt = "Mã điều trị";
+            this.txtFindTreatmentCode.Properties.NullValuePromptShowForEmptyValue = true;
+            this.txtFindTreatmentCode.Size = new System.Drawing.Size(146, 20);
+            this.txtFindTreatmentCode.StyleController = this.layoutControl1;
+            this.txtFindTreatmentCode.TabIndex = 42;
+            this.txtFindTreatmentCode.PreviewKeyDown += new System.Windows.Forms.PreviewKeyDownEventHandler(this.txtFindTransactionCode_PreviewKeyDown);
             // 
             // txtKeyword
             // 
@@ -628,10 +663,10 @@ namespace HIS.Desktop.Plugins.CashCollect
             // 
             // panelControl1
             // 
-            this.panelControl1.Location = new System.Drawing.Point(2, 52);
+            this.panelControl1.Location = new System.Drawing.Point(2, 78);
             this.panelControl1.Margin = new System.Windows.Forms.Padding(2);
             this.panelControl1.Name = "panelControl1";
-            this.panelControl1.Size = new System.Drawing.Size(754, 456);
+            this.panelControl1.Size = new System.Drawing.Size(754, 430);
             this.panelControl1.TabIndex = 14;
             // 
             // gridControlCollect
@@ -654,6 +689,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn1,
             this.gridColumn2,
             this.gridColumn3,
+            this.gridColumnEinvoiceNumber,
             this.gridColumn4,
             this.gridColumn5,
             this.gridColumn6,
@@ -723,6 +759,17 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn3.VisibleIndex = 2;
             this.gridColumn3.Width = 100;
             // 
+            // gridColumnEinvoiceNumber
+            // 
+            this.gridColumnEinvoiceNumber.Caption = "Số hóa đơn";
+            this.gridColumnEinvoiceNumber.FieldName = "EINVOICE_NUMBER_STR";
+            this.gridColumnEinvoiceNumber.Name = "gridColumnEinvoiceNumber";
+            this.gridColumnEinvoiceNumber.OptionsColumn.AllowEdit = false;
+            this.gridColumnEinvoiceNumber.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.gridColumnEinvoiceNumber.Visible = true;
+            this.gridColumnEinvoiceNumber.VisibleIndex = 3;
+            this.gridColumnEinvoiceNumber.Width = 80;
+            // 
             // gridColumn4
             // 
             this.gridColumn4.Caption = "Số tiền";
@@ -732,7 +779,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn4.Name = "gridColumn4";
             this.gridColumn4.OptionsColumn.AllowEdit = false;
             this.gridColumn4.Visible = true;
-            this.gridColumn4.VisibleIndex = 3;
+            this.gridColumn4.VisibleIndex = 4;
             this.gridColumn4.Width = 150;
             // 
             // gridColumn5
@@ -742,7 +789,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn5.Name = "gridColumn5";
             this.gridColumn5.OptionsColumn.AllowEdit = false;
             this.gridColumn5.Visible = true;
-            this.gridColumn5.VisibleIndex = 4;
+            this.gridColumn5.VisibleIndex = 5;
             this.gridColumn5.Width = 100;
             // 
             // gridColumn6
@@ -753,7 +800,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn6.OptionsColumn.AllowEdit = false;
             this.gridColumn6.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn6.Visible = true;
-            this.gridColumn6.VisibleIndex = 5;
+            this.gridColumn6.VisibleIndex = 6;
             this.gridColumn6.Width = 100;
             // 
             // gridColumn7
@@ -763,7 +810,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn7.Name = "gridColumn7";
             this.gridColumn7.OptionsColumn.AllowEdit = false;
             this.gridColumn7.Visible = true;
-            this.gridColumn7.VisibleIndex = 6;
+            this.gridColumn7.VisibleIndex = 7;
             this.gridColumn7.Width = 100;
             // 
             // gridColumn8
@@ -773,7 +820,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn8.Name = "gridColumn8";
             this.gridColumn8.OptionsColumn.AllowEdit = false;
             this.gridColumn8.Visible = true;
-            this.gridColumn8.VisibleIndex = 7;
+            this.gridColumn8.VisibleIndex = 8;
             this.gridColumn8.Width = 100;
             // 
             // gridColumn9
@@ -783,7 +830,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn9.Name = "gridColumn9";
             this.gridColumn9.OptionsColumn.AllowEdit = false;
             this.gridColumn9.Visible = true;
-            this.gridColumn9.VisibleIndex = 8;
+            this.gridColumn9.VisibleIndex = 9;
             this.gridColumn9.Width = 100;
             // 
             // gridColumn10
@@ -793,7 +840,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn10.Name = "gridColumn10";
             this.gridColumn10.OptionsColumn.AllowEdit = false;
             this.gridColumn10.Visible = true;
-            this.gridColumn10.VisibleIndex = 9;
+            this.gridColumn10.VisibleIndex = 10;
             this.gridColumn10.Width = 100;
             // 
             // gridColumn11
@@ -803,7 +850,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn11.Name = "gridColumn11";
             this.gridColumn11.OptionsColumn.AllowEdit = false;
             this.gridColumn11.Visible = true;
-            this.gridColumn11.VisibleIndex = 10;
+            this.gridColumn11.VisibleIndex = 11;
             this.gridColumn11.Width = 100;
             // 
             // gridColumn12
@@ -813,7 +860,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn12.Name = "gridColumn12";
             this.gridColumn12.OptionsColumn.AllowEdit = false;
             this.gridColumn12.Visible = true;
-            this.gridColumn12.VisibleIndex = 11;
+            this.gridColumn12.VisibleIndex = 12;
             this.gridColumn12.Width = 100;
             // 
             // gridColumn13
@@ -823,7 +870,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn13.Name = "gridColumn13";
             this.gridColumn13.OptionsColumn.AllowEdit = false;
             this.gridColumn13.Visible = true;
-            this.gridColumn13.VisibleIndex = 12;
+            this.gridColumn13.VisibleIndex = 13;
             this.gridColumn13.Width = 100;
             // 
             // gridColumn14
@@ -834,7 +881,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn14.OptionsColumn.AllowEdit = false;
             this.gridColumn14.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn14.Visible = true;
-            this.gridColumn14.VisibleIndex = 13;
+            this.gridColumn14.VisibleIndex = 14;
             this.gridColumn14.Width = 100;
             // 
             // gridColumn15
@@ -844,7 +891,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn15.Name = "gridColumn15";
             this.gridColumn15.OptionsColumn.AllowEdit = false;
             this.gridColumn15.Visible = true;
-            this.gridColumn15.VisibleIndex = 14;
+            this.gridColumn15.VisibleIndex = 15;
             this.gridColumn15.Width = 100;
             // 
             // gridColumn16
@@ -854,7 +901,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn16.Name = "gridColumn16";
             this.gridColumn16.OptionsColumn.AllowEdit = false;
             this.gridColumn16.Visible = true;
-            this.gridColumn16.VisibleIndex = 15;
+            this.gridColumn16.VisibleIndex = 16;
             this.gridColumn16.Width = 100;
             // 
             // gridColumn17
@@ -865,7 +912,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn17.OptionsColumn.AllowEdit = false;
             this.gridColumn17.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn17.Visible = true;
-            this.gridColumn17.VisibleIndex = 16;
+            this.gridColumn17.VisibleIndex = 17;
             this.gridColumn17.Width = 100;
             // 
             // gridColumn18
@@ -875,7 +922,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn18.Name = "gridColumn18";
             this.gridColumn18.OptionsColumn.AllowEdit = false;
             this.gridColumn18.Visible = true;
-            this.gridColumn18.VisibleIndex = 17;
+            this.gridColumn18.VisibleIndex = 18;
             this.gridColumn18.Width = 100;
             // 
             // gridColumn19
@@ -886,7 +933,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn19.OptionsColumn.AllowEdit = false;
             this.gridColumn19.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.gridColumn19.Visible = true;
-            this.gridColumn19.VisibleIndex = 18;
+            this.gridColumn19.VisibleIndex = 19;
             this.gridColumn19.Width = 100;
             // 
             // gridColumn20
@@ -896,7 +943,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn20.Name = "gridColumn20";
             this.gridColumn20.OptionsColumn.AllowEdit = false;
             this.gridColumn20.Visible = true;
-            this.gridColumn20.VisibleIndex = 19;
+            this.gridColumn20.VisibleIndex = 20;
             this.gridColumn20.Width = 100;
             // 
             // gridColumn21
@@ -908,7 +955,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn21.Name = "gridColumn21";
             this.gridColumn21.OptionsColumn.AllowEdit = false;
             this.gridColumn21.Visible = true;
-            this.gridColumn21.VisibleIndex = 20;
+            this.gridColumn21.VisibleIndex = 21;
             this.gridColumn21.Width = 100;
             // 
             // gridColumn22
@@ -920,7 +967,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn22.Name = "gridColumn22";
             this.gridColumn22.OptionsColumn.AllowEdit = false;
             this.gridColumn22.Visible = true;
-            this.gridColumn22.VisibleIndex = 21;
+            this.gridColumn22.VisibleIndex = 22;
             this.gridColumn22.Width = 100;
             // 
             // gridColumn23
@@ -932,7 +979,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.gridColumn23.Name = "gridColumn23";
             this.gridColumn23.OptionsColumn.AllowEdit = false;
             this.gridColumn23.Visible = true;
-            this.gridColumn23.VisibleIndex = 22;
+            this.gridColumn23.VisibleIndex = 23;
             this.gridColumn23.Width = 100;
             // 
             // ucPaging1
@@ -961,6 +1008,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem2,
             this.lciKeyword,
             this.lciFindTransactionCode,
+            this.lciFindTreatmentCode,
+            this.lciFindEinvoiceNumber,
             this.layoutControlItem8,
             this.layoutControlItem14,
             this.layoutControlItem5,
@@ -999,9 +1048,9 @@ namespace HIS.Desktop.Plugins.CashCollect
             // layoutControlItem3
             // 
             this.layoutControlItem3.Control = this.panelControl1;
-            this.layoutControlItem3.Location = new System.Drawing.Point(0, 50);
+            this.layoutControlItem3.Location = new System.Drawing.Point(0, 76);
             this.layoutControlItem3.Name = "layoutControlItem3";
-            this.layoutControlItem3.Size = new System.Drawing.Size(758, 460);
+            this.layoutControlItem3.Size = new System.Drawing.Size(758, 434);
             this.layoutControlItem3.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem3.TextVisible = false;
             // 
@@ -1010,9 +1059,9 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem12.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutControlItem12.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutControlItem12.Control = this.dtDayFrom;
-            this.layoutControlItem12.Location = new System.Drawing.Point(450, 24);
+            this.layoutControlItem12.Location = new System.Drawing.Point(284, 50);
             this.layoutControlItem12.Name = "layoutControlItem12";
-            this.layoutControlItem12.Size = new System.Drawing.Size(153, 26);
+            this.layoutControlItem12.Size = new System.Drawing.Size(237, 26);
             this.layoutControlItem12.Text = "Từ ngày:";
             this.layoutControlItem12.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.layoutControlItem12.TextSize = new System.Drawing.Size(55, 20);
@@ -1023,9 +1072,9 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem13.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutControlItem13.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutControlItem13.Control = this.dtDayTo;
-            this.layoutControlItem13.Location = new System.Drawing.Point(603, 24);
+            this.layoutControlItem13.Location = new System.Drawing.Point(521, 50);
             this.layoutControlItem13.Name = "layoutControlItem13";
-            this.layoutControlItem13.Size = new System.Drawing.Size(155, 26);
+            this.layoutControlItem13.Size = new System.Drawing.Size(237, 26);
             this.layoutControlItem13.Text = "Đến ngày:";
             this.layoutControlItem13.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.layoutControlItem13.TextSize = new System.Drawing.Size(55, 20);
@@ -1058,7 +1107,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem10.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutControlItem10.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutControlItem10.Control = this.spinNumOrderTo;
-            this.layoutControlItem10.Location = new System.Drawing.Point(308, 24);
+            this.layoutControlItem10.Location = new System.Drawing.Point(142, 50);
             this.layoutControlItem10.Name = "layoutControlItem10";
             this.layoutControlItem10.Size = new System.Drawing.Size(142, 26);
             this.layoutControlItem10.Text = "Đến số:";
@@ -1071,7 +1120,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem11.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutControlItem11.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutControlItem11.Control = this.spinNumOrderFrom;
-            this.layoutControlItem11.Location = new System.Drawing.Point(166, 24);
+            this.layoutControlItem11.Location = new System.Drawing.Point(0, 50);
             this.layoutControlItem11.Name = "layoutControlItem11";
             this.layoutControlItem11.Size = new System.Drawing.Size(142, 26);
             this.layoutControlItem11.Text = "Từ số:";
@@ -1084,36 +1133,54 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem15.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutControlItem15.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutControlItem15.Control = this.cboCashier;
-            this.layoutControlItem15.Location = new System.Drawing.Point(0, 24);
+            this.layoutControlItem15.Location = new System.Drawing.Point(520, 24);
             this.layoutControlItem15.Name = "layoutControlItem15";
-            this.layoutControlItem15.Size = new System.Drawing.Size(166, 26);
+            this.layoutControlItem15.Size = new System.Drawing.Size(238, 26);
             this.layoutControlItem15.Text = "Giao dịch viên:";
             this.layoutControlItem15.TextSize = new System.Drawing.Size(70, 13);
             // 
             // layoutControlItem2
             // 
             this.layoutControlItem2.Control = this.cboStatus;
-            this.layoutControlItem2.Location = new System.Drawing.Point(235, 0);
+            this.layoutControlItem2.Location = new System.Drawing.Point(620, 0);
             this.layoutControlItem2.Name = "layoutControlItem2";
-            this.layoutControlItem2.Size = new System.Drawing.Size(100, 24);
+            this.layoutControlItem2.Size = new System.Drawing.Size(138, 24);
             this.layoutControlItem2.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem2.TextVisible = false;
             // 
             // lciKeyword
             // 
             this.lciKeyword.Control = this.txtKeyword;
-            this.lciKeyword.Location = new System.Drawing.Point(105, 0);
+            this.lciKeyword.Location = new System.Drawing.Point(450, 0);
             this.lciKeyword.Name = "lciKeyword";
-            this.lciKeyword.Size = new System.Drawing.Size(130, 24);
+            this.lciKeyword.Size = new System.Drawing.Size(170, 24);
             this.lciKeyword.TextSize = new System.Drawing.Size(0, 0);
             this.lciKeyword.TextVisible = false;
+            // 
+            // lciFindEinvoiceNumber
+            // 
+            this.lciFindEinvoiceNumber.Control = this.txtFindEinvoiceNumber;
+            this.lciFindEinvoiceNumber.Location = new System.Drawing.Point(150, 0);
+            this.lciFindEinvoiceNumber.Name = "lciFindEinvoiceNumber";
+            this.lciFindEinvoiceNumber.Size = new System.Drawing.Size(150, 24);
+            this.lciFindEinvoiceNumber.TextSize = new System.Drawing.Size(0, 0);
+            this.lciFindEinvoiceNumber.TextVisible = false;
+            // 
+            // lciFindTreatmentCode
+            // 
+            this.lciFindTreatmentCode.Control = this.txtFindTreatmentCode;
+            this.lciFindTreatmentCode.Location = new System.Drawing.Point(300, 0);
+            this.lciFindTreatmentCode.Name = "lciFindTreatmentCode";
+            this.lciFindTreatmentCode.Size = new System.Drawing.Size(150, 24);
+            this.lciFindTreatmentCode.TextSize = new System.Drawing.Size(0, 0);
+            this.lciFindTreatmentCode.TextVisible = false;
             // 
             // lciFindTransactionCode
             // 
             this.lciFindTransactionCode.Control = this.txtFindTransactionCode;
             this.lciFindTransactionCode.Location = new System.Drawing.Point(0, 0);
             this.lciFindTransactionCode.Name = "lciFindTransactionCode";
-            this.lciFindTransactionCode.Size = new System.Drawing.Size(105, 24);
+            this.lciFindTransactionCode.Size = new System.Drawing.Size(150, 24);
             this.lciFindTransactionCode.TextSize = new System.Drawing.Size(0, 0);
             this.lciFindTransactionCode.TextVisible = false;
             // 
@@ -1202,9 +1269,9 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.layoutControlItem17.AppearanceItemCaption.Options.UseTextOptions = true;
             this.layoutControlItem17.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.layoutControlItem17.Control = this.cboBookCollection;
-            this.layoutControlItem17.Location = new System.Drawing.Point(570, 0);
+            this.layoutControlItem17.Location = new System.Drawing.Point(270, 24);
             this.layoutControlItem17.Name = "layoutControlItem17";
-            this.layoutControlItem17.Size = new System.Drawing.Size(188, 24);
+            this.layoutControlItem17.Size = new System.Drawing.Size(250, 26);
             this.layoutControlItem17.Text = "Sổ thu chi:";
             this.layoutControlItem17.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.layoutControlItem17.TextSize = new System.Drawing.Size(55, 20);
@@ -1215,9 +1282,9 @@ namespace HIS.Desktop.Plugins.CashCollect
             this.lciCashierRoom.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCashierRoom.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCashierRoom.Control = this.cboCashierRoom;
-            this.lciCashierRoom.Location = new System.Drawing.Point(335, 0);
+            this.lciCashierRoom.Location = new System.Drawing.Point(0, 24);
             this.lciCashierRoom.Name = "lciCashierRoom";
-            this.lciCashierRoom.Size = new System.Drawing.Size(235, 24);
+            this.lciCashierRoom.Size = new System.Drawing.Size(270, 26);
             this.lciCashierRoom.Text = "Phòng thu ngân:";
             this.lciCashierRoom.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.lciCashierRoom.TextSize = new System.Drawing.Size(90, 20);
@@ -1249,6 +1316,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtFindTransactionCode.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtFindTreatmentCode.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtFindEinvoiceNumber.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtKeyword.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cboStatus.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridView1)).EndInit();
@@ -1279,6 +1348,8 @@ namespace HIS.Desktop.Plugins.CashCollect
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciKeyword)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciFindTransactionCode)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciFindTreatmentCode)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciFindEinvoiceNumber)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem14)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).EndInit();
@@ -1307,6 +1378,7 @@ namespace HIS.Desktop.Plugins.CashCollect
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn1;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn2;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn3;
+        private DevExpress.XtraGrid.Columns.GridColumn gridColumnEinvoiceNumber;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn4;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn5;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn6;
@@ -1334,6 +1406,8 @@ namespace HIS.Desktop.Plugins.CashCollect
         private DevExpress.XtraEditors.SimpleButton btnFind;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem16;
         private DevExpress.XtraEditors.TextEdit txtFindTransactionCode;
+        private DevExpress.XtraEditors.TextEdit txtFindTreatmentCode;
+        private DevExpress.XtraEditors.TextEdit txtFindEinvoiceNumber;
         private DevExpress.XtraEditors.TextEdit txtKeyword;
         private DevExpress.XtraEditors.GridLookUpEdit cboStatus;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView1;
@@ -1347,6 +1421,8 @@ namespace HIS.Desktop.Plugins.CashCollect
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem2;
         private DevExpress.XtraLayout.LayoutControlItem lciKeyword;
         private DevExpress.XtraLayout.LayoutControlItem lciFindTransactionCode;
+        private DevExpress.XtraLayout.LayoutControlItem lciFindTreatmentCode;
+        private DevExpress.XtraLayout.LayoutControlItem lciFindEinvoiceNumber;
         private DevExpress.XtraLayout.LayoutControl layoutControl3;
         private DevExpress.XtraLayout.LayoutControlGroup layoutControlGroup2;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem8;

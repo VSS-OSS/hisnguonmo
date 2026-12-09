@@ -125,6 +125,8 @@ namespace HIS.Desktop.Plugins.Library.FormMedicalRecord.Process
                     TreatmentIcdCount = _TreatmentForEmr.TreatmentIcdCount;
                 }
 
+                //HTBC-250: giu lai danh sach goc (ke ca ban ghi chua co DEPARTMENT_IN_TIME) de tra cuu khi can
+                List<V_HIS_DEPARTMENT_TRAN> _DepartmentTransAll = _DepartmentTrans;
                 if (_DepartmentTrans != null && _DepartmentTrans.Count > 0)
                 {
                     _DepartmentTrans = _DepartmentTrans.Where(p => p.DEPARTMENT_IN_TIME != null).ToList();
@@ -296,6 +298,9 @@ namespace HIS.Desktop.Plugins.Library.FormMedicalRecord.Process
                 _HanhChinhBenhNhan.CMND = !String.IsNullOrEmpty(_Patient.CMND_NUMBER) ? _Patient.CMND_NUMBER : _Patient.CCCD_NUMBER;
                 _HanhChinhBenhNhan.NoiCap_CMND = !String.IsNullOrEmpty(_Patient.CMND_PLACE) ? _Patient.CMND_PLACE : _Patient.CCCD_PLACE;
                 _HanhChinhBenhNhan.NgayCap_CMND = _Patient.CMND_DATE != null ? Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTimeUTC(_Patient.CMND_DATE.Value) : _Patient.CCCD_DATE != null ? Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTimeUTC(_Patient.CCCD_DATE.Value) : null;
+                // TK-96: Fill blood group and Rh from HIS patient data for EMR forms.
+                _HanhChinhBenhNhan.NhomMau = _Patient.BLOOD_ABO_CODE;
+                _HanhChinhBenhNhan.RH = _Patient.BLOOD_RH_CODE;
                 #endregion
 
                 LogSystem.Debug("LoadDataEmr. 2.1.5");
@@ -413,17 +418,26 @@ namespace HIS.Desktop.Plugins.Library.FormMedicalRecord.Process
                     if (_DepartmentTrans != null && _DepartmentTrans.Count() > 0)
                     {
                         departmentTranFirst = _DepartmentTrans.FirstOrDefault(o => o.ID == depaTranFirstId);
-                        _DepartmentTranCKs = _DepartmentTrans.Where(o => o.DEPARTMENT_IN_TIME >= departmentTranFirst.DEPARTMENT_IN_TIME && o.ID > departmentTranFirst.ID).OrderBy(o => o.DEPARTMENT_IN_TIME).ToList();
+                        if (departmentTranFirst == null)
+                        {
+                            //HTBC-250: ban ghi chuyen khoa gan voi lan chuyen dien dau tien khong co DEPARTMENT_IN_TIME (da bi loc o tren)
+                            //=> lay ban ghi goc de hien ten khoa, moc thoi gian dung LOG_TIME cua chuyen dien; khong de NullReference lam khong mo duoc vo benh an
+                            departmentTranFirst = _DepartmentTransAll != null ? _DepartmentTransAll.FirstOrDefault(o => o.ID == depaTranFirstId) : null;
+                            Inventec.Common.Logging.LogSystem.Warn("LoadDataEmr: DEPARTMENT_TRAN cua lan chuyen dien dau tien khong co DEPARTMENT_IN_TIME. TreatmentId=" + _Treatment.ID + ", DEPARTMENT_TRAN_ID=" + depaTranFirstId + ", LOG_TIME=" + depaTranFirst.LOG_TIME);
+                        }
+                        long firstInTime = (departmentTranFirst != null && departmentTranFirst.DEPARTMENT_IN_TIME.HasValue) ? departmentTranFirst.DEPARTMENT_IN_TIME.Value : depaTranFirst.LOG_TIME;
+                        long firstId = departmentTranFirst != null ? departmentTranFirst.ID : depaTranFirstId;
+                        _DepartmentTranCKs = _DepartmentTrans.Where(o => o.DEPARTMENT_IN_TIME >= firstInTime && o.ID > firstId).OrderBy(o => o.DEPARTMENT_IN_TIME).ToList();
                         departmentTranSecond = _DepartmentTranCKs != null ? _DepartmentTranCKs.FirstOrDefault() : null;
                         //Số ngày điều trị tại khoa tính từ thời điểm nhập viện (LOG_TIME của bản ghi chuyển diện = NgayVaoKhoa), không lấy giờ vào phòng khám
-                        timeIn = (depaTranFirst.LOG_TIME > 0) ? depaTranFirst.LOG_TIME : departmentTranFirst.DEPARTMENT_IN_TIME;
+                        timeIn = (depaTranFirst.LOG_TIME > 0) ? depaTranFirst.LOG_TIME : firstInTime;
                         //Mốc kết thúc: ngày ra viện; chưa ra viện thì lấy thời điểm hiện tại (không cắt tại lần chuyển khoa) để khớp số ngày điều trị của TreatmentFinish
                         timeOut = (_Treatment.OUT_TIME.HasValue && _Treatment.OUT_TIME.Value > 0)
                             ? _Treatment.OUT_TIME
                             : Inventec.Common.TypeConvert.Parse.ToInt64(System.DateTime.Now.ToString("yyyyMMddHHmmss"));
 
                         _ThongTinDieuTri.NgayVaoKhoa = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTimeUTC(depaTranFirst.LOG_TIME) ?? null;
-                        _ThongTinDieuTri.TenKhoaVao = departmentTranFirst.DEPARTMENT_NAME;
+                        _ThongTinDieuTri.TenKhoaVao = departmentTranFirst != null ? departmentTranFirst.DEPARTMENT_NAME : "";
                         long? songay = null;
 
                         songay = DayOfTreatmentDepartment(timeIn ?? 0, timeOut, _Treatment.TDL_TREATMENT_TYPE_ID ?? 0);
@@ -534,7 +548,7 @@ namespace HIS.Desktop.Plugins.Library.FormMedicalRecord.Process
                     _ThongTinDieuTri.YHCT_ChuanDoanaRaVien = _Treatment.TRADITIONAL_ICD_NAME;//"40";
                 }
 
-                var KhoaNhapVien = _DepartmentTrans.Where(o => o.IS_HOSPITALIZED == 1).OrderBy(p => p.DEPARTMENT_IN_TIME).FirstOrDefault();
+                var KhoaNhapVien = _DepartmentTrans != null ? _DepartmentTrans.Where(o => o.IS_HOSPITALIZED == 1).OrderBy(p => p.DEPARTMENT_IN_TIME).FirstOrDefault() : null;
                 V_HIS_DEPARTMENT_TRAN departmentTranNT = null;
                 if (KhoaNhapVien != null)
                 {
@@ -545,7 +559,7 @@ namespace HIS.Desktop.Plugins.Library.FormMedicalRecord.Process
                 {
                     var PatientTypeAlterNT = patientTypeAlters != null && patientTypeAlters.Count() > 0 ? patientTypeAlters.Where(o => o.TREATMENT_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__DTNOITRU).OrderBy(o => o.LOG_TIME).FirstOrDefault() : null;
                     if (PatientTypeAlterNT != null)
-                        departmentTranNT = _DepartmentTrans.FirstOrDefault(o => o.ID == PatientTypeAlterNT.DEPARTMENT_TRAN_ID);
+                        departmentTranNT = _DepartmentTrans != null ? _DepartmentTrans.FirstOrDefault(o => o.ID == PatientTypeAlterNT.DEPARTMENT_TRAN_ID) : null;
                     if (departmentTranNT != null)
                     {
                         _ThongTinDieuTri.ChanDoan_KhiVaoKhoaDieuTri = departmentTranNT.ICD_NAME;

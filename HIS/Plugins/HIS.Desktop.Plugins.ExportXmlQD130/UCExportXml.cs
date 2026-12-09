@@ -285,6 +285,8 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                 //vCong XXXXX - Đấu nối MDInsight soát lỗi hồ sơ XML.
                 //Chỉ tạo nút và cột khi viện đã khai đủ cấu hình; chưa khai thì màn hình giữ nguyên.
                 this.InitMdInsight();
+                //Việc 62218/62313 - Nút Gửi Kho DL Lào Cai: chỉ tạo khi viện đã khai HIS.KDL_LAOCAI.CONNECTION_INFO.
+                this.InitKdlLaoCai();
                 //Việc 61380 - Xuất XML hồ sơ đủ 48 giờ: tạo cột khi bật cấu hình; tự động chạy theo Gửi tự động, xuất tay ở menu chuột phải.
                 this.InitXml48h();
                 //Việc 60261 - Cột cảnh báo thiếu/sai thông tin thẻ, hồ sơ chính: chỉ tạo khi bật HIS.QD_130_BYT.XML1.CARD_INFO_WARNING.
@@ -294,6 +296,8 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                 this.Xml130InitSendTimeColumn();
                 //vCong60263 - Ghi nhớ bật gửi tự động: mở lại màn hình thì chạy tiếp theo lịch đã khai.
                 this.Xml130AutoStartIfRemembered();
+                //QĐ 3176 sửa đổi, đợt 2 - lương cơ sở cho trần 6 tháng lương cơ sở ở XML1 (nạp nền 1 lần).
+                this.InitBhytParamForXml3176();
             }
             catch (Exception ex)
             {
@@ -1872,7 +1876,8 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                         WcfSignDCO wcfSignDCO = null;
                         if (SettingSignADO.IsHsm)
                         {
-                            var xmlBase64 = SourceFileSignApi(ReadFileContent(!string.IsNullOrEmpty(saveFilePathCollinearXml) ? (saveFilePathCollinearXml) : (saveFilePath)));
+                            string signError = "";
+                            var xmlBase64 = SourceFileSignApi(ReadFileContent(!string.IsNullOrEmpty(saveFilePathCollinearXml) ? (saveFilePathCollinearXml) : (saveFilePath)), ref signError);
                             if (!string.IsNullOrEmpty(xmlBase64))
                             {
                                 try
@@ -1888,6 +1893,13 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                             }
                             else
                             {
+                                //vCong 63027: ký hỏng thì gom lỗi kèm mã điều trị, báo 1 lần cuối lượt; tệp chưa ký vẫn xóa như trước
+                                string signErrorKey = "Ký số thất bại (" + (string.IsNullOrEmpty(signError) ? "EMR không trả dữ liệu đã ký" : signError) + ")";
+                                if (!DicErrorMess.ContainsKey(signErrorKey))
+                                {
+                                    DicErrorMess[signErrorKey] = new List<string>();
+                                }
+                                DicErrorMess[signErrorKey].Add(treatment.TREATMENT_CODE);
                                 try
                                 {
                                     if (File.Exists(saveFilePathCollinearXml))
@@ -1996,9 +2008,28 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
             return result;
         }
 
+        /// <summary>
+        /// Ký XML qua EMR, giữ cách báo lỗi cũ (hộp thoại ngay khi ký hỏng) cho các luồng chưa gom lỗi.
+        /// </summary>
         private string SourceFileSignApi(string xmlBase64Source)
         {
+            string signError = "";
+            string result = SourceFileSignApi(xmlBase64Source, ref signError);
+            if (!string.IsNullOrEmpty(signError))
+            {
+                DevExpress.XtraEditors.XtraMessageBox.Show(signError, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Gọi EMR ký XML bằng HSM. Ký hỏng thì trả null và đưa lý do EMR trả về vào signError để nơi gọi gom báo
+        /// một lần cuối lượt kèm mã điều trị, không bật hộp thoại chặn cả lô xuất (vCong 63027).
+        /// </summary>
+        private string SourceFileSignApi(string xmlBase64Source, ref string signError)
+        {
             string result = null;
+            signError = "";
             try
             {
                 CommonParam param = new CommonParam();
@@ -2009,9 +2040,8 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                 result = new Inventec.Common.Adapter.BackendAdapter(param).Post<string>("api/EmrSign/SignXmlBhyt", ApiConsumer.ApiConsumers.EmrConsumer, signXmlBhytSDO, SessionManager.ActionLostToken, param);
                 if (param != null && param.Messages != null && param.Messages.Count > 0)
                 {
-                    string message = string.Join(Environment.NewLine, param.Messages);
-                    DevExpress.XtraEditors.XtraMessageBox.Show(message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    Inventec.Common.Logging.LogSystem.Warn(message);
+                    signError = string.Join(Environment.NewLine, param.Messages);
+                    Inventec.Common.Logging.LogSystem.Warn(signError);
                 }
             }
             catch (Exception ex)
@@ -2174,7 +2204,8 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                     string pathAfterFileSign = null;
                     if (SettingSignADO.IsHsm)
                     {
-                        var xmlBase64 = SourceFileSignApi(ReadFileContent(!string.IsNullOrEmpty(saveFilePath) ? saveFilePath : saveFilePathXml12));
+                        string signError = "";
+                        var xmlBase64 = SourceFileSignApi(ReadFileContent(!string.IsNullOrEmpty(saveFilePath) ? saveFilePath : saveFilePathXml12), ref signError);
                         if (!string.IsNullOrEmpty(xmlBase64))
                         {
                             try
@@ -2190,6 +2221,9 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                         }
                         else
                         {
+                            //vCong 63027: ký hỏng thì ghi vào thông báo cuối lượt kèm tên tệp, không bật hộp thoại chặn lô
+                            errorMess += (string.IsNullOrEmpty(errorMess) ? "" : " ") + "Ký số thất bại ("
+                                + (string.IsNullOrEmpty(signError) ? "EMR không trả dữ liệu đã ký" : signError) + "): " + fullFileName + ".";
                             if (File.Exists(saveFilePath))
                             {
                                 File.Delete(saveFilePath);

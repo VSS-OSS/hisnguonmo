@@ -140,6 +140,7 @@
   <ItemGroup>
     <Compile Include="ADO\ExpMestMediAndMateADO.cs" />
     <Compile Include="Base\GlobaStore.cs" />
+    <Compile Include="Base\HisConfigCFG.cs" />
     <Compile Include="FormPublicMedicineGeneral.cs">
       <SubType>Form</SubType>
     </Compile>

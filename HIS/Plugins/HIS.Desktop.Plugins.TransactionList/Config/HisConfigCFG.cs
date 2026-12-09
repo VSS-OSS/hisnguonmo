@@ -54,6 +54,11 @@ namespace HIS.Desktop.Plugins.TransactionList.Config
         private const string ALLOW_WHEN_REQUEST = "HIS.HIS_TRANSACTION.TRANSACTION_CANCEL.ALLOW_WHEN_REQUEST";
 
         private const string ELECTRONIC_BILL__EXPORT_OPTION = "HIS.Desktop.Plugins.TransactionList.ElectronicBill.ExportOption";
+        /// <summary>
+        /// Viec 56296: same key as the payment screens. "1" = e-invoice also for a transaction whose actual payment is 0;
+        /// other / empty = no e-invoice for it.
+        /// </summary>
+        private const string ALLOW_TO_CREATE_NO_PRICE_TRANSACTION = "HIS.Desktop.Plugins.TransactionBill.AllowToCreateNoPriceTransaction";
 
         private const string TRANSACTION_ALLOW_EDIT_INFO_TRANSACTION_OTHER_DAYS = "HIS.HIS_TRANSACTION.ALLOW_EDIT_INFO_TRANSACTION_OTHER_DAYS";
 
@@ -107,6 +112,8 @@ namespace HIS.Desktop.Plugins.TransactionList.Config
         internal static string AllowWhenRequest;
         internal static string TransactionQrPaymentStatusOption;
         internal static string ElectronicBillExportOption;
+        /// <summary>Viec 56296: value of HIS.Desktop.Plugins.TransactionBill.AllowToCreateNoPriceTransaction</summary>
+        internal static string AllowToCreateNoPriceTransaction;
         internal static List<HIS_CONFIG> RefundConfig;
 
         /// <summary>Ma PrintTypeCode bang ke de render + dinh kem vao HDDT (VNPT). Rong/null = tat tinh nang dinh kem bang ke.</summary>
@@ -139,6 +146,7 @@ namespace HIS.Desktop.Plugins.TransactionList.Config
                 AllowWhenRequest = HisConfigs.Get<string>(ALLOW_WHEN_REQUEST);
                 TransactionQrPaymentStatusOption = GetValue(CFG__TRANSACTION_QR_PAYMENT_STATUS_OPTION);
                 ElectronicBillExportOption = GetValue(ELECTRONIC_BILL__EXPORT_OPTION);
+                AllowToCreateNoPriceTransaction = GetValue(ALLOW_TO_CREATE_NO_PRICE_TRANSACTION);
                 AutoAttachBordereauHddtVnpt = GetValue(CFG__AUTO_ATTACH_BORDEREAU_HDDT__VNPT);
                 RepayByBillServicePatientTypeCodes = GetValue(CFG__REPAY_BY_BILL_SERVICE__PATIENT_TYPE_CODES);
 

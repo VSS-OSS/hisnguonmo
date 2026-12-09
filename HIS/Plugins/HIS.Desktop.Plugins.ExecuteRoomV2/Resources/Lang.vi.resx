@@ -1,0 +1,767 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UCExecuteRoomV2.txtPatientKey.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Mã BN (F8), tên BN, mã giường đang nằm</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtSearchKey.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Từ khóa (F2)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnSearch.Text" xml:space="preserve">
+    <value>Tìm (Ctrl F)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnRefresh.Text" xml:space="preserve">
+    <value>Làm mới</value>
+  </data>
+  <data name="UCExecuteRoomV2.colCall.Caption" xml:space="preserve">
+    <value>Gọi</value>
+  </data>
+  <data name="UCExecuteRoomV2.colCall.ToolTip" xml:space="preserve">
+    <value>Gọi bệnh nhân</value>
+  </data>
+  <data name="UCExecuteRoomV2.colSTT.Caption" xml:space="preserve">
+    <value>STT</value>
+  </data>
+  <data name="UCExecuteRoomV2.colSTT.ToolTip" xml:space="preserve">
+    <value>Số thứ tự của y lệnh</value>
+  </data>
+  <data name="UCExecuteRoomV2.colStatus.Caption" xml:space="preserve">
+    <value>Trạng thái</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientName.Caption" xml:space="preserve">
+    <value>Tên bệnh nhân</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBarcode.Caption" xml:space="preserve">
+    <value>Mã vạch</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBarcode.ToolTip" xml:space="preserve">
+    <value>Xem mã vạch số Accession</value>
+  </data>
+  <data name="UCExecuteRoomV2.colAccessionNumber.Caption" xml:space="preserve">
+    <value>Accession</value>
+  </data>
+  <data name="UCExecuteRoomV2.colAccessionNumber.ToolTip" xml:space="preserve">
+    <value>Số Accession (mã dịch vụ gửi sang PACS)</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPrint.Caption" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPrint.ToolTip" xml:space="preserve">
+    <value>In biểu mẫu dịch vụ CLS (Mps000503)</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceCode.Caption" xml:space="preserve">
+    <value>Mã DV</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceCode.ToolTip" xml:space="preserve">
+    <value>Mã dịch vụ</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceName.Caption" xml:space="preserve">
+    <value>Dịch vụ chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBeginTime.Caption" xml:space="preserve">
+    <value>TG bắt đầu</value>
+  </data>
+  <data name="UCExecuteRoomV2.colBeginTime.ToolTip" xml:space="preserve">
+    <value>Thời gian bắt đầu</value>
+  </data>
+  <data name="UCExecuteRoomV2.colEndTime.Caption" xml:space="preserve">
+    <value>TG kết thúc</value>
+  </data>
+  <data name="UCExecuteRoomV2.colEndTime.ToolTip" xml:space="preserve">
+    <value>Thời gian kết thúc</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPrice.Caption" xml:space="preserve">
+    <value>Đơn giá</value>
+  </data>
+  <data name="UCExecuteRoomV2.colInstructionNote.Caption" xml:space="preserve">
+    <value>Ghi chú người chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.colDob.Caption" xml:space="preserve">
+    <value>NS</value>
+  </data>
+  <data name="UCExecuteRoomV2.colDob.ToolTip" xml:space="preserve">
+    <value>Năm sinh</value>
+  </data>
+  <data name="UCExecuteRoomV2.colGender.Caption" xml:space="preserve">
+    <value>Giới</value>
+  </data>
+  <data name="UCExecuteRoomV2.colGender.ToolTip" xml:space="preserve">
+    <value>Giới tính</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientCode.Caption" xml:space="preserve">
+    <value>Mã BN</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientCode.ToolTip" xml:space="preserve">
+    <value>Mã bệnh nhân</value>
+  </data>
+  <data name="UCExecuteRoomV2.colTreatmentCode.Caption" xml:space="preserve">
+    <value>Mã điều trị</value>
+  </data>
+  <data name="UCExecuteRoomV2.colServiceReqCode.Caption" xml:space="preserve">
+    <value>Mã y lệnh</value>
+  </data>
+  <data name="UCExecuteRoomV2.colDepartment.Caption" xml:space="preserve">
+    <value>Khoa chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.colRoom.Caption" xml:space="preserve">
+    <value>Phòng chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.colIntructionTime.Caption" xml:space="preserve">
+    <value>TG chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.colIntructionTime.ToolTip" xml:space="preserve">
+    <value>Thời gian chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.colPatientType.Caption" xml:space="preserve">
+    <value>Đối tượng</value>
+  </data>
+  <data name="UCExecuteRoomV2.colMachine.Caption" xml:space="preserve">
+    <value>Máy xử lý</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnExportExcel.Text" xml:space="preserve">
+    <value>Xuất Excel</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnAddService.ToolTip" xml:space="preserve">
+    <value>Chỉ định thêm dịch vụ cho y lệnh đang chọn</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnAddService.Text" xml:space="preserve">
+    <value>Chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkPriorityTime.ToolTip" xml:space="preserve">
+    <value>Sắp xếp ưu tiên theo thời gian chỉ định và thời gian xử lý</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkPriorityTime.Properties.Caption" xml:space="preserve">
+    <value>Ưu tiên TG xử lý</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkScreenSaver.Properties.Caption" xml:space="preserve">
+    <value>Tự động mở màn hình chờ</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnCallPatient.Text" xml:space="preserve">
+    <value>Gọi (F6)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnRecallPatient.Text" xml:space="preserve">
+    <value>Gọi lại (F7)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnMissCall.ToolTip" xml:space="preserve">
+    <value>Gọi bệnh nhân nhỡ</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnMissCall.Text" xml:space="preserve">
+    <value>Gọi BN nhỡ</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnNotEnter.ToolTip" xml:space="preserve">
+    <value>Bệnh nhân không vào</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnNotEnter.Text" xml:space="preserve">
+    <value>BN không vào</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtGateNumber.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Cổng</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtStepNumber.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Bước nhảy</value>
+  </data>
+  <data name="UCExecuteRoomV2.txtSecretaryLoginname.Properties.NullValuePrompt" xml:space="preserve">
+    <value>Tên đăng nhập</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnUnStart.Text" xml:space="preserve">
+    <value>Hủy bắt đầu</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnServiceReqList.Text" xml:space="preserve">
+    <value>Danh sách y lệnh</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnTreatmentHistory.Text" xml:space="preserve">
+    <value>Lịch sử điều trị</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnRoomTran.Text" xml:space="preserve">
+    <value>Chuyển phòng</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnBordereau.Text" xml:space="preserve">
+    <value>Bảng kê (F5)</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnProcess.Text" xml:space="preserve">
+    <value>Xử lý (Ctrl X)</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboTimeType.Text" xml:space="preserve">
+    <value>Thời gian:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboStatus.Text" xml:space="preserve">
+    <value>Trạng thái:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboDepartment.Text" xml:space="preserve">
+    <value>Khoa CĐ:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboRoom.Text" xml:space="preserve">
+    <value>Phòng CĐ:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboPatientType.Text" xml:space="preserve">
+    <value>Đối tượng:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtPatientKey.Text" xml:space="preserve">
+    <value>Bệnh nhân:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtSearchKey.Text" xml:space="preserve">
+    <value>Từ khóa:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboServiceType.Text" xml:space="preserve">
+    <value>Loại dịch vụ:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboMachine.Text" xml:space="preserve">
+    <value>Máy xử lý:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboGender.Text" xml:space="preserve">
+    <value>Giới tính:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPatientName.Text" xml:space="preserve">
+    <value>Tên BN:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPatientCode.Text" xml:space="preserve">
+    <value>Mã BN:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoDob.Text" xml:space="preserve">
+    <value>Ngày sinh:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoGender.Text" xml:space="preserve">
+    <value>Giới:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoAge.Text" xml:space="preserve">
+    <value>Tuổi:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPatientType.Text" xml:space="preserve">
+    <value>Đối tượng:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoBloodType.Text" xml:space="preserve">
+    <value>Nhóm máu:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoStatus.Text" xml:space="preserve">
+    <value>Trạng thái:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoAddress.Text" xml:space="preserve">
+    <value>Địa chỉ:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoInDepartment.Text" xml:space="preserve">
+    <value>Khoa nhập viện:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoHeinCard.Text" xml:space="preserve">
+    <value>Số thẻ / hạn thẻ:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoIcdMain.Text" xml:space="preserve">
+    <value>CĐ chính:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoIcdSub.Text" xml:space="preserve">
+    <value>CĐ phụ:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoNote.Text" xml:space="preserve">
+    <value>Ghi chú:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgPatientInfo.Text" xml:space="preserve">
+    <value>Thông tin bệnh nhân</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblAdditionTotal.Text" xml:space="preserve">
+    <value>Tổng tiền:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgAddition.Text" xml:space="preserve">
+    <value>Chỉ định thêm</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblServiceReqCount.Text" xml:space="preserve">
+    <value>SLYC đã xử lý / SL tối đa:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblSereServCount.Text" xml:space="preserve">
+    <value>SLDV đã xử lý:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtCallPatientCPA.Text" xml:space="preserve">
+    <value>Đang gọi:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciTxtSecretaryLoginname.Text" xml:space="preserve">
+    <value>Thư ký:</value>
+  </data>
+  <data name="Status.Wait" xml:space="preserve">
+    <value>Chờ thực hiện</value>
+  </data>
+  <data name="Status.Doing" xml:space="preserve">
+    <value>Đang thực hiện</value>
+  </data>
+  <data name="Status.Done" xml:space="preserve">
+    <value>Đã thực hiện</value>
+  </data>
+  <data name="StatusFilter.NotFinished" xml:space="preserve">
+    <value>Chưa kết thúc</value>
+  </data>
+  <data name="StatusFilter.All" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="StatusFilter.MissCall" xml:space="preserve">
+    <value>Gọi nhỡ</value>
+  </data>
+  <data name="TimeType.Date" xml:space="preserve">
+    <value>Ngày</value>
+  </data>
+  <data name="TimeType.Month" xml:space="preserve">
+    <value>Tháng</value>
+  </data>
+  <data name="TimeType.Range" xml:space="preserve">
+    <value>Khoảng ngày</value>
+  </data>
+  <data name="Card.All" xml:space="preserve">
+    <value>Tất cả {0}</value>
+  </data>
+  <data name="Card.Wait" xml:space="preserve">
+    <value>Chờ {0}</value>
+  </data>
+  <data name="Card.Doing" xml:space="preserve">
+    <value>Đang làm {0}</value>
+  </data>
+  <data name="Card.Done" xml:space="preserve">
+    <value>Xong {0}</value>
+  </data>
+  <data name="PageInfo" xml:space="preserve">
+    <value>Hiển thị {0}–{1} / {2} dịch vụ · {3} bệnh nhân</value>
+  </data>
+  <data name="Combo.Code" xml:space="preserve">
+    <value>Mã</value>
+  </data>
+  <data name="Combo.Name" xml:space="preserve">
+    <value>Tên</value>
+  </data>
+  <data name="Combo.LoginName" xml:space="preserve">
+    <value>Tên đăng nhập</value>
+  </data>
+  <data name="Combo.UserName" xml:space="preserve">
+    <value>Họ tên</value>
+  </data>
+  <data name="Combo.All" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Export.Title" xml:space="preserve">
+    <value>Xuất Excel</value>
+  </data>
+  <data name="Export.FileName" xml:space="preserve">
+    <value>PhongChanDoanHinhAnh</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblServiceReqCount.Desk.Text" xml:space="preserve">
+    <value>SL yêu cầu bàn đã xử lý/SL tối đa:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lblServiceReqCount.Desk.ToolTip" xml:space="preserve">
+    <value>Số lượng yêu cầu bàn đã xử lý/Số lượng tối đa</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.DetailMedicalRecord" xml:space="preserve">
+    <value>Chi tiết bệnh án</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.MoiKhamChuyenKhoa" xml:space="preserve">
+    <value>Mời khám chuyên khoa</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.PhanLoaiBenhNhan" xml:space="preserve">
+    <value>Phân loại bệnh nhân</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.HisTransReqList" xml:space="preserve">
+    <value>Danh sách Qr</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.TuberclusisTreatment" xml:space="preserve">
+    <value>Thông tin điều trị bệnh lao</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.KeDonCanLamSang" xml:space="preserve">
+    <value>Kê đơn cận lâm sàng</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.DoiDichVu" xml:space="preserve">
+    <value>Yêu cầu đổi dịch vụ</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.ChonMayXuLy" xml:space="preserve">
+    <value>Chọn máy xử lý cho các dịch vụ được chọn</value>
+  </data>
+  <data name="UCExecuteRoomV2.Menu.DoThiLuc" xml:space="preserve">
+    <value>Đo thị lực</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboService.Text" xml:space="preserve">
+    <value>Dịch vụ:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboTreatmentType.Text" xml:space="preserve">
+    <value>Diện điều trị:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboKskContract.Text" xml:space="preserve">
+    <value>Hợp đồng KSK:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboSubclinicalPres.Text" xml:space="preserve">
+    <value>Kê đơn CLS:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboSubclinicalPres.ToolTip" xml:space="preserve">
+    <value>Đã kê đủ thuốc/vật tư tiêu hao cho các dịch vụ cận lâm sàng hay chưa</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciCboInDebt.Text" xml:space="preserve">
+    <value>Nợ viện phí:</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkIsResult.Properties.Caption" xml:space="preserve">
+    <value>Có KQ</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkIsResult.ToolTip" xml:space="preserve">
+    <value>Chỉ hiện y lệnh đã có kết quả</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkAutoReload.Properties.Caption" xml:space="preserve">
+    <value>Tự động tải lại</value>
+  </data>
+  <data name="UCExecuteRoomV2.chkAutoReload.ToolTip" xml:space="preserve">
+    <value>Tự động tải lại danh sách sau khoảng thời gian cấu hình; số trong ngoặc là số giây còn lại</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnDepositReq.Text" xml:space="preserve">
+    <value>Yêu cầu tạm ứng</value>
+  </data>
+  <data name="TreatmentTypeFilter.Exam" xml:space="preserve">
+    <value>Khám</value>
+  </data>
+  <data name="TreatmentTypeFilter.InPatient" xml:space="preserve">
+    <value>Điều trị nội trú</value>
+  </data>
+  <data name="TreatmentTypeFilter.OutPatient" xml:space="preserve">
+    <value>Điều trị ngoại trú</value>
+  </data>
+  <data name="DebtFilter.NotInDebt" xml:space="preserve">
+    <value>Không nợ viện phí</value>
+  </data>
+  <data name="DebtFilter.InDebt" xml:space="preserve">
+    <value>Đang nợ viện phí</value>
+  </data>
+  <data name="SubclinicalPresFilter.NotEnough" xml:space="preserve">
+    <value>Chưa kê đủ thuốc/VTTH</value>
+  </data>
+  <data name="SubclinicalPresFilter.Enough" xml:space="preserve">
+    <value>Đã kê đủ thuốc/VTTH</value>
+  </data>
+  <data name="ServiceFilter.Other" xml:space="preserve">
+    <value>Khác</value>
+  </data>
+  <data name="Status.WaitChild" xml:space="preserve">
+    <value>{0} - chờ CLS</value>
+  </data>
+  <data name="Status.HaveResultChild" xml:space="preserve">
+    <value>{0} - đủ KQ CLS</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoPhone.Text" xml:space="preserve">
+    <value>Số điện thoại:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoExamEndType.Text" xml:space="preserve">
+    <value>TT xử trí:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoExamTreatmentEndType.Text" xml:space="preserve">
+    <value>Loại ra viện:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoExamTreatmentResult.Text" xml:space="preserve">
+    <value>Kết quả ra viện:</value>
+  </data>
+  <data name="UCExecuteRoomV2.lciLblInfoTransferInMediOrg.Text" xml:space="preserve">
+    <value>Nơi chuyển đến:</value>
+  </data>
+  <data name="ExamEndType.AddExam" xml:space="preserve">
+    <value>Khám thêm</value>
+  </data>
+  <data name="ExamEndType.Hospitalize" xml:space="preserve">
+    <value>Nhập viện</value>
+  </data>
+  <data name="ExamEndType.EndTreatment" xml:space="preserve">
+    <value>Kết thúc điều trị</value>
+  </data>
+  <data name="ExamEndType.EndExam" xml:space="preserve">
+    <value>Kết thúc khám</value>
+  </data>
+  <data name="AdditionTab.All" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgDocumentReq.Text" xml:space="preserve">
+    <value>Phiếu chỉ định</value>
+  </data>
+  <data name="UCExecuteRoomV2.lcgDocumentResult.Text" xml:space="preserve">
+    <value>Phiếu trả kết quả</value>
+  </data>
+  <data name="PatientChip.Age" xml:space="preserve">
+    <value>{0} tuổi</value>
+  </data>
+  <data name="PatientChip.Priority" xml:space="preserve">
+    <value>Ưu tiên</value>
+  </data>
+  <data name="PatientChip.Emergency" xml:space="preserve">
+    <value>Cấp cứu</value>
+  </data>
+  <data name="PatientChip.Inpatient" xml:space="preserve">
+    <value>Nội trú</value>
+  </data>
+  <data name="UCExecuteRoomV2.colExecuteChip.Caption" xml:space="preserve">
+    <value>Thực hiện</value>
+  </data>
+  <data name="UCExecuteRoomV2.colExecuteChip.ToolTip" xml:space="preserve">
+    <value>Biểu tượng trạng thái; giờ bắt đầu, giờ kết thúc, máy xử lý</value>
+  </data>
+  <data name="ServiceChip.Accession" xml:space="preserve">
+    <value>Acc {0}</value>
+  </data>
+  <data name="UCExecuteRoomV2.colCallChip.ToolTip" xml:space="preserve">
+    <value>Số thứ tự của y lệnh; bấm để gọi bệnh nhân</value>
+  </data>
+  <data name="ExecuteChip.Begin" xml:space="preserve">
+    <value>Bắt đầu</value>
+  </data>
+  <data name="ExecuteChip.End" xml:space="preserve">
+    <value>Kết thúc</value>
+  </data>
+  <data name="ServiceChip.Price" xml:space="preserve">
+    <value>{0} đ</value>
+  </data>
+  <data name="PatientCard.Patient" xml:space="preserve">
+    <value>Bệnh nhân</value>
+  </data>
+  <data name="PatientCard.Insurance" xml:space="preserve">
+    <value>Bảo hiểm</value>
+  </data>
+  <data name="PatientCard.Diagnosis" xml:space="preserve">
+    <value>Chẩn đoán</value>
+  </data>
+  <data name="PatientCard.Treatment" xml:space="preserve">
+    <value>Điều trị</value>
+  </data>
+  <data name="PatientCard.CardNumber" xml:space="preserve">
+    <value>Số thẻ</value>
+  </data>
+  <data name="PatientCard.CardExpiry" xml:space="preserve">
+    <value>Hạn thẻ</value>
+  </data>
+  <data name="Card.NotFinished" xml:space="preserve">
+    <value>Chưa xong {0}</value>
+  </data>
+  <data name="Card.MissCall" xml:space="preserve">
+    <value>Gọi nhỡ {0}</value>
+  </data>
+  <data name="ExamTab.Title" xml:space="preserve">
+    <value>Khám bệnh</value>
+  </data>
+  <data name="ExamTab.HospitalizationReason" xml:space="preserve">
+    <value>Lý do khám</value>
+  </data>
+  <data name="ExamTab.PathologicalProcess" xml:space="preserve">
+    <value>Quá trình bệnh lý</value>
+  </data>
+  <data name="ExamTab.PathologicalHistory" xml:space="preserve">
+    <value>Tiền sử bệnh</value>
+  </data>
+  <data name="ExamTab.FullExam" xml:space="preserve">
+    <value>Khám toàn thân</value>
+  </data>
+  <data name="ExamTab.PartExam" xml:space="preserve">
+    <value>Khám bộ phận</value>
+  </data>
+  <data name="ExamTab.Pulse" xml:space="preserve">
+    <value>Mạch</value>
+  </data>
+  <data name="ExamTab.Temperature" xml:space="preserve">
+    <value>Nhiệt độ</value>
+  </data>
+  <data name="ExamTab.BloodPressure" xml:space="preserve">
+    <value>Huyết áp</value>
+  </data>
+  <data name="ExamTab.BreathRate" xml:space="preserve">
+    <value>Nhịp thở</value>
+  </data>
+  <data name="ExamTab.Weight" xml:space="preserve">
+    <value>Cân nặng</value>
+  </data>
+  <data name="ExamTab.Height" xml:space="preserve">
+    <value>Chiều cao</value>
+  </data>
+  <data name="ExamTab.Bmi" xml:space="preserve">
+    <value>BMI</value>
+  </data>
+  <data name="ExamTab.Subclinical" xml:space="preserve">
+    <value>Tóm tắt kết quả CLS</value>
+  </data>
+  <data name="ExamTab.ProvisionalDiagnosis" xml:space="preserve">
+    <value>CĐ sơ bộ</value>
+  </data>
+  <data name="ExamTab.NextTreatmentInstruction" xml:space="preserve">
+    <value>Hướng điều trị</value>
+  </data>
+  <data name="ExamTab.Icd" xml:space="preserve">
+    <value>CĐ ban đầu</value>
+  </data>
+  <data name="ExamTab.IcdCause" xml:space="preserve">
+    <value>Ng/nhân ngoài</value>
+  </data>
+  <data name="ExamTab.IcdSub" xml:space="preserve">
+    <value>Bệnh phụ</value>
+  </data>
+  <data name="ExamTab.UnitPerMinute" xml:space="preserve">
+    <value>lần/phút</value>
+  </data>
+  <data name="ExamTab.Bmi.Underweight3" xml:space="preserve">
+    <value>Gầy độ III</value>
+  </data>
+  <data name="ExamTab.Bmi.Underweight2" xml:space="preserve">
+    <value>Gầy độ II</value>
+  </data>
+  <data name="ExamTab.Bmi.Underweight1" xml:space="preserve">
+    <value>Gầy độ I</value>
+  </data>
+  <data name="ExamTab.Bmi.Normal" xml:space="preserve">
+    <value>Bình thường</value>
+  </data>
+  <data name="ExamTab.Bmi.Overweight" xml:space="preserve">
+    <value>Thừa cân</value>
+  </data>
+  <data name="ExamTab.Bmi.Obese1" xml:space="preserve">
+    <value>Béo phì độ I</value>
+  </data>
+  <data name="ExamTab.Bmi.Obese2" xml:space="preserve">
+    <value>Béo phì độ II</value>
+  </data>
+  <data name="ExamTab.Bmi.Obese3" xml:space="preserve">
+    <value>Béo phì độ III</value>
+  </data>
+  <data name="AdditionTree.Stt" xml:space="preserve">
+    <value>STT</value>
+  </data>
+  <data name="AdditionTree.ServiceCode" xml:space="preserve">
+    <value>Mã dịch vụ</value>
+  </data>
+  <data name="AdditionTree.ServiceName" xml:space="preserve">
+    <value>Tên dịch vụ</value>
+  </data>
+  <data name="AdditionTree.Note" xml:space="preserve">
+    <value>Chú ý</value>
+  </data>
+  <data name="AdditionTree.TicketNumber" xml:space="preserve">
+    <value>Số phiếu</value>
+  </data>
+  <data name="Card.All.ToolTip" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Card.Wait.ToolTip" xml:space="preserve">
+    <value>Chờ thực hiện</value>
+  </data>
+  <data name="Card.Doing.ToolTip" xml:space="preserve">
+    <value>Đang thực hiện</value>
+  </data>
+  <data name="Card.Done.ToolTip" xml:space="preserve">
+    <value>Đã thực hiện</value>
+  </data>
+  <data name="Card.NotFinished.ToolTip" xml:space="preserve">
+    <value>Chưa kết thúc (chờ và đang thực hiện)</value>
+  </data>
+  <data name="Card.MissCall.ToolTip" xml:space="preserve">
+    <value>Gọi nhỡ</value>
+  </data>
+  <data name="AdditionCard.ResultToolTip" xml:space="preserve">
+    <value>Xem kết quả</value>
+  </data>
+  <data name="AdditionCard.ResendToolTip" xml:space="preserve">
+    <value>Gửi lại yêu cầu xét nghiệm</value>
+  </data>
+  <data name="AdditionCard.Empty" xml:space="preserve">
+    <value>Không có dịch vụ</value>
+  </data>
+  <data name="AdditionCard.Order" xml:space="preserve">
+    <value>STT {0}</value>
+  </data>
+  <data name="AdditionChip.ToolTip" xml:space="preserve">
+    <value>Đã hoàn thành {0} phiếu</value>
+  </data>
+</root>

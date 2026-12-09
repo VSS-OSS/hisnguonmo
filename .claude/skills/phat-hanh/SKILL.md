@@ -1,6 +1,6 @@
 ---
 name: phat-hanh
-description: Phát hành gói ChuongTrinh/HIS (BACKEND, DATABASE mới nhất từ git; DESKTOP từ histest, duyệt từng DLL chưa phát hành theo người commit), commit SVN và đánh nhãn
+description: Phát hành gói Release/HIS theo quy trình VSS-QT-DEV-01: BACKEND, DATABASE, DESKTOP build từ nhánh release; tệp DESKTOP build không sinh ra lấy bản dựng sẵn của histest, tệp dựng sẵn khác gói thì duyệt theo người commit; commit SVN kèm commit nguồn và đánh nhãn
 user-invocable: true
 argument-hint: <không bắt buộc, VD: "chỉ build lại MOS" hoặc "áp dụng" khi đã duyệt xong>
 ---
@@ -11,12 +11,14 @@ Yêu cầu: $ARGUMENTS
 
 Quy trình đầy đủ ở `ONBOARDING.md`, mục **14. Phát hành và cài đặt ở viện**. Script: `D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1`. Nguồn từng phần ở `phat-hanh.json` cạnh script.
 
+Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải build từ commit có trên nhánh `release` và truy được về commit đó. Script lấy mọi mã nguồn từ `release` và ghi mã commit vào gói, lời commit SVN.
+
 ## Trước khi chạy
 
 1. Kiểm máy đủ điều kiện, ghi theo mục 14.1 của `ONBOARDING.md`:
-   - đã clone `tools/his-setup`, `frontend/lib`, `database`, `test/histest` và các repo backend trong `phat-hanh.json`;
+   - đã clone `tools/his-setup`, `frontend/hisnguonmo`, `frontend/common`, `frontend/lib`, `database`, `test/histest` và các repo backend trong `phat-hanh.json`;
    - có `svn.exe`;
-   - tài khoản SVN đọc, ghi được `ChuongTrinh/HIS`;
+   - tài khoản SVN đọc, ghi được `Release/HIS`;
    - có Visual Studio kèm MSBuild.
 
    Thiếu gì thì báo người dùng đúng lệnh trong mục 14.1, không tự cài.
@@ -28,10 +30,12 @@ Quy trình đầy đủ ở `ONBOARDING.md`, mục **14. Phát hành và cài đ
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1
 ```
 
-Lâu, nên chạy nền. Khi xong, đọc `tools\his-setup\.phat-hanh\ket-qua\`:
+Lâu (build DESKTOP khoảng 1 giờ), chạy nền. Khi xong, đọc `tools\his-setup\.phat-hanh\ket-qua\`:
 
-- `duyet-desktop.csv`: mỗi dòng là một commit `histest` có DLL khác gói, kèm người commit, ngày, nội dung, số tệp.
+- `duyet-dung-san.csv`: mỗi dòng là một commit `histest` có tệp build không sinh ra mà khác bản trong gói, kèm người commit, ngày, nội dung, số tệp.
+- `desktop-tep.csv`: mọi tệp DESKTOP sẽ ghi vào gói, cột `Nguon`: `release` (build), `dung-san` (bản dựng sẵn gói chưa có), `duyet` (chờ duyệt).
 - `build\<API>.log`: API nào build lỗi thì giữ bản cũ trong gói. Báo người dùng API đó và dòng lỗi chính.
+- `build\DESKTOP.log`, `build\DESKTOP-project-loi.txt`: project DESKTOP build lỗi. Báo số project lỗi, nhất là project mới lỗi so với danh sách ở mục 12 của `ONBOARDING.md`.
 
 Trình bày cho người dùng bảng commit cần duyệt, **nhóm theo người commit**. Người dùng sẽ đi hỏi từng người, rồi trả lời commit nào lấy (C), commit nào bỏ (K).
 
@@ -40,7 +44,7 @@ Trình bày cho người dùng bảng commit cần duyệt, **nhóm theo ngườ
 
 ## Bước 2: áp dụng
 
-Ghi lựa chọn của người dùng vào cột `Lay` của `duyet-desktop.csv`: `C` hoặc `K`, mọi dòng phải có. Sau đó chạy:
+Ghi lựa chọn của người dùng vào cột `Lay` của `duyet-dung-san.csv`: `C` hoặc `K`, mọi dòng phải có. Tệp không có dòng nào thì không cần điền. Sau đó chạy:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc ap-dung
@@ -48,18 +52,31 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
 
 Báo số tệp thêm, sửa, xóa trong gói (`svn status`) và các API giữ nguyên. **Chờ người dùng đồng ý** rồi mới sang bước 3.
 
-## Bước 3: commit và đánh nhãn
+## Bước 3: commit, tạo phiên bản và đánh nhãn
+
+Soạn changelog của lần phát hành (mục 10 của `ONBOARDING.md`, mẫu Changelog) từ các merge request đã vào `release` kể từ nhãn phiên bản trước, trình bày cho người dùng duyệt, rồi ghi vào một tệp văn bản, mỗi dòng một dòng changelog.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -LoiCommit "Phát hành yyyy.MM.dd: <tóm tắt>"
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -TinhNang <tệp tính năng>
 ```
 
-- Lời commit không ghi công Claude.
-- Script in lệnh đánh nhãn `yyyy.MM.dd` cho `test/histest` và `frontend/hisnguonmo`. Chỉ Maintainer đánh nhãn được.
+- Số phiên bản tự lấy tiếp theo (`2.425.0` → `2.426.0`); người dùng muốn số khác thì thêm `-PhienBan`.
+- Lời commit không ghi công Claude. Script tự thêm tính năng và mục "Nguồn" (mã commit từng repo).
+- Script sao gói thành `Release/HisVersion/<phiên bản>` và in lệnh đánh nhãn `<phiên bản>` trên đúng commit đã build ở từng repo. Chỉ Maintainer đánh nhãn được.
 - Hỏi người dùng có đánh nhãn ngay không. Không tự push nhãn khi chưa được đồng ý.
+
+## Vá một phiên bản
+
+Người dùng nói vá phiên bản nào (`-Tu 2.425.0`), tệp vá ở đâu (thư mục giữ cây thư mục như trong gói) và dòng `[Hotfix]`. Chạy:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc va -Tu 2.425.0 -Tep <thư mục tệp vá> -TinhNang <tệp tính năng>
+```
+
+Script tạo bản vá `2.425.1`, không đụng `2.425.0` và `Release/HIS`. Nhắc người dùng đánh nhãn trên commit nhánh hotfix và đưa bản vá vào `release` trong 2 giờ làm việc.
 
 ## Không làm
 
-- Không sửa hay commit vào `develop`, `test` của các repo khi phát hành.
+- Không sửa, commit hay merge vào `release`, `develop`, `test` của các repo khi phát hành.
 - Không ghi đè cấu hình trong gói: script tự gộp khóa mới và giữ giá trị cũ.
 - Không xóa thư mục `.phat-hanh` khi người dùng chưa bảo. Lần sau script dùng lại bản checkout ở đó cho nhanh.

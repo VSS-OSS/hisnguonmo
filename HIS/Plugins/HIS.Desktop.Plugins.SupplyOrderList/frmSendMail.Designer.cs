@@ -37,11 +37,14 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
             this.txtTo = new DevExpress.XtraEditors.TextEdit();
             this.lblTo = new DevExpress.XtraEditors.LabelControl();
             this.memoBody = new DevExpress.XtraEditors.MemoEdit();
+            this.chkAttach = new DevExpress.XtraEditors.CheckEdit();
             this.panelButton = new DevExpress.XtraEditors.PanelControl();
             this.lblHint = new DevExpress.XtraEditors.LabelControl();
             this.btnCancel = new DevExpress.XtraEditors.SimpleButton();
             this.btnSend = new DevExpress.XtraEditors.SimpleButton();
+            this.chkAttach = new DevExpress.XtraEditors.CheckEdit();
             ((System.ComponentModel.ISupportInitialize)(this.panelTop)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkAttach.Properties)).BeginInit();
             this.panelTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.txtSubject.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtCc.Properties)).BeginInit();
@@ -53,6 +56,7 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
             //
             // panelTop
             //
+            this.panelTop.Controls.Add(this.chkAttach);
             this.panelTop.Controls.Add(this.lblBody);
             this.panelTop.Controls.Add(this.txtSubject);
             this.panelTop.Controls.Add(this.lblSubject);
@@ -125,6 +129,14 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
             this.lblBody.TabIndex = 6;
             this.lblBody.Text = "Noi dung:";
             //
+            // chkAttach
+            //
+            this.chkAttach.Location = new System.Drawing.Point(82, 83);
+            this.chkAttach.Name = "chkAttach";
+            this.chkAttach.Properties.Caption = "Dinh kem don dat hang (PDF)";
+            this.chkAttach.Size = new System.Drawing.Size(550, 19);
+            this.chkAttach.TabIndex = 7;
+            //
             // memoBody
             //
             this.memoBody.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -188,6 +200,7 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Gui email don dat hang";
             this.Load += new System.EventHandler(this.frmSendMail_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.chkAttach.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.panelTop)).EndInit();
             this.panelTop.ResumeLayout(false);
             this.panelTop.PerformLayout();
@@ -205,6 +218,7 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
         #endregion
 
         private DevExpress.XtraEditors.PanelControl panelTop;
+        private DevExpress.XtraEditors.CheckEdit chkAttach;
         private DevExpress.XtraEditors.LabelControl lblBody;
         private DevExpress.XtraEditors.TextEdit txtSubject;
         private DevExpress.XtraEditors.LabelControl lblSubject;

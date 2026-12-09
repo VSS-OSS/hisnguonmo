@@ -132,6 +132,12 @@
   <data name="frmTreatmentLockFee.chkPrintPrescription.ToolTip" xml:space="preserve">
     <value>Tự động in đơn thuốc phòng khám sau khi duyệt khóa viện phí thành công</value>
   </data>
+  <data name="frmTreatmentLockFee.chkPrintTHPK.Properties.Caption" xml:space="preserve">
+    <value>:In đơn THPK</value>
+  </data>
+  <data name="frmTreatmentLockFee.chkPrintTHPK.ToolTip" xml:space="preserve">
+    <value>Tự động in phiếu số thứ tự phát thuốc (đơn tổng hợp phòng khám) sau khi duyệt khóa viện phí thành công</value>
+  </data>
   <data name="frmTreatmentLockFee.layoutControl1.Text" xml:space="preserve">
     <value>layoutControl1</value>
   </data>

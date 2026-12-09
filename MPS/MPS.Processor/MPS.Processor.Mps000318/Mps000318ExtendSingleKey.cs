@@ -46,5 +46,7 @@ namespace MPS.Processor.Mps000318
         internal const string SERVICE_TYPE_AMOUNT_ALLs = "SERVICE_TYPE_AMOUNT_ALLs";
         /// <summary>Phong thuc hien cac dich vu kham duoc thanh toan trong giao dich, nhieu phong noi bang "; "</summary>
         internal const string EXAM_ROOM_NAMEs = "EXAM_ROOM_NAMEs";
+        /// <summary>So hoa don dien tu: day chu so cuoi cua EINVOICE_NUM_ORDER (vd 2C26MAB245357 -> 245357)</summary>
+        internal const string EINVOICE_NUMBER = "EINVOICE_NUMBER";
     }
 }

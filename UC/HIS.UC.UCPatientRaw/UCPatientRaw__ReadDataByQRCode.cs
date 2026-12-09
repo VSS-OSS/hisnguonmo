@@ -324,6 +324,7 @@ namespace HIS.UC.UCPatientRaw
 					patientCode = patientDTO.PATIENT_CODE;
 				}
 				this.txtPatientName.Text = patientDTO.VIR_PATIENT_NAME;
+				this.CheckPatientName();
 				if (!this.isReadQrCode)
 				{
 					if (patientDTO.DOB > 0 && patientDTO.DOB.ToString().Length >= 6)

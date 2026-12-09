@@ -4125,6 +4125,33 @@ namespace HIS.Desktop.Plugins.TransactionList
             }
         }
 
+        /// <summary>
+        /// Viec 56296: true when key AllowToCreateNoPriceTransaction is not "1" and the actual payment
+        /// (AMOUNT - KC_AMOUNT - TDL_BILL_FUND_AMOUNT - EXEMPTION, column "Thực thu", rounded like the grid with
+        /// ConfigApplications.NumberSeperator) is &lt;= 0.
+        /// </summary>
+        private bool IsNoPriceTransactionWithoutEinvoice(V_HIS_TRANSACTION transaction)
+        {
+            try
+            {
+                if (transaction == null || HisConfigCFG.AllowToCreateNoPriceTransaction == "1")
+                    return false;
+                decimal actualPaid = transaction.AMOUNT - (transaction.KC_AMOUNT ?? 0) - (transaction.TDL_BILL_FUND_AMOUNT ?? 0) - (transaction.EXEMPTION ?? 0);
+                decimal shown = Math.Round(actualPaid, Math.Max(0, ConfigApplications.NumberSeperator), MidpointRounding.AwayFromZero);
+                if (shown > 0)
+                    return false;
+                Inventec.Common.Logging.LogSystem.Info("Viec 56296: thuc thu <= 0, khong phat hanh hoa don dien tu. TRANSACTION_CODE=" + transaction.TRANSACTION_CODE
+                    + " AMOUNT=" + transaction.AMOUNT + " KC_AMOUNT=" + transaction.KC_AMOUNT + " TDL_BILL_FUND_AMOUNT=" + transaction.TDL_BILL_FUND_AMOUNT
+                    + " EXEMPTION=" + transaction.EXEMPTION);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return false;
+        }
+
         private bool XuatHoaDonDienTu(V_HIS_TRANSACTION transactionBill, bool isError, ref CommonParam param)
         {
             bool result = false;
@@ -4146,6 +4173,13 @@ namespace HIS.Desktop.Plugins.TransactionList
                 if (param == null)
                 {
                     param = new CommonParam();
+                }
+
+                // Viec 56296: actual payment <= 0 -> no e-invoice, reason shown (right click) / counted as error with reason (Ctrl D)
+                if (this.IsNoPriceTransactionWithoutEinvoice(transactionBill))
+                {
+                    param.Messages.Add(Resources.ResourceMessage.TienBenhNhanTraBangKhong);
+                    return result;
                 }
 
                 ElectronicBillResult electronicBillResult = null;

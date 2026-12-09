@@ -200,6 +200,7 @@ namespace HIS.Desktop.Plugins.Library.CheckHeinGOV
                     }
 
                     EnsureResult(rsData);
+                    NormalizeLegacyCardNumbers(rsData.ResultHistoryLDO);
                     if (!String.IsNullOrEmpty(rsData.ResultHistoryLDO.ketQuaDangKyTocken))
                     {
                         // Lý do thật đã phân loại (sai tài khoản / mất kết nối / cổng lỗi) thay cho câu cố định (vCong 62522)
@@ -680,6 +681,46 @@ namespace HIS.Desktop.Plugins.Library.CheckHeinGOV
                 rsData.ResultHistoryLDO.IsCallFailed = true;
                 rsData.ResultHistoryLDO.message = IntegrationErrorMessage.NoResponse(IntegrationPartner.Bhxh, "tra cứu thông tin thẻ BHYT");
             }
+        }
+
+        /// <summary>
+        /// Thẻ BHYT chuyển sang mã 17 ký tự (5 ký tự đầu + 12 số CCCD): cổng BHXH có thể trả maThe 17 ký tự
+        /// nhưng maTheMoi/maTheCu vẫn ở dạng 15 ký tự cũ của CHÍNH thẻ đó (5 ký tự đầu + 10 số đầu CCCD).
+        /// Các luồng tiếp đón lấy maTheMoi làm số thẻ → hồ sơ lưu số 15 ký tự, lần sau Kiểm tra thẻ cổng báo "Thẻ không tồn tại".
+        /// Số 15 ký tự là phần đầu của một số 17 ký tự trong cùng kết quả thì thay bằng số 17 ký tự (HTBC-262).
+        /// </summary>
+        private static void NormalizeLegacyCardNumbers(ResultHistoryLDO ldo)
+        {
+            try
+            {
+                if (ldo == null)
+                    return;
+                string[] candidates = new string[] { ldo.maThe, ldo.maTheMoi, ldo.maTheCu };
+                ldo.maThe = UpgradeLegacyCardNumber(ldo.maThe, candidates, "maThe");
+                ldo.maTheMoi = UpgradeLegacyCardNumber(ldo.maTheMoi, candidates, "maTheMoi");
+                ldo.maTheCu = UpgradeLegacyCardNumber(ldo.maTheCu, candidates, "maTheCu");
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Warn(ex);
+            }
+        }
+
+        private static string UpgradeLegacyCardNumber(string cardNumber, string[] candidates, string fieldName)
+        {
+            if (String.IsNullOrWhiteSpace(cardNumber))
+                return cardNumber;
+            string shortNumber = cardNumber.Trim();
+            if (shortNumber.Length != 15)
+                return cardNumber;
+            string fullNumber = candidates
+                .Where(o => !String.IsNullOrWhiteSpace(o))
+                .Select(o => o.Trim())
+                .FirstOrDefault(o => o.Length == 17 && o.StartsWith(shortNumber, StringComparison.OrdinalIgnoreCase));
+            if (fullNumber == null)
+                return cardNumber;
+            LogSystem.Info("Cong BHXH tra " + fieldName + " 15 ky tu la phan dau cua so the 17 ky tu trong cung ket qua => dung so the 17 ky tu (HTBC-262)");
+            return fullNumber;
         }
 
         /// <summary>Thông báo khi không lấy được phiên làm việc (token) với cổng: dùng lý do đã phân loại nếu có.</summary>
@@ -1264,6 +1305,7 @@ namespace HIS.Desktop.Plugins.Library.CheckHeinGOV
                     }
 
                     EnsureResult(rsData);
+                    NormalizeLegacyCardNumbers(rsData.ResultHistoryLDO);
                     if (!String.IsNullOrEmpty(rsData.ResultHistoryLDO.ketQuaDangKyTocken))
                     {
                         DevExpress.XtraEditors.XtraMessageBox.Show(GetTokenMessage(rsData.ResultHistoryLDO.message),

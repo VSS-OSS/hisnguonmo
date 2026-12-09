@@ -195,8 +195,13 @@ namespace HIS.Desktop.Plugins.CashCollect
                 colMaGiaoDich.VisibleIndex = 3;
                 ado.ListCashCollectColumn.Add(colMaGiaoDich);
 
+                CashCollectColumn colSoHoaDon = new CashCollectColumn(GetLangValue("UCCashCollect.colSoHoaDon.Caption"), "EINVOICE_NUMBER_STR", 80, false);
+                colSoHoaDon.VisibleIndex = 4;
+                colSoHoaDon.UnboundColumnType = DevExpress.Data.UnboundColumnType.Object;
+                ado.ListCashCollectColumn.Add(colSoHoaDon);
+
                 CashCollectColumn colSoTien = new CashCollectColumn("Số tiền", "AMOUNT", 100, false);
-                colSoTien.VisibleIndex = 4;
+                colSoTien.VisibleIndex = 5;
                 colSoTien.Format = new DevExpress.Utils.FormatInfo();
                 colSoTien.Format.FormatString = "#,##0.0000";
                 colSoTien.Format.FormatType = DevExpress.Utils.FormatType.Custom;
@@ -204,7 +209,7 @@ namespace HIS.Desktop.Plugins.CashCollect
                 ado.ListCashCollectColumn.Add(colSoTien);
 
                 CashCollectColumn colKetChuyen = new CashCollectColumn("Kết chuyển", "KC_AMOUNT", 100, false);
-                colKetChuyen.VisibleIndex = 5;
+                colKetChuyen.VisibleIndex = 6;
                 colKetChuyen.Format = new DevExpress.Utils.FormatInfo();
                 colKetChuyen.Format.FormatString = "#,##0.0000";
                 colKetChuyen.Format.FormatType = DevExpress.Utils.FormatType.Custom;
@@ -212,75 +217,75 @@ namespace HIS.Desktop.Plugins.CashCollect
                 ado.ListCashCollectColumn.Add(colKetChuyen);
 
                 CashCollectColumn colHinhThuc = new CashCollectColumn("Hình thức", "PAY_FORM_NAME", 100, false);
-                colHinhThuc.VisibleIndex = 6;
+                colHinhThuc.VisibleIndex = 7;
                 ado.ListCashCollectColumn.Add(colHinhThuc);
 
                 CashCollectColumn colGiaoDichVien = new CashCollectColumn("Giao dịch viên", "CASHIER", 100, false);
-                colGiaoDichVien.VisibleIndex = 7;
+                colGiaoDichVien.VisibleIndex = 8;
                 colGiaoDichVien.UnboundColumnType = DevExpress.Data.UnboundColumnType.Object;
                 ado.ListCashCollectColumn.Add(colGiaoDichVien);
 
                 CashCollectColumn colPhongThuNgan = new CashCollectColumn("Phòng thu ngân", "CASHIER_ROOM_NAME", 100, false);
-                colPhongThuNgan.VisibleIndex = 12;
+                colPhongThuNgan.VisibleIndex = 13;
                 ado.ListCashCollectColumn.Add(colPhongThuNgan);
 
                 CashCollectColumn colSo = new CashCollectColumn("Số", "NUM_ORDER", 50, false);
-                colSo.VisibleIndex = 9;
+                colSo.VisibleIndex = 10;
                 ado.ListCashCollectColumn.Add(colSo);
 
                 CashCollectColumn colMaSo = new CashCollectColumn("Mã sổ", "ACCOUNT_BOOK_CODE", 100, false);
-                colMaSo.VisibleIndex = 10;
+                colMaSo.VisibleIndex = 11;
                 ado.ListCashCollectColumn.Add(colMaSo);
 
                 CashCollectColumn colTenSo = new CashCollectColumn("Tên sổ", "ACCOUNT_BOOK_NAME", 100, false);
-                colTenSo.VisibleIndex = 11;
+                colTenSo.VisibleIndex = 12;
                 ado.ListCashCollectColumn.Add(colTenSo);
 
                 CashCollectColumn colLoaiGiaoDich = new CashCollectColumn("Loại giao dịch", "TRANSACTION_TYPE_NAME", 100, false);
-                colLoaiGiaoDich.VisibleIndex = 8;
+                colLoaiGiaoDich.VisibleIndex = 9;
                 ado.ListCashCollectColumn.Add(colLoaiGiaoDich);
 
                 CashCollectColumn colMaDieuTri = new CashCollectColumn("Mã điều trị", "TREATMENT_CODE", 100, false);
-                colMaDieuTri.VisibleIndex = 13;
+                colMaDieuTri.VisibleIndex = 14;
                 ado.ListCashCollectColumn.Add(colMaDieuTri);
 
                 CashCollectColumn colTenBenhNhan = new CashCollectColumn("Tên Bệnh nhân", "TDL_PATIENT_NAME", 100, false);
-                colTenBenhNhan.VisibleIndex = 14;
+                colTenBenhNhan.VisibleIndex = 15;
                 ado.ListCashCollectColumn.Add(colTenBenhNhan);
 
                 CashCollectColumn colNgaySinh = new CashCollectColumn("Ngày sinh", "DOB_STR", 100, false);
-                colNgaySinh.VisibleIndex = 15;
+                colNgaySinh.VisibleIndex = 16;
                 colNgaySinh.UnboundColumnType = DevExpress.Data.UnboundColumnType.Object;
                 ado.ListCashCollectColumn.Add(colNgaySinh);
 
                 CashCollectColumn colGioiTinh = new CashCollectColumn("Giới tính", "TDL_PATIENT_GENDER_NAME", 100, false);
-                colGioiTinh.VisibleIndex = 16;
+                colGioiTinh.VisibleIndex = 17;
                 ado.ListCashCollectColumn.Add(colGioiTinh);
 
                 CashCollectColumn colMaBenhNhan = new CashCollectColumn("Mã bệnh nhân", "TDL_PATIENT_CODE", 100, false);
-                colMaBenhNhan.VisibleIndex = 17;
+                colMaBenhNhan.VisibleIndex = 18;
                 ado.ListCashCollectColumn.Add(colMaBenhNhan);
 
                 CashCollectColumn colThoiGianTao = new CashCollectColumn("Thời gian tạo", "CREATE_TIME_STR", 150, false);
-                colThoiGianTao.VisibleIndex = 18;
+                colThoiGianTao.VisibleIndex = 19;
                 colThoiGianTao.UnboundColumnType = DevExpress.Data.UnboundColumnType.Object;
                 ado.ListCashCollectColumn.Add(colThoiGianTao);
 
                 CashCollectColumn colNguoiTao = new CashCollectColumn("Người tạo", "CREATOR", 100, false);
-                colNguoiTao.VisibleIndex = 19;
+                colNguoiTao.VisibleIndex = 20;
                 ado.ListCashCollectColumn.Add(colNguoiTao);
 
                 CashCollectColumn colThoiGianSua = new CashCollectColumn("Thời gian sửa", "MODIFY_TIME_STR", 150, false);
-                colThoiGianSua.VisibleIndex = 20;
+                colThoiGianSua.VisibleIndex = 21;
                 colThoiGianSua.UnboundColumnType = DevExpress.Data.UnboundColumnType.Object;
                 ado.ListCashCollectColumn.Add(colThoiGianSua);
 
                 CashCollectColumn colNguoiSua = new CashCollectColumn("Người sửa", "MODIFIER", 100, false);
-                colNguoiSua.VisibleIndex = 21;
+                colNguoiSua.VisibleIndex = 22;
                 ado.ListCashCollectColumn.Add(colNguoiSua);
 
                 CashCollectColumn colMienGiam = new CashCollectColumn("Miễn giảm", "EXEMPTION", 100, false);
-                colMienGiam.VisibleIndex = 22;
+                colMienGiam.VisibleIndex = 23;
                 colMienGiam.Format = new DevExpress.Utils.FormatInfo();
                 colMienGiam.Format.FormatString = "#,##0.0000";
                 colMienGiam.Format.FormatType = DevExpress.Utils.FormatType.Custom;
@@ -288,7 +293,7 @@ namespace HIS.Desktop.Plugins.CashCollect
                 ado.ListCashCollectColumn.Add(colMienGiam);
 
                 CashCollectColumn colQuyThanhToan = new CashCollectColumn("Quỹ thanh toán", "BILL_FUND_AMOUNT", 100, false);
-                colQuyThanhToan.VisibleIndex = 23;
+                colQuyThanhToan.VisibleIndex = 24;
                 colQuyThanhToan.Format = new DevExpress.Utils.FormatInfo();
                 colQuyThanhToan.Format.FormatString = "#,##0.0000";
                 colQuyThanhToan.Format.FormatType = DevExpress.Utils.FormatType.Custom;
@@ -480,6 +485,21 @@ namespace HIS.Desktop.Plugins.CashCollect
                 }
                 TransactionFilter.TRANSACTION_CODE__EXACT = code;
             }
+            if (!String.IsNullOrWhiteSpace(txtFindEinvoiceNumber.Text))
+            {
+                TransactionFilter.EINVOICE_NUM_ORDER__ENDS_WITH = txtFindEinvoiceNumber.Text.Trim();
+            }
+            if (!String.IsNullOrWhiteSpace(txtFindTreatmentCode.Text))
+            {
+                string treatmentCode = txtFindTreatmentCode.Text.Trim();
+                long treatmentNumber;
+                if (treatmentCode.Length < 12 && long.TryParse(treatmentCode, out treatmentNumber))
+                {
+                    treatmentCode = string.Format("{0:000000000000}", treatmentNumber);
+                    txtFindTreatmentCode.Text = treatmentCode;
+                }
+                TransactionFilter.TREATMENT_CODE__EXACT = treatmentCode;
+            }
             if (AccountBookSelecteds != null && AccountBookSelecteds.Count > 0)
             {
                 TransactionFilter.ACCOUNT_BOOK_IDs = AccountBookSelecteds.Select(o => o.ID).ToList();
@@ -496,7 +516,7 @@ namespace HIS.Desktop.Plugins.CashCollect
             }
             else if ((long)cboStatus.EditValue == 2)
             {
-                TransactionFilter.CASHOUT_IDs = cashout.Select(o => o.ID).ToList();
+                TransactionFilter.HAS_CASHOUT = true;
             }
             if (spinNumOrderFrom.EditValue != null)
             {
@@ -686,6 +706,10 @@ namespace HIS.Desktop.Plugins.CashCollect
                                 Inventec.Common.Logging.LogSystem.Error(ex);
                             }
                         }
+                        else if (e.Column.FieldName == "EINVOICE_NUMBER_STR")
+                        {
+                            e.Value = EInvoiceNumberUtil.GetEInvoiceNumber(data.EINVOICE_NUM_ORDER);
+                        }
                         else if (e.Column.FieldName == "CASHIER")
                         {
                             try
@@ -796,6 +820,27 @@ namespace HIS.Desktop.Plugins.CashCollect
             }
         }
 
+        /// <summary>
+        /// Caption from Resources/Lang for controls built before SetCaptionByLanguageKey runs
+        /// </summary>
+        private string GetLangValue(string key)
+        {
+            string result = "";
+            try
+            {
+                if (Resources.ResourceLanguageManager.LanguageResource == null)
+                {
+                    Resources.ResourceLanguageManager.LanguageResource = new ResourceManager("HIS.Desktop.Plugins.CashCollect.Resources.Lang", typeof(HIS.Desktop.Plugins.CashCollect.UCCashCollect).Assembly);
+                }
+                result = Inventec.Common.Resource.Get.Value(key, Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
         private void SetCaptionByLanguageKey()
         {
             try
@@ -809,6 +854,10 @@ namespace HIS.Desktop.Plugins.CashCollect
                 this.cboBookCollection.Properties.NullText = Inventec.Common.Resource.Get.Value("UCCashCollect.cboBookCollection.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboStatus.Properties.NullText = Inventec.Common.Resource.Get.Value("UCCashCollect.cboStatus.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.txtKeyword.Properties.NullValuePrompt = Inventec.Common.Resource.Get.Value("UCCashCollect.txtKeyword.Properties.NullValuePrompt", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.txtFindTransactionCode.Properties.NullValuePrompt = Inventec.Common.Resource.Get.Value("UCCashCollect.txtFindTransactionCode.Properties.NullValuePrompt", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.txtFindEinvoiceNumber.Properties.NullValuePrompt = Inventec.Common.Resource.Get.Value("UCCashCollect.txtFindEinvoiceNumber.Properties.NullValuePrompt", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.txtFindTreatmentCode.Properties.NullValuePrompt = Inventec.Common.Resource.Get.Value("UCCashCollect.txtFindTreatmentCode.Properties.NullValuePrompt", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.gridColumnEinvoiceNumber.Caption = Inventec.Common.Resource.Get.Value("UCCashCollect.gridColumnEinvoiceNumber.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.layoutControlItem2.Text = Inventec.Common.Resource.Get.Value("UCCashCollect.layoutControlItem2.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.lciAmountSum.Text = Inventec.Common.Resource.Get.Value("UCCashCollect.lciAmountSum.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.lciCashierRoom.Text = Inventec.Common.Resource.Get.Value("UCCashCollect.lciCashierRoom.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
@@ -843,6 +892,10 @@ namespace HIS.Desktop.Plugins.CashCollect
                             {
                                 Inventec.Common.Logging.LogSystem.Warn("Loi set gia tri STT", ex);
                             }
+                        }
+                        else if (e.Column.FieldName == "EINVOICE_NUMBER_STR")
+                        {
+                            e.Value = EInvoiceNumberUtil.GetEInvoiceNumber(data.EINVOICE_NUM_ORDER);
                         }
                         else if (e.Column.FieldName == "CASHIER")
                         {
@@ -1056,6 +1109,8 @@ namespace HIS.Desktop.Plugins.CashCollect
                 WaitingManager.Show();
                 txtKeyword.EditValue = null;
                 txtFindTransactionCode.EditValue = null;
+                txtFindEinvoiceNumber.EditValue = null;
+                txtFindTreatmentCode.EditValue = null;
                 txtAmountSum.EditValue = null;
                 GridCheckMarksSelection1 gridCheckMark = cboBookCollection.Properties.Tag as GridCheckMarksSelection1;
                 if (gridCheckMark != null)

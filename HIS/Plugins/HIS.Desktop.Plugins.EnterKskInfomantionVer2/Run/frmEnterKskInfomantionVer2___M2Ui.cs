@@ -753,46 +753,42 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
             return pnl;
         }
 
+        #endregion
+
+        #region ===== Radio: selection changes on click only =====
+
+        /// <summary>
+        /// Every RadioGroup under <paramref name="root"/> ignores the mouse wheel (same handler as the
+        /// under-6 tab), so scrolling over a radio never jumps to another option; only a click changes it.
+        /// Containers also hook ControlAdded, which covers radios built later (lazy tabs, rebuilt lists).
+        /// Attaching is idempotent (-= then +=).
+        /// </summary>
         private void HookRadioGroupNoWheel(Control root)
         {
             try
             {
-                if (root == null)
+                if (root == null) return;
+                RadioGroup rg = root as RadioGroup;
+                if (rg != null)
                 {
-                    return;
-                }
-                if (root is RadioGroup radioGroup)
-                {
-                    radioGroup.MouseWheel -= RdoUnderSix_MouseWheel;
-                    radioGroup.MouseWheel += RdoUnderSix_MouseWheel;
+                    rg.MouseWheel -= RdoUnderSix_MouseWheel;
+                    rg.MouseWheel += RdoUnderSix_MouseWheel;
                     return;
                 }
                 root.ControlAdded -= RadioNoWheel_ControlAdded;
                 root.ControlAdded += RadioNoWheel_ControlAdded;
-                foreach (Control control in root.Controls)
-                {
-                    HookRadioGroupNoWheel(control);
-                }
+                foreach (Control c in root.Controls) HookRadioGroupNoWheel(c);
             }
-            catch (Exception ex)
-            {
-                LogSystem.Warn(ex);
-            }
+            catch (Exception ex) { LogSystem.Warn(ex); }
         }
 
         private void RadioNoWheel_ControlAdded(object sender, ControlEventArgs e)
         {
             try
             {
-                if (e != null)
-                {
-                    HookRadioGroupNoWheel(e.Control);
-                }
+                if (e != null) HookRadioGroupNoWheel(e.Control);
             }
-            catch (Exception ex)
-            {
-                LogSystem.Warn(ex);
-            }
+            catch (Exception ex) { LogSystem.Warn(ex); }
         }
 
         #endregion
@@ -838,42 +834,43 @@ namespace HIS.Desktop.Plugins.EnterKskInfomantionVer2.Run
             catch (Exception ex) { LogSystem.Warn(ex); }
         }
 
+        /// <summary>
+        /// Mau 02 prints "Phân loại thể lực" and the portal M2 requires kham_thuc_the.phanloai, both read from
+        /// the under-18 DHST_RANK. Its combo (already loaded/saved/enabled by the existing code) sits in the
+        /// Designer's hidden items, so bring it back above "Người khám" — only when Mau 02 is built
+        /// (portal declared); other hospitals keep the current layout.
+        /// </summary>
         private void ShowM2PhysicalRank()
         {
             try
             {
-                if (layoutControlItem211 == null || layoutControlItem445 == null || layoutControl22 == null)
-                {
-                    return;
-                }
-                layoutControl22.BeginUpdate();
+                if (this.layoutControlItem211 == null || this.layoutControlItem445 == null || this.layoutControl22 == null) return;
+                this.layoutControl22.BeginUpdate();
                 try
                 {
-                    if (layoutControlItem211.IsHidden)
+                    if (this.layoutControlItem211.IsHidden)
                     {
-                        layoutControlItem211.RestoreFromCustomization(layoutControlItem445, DevExpress.XtraLayout.Utils.InsertType.Top);
-                        DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem = new DevExpress.XtraLayout.EmptySpaceItem();
-                        emptySpaceItem.Name = "esM2PhysicalRank";
-                        emptySpaceItem.TextSize = new Size(0, 0);
-                        layoutControlItem211.Parent.AddItem(emptySpaceItem, layoutControlItem211, DevExpress.XtraLayout.Utils.InsertType.Right);
-                        layoutControlItem211.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
-                        layoutControlItem211.MinSize = new Size(250, 24);
-                        layoutControlItem211.MaxSize = new Size(layoutControlItem201.Width, 24);
+                        this.layoutControlItem211.RestoreFromCustomization(this.layoutControlItem445,
+                            DevExpress.XtraLayout.Utils.InsertType.Top);
+                        // Keep the combo short like the other inputs; the rest of the row is empty space.
+                        DevExpress.XtraLayout.EmptySpaceItem fill = new DevExpress.XtraLayout.EmptySpaceItem();
+                        fill.Name = "esM2PhysicalRank";
+                        fill.TextSize = new Size(0, 0);
+                        this.layoutControlItem211.Parent.AddItem(fill, this.layoutControlItem211,
+                            DevExpress.XtraLayout.Utils.InsertType.Right);
+                        this.layoutControlItem211.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+                        this.layoutControlItem211.MinSize = new Size(250, 24);
+                        this.layoutControlItem211.MaxSize = new Size(this.layoutControlItem201.Width, 24);
                     }
-                    layoutControlItem211.Text = "Phân loại:";
-                    layoutControlItem211.TextSize = layoutControlItem445.TextSize;
-                    layoutControlItem211.OptionsToolTip.ToolTip = "Phân loại thể lực — in vào Mẫu 02, bắt buộc khi đẩy cổng Sở Y tế (mẫu M2)";
-                    layoutControlItem211.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+                    // Label width is shared by the whole tab (85 px) -> short caption, full name in the tooltip.
+                    this.layoutControlItem211.Text = "Phân loại:";
+                    this.layoutControlItem211.TextSize = this.layoutControlItem445.TextSize;
+                    this.layoutControlItem211.OptionsToolTip.ToolTip = "Phân loại thể lực — in vào Mẫu 02, bắt buộc khi đẩy cổng Sở Y tế (mẫu M2)";
+                    this.layoutControlItem211.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
                 }
-                finally
-                {
-                    layoutControl22.EndUpdate();
-                }
+                finally { this.layoutControl22.EndUpdate(); }
             }
-            catch (Exception ex)
-            {
-                LogSystem.Warn(ex);
-            }
+            catch (Exception ex) { LogSystem.Warn(ex); }
         }
 
         #endregion

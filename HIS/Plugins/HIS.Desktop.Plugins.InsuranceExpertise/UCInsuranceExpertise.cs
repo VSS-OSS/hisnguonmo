@@ -432,7 +432,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
 
                 dtHeinLockTime.DateTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(Inventec.Common.DateTime.Get.Now() ?? 0) ?? DateTime.MinValue;
 
-                if (HisConfigCFG.isGenerateStoreBordereauCodeWhenLockHein == "1" || HisConfigCFG.isGenerateStoreBordereauCodeWhenLockHein == "2")
+                if (HisConfigCFG.IsShowStoreBordereauCode)
                     lcStoreBordereauCode.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
                 else
                     lcStoreBordereauCode.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
@@ -666,7 +666,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
             {
                 btnLockHein.Enabled = false;
                 btnUnLockHein.Enabled = false;
-                if (HisConfigCFG.OptionStoreBordereauCode == "1" && (HisConfigCFG.isGenerateStoreBordereauCodeWhenLockHein == "1" || HisConfigCFG.isGenerateStoreBordereauCodeWhenLockHein == "2"))
+                if (HisConfigCFG.OptionStoreBordereauCode == "1" && HisConfigCFG.IsShowStoreBordereauCode)
                     layoutControlItem16.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
                 else
                     layoutControlItem16.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
@@ -789,6 +789,7 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                 this.gridColumn_Treatment_Dob.Caption = Inventec.Common.Resource.Get.Value("UCInsuranceExpertise.gridColumn_Treatment_Dob.Caption", Base.ResourceLangManager.LanguageUCInsuranceExpertise, LanguageManager.GetCulture());
                 this.gridColumn_Treatment_InTime.Caption = Inventec.Common.Resource.Get.Value("UCInsuranceExpertise.gridColumn_Treatment_InTime.Caption", Base.ResourceLangManager.LanguageUCInsuranceExpertise, LanguageManager.GetCulture());
                 this.gridColumn_Treatment_OutTime.Caption = Inventec.Common.Resource.Get.Value("UCInsuranceExpertise.gridColumn_Treatment_OutTime.Caption", Base.ResourceLangManager.LanguageUCInsuranceExpertise, LanguageManager.GetCulture());
+                this.gridColumn_Treatment_EndDepartmentName.Caption = Inventec.Common.Resource.Get.Value("UCInsuranceExpertise.gridColumn_Treatment_EndDepartmentName.Caption", Base.ResourceLangManager.LanguageUCInsuranceExpertise, LanguageManager.GetCulture());
                 this.cboTreatmentType.Properties.NullText = Inventec.Common.Resource.Get.Value("UCInsuranceExpertise.cboTreatmentType.Properties.NullText", Base.ResourceLangManager.LanguageUCInsuranceExpertise, LanguageManager.GetCulture());
                 this.layoutFeeLockTimeFrom.OptionsToolTip.ToolTip = Inventec.Common.Resource.Get.Value("UCInsuranceExpertise.layoutFeeLockTimeFrom.OptionsToolTip.ToolTip", Base.ResourceLangManager.LanguageUCInsuranceExpertise, LanguageManager.GetCulture());
                 this.layoutFeeLockTimeFrom.Text = Inventec.Common.Resource.Get.Value("UCInsuranceExpertise.layoutFeeLockTimeFrom.Text", Base.ResourceLangManager.LanguageUCInsuranceExpertise, LanguageManager.GetCulture());
@@ -1232,6 +1233,8 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                 positionHandleControl = -1;
                 if (!dxValidationProvider1.Validate())
                     return;
+                if (HisConfigCFG.IsManualStoreBordereauCode && !ValidStoreBordereauCodeManual())
+                    return;
                 WaitingManager.Show();
                 bool success = false;
                 nextStoreBordereauCode = null;
@@ -1264,10 +1267,19 @@ namespace HIS.Desktop.Plugins.InsuranceExpertise
                     gridControlTreatment.BeginUpdate();
                     gridControlTreatment.DataSource = listTreatment;
                     gridControlTreatment.EndUpdate();
-                    btnLuuTru.Enabled = false;
+                    if (HisConfigCFG.IsManualStoreBordereauCode)
+                    {
+                        // Manual mode: keep the button enabled so the saved code can be corrected later
+                        this.currentTreatment.STORE_BORDEREAU_CODE = rs.STORE_BORDEREAU_CODE;
+                    }
+                    else
+                    {
+                        btnLuuTru.Enabled = false;
+                    }
                 }
-                else
+                else if (!HisConfigCFG.IsManualStoreBordereauCode)
                 {
+                    // Manual mode keeps the code the user typed so it can be corrected and saved again
                     GetNextStoreBordereauCode();
                 }
                 WaitingManager.Hide();

@@ -230,6 +230,9 @@
     <Compile Include="UCInsuranceExpertise__Plus__Control.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="UCInsuranceExpertise__Plus__StoreBordereauCode.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Validation\ValidationControlTextEditStoreBordereauCode.cs" />
   </ItemGroup>
   <ItemGroup>

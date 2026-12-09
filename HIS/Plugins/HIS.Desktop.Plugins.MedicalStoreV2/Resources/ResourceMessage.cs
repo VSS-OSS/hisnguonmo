@@ -74,6 +74,7 @@ namespace HIS.Desktop.Plugins.MedicalStoreV2.Resources
             }
         }
 
+        /// <summary>Vui lòng chọn bệnh án cần in</summary>
         internal static string VuiLongChonBenhAnCanIn
         {
             get
@@ -90,6 +91,7 @@ namespace HIS.Desktop.Plugins.MedicalStoreV2.Resources
             }
         }
 
+        /// <summary>Không có bệnh án để in</summary>
         internal static string KhongCoBenhAnDeIn
         {
             get

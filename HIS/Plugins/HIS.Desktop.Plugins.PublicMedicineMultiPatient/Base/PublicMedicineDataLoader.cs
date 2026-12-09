@@ -111,6 +111,9 @@ namespace HIS.Desktop.Plugins.PublicMedicineMultiPatient.Base
             {
                 HisExpMestMedicineViewFilter filter = new HisExpMestMedicineViewFilter();
                 filter.EXP_MEST_IDs = ids;
+                // Viec 57972: only medicines of exp mests approved by the stock (materials, blood unchanged)
+                if (Config.Config.IsOnlyApprovedExpMest)
+                    filter.EXP_MEST_STT_IDs = Config.Config.ApprovedExpMestSttIds;
                 if (patientTypeIds != null && patientTypeIds.Count > 0)
                     filter.PATIENT_TYPE_IDs = patientTypeIds;
                 return filter;

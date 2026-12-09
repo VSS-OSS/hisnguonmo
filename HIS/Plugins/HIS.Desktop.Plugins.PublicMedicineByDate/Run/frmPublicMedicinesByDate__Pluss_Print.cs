@@ -273,6 +273,9 @@ namespace HIS.Desktop.Plugins.PublicMedicineByDate
                     CommonParam param = new CommonParam();
                     MOS.Filter.HisExpMestMedicineViewFilter expMestMediFilter = new HisExpMestMedicineViewFilter();
                     expMestMediFilter.EXP_MEST_IDs = _expMestIds;
+                    // Viec 57972: only medicines of exp mests approved by the stock (materials unchanged)
+                    if (Config.HisConfigCFG.IsOnlyApprovedExpMest)
+                        expMestMediFilter.EXP_MEST_STT_IDs = Config.HisConfigCFG.ApprovedExpMestSttIds;
                     var currentExpMestMedi = new BackendAdapter(param).Get<List<V_HIS_EXP_MEST_MEDICINE>>("api/HisExpMestMedicine/GetView", ApiConsumers.MosConsumer, expMestMediFilter, param);
 
 
@@ -397,7 +400,8 @@ namespace HIS.Desktop.Plugins.PublicMedicineByDate
             try
             {
                 //   Inventec.Common.Logging.LogSystem.Error("Load V_HIS_EXP_MEST_MEDICINE_2 start");
-                if (chkMedicine.Checked)
+                // Viec 57972: self-bought / out-of-stock medicines are not printed (out-of-stock materials unchanged)
+                if (chkMedicine.Checked && !Config.HisConfigCFG.IsOnlyApprovedExpMest)
                 {
                     CommonParam param = new CommonParam();
                     MOS.Filter.HisServiceReqMetyFilter serviceReqMetyFilter = new HisServiceReqMetyFilter();

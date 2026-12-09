@@ -263,6 +263,7 @@ namespace HIS.UC.UCPatientRaw
 						this.txtPatientCode.Text = "";
 
 					this.txtPatientName.Text = dataSet.PATIENT_NAME == null ? dataSet.PATIENT_FIRST_NAME + " " + dataSet.PATIENT_LAST_NAME : dataSet.PATIENT_NAME;
+					this.CheckPatientName();
 					if (dataSet.DOB > 0 && dataSet.DOB.ToString().Length >= 6)
 					{
 						if (dataSet.IS_HAS_NOT_DAY_DOB == 1)
@@ -365,7 +366,10 @@ namespace HIS.UC.UCPatientRaw
 				if (data != null)
 				{
 					if (!String.IsNullOrEmpty(data.PATIENT_NAME) && data.PATIENT_NAME != this.txtPatientName.Text)
+					{
 						this.txtPatientName.Text = data.PATIENT_NAME;
+						this.CheckPatientName();
+					}
 
 					if (data.DOB > 0)
 					{

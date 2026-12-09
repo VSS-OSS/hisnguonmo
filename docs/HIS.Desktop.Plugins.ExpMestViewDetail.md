@@ -55,10 +55,13 @@
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 01/07/2026 | huannh | YC3: Bổ sung cột "Số serial" (`SERIAL_NUMBER`) ngay bên phải cột "Số lô" ở tab **Yêu cầu vật tư** (`gridColumnRequestMaterialSerial`) và tab **Duyệt vật tư** (`gridColumnApprovalMaterialSerial`). Dữ liệu lấy từ `V_HIS_EXP_MEST_MATERIAL_1.SERIAL_NUMBER` (API `GetView1`). Bổ sung `SERIAL_NUMBER` vào điều kiện GroupBy trong `GroupExpMestMaterial()` (cả 2 nhánh KHÁC và thường) → mỗi dòng ứng đúng 1 serial, không gộp sai thông tin serial. Vị trí cột ép runtime `VisibleIndex = <Số lô>.VisibleIndex + 1` trong `SetCaptionByLanguageKey`. Caption đa ngôn ngữ vi/en. |
+| 28/11/2026 | huannh | **Việc 48132 (BV Nguyễn Thị Thập)** — cột "SL quy đổi" (`CONVERT_AMOUNT`) làm tròn R4 (6 − số chữ số phần nguyên của tỷ lệ) khi bật key `HIS.Desktop.Plugins.AssignPrescription.IsAllowOddConvertUnitAmount` = 1 (`ConvertAmount48132`). Sửa cột `gridColumnRequestMedicineConvertAmount` (tab Yêu cầu thuốc) luôn trống do thiếu `UnboundType = Object` trong Designer — sửa lỗi cho mọi viện, không phụ thuộc key. |
 | 26/08/2026 | nampp | Việc 44751 (BV Nguyễn Thị Thập): `InPhieuXuatKhac()` truyền thêm `_ExpMestBloods_Print` vào constructor mới 4 tham số của `Mps000165PDO` → "Phiếu xuất khác" (MPS000165) tại kho máu in được dòng máu (trước đây bảng trống vì PDO chỉ nhận thuốc/vật tư). 1 dòng sửa; **phải deploy kèm `MPS.Processor.Mps000165.PDO.dll` mới**. Xem `docs/MPS.Processor.Mps000165.md`. |
+| 07/12/2026 | thongdq (Claude) | TN-184 (NTP): tab **Duyệt thuốc** giữ thứ tự giữa các thuốc theo `NUM_ORDER` nhưng các lô cùng thuốc nằm liền nhau, sắp theo hạn dùng rồi số lô (`SortApprovalMedicineByPackage`). Phiếu xuất chuyển kho thuốc gây nghiện, hướng thần (Mps000048): danh sách theo lô `ListMediMatePackage1..3` cũng sắp các lô cùng thuốc liền nhau; mẫu muốn in theo lô thì đổi vùng lặp sang `ListMediMatePackage1` (xem `docs/MPS.Processor.Mps000048.md`). |
 
 ## 9. Test Cases
 
+- [ ] TN-184: phiếu xuất có 1 thuốc nhiều lô → tab Duyệt thuốc các lô liền nhau, hạn gần trước; thứ tự giữa các thuốc như cũ.
 - [ ] Mở chi tiết 1 phiếu xuất chuyển kho có vật tư gắn serial → tab Yêu cầu vật tư & Duyệt vật tư hiển thị cột "Số serial" ngay sau "Số lô".
 - [ ] Vật tư nhiều serial cùng loại → cột serial hiển thị danh sách serial cách nhau dấu phẩy, không trùng.
 - [ ] Vật tư không có serial → ô serial trống, không lỗi.

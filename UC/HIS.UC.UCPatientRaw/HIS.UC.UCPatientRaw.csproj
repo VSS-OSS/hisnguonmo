@@ -186,6 +186,7 @@
     <Compile Include="ADO\DataResultADO.cs" />
     <Compile Include="ADO\UCPatientRawADO.cs" />
     <Compile Include="Base\Delegates.cs" />
+    <Compile Include="Base\PatientNameUtil.cs" />
     <Compile Include="Base\ReceptionForm.cs" />
     <Compile Include="Base\RequestUriStore.cs" />
     <Compile Include="ClassUCPatientRaw\CalculatePatientAge.cs" />

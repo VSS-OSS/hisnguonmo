@@ -42,6 +42,7 @@ namespace HIS.Desktop.Plugins.ServiceExecute.ServiceExecute
             Inventec.Desktop.Common.Modules.Module moduleData = null;
             MOS.EFMODEL.DataModels.V_HIS_SERVICE_REQ serviceReq = null;
             bool? isExecuter = null, isReadResult = null;
+            long? sereServId = null;
             Common.DelegateRefresh RefreshData = null;
             try
             {
@@ -61,12 +62,13 @@ namespace HIS.Desktop.Plugins.ServiceExecute.ServiceExecute
                             RefreshData = ((HIS.Desktop.ADO.ServiceExecuteADO)item).RefreshData;
                             isExecuter = ((HIS.Desktop.ADO.ServiceExecuteADO)item).IsExecuter;
                             isReadResult = ((HIS.Desktop.ADO.ServiceExecuteADO)item).IsReadResult;
+                            sereServId = ((HIS.Desktop.ADO.ServiceExecuteADO)item).SereServId;
                         }
                     }
                 }
                 if (moduleData != null && serviceReq != null)
                 {
-                    return new UCServiceExecute(moduleData, serviceReq, RefreshData, isExecuter, isReadResult);
+                    return new UCServiceExecute(moduleData, serviceReq, RefreshData, isExecuter, isReadResult, sereServId);
                 }
                 else
                 {

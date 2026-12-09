@@ -155,6 +155,7 @@
     <Compile Include="CastCollect\CashCollectBehavior.cs" />
     <Compile Include="CastCollect\CashCollectFactory.cs" />
     <Compile Include="CastCollect\ICashCollect.cs" />
+    <Compile Include="Base\EInvoiceNumberUtil.cs" />
     <Compile Include="CashCollectprocessor.cs" />
     <Compile Include="Entity\Status.cs" />
     <Compile Include="KeyboardWorker.cs" />

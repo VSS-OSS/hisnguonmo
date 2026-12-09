@@ -769,6 +769,9 @@ namespace HIS.Desktop.Plugins.ImpMestViewDetail.ImpMestViewDetail
                         item.AMOUNT_OLD = item.AMOUNT;
                     }
                 }
+                // Keep lots of the same medicine next to each other (by expiry date, then package number)
+                if (impMestMedicines != null && impMestMedicines.Count > 1)
+                    impMestMedicines = impMestMedicines.OrderBy(o => o.MEDICINE_TYPE_NAME).ThenBy(o => o.EXPIRED_DATE ?? 0).ThenBy(o => o.PACKAGE_NUMBER).ToList();
                 gridControlMedicine.DataSource = impMestMedicines;
             }
             catch (Exception ex)
@@ -922,6 +925,9 @@ namespace HIS.Desktop.Plugins.ImpMestViewDetail.ImpMestViewDetail
                         item.AMOUNT_OLD = item.AMOUNT;
                     }
                 }
+                // Keep lots of the same material next to each other (by expiry date, then package number)
+                if (impMestMaterials != null && impMestMaterials.Count > 1)
+                    impMestMaterials = impMestMaterials.OrderBy(o => o.MATERIAL_TYPE_NAME).ThenBy(o => o.EXPIRED_DATE ?? 0).ThenBy(o => o.PACKAGE_NUMBER).ToList();
                 gridControlMaterial.DataSource = impMestMaterials;
             }
             catch (Exception ex)

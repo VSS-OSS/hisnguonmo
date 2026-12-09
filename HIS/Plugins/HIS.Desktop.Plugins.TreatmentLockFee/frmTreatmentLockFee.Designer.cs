@@ -60,9 +60,13 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             this.layoutFeeLockTime = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem2 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem1 = new DevExpress.XtraLayout.LayoutControlItem();
+            this.chkPrintTHPK = new DevExpress.XtraEditors.CheckEdit();
+            this.layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
+            this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).BeginInit();
             this.layoutControl1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.chkPrintPrescription.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkPrintTHPK.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.barManager1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtFeeLockTime.Properties.CalendarTimeProperties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtFeeLockTime.Properties)).BeginInit();
@@ -70,10 +74,13 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             ((System.ComponentModel.ISupportInitialize)(this.layoutFeeLockTime)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
             this.SuspendLayout();
-            // 
+            //
             // layoutControl1
-            // 
+            //
+            this.layoutControl1.Controls.Add(this.chkPrintTHPK);
             this.layoutControl1.Controls.Add(this.chkPrintPrescription);
             this.layoutControl1.Controls.Add(this.btnSave);
             this.layoutControl1.Controls.Add(this.dtFeeLockTime);
@@ -83,7 +90,7 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             this.layoutControl1.Name = "layoutControl1";
             this.layoutControl1.OptionsCustomizationForm.DesignTimeCustomizationFormPositionAndSize = new System.Drawing.Rectangle(724, 279, 312, 437);
             this.layoutControl1.Root = this.layoutControlGroup1;
-            this.layoutControl1.Size = new System.Drawing.Size(264, 33);
+            this.layoutControl1.Size = new System.Drawing.Size(264, 59);
             this.layoutControl1.TabIndex = 0;
             this.layoutControl1.Text = "layoutControl1";
             // 
@@ -99,7 +106,20 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             this.chkPrintPrescription.TabIndex = 6;
             this.chkPrintPrescription.ToolTip = "Tự động in đơn thuốc phòng khám sau khi duyệt khóa viện phí thành công";
             this.chkPrintPrescription.CheckedChanged += new System.EventHandler(this.chkPrintPrescription_CheckedChanged);
-            // 
+            //
+            // chkPrintTHPK
+            //
+            this.chkPrintTHPK.Location = new System.Drawing.Point(2, 50);
+            this.chkPrintTHPK.MenuManager = this.barManager1;
+            this.chkPrintTHPK.Name = "chkPrintTHPK";
+            this.chkPrintTHPK.Properties.Caption = ":In đơn THPK";
+            this.chkPrintTHPK.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
+            this.chkPrintTHPK.Size = new System.Drawing.Size(143, 19);
+            this.chkPrintTHPK.StyleController = this.layoutControl1;
+            this.chkPrintTHPK.TabIndex = 7;
+            this.chkPrintTHPK.ToolTip = "Tự động in phiếu số thứ tự phát thuốc (đơn tổng hợp phòng khám) sau khi duyệt khóa viện phí thành công";
+            this.chkPrintTHPK.CheckedChanged += new System.EventHandler(this.chkPrintTHPK_CheckedChanged);
+            //
             // barManager1
             // 
             this.barManager1.Bars.AddRange(new DevExpress.XtraBars.Bar[] {
@@ -143,7 +163,7 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             // 
             this.barDockControlBottom.CausesValidation = false;
             this.barDockControlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.barDockControlBottom.Location = new System.Drawing.Point(0, 62);
+            this.barDockControlBottom.Location = new System.Drawing.Point(0, 88);
             this.barDockControlBottom.Size = new System.Drawing.Size(264, 0);
             // 
             // barDockControlLeft
@@ -151,14 +171,14 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             this.barDockControlLeft.CausesValidation = false;
             this.barDockControlLeft.Dock = System.Windows.Forms.DockStyle.Left;
             this.barDockControlLeft.Location = new System.Drawing.Point(0, 29);
-            this.barDockControlLeft.Size = new System.Drawing.Size(0, 33);
+            this.barDockControlLeft.Size = new System.Drawing.Size(0, 59);
             // 
             // barDockControlRight
             // 
             this.barDockControlRight.CausesValidation = false;
             this.barDockControlRight.Dock = System.Windows.Forms.DockStyle.Right;
             this.barDockControlRight.Location = new System.Drawing.Point(264, 29);
-            this.barDockControlRight.Size = new System.Drawing.Size(0, 33);
+            this.barDockControlRight.Size = new System.Drawing.Size(0, 59);
             // 
             // btnSave
             // 
@@ -197,12 +217,14 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             this.layoutControlGroup1.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
             this.layoutFeeLockTime,
             this.layoutControlItem2,
-            this.layoutControlItem1});
+            this.layoutControlItem1,
+            this.layoutControlItem3,
+            this.emptySpaceItem1});
             this.layoutControlGroup1.Location = new System.Drawing.Point(0, 0);
             this.layoutControlGroup1.Name = "Root";
             this.layoutControlGroup1.OptionsItemText.TextToControlDistance = 4;
             this.layoutControlGroup1.Padding = new DevExpress.XtraLayout.Utils.Padding(0, 0, 0, 0);
-            this.layoutControlGroup1.Size = new System.Drawing.Size(247, 50);
+            this.layoutControlGroup1.Size = new System.Drawing.Size(247, 76);
             this.layoutControlGroup1.TextVisible = false;
             // 
             // layoutFeeLockTime
@@ -235,12 +257,29 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             this.layoutControlItem1.Size = new System.Drawing.Size(147, 26);
             this.layoutControlItem1.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem1.TextVisible = false;
-            // 
+            //
+            // layoutControlItem3
+            //
+            this.layoutControlItem3.Control = this.chkPrintTHPK;
+            this.layoutControlItem3.Location = new System.Drawing.Point(0, 50);
+            this.layoutControlItem3.Name = "layoutControlItem3";
+            this.layoutControlItem3.Size = new System.Drawing.Size(147, 26);
+            this.layoutControlItem3.TextSize = new System.Drawing.Size(0, 0);
+            this.layoutControlItem3.TextVisible = false;
+            //
+            // emptySpaceItem1
+            //
+            this.emptySpaceItem1.AllowHotTrack = false;
+            this.emptySpaceItem1.Location = new System.Drawing.Point(147, 50);
+            this.emptySpaceItem1.Name = "emptySpaceItem1";
+            this.emptySpaceItem1.Size = new System.Drawing.Size(100, 26);
+            this.emptySpaceItem1.TextSize = new System.Drawing.Size(0, 0);
+            //
             // frmTreatmentLockFee
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(264, 62);
+            this.ClientSize = new System.Drawing.Size(264, 88);
             this.Controls.Add(this.layoutControl1);
             this.Controls.Add(this.barDockControlLeft);
             this.Controls.Add(this.barDockControlRight);
@@ -261,6 +300,7 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).EndInit();
             this.layoutControl1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.chkPrintPrescription.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkPrintTHPK.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.barManager1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtFeeLockTime.Properties.CalendarTimeProperties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dtFeeLockTime.Properties)).EndInit();
@@ -268,6 +308,8 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
             ((System.ComponentModel.ISupportInitialize)(this.layoutFeeLockTime)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -290,6 +332,9 @@ namespace HIS.Desktop.Plugins.TreatmentLockFee
         private DevExpress.XtraBars.BarDockControl barDockControlRight;
         private DevExpress.XtraEditors.CheckEdit chkPrintPrescription;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem1;
+        private DevExpress.XtraEditors.CheckEdit chkPrintTHPK;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem3;
+        private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem1;
 
     }
 }
