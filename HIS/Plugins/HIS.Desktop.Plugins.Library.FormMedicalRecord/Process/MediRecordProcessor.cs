@@ -296,6 +296,9 @@ namespace HIS.Desktop.Plugins.Library.FormMedicalRecord.Process
                 _HanhChinhBenhNhan.CMND = !String.IsNullOrEmpty(_Patient.CMND_NUMBER) ? _Patient.CMND_NUMBER : _Patient.CCCD_NUMBER;
                 _HanhChinhBenhNhan.NoiCap_CMND = !String.IsNullOrEmpty(_Patient.CMND_PLACE) ? _Patient.CMND_PLACE : _Patient.CCCD_PLACE;
                 _HanhChinhBenhNhan.NgayCap_CMND = _Patient.CMND_DATE != null ? Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTimeUTC(_Patient.CMND_DATE.Value) : _Patient.CCCD_DATE != null ? Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTimeUTC(_Patient.CCCD_DATE.Value) : null;
+                // TK-96: Fill blood group and Rh from HIS patient data for EMR forms.
+                _HanhChinhBenhNhan.NhomMau = _Patient.BLOOD_ABO_CODE;
+                _HanhChinhBenhNhan.RH = _Patient.BLOOD_RH_CODE;
                 #endregion
 
                 LogSystem.Debug("LoadDataEmr. 2.1.5");
