@@ -1229,6 +1229,8 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                             {
                                 DicErrorMess[errorMess] = new List<string>();
                             }
+                            //vCong 63027: trước đây chỉ tạo khóa lỗi mà không ghi mã điều trị nên thông báo cuối lượt thiếu hồ sơ
+                            DicErrorMess[errorMess].Add(treat.TREATMENT_CODE);
                         }
                         else
                         {
@@ -1286,8 +1288,8 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                             }
                         //}
 
-                        //Xuất xml có check Ký số
-                        if (isNotFileSign == false && SettingSignADO != null)
+                        //Xuất xml có check Ký số (vCong 63027: không tạo được XML thì không gọi ký - trước đây vẫn gửi EMR ký tệp rỗng)
+                        if (rs != null && isNotFileSign == false && SettingSignADO != null)
                         {
                             if (File.Exists(fullFileName))
                             {
@@ -1305,7 +1307,8 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                             WcfSignDCO wcfSignDCO = null;
                             if (SettingSignADO.IsHsm)
                             {
-                                var xmlBase64 = SourceFileSignApi(ReadFileContent(saveFilePath));
+                                string signError = "";
+                                var xmlBase64 = SourceFileSignApi(ReadFileContent(saveFilePath), ref signError);
                                 if (!string.IsNullOrEmpty(xmlBase64))
                                 {
                                     try
@@ -1321,6 +1324,13 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                                 }
                                 else
                                 {
+                                    //vCong 63027: ký hỏng thì gom lỗi kèm mã điều trị, báo 1 lần cuối lượt; tệp chưa ký vẫn xóa như trước
+                                    string signErrorKey = "Ký số thất bại (" + (string.IsNullOrEmpty(signError) ? "EMR không trả dữ liệu đã ký" : signError) + ")";
+                                    if (!DicErrorMess.ContainsKey(signErrorKey))
+                                    {
+                                        DicErrorMess[signErrorKey] = new List<string>();
+                                    }
+                                    DicErrorMess[signErrorKey].Add(treat.TREATMENT_CODE);
                                     try
                                     {
                                         if (File.Exists(saveFilePath))
@@ -2375,9 +2385,28 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                 return false;
             }
         }
+        /// <summary>
+        /// Ký XML qua EMR, giữ cách báo lỗi cũ (hộp thoại ngay khi ký hỏng) cho các luồng chưa gom lỗi.
+        /// </summary>
         private string SourceFileSignApi(string xmlBase64Source)
         {
+            string signError = "";
+            string result = SourceFileSignApi(xmlBase64Source, ref signError);
+            if (!string.IsNullOrEmpty(signError))
+            {
+                DevExpress.XtraEditors.XtraMessageBox.Show(signError, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Gọi EMR ký XML bằng HSM. Ký hỏng thì trả null và đưa lý do EMR trả về vào signError để nơi gọi gom báo
+        /// một lần cuối lượt kèm mã điều trị, không bật hộp thoại chặn cả lô xuất (vCong 63027).
+        /// </summary>
+        private string SourceFileSignApi(string xmlBase64Source, ref string signError)
+        {
             string result = null;
+            signError = "";
             try
             {
                 CommonParam param = new CommonParam();
@@ -2389,9 +2418,8 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                 result = new Inventec.Common.Adapter.BackendAdapter(param).Post<string>("api/EmrSign/SignXmlBhyt", ApiConsumer.ApiConsumers.EmrConsumer, signXmlBhytSDO, SessionManager.ActionLostToken, param);
                 if (param != null && param.Messages != null && param.Messages.Count > 0)
                 {
-                    string message = string.Join(Environment.NewLine, param.Messages);
-                    DevExpress.XtraEditors.XtraMessageBox.Show(message, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    Inventec.Common.Logging.LogSystem.Warn(message);
+                    signError = string.Join(Environment.NewLine, param.Messages);
+                    Inventec.Common.Logging.LogSystem.Warn(signError);
                 }
                 Inventec.Common.Logging.LogSystem.Info("Out HSM: " + Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => result), result));
             }
