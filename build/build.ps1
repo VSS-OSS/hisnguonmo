@@ -102,6 +102,16 @@ function Get-AssemblyName($csproj) {
     if ($xml -match '<AssemblyName>([^<]+)</AssemblyName>') { return $Matches[1] }
     return Name $csproj
 }
+# Two sln projects with one AssemblyName (old copy kept beside the current one, e.g. ServiceExecute2.88.5) write the same
+# DLL and resources.dll: the one laid out last would win. Keep the project named after its assembly, skip the others.
+$dupSkip = @()
+foreach ($g in $sets.His | Group-Object { (Get-AssemblyName $_).ToLowerInvariant() } | Where-Object Count -gt 1) {
+    $keep = @($g.Group | Where-Object { (Name $_).ToLowerInvariant() -eq $g.Name } | Select-Object -First 1)
+    if (-not $keep) { $keep = @($g.Group | Select-Object -First 1) }
+    $dupSkip += @($g.Group | Where-Object { $_ -ne $keep[0] })
+    Write-Host "Trung AssemblyName $($g.Name): dung $(Name $keep[0]), bo qua $((@($g.Group | Where-Object { $_ -ne $keep[0] }) | ForEach-Object { Name $_ }) -join ', ')" -ForegroundColor Yellow
+}
+if ($dupSkip) { $sets.His = @($sets.His | Where-Object { $dupSkip -notcontains $_ }) }
 # Projects outside HIS.Desktop.sln (about 780: plugins, UC, Common, ..\common) would otherwise reach histest only when someone
 # builds them by hand. Taken: a DLL HIS already ships (same name in the run folder), or a desktop plugin of this repo (new ones too).
 # An assembly the sln (or another project found first) already builds is skipped, so an old copy never overwrites it.
