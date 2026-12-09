@@ -125,6 +125,15 @@ namespace MPS.Processor.Mps000217.PDO
         public decimal? CHMS_TYPE_ID { get; set; }
         public string DOCUMENT_NUMBER { get; set; }
 
+        /// <summary>
+        /// So chung tu nhap (chi co gia tri voi dong nhap):
+        /// - Phieu thu hoi tu truc (chuyen kho tu tu truc): lay ma phieu xuat cua tu truc.
+        /// - Phieu co so chung tu (DOCUMENT_NUMBER, vi du phieu nhap nha cung cap): lay so chung tu.
+        /// - Phieu thuoc phieu tong hop (tong hop tra): lay ma phieu tong hop.
+        /// - Con lai: lay ma phieu nhap.
+        /// </summary>
+        public string IMP_DOCUMENT_CODE { get; set; }
+
         #region Noi dung dien giai chi tiet (kho nguon - kho dich, benh nhan)
         /// <summary>
         /// Ten kho/tu truc xuat hang, da kem tien to "kho"/"tu truc".
@@ -252,6 +261,10 @@ namespace MPS.Processor.Mps000217.PDO
                     }
                 }
 
+                //So chung tu nhap: uu tien so chung tu nguoi dung nhap tren phieu (phieu nhap nha cung cap),
+                //neu khong co thi lay ma phieu nhap (da thay bang ma phieu tong hop neu co)
+                IMP_DOCUMENT_CODE = !String.IsNullOrWhiteSpace(DOCUMENT_NUMBER) ? DOCUMENT_NUMBER : IMP_MEST_CODE;
+
                 if (imp.REQ_ROOM_ID.HasValue && _Rooms != null)
                 {
                     var room = _Rooms.FirstOrDefault(o => o.ID == imp.REQ_ROOM_ID.Value);
@@ -308,6 +321,13 @@ namespace MPS.Processor.Mps000217.PDO
                     {
                         FROM_MEDI_STOCK_NAME = MakeMediStockLabel(sourceExpMest.MEDI_STOCK_NAME, GetIsCabinet(_MediStocks, sourceExpMest.MEDI_STOCK_ID));
                         TO_MEDI_STOCK_NAME = MakeMediStockLabel(impMest.MEDI_STOCK_NAME, GetIsCabinet(_MediStocks, impMest.MEDI_STOCK_ID));
+
+                        //Phieu thu hoi tu truc: so chung tu nhap lay ma phieu xuat cua tu truc
+                        if (imp.IMP_MEST_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_IMP_MEST_TYPE.ID__CK
+                            && GetIsCabinet(_MediStocks, sourceExpMest.MEDI_STOCK_ID) == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE)
+                        {
+                            IMP_DOCUMENT_CODE = sourceExpMest.EXP_MEST_CODE;
+                        }
                     }
                 }
 
