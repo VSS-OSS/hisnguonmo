@@ -109,6 +109,7 @@ namespace HIS.Desktop.Plugins.HisImportBid.ADO
                     string.IsNullOrWhiteSpace(PACKING_TYPE_NAME) &&
                     string.IsNullOrWhiteSpace(ACTIVE_INGR_BHYT_NAME) &&
                     string.IsNullOrWhiteSpace(MEDICINE_USE_FORM_CODE) &&
+                    string.IsNullOrWhiteSpace(MEDICINE_USE_FORM_NAME) &&
                     string.IsNullOrWhiteSpace(DOSAGE_FORM) &&
                     string.IsNullOrWhiteSpace(BID_MATERIAL_TYPE_CODE) &&
                     string.IsNullOrWhiteSpace(BID_MATERIAL_TYPE_NAME) &&
