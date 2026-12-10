@@ -13452,19 +13452,6 @@ o.SERVICE_ID == medi.SERVICE_ID && o.TDL_INTRUCTION_TIME.ToString().Substring(0,
         {
             try
             {
-                if (GlobalStore.IsTreatmentIn && !GlobalStore.IsCabinet && this.layoutControlItem15.Visibility != LayoutVisibility.Never)
-                {
-                    float dpiScale = 1f;
-                    using (Graphics graphics = this.CreateGraphics())
-                    {
-                        dpiScale = graphics.DpiY / 96f;
-                    }
-                    int maxHeight = Math.Max(this.layoutControlItem15.MinSize.Height, (int)(250f * dpiScale));
-                    if (this.layoutControlItem15.MaxSize.Height != maxHeight)
-                    {
-                        this.layoutControlItem15.MaxSize = new Size(0, maxHeight);
-                    }
-                }
                 if (!GlobalStore.IsTreatmentIn || GlobalStore.IsCabinet)
                     return;
                 if (this.layoutControlItem15.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Never)

@@ -4,27 +4,20 @@ using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraGrid.Views.Grid.ViewInfo;
 using HIS.Desktop.ApiConsumer;
 using HIS.Desktop.LocalStorage.BackendData;
-using HIS.Desktop.LocalStorage.ConfigSystem;
 using HIS.Desktop.LocalStorage.LocalData;
-using HIS.Desktop.LocalStorage.Location;
 using HIS.Desktop.Plugins.SupplyOrderList.ADO;
 using HIS.Desktop.Plugins.SupplyOrderList.Base;
 using HIS.Desktop.Plugins.SupplyOrderList.Resources;
 using HIS.Desktop.Utility;
 using Inventec.Common.Adapter;
-using Inventec.Common.RichEditor;
 using Inventec.Core;
-using Inventec.Desktop.Common.LanguageManager;
 using Inventec.Desktop.Common.Message;
 using MOS.EFMODEL.DataModels;
 using MOS.Filter;
 using MOS.SDO;
-using MPS.Processor.Mps000528.PDO;
-using MPS.ProcessorBase.Core;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -38,7 +31,6 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
         private const string FORMAT_MONEY = "#,##0.####";
         private const string FORMAT_AMOUNT = "#,##0.####";
         private const short IS_TRUE = 1;
-        private const string PRINT_TYPE_CODE__ORDER = "Mps000528";
 
         /// <summary>
         /// Value of the "not sent" item in the mail status filter (MAIL_STT null or 1)
@@ -692,7 +684,11 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
                 {
                     return;
                 }
-                List<OrderDetailADO> details = this.GetDetails(row.ID);
+                List<OrderDetailADO> details;
+                if (!this.dicDetail.TryGetValue(row.ID, out details))
+                {
+                    details = new List<OrderDetailADO>();
+                }
                 HisSupplyOrderSendMailSDO sdo;
                 bool attachOrder;
                 using (frmSendMail frm = new frmSendMail(row, details))
@@ -716,7 +712,6 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
                         sdo.AttachmentBase64 = base64;
                     }
                     else if (DevExpress.XtraEditors.XtraMessageBox.Show(ResourceLanguageManager.Get("UCSupplyOrderList.Message.AttachFailed"),
-                        ResourceLanguageManager.Get("Message.Title"), MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) != DialogResult.Yes)
                         ResourceLanguageManager.Get("Message.Title"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                     {
                         return;
@@ -746,129 +741,6 @@ namespace HIS.Desktop.Plugins.SupplyOrderList
                 WaitingManager.Hide();
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
-        }
-
-        internal static string GetAttachmentName(string supplyOrderCode)
-        {
-            return "DonDatHang_" + supplyOrderCode + ".pdf";
-        }
-
-        private void btnPrint_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                SupplyOrderADO row = this.GetFocusedRow();
-                if (row == null || !this.btnPrint.Enabled)
-                {
-                    return;
-                }
-                List<OrderDetailADO> details = this.GetDetails(row.ID);
-                this.CreateRichEditor().RunPrintTemplate(PRINT_TYPE_CODE__ORDER, (printTypeCode, fileName) =>
-                {
-                    bool result = false;
-                    try
-                    {
-                        Mps000528PDO pdo = this.BuildOrderPdo(row, details);
-                        string printerName = GlobalVariables.dicPrinter != null && GlobalVariables.dicPrinter.ContainsKey(printTypeCode) ? GlobalVariables.dicPrinter[printTypeCode] : "";
-                        result = MPS.MpsPrinter.Run(new PrintData(printTypeCode, fileName, pdo, MPS.ProcessorBase.PrintConfig.PreviewType.ShowDialog, printerName));
-                    }
-                    catch (Exception ex)
-                    {
-                        Inventec.Common.Logging.LogSystem.Error(ex);
-                    }
-                    return result;
-                });
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-            }
-        }
-
-        /// <summary>
-        /// Render Mps000528 to xlsx in memory, convert to PDF, return base64; null when the template or conversion fails
-        /// </summary>
-        private string BuildOrderAttachmentBase64(SupplyOrderADO row, List<OrderDetailADO> details)
-        {
-            string base64 = null;
-            try
-            {
-                this.CreateRichEditor().RunPrintTemplate(PRINT_TYPE_CODE__ORDER, (printTypeCode, fileName) =>
-                {
-                    try
-                    {
-                        Mps000528PDO pdo = this.BuildOrderPdo(row, details);
-                        PrintData printData = new PrintData(printTypeCode, fileName, pdo, MPS.ProcessorBase.PrintConfig.PreviewType.SaveFile, "", 1, new MemoryStream());
-                        if (!MPS.MpsPrinter.Run(printData) || printData.saveMemoryStream == null || printData.saveMemoryStream.Length == 0)
-                        {
-                            Inventec.Common.Logging.LogSystem.Warn("39336 dinh kem don dat hang: Mps000528 khong sinh duoc file, don " + row.SUPPLY_ORDER_CODE);
-                            return false;
-                        }
-                        printData.saveMemoryStream.Position = 0;
-                        using (MemoryStream pdfStream = new MemoryStream())
-                        {
-                            if (!Inventec.Common.FileConvert.Convert.ExcelToPdfUsingFlex(printData.saveMemoryStream, "", pdfStream, "") || pdfStream.Length == 0)
-                            {
-                                Inventec.Common.Logging.LogSystem.Warn("39336 dinh kem don dat hang: chuyen PDF that bai, don " + row.SUPPLY_ORDER_CODE);
-                                return false;
-                            }
-                            base64 = System.Convert.ToBase64String(pdfStream.ToArray());
-                        }
-                        return true;
-                    }
-                    catch (Exception ex)
-                    {
-                        Inventec.Common.Logging.LogSystem.Error(ex);
-                    }
-                    return false;
-                });
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-                base64 = null;
-            }
-            return base64;
-        }
-
-        private RichEditorStore CreateRichEditor()
-        {
-            return new RichEditorStore(ApiConsumers.SarConsumer, ConfigSystems.URI_API_SAR, LanguageManager.GetLanguage(), PrintStoreLocation.ROOT_PATH);
-        }
-
-        private List<OrderDetailADO> GetDetails(long orderId)
-        {
-            List<OrderDetailADO> details;
-            if (!this.dicDetail.TryGetValue(orderId, out details) || details == null)
-            {
-                return new List<OrderDetailADO>();
-            }
-            return details;
-        }
-
-        private Mps000528PDO BuildOrderPdo(SupplyOrderADO row, List<OrderDetailADO> details)
-        {
-            V_HIS_SUPPLY_ORDER order = new V_HIS_SUPPLY_ORDER();
-            Inventec.Common.Mapper.DataObjectMapper.Map<V_HIS_SUPPLY_ORDER>(order, row);
-            List<Mps000528DetailADO> printDetails = new List<Mps000528DetailADO>();
-            foreach (OrderDetailADO detail in details)
-            {
-                Mps000528DetailADO printDetail = new Mps000528DetailADO();
-                printDetail.IS_MATERIAL = detail.IS_MATERIAL;
-                printDetail.KIND_NAME = ResourceLanguageManager.Get(detail.IS_MATERIAL ? "Kind.Material" : "Kind.Medicine");
-                printDetail.TYPE_CODE = detail.TYPE_CODE;
-                printDetail.TYPE_NAME = detail.TYPE_NAME;
-                printDetail.SERVICE_UNIT_NAME = detail.SERVICE_UNIT_NAME;
-                printDetail.CONCENTRA = detail.CONCENTRA;
-                printDetail.PACKING_TYPE_NAME = detail.PACKING_TYPE_NAME;
-                printDetail.AMOUNT = detail.AMOUNT;
-                printDetail.IMP_UNIT_NAME = detail.IMP_UNIT_NAME;
-                printDetail.IMP_UNIT_AMOUNT = detail.IMP_UNIT_AMOUNT;
-                printDetail.IMP_PRICE = detail.IMP_PRICE;
-                printDetail.IMP_VAT_RATIO = detail.IMP_VAT_RATIO;
-                printDetails.Add(printDetail);
-            }
-            return new Mps000528PDO(order, printDetails);
         }
 
         public void Search()
