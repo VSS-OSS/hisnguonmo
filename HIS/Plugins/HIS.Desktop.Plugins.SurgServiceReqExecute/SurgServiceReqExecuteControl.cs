@@ -1036,6 +1036,11 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             bool isFinishBlockedByMediMate = false;
             try
             {
+                //TN-161: cancelled (swapped) service is view only
+                if (CheckAndWarnNoExecuteService())
+                {
+                    return false;
+                }
                 if (!CheckRequiredMachine())
                 {
                     return false;
@@ -1169,7 +1174,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                 {
                     if (chkSaveGroup.Checked)
                     {
-                        foreach (var item in sereServbyServiceReqs)
+                        foreach (var item in sereServbyServiceReqs.Where(o => !IsSereServNoExecute(o)))//TN-161: keep data of cancelled (swapped) services unchanged
                         {
                             this.SereServePTTTInfoStent = null;
                             this.sereServ = item;
@@ -1608,6 +1613,11 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
+                //TN-161: cancelled (swapped) service is view only
+                if (CheckAndWarnNoExecuteService())
+                {
+                    return;
+                }
                 if (HisConfigCFG.IS_NOT_REQUIRED_PTTT_EXECUTE_ROLE != "1" && sereServ.IS_SENT_EXT != 1 && !CheckCountEkipUser())
                 {
                     MessageBox.Show(ResourceMessage.VuiLongNhapThongTinkipThucHien, ResourceMessage.ThongBao, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -2290,6 +2300,11 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
+                //TN-161: cancelled (swapped) service is view only
+                if (CheckAndWarnNoExecuteService())
+                {
+                    return;
+                }
                 btnPrint.ShowDropDown();
             }
             catch (Exception ex)
@@ -2981,6 +2996,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                 DateTime? dtFinishTime = dtFinish.EditValue as DateTime?;
                 long instructionTime = this.serviceReq.INTRUCTION_TIME;
                 frmInputDetail frmInputDetail = new frmInputDetail(this.sereServ, currentEyeSurgDesc, stentConcludeSave, GetEyeSurgryDescLast, SkinSurgeryDes, GetSkinSurg, this.sereServPTTT_Detail, GetSereServPTTT, GetDmv, instructionTime, dtStartTime, dtFinishTime);
+                //TN-161: cancelled (swapped) service: detail can be viewed but not changed
+                frmInputDetail.IsViewOnly = IsSereServNoExecute(this.sereServ);
                 frmInputDetail.ShowDialog();
             }
             catch (Exception ex)
@@ -3315,7 +3332,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     if (chkSaveGroup.Checked)
                     {
                         this.sereServ = (MOS.EFMODEL.DataModels.V_HIS_SERE_SERV_5)grdViewService.GetFocusedRow();
-                        foreach (var item in sereServbyServiceReqs)
+                        foreach (var item in sereServbyServiceReqs.Where(o => !IsSereServNoExecute(o)))//TN-161: keep data of cancelled (swapped) services unchanged
                         {
                             foreach (var file in open.FileNames)
                             {
@@ -3591,7 +3608,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     if (chkSaveGroup.Checked)
                     {
                         this.sereServ = (V_HIS_SERE_SERV_5)grdViewService.GetFocusedRow();
-                        foreach (var item in sereServbyServiceReqs)
+                        foreach (var item in sereServbyServiceReqs.Where(o => !IsSereServNoExecute(o)))//TN-161: keep data of cancelled (swapped) services unchanged
                         {
                             foreach (var file in listImage)
                             {

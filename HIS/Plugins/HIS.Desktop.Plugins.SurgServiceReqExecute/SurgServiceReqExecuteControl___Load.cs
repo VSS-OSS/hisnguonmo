@@ -1333,6 +1333,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
+                //TN-161: undo the lock of the previously focused cancelled service before applying the normal rules
+                RestoreControlForNoExecuteService();
                 if (this.sereServ != null)
                 {
                     var departmentID = HIS.Desktop.LocalStorage.LocalData.WorkPlace.WorkPlaceSDO.FirstOrDefault(o => o.RoomId == this.Module.RoomId).DepartmentId;
@@ -2287,6 +2289,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     InValid();
                     //61482: dat sau InValid() de giu nguyen rule bat buoc nhap theo trang thai y lenh
                     ProcessLockStartTime(false);
+                    //TN-161: cancelled (swapped) service is view only, applied last to override every rule above
+                    LockControlForNoExecuteService();
                 }
             }
             catch (Exception ex)

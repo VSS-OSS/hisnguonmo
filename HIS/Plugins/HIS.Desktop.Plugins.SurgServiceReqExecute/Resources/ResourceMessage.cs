@@ -839,5 +839,22 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute.Resources
             }
         }
 
+        /// <summary>TN-161: Dịch vụ đã bị hủy, không được phép nhập, sửa, lưu hoặc kết thúc. Chỉ được xem lại thông tin.</summary>
+        internal static string DichVuDaHuyChiDuocXemLai
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("Plugin_SurgServiceReqExecute__DichVuDaHuyChiDuocXemLai", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
     }
 }

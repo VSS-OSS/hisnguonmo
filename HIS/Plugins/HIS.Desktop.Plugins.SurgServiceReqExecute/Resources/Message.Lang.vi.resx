@@ -279,4 +279,7 @@
   <data name="DichVuChuaCoMoTaKhongChoKetThucXuLy" xml:space="preserve">
     <value>Dịch vụ {0} chưa có nội dung Mô tả. Vui lòng nhập Mô tả trước khi kết thúc xử lý.</value>
   </data>
+  <data name="Plugin_SurgServiceReqExecute__DichVuDaHuyChiDuocXemLai" xml:space="preserve">
+    <value>Dịch vụ đã bị hủy, không được phép nhập, sửa, lưu hoặc kết thúc. Chỉ được xem lại thông tin.</value>
+  </data>
 </root>
