@@ -971,7 +971,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
             try
             {
                 // Bỏ qua khi không còn máy nào được tích. Đọc thẳng danh sách máy đang chọn thay vì
-                // cboMachine.Text: khi tích từ 2 máy trở lên, tên máy hiện qua NullText nên Text rỗng.
+                // cboMachine.EditValue/Text: EditValue chỉ mang máy đầu tiên.
                 if (savingExt == null
                     || savingExt.MACHINE_ID == null || savingExt.MACHINE_ID <= 0
                     || this.currentMachineIds_MM == null || this.currentMachineIds_MM.Count == 0)

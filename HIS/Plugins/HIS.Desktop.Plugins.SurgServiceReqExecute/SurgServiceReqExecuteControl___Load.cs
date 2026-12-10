@@ -3163,8 +3163,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             try
             {
                 // Đã có Máy mức dịch vụ (đã lưu trước đó) -> giữ nguyên, không ghi đè.
-                // Đọc danh sách máy đang chọn chứ không đọc cboMachine.EditValue: khi tích từ 2 máy
-                // trở lên, EditValue có chủ ý để null nên đọc EditValue sẽ ghi đè mất cả danh sách.
+                // Đọc danh sách máy đang chọn chứ không đọc cboMachine.EditValue: EditValue chỉ mang
+                // máy đầu tiên nên đọc EditValue sẽ ghi đè mất cả danh sách.
                 if (this.currentMachineIds_MultiMachine != null && this.currentMachineIds_MultiMachine.Count > 0)
                     return;
 

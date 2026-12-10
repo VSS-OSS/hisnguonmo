@@ -2313,6 +2313,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             this.cboMachine.ButtonClick += new DevExpress.XtraEditors.Controls.ButtonPressedEventHandler(this.cboMachine_ButtonClick);
             this.cboMachine.EditValueChanged += new System.EventHandler(this.cboMachine_EditValueChanged);
             this.cboMachine.KeyUp += new System.Windows.Forms.KeyEventHandler(this.cboMachine_KeyUp);
+            this.cboMachine.KeyDown += new System.Windows.Forms.KeyEventHandler(this.cboMachine_KeyDown);
+            this.cboMachine.CustomDisplayText += new DevExpress.XtraEditors.Controls.CustomDisplayTextEventHandler(this.cboMachine_CustomDisplayText);
             // 
             // gridView3
             // 
@@ -2324,7 +2326,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             this.gridView3.OptionsSelection.ShowCheckBoxSelectorInColumnHeader = DevExpress.Utils.DefaultBoolean.True;
             this.gridView3.OptionsView.ShowGroupPanel = false;
             this.gridView3.SelectionChanged += new DevExpress.Data.SelectionChangedEventHandler(this.gridView3_SelectionChanged);
-            this.gridView3.MouseUp += new System.Windows.Forms.MouseEventHandler(this.gridView3_MouseUp);
+            this.gridView3.MouseDown += new System.Windows.Forms.MouseEventHandler(this.gridView3_MouseDown);
             this.cboMachine.Popup += new System.EventHandler(this.cboMachine_Popup);
             // 
             // txtMachineCode
