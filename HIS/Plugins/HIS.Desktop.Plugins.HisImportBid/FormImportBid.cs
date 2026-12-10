@@ -52,6 +52,14 @@ namespace HIS.Desktop.Plugins.HisImportBid
         private List<HIS_BID_TYPE> bidTypes;
         private List<HIS_BID_FORM> bidForms;
 
+        private const string TEMPLATE_FILE_NAME__COMMON = "IMPORT_BID";
+        private const string TEMPLATE_FILE_NAME__MEDICINE = "IMPORT_BID_THUOC";
+
+        private HIS.Desktop.Library.CacheClient.ControlStateWorker controlStateWorker;
+        private List<HIS.Desktop.Library.CacheClient.ControlStateRDO> currentControlStateRDO;
+        private bool isNotLoadWhileChangeControlStateInFirst;
+        private string moduleLink = "HIS.Desktop.Plugins.HisImportBid";
+
         public FormImportBid()
         {
             InitializeComponent();
@@ -85,6 +93,9 @@ namespace HIS.Desktop.Plugins.HisImportBid
                 //Gan ngon ngu
                 LoadKeysFromlanguage();
 
+                InitComboFileType();
+                InitControlState();
+
                 LoadBidType();
                 LoadBidForm();
 
@@ -95,6 +106,86 @@ namespace HIS.Desktop.Plugins.HisImportBid
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
+        }
+
+        private void InitComboFileType()
+        {
+            try
+            {
+                // Item index = EnumImportFileType value
+                this.isNotLoadWhileChangeControlStateInFirst = true;
+                this.cboFileType.Properties.Items.Clear();
+                this.cboFileType.Properties.Items.Add(GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__MEDICINE"));
+                this.cboFileType.Properties.Items.Add(GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__COMMON"));
+                this.cboFileType.SelectedIndex = (int)Base.EnumImportFileType.Common;
+                this.isNotLoadWhileChangeControlStateInFirst = false;
+            }
+            catch (Exception ex)
+            {
+                this.isNotLoadWhileChangeControlStateInFirst = false;
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void InitControlState()
+        {
+            try
+            {
+                this.isNotLoadWhileChangeControlStateInFirst = true;
+                this.controlStateWorker = new HIS.Desktop.Library.CacheClient.ControlStateWorker();
+                this.currentControlStateRDO = controlStateWorker.GetData(moduleLink);
+                if (this.currentControlStateRDO != null && this.currentControlStateRDO.Count > 0)
+                {
+                    var fileTypeState = this.currentControlStateRDO.FirstOrDefault(o => o.KEY == cboFileType.Name);
+                    int fileType;
+                    if (fileTypeState != null && int.TryParse(fileTypeState.VALUE, out fileType) && Enum.IsDefined(typeof(Base.EnumImportFileType), fileType))
+                    {
+                        this.cboFileType.SelectedIndex = fileType;
+                    }
+                }
+                this.isNotLoadWhileChangeControlStateInFirst = false;
+            }
+            catch (Exception ex)
+            {
+                this.isNotLoadWhileChangeControlStateInFirst = false;
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void cboFileType_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                if (this.isNotLoadWhileChangeControlStateInFirst || this.controlStateWorker == null)
+                    return;
+
+                string value = ((int)GetFileType()).ToString();
+                HIS.Desktop.Library.CacheClient.ControlStateRDO csAddOrUpdate = (this.currentControlStateRDO != null && this.currentControlStateRDO.Count > 0) ? this.currentControlStateRDO.FirstOrDefault(o => o.KEY == cboFileType.Name && o.MODULE_LINK == moduleLink) : null;
+                if (csAddOrUpdate != null)
+                {
+                    csAddOrUpdate.VALUE = value;
+                }
+                else
+                {
+                    csAddOrUpdate = new HIS.Desktop.Library.CacheClient.ControlStateRDO();
+                    csAddOrUpdate.KEY = cboFileType.Name;
+                    csAddOrUpdate.VALUE = value;
+                    csAddOrUpdate.MODULE_LINK = moduleLink;
+                    if (this.currentControlStateRDO == null)
+                        this.currentControlStateRDO = new List<HIS.Desktop.Library.CacheClient.ControlStateRDO>();
+                    this.currentControlStateRDO.Add(csAddOrUpdate);
+                }
+                this.controlStateWorker.SetData(this.currentControlStateRDO);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private Base.EnumImportFileType GetFileType()
+        {
+            return this.cboFileType.SelectedIndex == (int)Base.EnumImportFileType.Medicine ? Base.EnumImportFileType.Medicine : Base.EnumImportFileType.Common;
         }
 
         private void LoadBidType()
@@ -151,6 +242,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
         {
             try
             {
+                this.lciFileType.Text = GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__LCI_FILE_TYPE");
                 this.BtnDownload.Text = GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__BTN_DOWNLOAD");
                 this.BtnImport.Text = GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__BTN_IMPORT");
                 this.BtnSave.Text = GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__BTN_SAVE");
@@ -215,14 +307,15 @@ namespace HIS.Desktop.Plugins.HisImportBid
         {
             try
             {
-                var source = System.IO.Path.Combine(Application.StartupPath + "/Tmp/Imp", "IMPORT_BID.xlsx");
+                string templateFileName = GetFileType() == Base.EnumImportFileType.Medicine ? TEMPLATE_FILE_NAME__MEDICINE : TEMPLATE_FILE_NAME__COMMON;
+                var source = System.IO.Path.Combine(Application.StartupPath + "/Tmp/Imp", templateFileName + ".xlsx");
 
                 if (File.Exists(source))
                 {
                     SaveFileDialog saveFileDialog1 = new SaveFileDialog();
 
                     saveFileDialog1.Title = "Save File";
-                    saveFileDialog1.FileName = "IMPORT_BID";
+                    saveFileDialog1.FileName = templateFileName;
                     saveFileDialog1.DefaultExt = "xlsx";
                     saveFileDialog1.Filter = "Excel files (*.xlsx)|*.xlsx";
                     saveFileDialog1.FilterIndex = 2;
@@ -261,10 +354,19 @@ namespace HIS.Desktop.Plugins.HisImportBid
                         if (ImpMestListProcessor != null && ImpMestListProcessor.Count > 0)
                         {
                             this.ListDataImport = new List<ADO.ImportADO>();
-                            var listMedicine = ImpMestListProcessor.Where(o => !String.IsNullOrWhiteSpace(o.IS_MEDICINE) && o.IS_MEDICINE.Trim().ToLower() == IsMedicine.ToLower()).ToList();
-                            var listMaterial = ImpMestListProcessor.Where(o => String.IsNullOrWhiteSpace(o.IS_MEDICINE)&&o.IsNotNullRow==true).ToList();
-                            addListMedicineTypeToProcessList(listMedicine);
-                            addListMaterialTypeToProcessList(listMaterial);
+                            if (GetFileType() == Base.EnumImportFileType.Medicine)
+                            {
+                                // Medicine template has no IS_MEDICINE column: every non-empty row is a medicine
+                                var listMedicine = ImpMestListProcessor.Where(o => o.IsNotNullRow).ToList();
+                                addListMedicineTypeToProcessList(listMedicine, true);
+                            }
+                            else
+                            {
+                                var listMedicine = ImpMestListProcessor.Where(o => !String.IsNullOrWhiteSpace(o.IS_MEDICINE) && o.IS_MEDICINE.Trim().ToLower() == IsMedicine.ToLower()).ToList();
+                                var listMaterial = ImpMestListProcessor.Where(o => String.IsNullOrWhiteSpace(o.IS_MEDICINE) && o.IsNotNullRow == true).ToList();
+                                addListMedicineTypeToProcessList(listMedicine, false);
+                                addListMaterialTypeToProcessList(listMaterial);
+                            }
                             CheckDuplicateBatchDivisionCode();
                             Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => ListDataImport), ListDataImport));
                             if (this.ListDataImport != null && this.ListDataImport.Count > 0)
@@ -540,17 +642,27 @@ namespace HIS.Desktop.Plugins.HisImportBid
             }
         }
 
-        private void addListMedicineTypeToProcessList(List<ADO.ImportADO> medicineTypeImports)
+        /// <param name="isMedicineFile">true: rows come from the medicine template (IMPORT_BID_THUOC) - only medicine codes are accepted, use form is looked up by name</param>
+        private void addListMedicineTypeToProcessList(List<ADO.ImportADO> medicineTypeImports, bool isMedicineFile)
         {
             try
             {
                 if (medicineTypeImports == null || medicineTypeImports.Count == 0)
                     return;
 
+                ILookup<string, HIS_MEDICINE_USE_FORM> useFormByName = null;
+                if (isMedicineFile)
+                {
+                    useFormByName = BackendDataWorker.Get<HIS_MEDICINE_USE_FORM>()
+                        .Where(o => o.IS_ACTIVE == IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE && !String.IsNullOrWhiteSpace(o.MEDICINE_USE_FORM_NAME))
+                        .ToLookup(o => o.MEDICINE_USE_FORM_NAME.Trim().ToLower());
+                }
+
                 foreach (var medicineTypeImport in medicineTypeImports)
                 {
                     var medicineTypeNotExist = BackendDataWorker.Get<V_HIS_MEDICINE_TYPE>().FirstOrDefault(o => o.MEDICINE_TYPE_CODE == medicineTypeImport.MEDICINE_TYPE_CODE);
-                    var bloodTypeNotExist = BackendDataWorker.Get<HIS_BLOOD_TYPE>().FirstOrDefault(o => o.BLOOD_TYPE_CODE == medicineTypeImport.MEDICINE_TYPE_CODE);
+                    // Medicine template accepts medicine codes only (no blood, no material)
+                    var bloodTypeNotExist = isMedicineFile ? null : BackendDataWorker.Get<HIS_BLOOD_TYPE>().FirstOrDefault(o => o.BLOOD_TYPE_CODE == medicineTypeImport.MEDICINE_TYPE_CODE);
 
                     var medicineType = new ADO.ImportADO();
                     Inventec.Common.Mapper.DataObjectMapper.Map<ADO.ImportADO>(medicineType, medicineTypeImport);
@@ -654,7 +766,11 @@ namespace HIS.Desktop.Plugins.HisImportBid
                     medicineType.REGISTER_NUMBER = medicineTypeImport.REGISTER_NUMBER;
                     medicineType.ACTIVE_INGR_BHYT_NAME = medicineTypeImport.ACTIVE_INGR_BHYT_NAME;
 
-                    if (!String.IsNullOrWhiteSpace(medicineTypeImport.MEDICINE_USE_FORM_CODE))
+                    if (isMedicineFile)
+                    {
+                        ProcessMedicineUseFormByName(medicineType, medicineTypeImport.MEDICINE_USE_FORM_NAME, useFormByName);
+                    }
+                    else if (!String.IsNullOrWhiteSpace(medicineTypeImport.MEDICINE_USE_FORM_CODE))
                     {
                         var useForm = BackendDataWorker.Get<HIS_MEDICINE_USE_FORM>().FirstOrDefault(o => o.MEDICINE_USE_FORM_CODE == medicineTypeImport.MEDICINE_USE_FORM_CODE);
                         if (useForm != null)
@@ -725,30 +841,65 @@ namespace HIS.Desktop.Plugins.HisImportBid
                     {
                         medicineType.ERROR += "Thông tin thầu vượt quá 50 ký tự. ";
                     }
-                    if (!String.IsNullOrWhiteSpace(medicineType.IS_MEDICINE))
+                    if (isMedicineFile || !String.IsNullOrWhiteSpace(medicineType.IS_MEDICINE))
                     {
                         medicineType.BID_MEDICINE_TYPE_CODE = medicineTypeImport.BID_MATERIAL_TYPE_CODE;
 
-                        if (Encoding.UTF8.GetByteCount(medicineType.BID_MEDICINE_TYPE_CODE) > 50)
+                        if (!String.IsNullOrEmpty(medicineType.BID_MEDICINE_TYPE_CODE) && Encoding.UTF8.GetByteCount(medicineType.BID_MEDICINE_TYPE_CODE) > 50)
                         {
                             medicineType.ERROR = "Mã trúng thầu vượt quá độ dài cho phép (50)";
                         }
 
                         medicineType.BID_MEDICINE_TYPE_NAME = medicineTypeImport.BID_MATERIAL_TYPE_NAME;
 
-                        if (Encoding.UTF8.GetByteCount(medicineType.BID_MEDICINE_TYPE_NAME) > 500)
+                        if (!String.IsNullOrEmpty(medicineType.BID_MEDICINE_TYPE_NAME) && Encoding.UTF8.GetByteCount(medicineType.BID_MEDICINE_TYPE_NAME) > 500)
                         {
                             medicineType.ERROR = "Tên trúng thầu vượt quá độ dài cho phép (500)";
                         }
 
                         medicineType.JOIN_BID_MEDICINE_TYPE_CODE = medicineTypeImport.JOIN_BID_MATERIAL_TYPE_CODE;
 
-                        if (Encoding.UTF8.GetByteCount(medicineType.JOIN_BID_MEDICINE_TYPE_CODE) > 50)
+                        if (!String.IsNullOrEmpty(medicineType.JOIN_BID_MEDICINE_TYPE_CODE) && Encoding.UTF8.GetByteCount(medicineType.JOIN_BID_MEDICINE_TYPE_CODE) > 50)
                         {
                             medicineType.ERROR = "Mã dự thầu vượt quá độ dài cho phép (50)";
                         }
                     }
                     this.ListDataImport.Add(medicineType);
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// Medicine template: find the use form by name (trim, ignore case).
+        /// Empty name keeps the use form of the medicine type. 0 or many matches: row error.
+        /// </summary>
+        private void ProcessMedicineUseFormByName(ADO.ImportADO medicineType, string useFormName, ILookup<string, HIS_MEDICINE_USE_FORM> useFormByName)
+        {
+            try
+            {
+                if (String.IsNullOrWhiteSpace(useFormName))
+                    return;
+
+                var useForms = useFormByName != null ? useFormByName[useFormName.Trim().ToLower()].ToList() : new List<HIS_MEDICINE_USE_FORM>();
+                if (useForms.Count == 1)
+                {
+                    medicineType.MEDICINE_USE_FORM_ID = useForms[0].ID;
+                    medicineType.MEDICINE_USE_FORM_CODE = useForms[0].MEDICINE_USE_FORM_CODE;
+                    medicineType.MEDICINE_USE_FORM_NAME = useForms[0].MEDICINE_USE_FORM_NAME;
+                }
+                else
+                {
+                    // Show the name typed in the file, drop the default use form of the medicine type
+                    medicineType.MEDICINE_USE_FORM_ID = null;
+                    medicineType.MEDICINE_USE_FORM_CODE = null;
+                    medicineType.MEDICINE_USE_FORM_NAME = useFormName;
+                    medicineType.ERROR += useForms.Count == 0
+                        ? Resources.ResourceLanguageManager.TenDuongDungKhongHopLe
+                        : Resources.ResourceLanguageManager.TenDuongDungTrungNhieuDuongDung;
                 }
             }
             catch (Exception ex)
