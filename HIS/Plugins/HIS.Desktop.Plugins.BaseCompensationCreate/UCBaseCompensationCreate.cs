@@ -1,4 +1,4 @@
-/* IVT
+﻿/* IVT
  * @Project : hisnguonmo
  * Copyright (C) 2017 INVENTEC
  *  
@@ -599,17 +599,30 @@ namespace HIS.Desktop.Plugins.BaseCompensationCreate
                 materials = materials.Where(o => o.TDL_MATERIAL_TYPE_ID.HasValue && (o.AMOUNT - (o.BCS_REQ_AMOUNT ?? 0) - (o.TH_AMOUNT ?? 0)) > 0).ToList();
                 metyReqs = metyReqs.Where(o => (o.AMOUNT - ((o.DD_AMOUNT ?? 0) + (o.BCS_REQ_AMOUNT ?? 0))) > 0).ToList();
                 matyReqs = matyReqs.Where(o => (o.AMOUNT - ((o.DD_AMOUNT ?? 0) + (o.BCS_REQ_AMOUNT ?? 0))) > 0).ToList();
+
+                // HTBC-248: tra danh muc loai thuoc/vat tu mot lan; neu cache client thieu thi goi API bo sung.
+                // Loai nao van khong tra duoc thi bo qua dong do (co log + canh bao), KHONG de 1 dong loi lam mat cac dong con lai.
+                List<long> medicineTypeIds = medicines.Select(o => o.TDL_MEDICINE_TYPE_ID.Value).Union(metyReqs.Select(o => o.MEDICINE_TYPE_ID)).Distinct().ToList();
+                List<long> materialTypeIds = materials.Select(o => o.TDL_MATERIAL_TYPE_ID.Value).Union(matyReqs.Select(o => o.MATERIAL_TYPE_ID)).Distinct().ToList();
+                Dictionary<long, V_HIS_MEDICINE_TYPE> dicMedicineType = this.GetMedicineTypeDictionary(medicineTypeIds);
+                Dictionary<long, V_HIS_MATERIAL_TYPE> dicMaterialType = this.GetMaterialTypeDictionary(materialTypeIds);
+                List<string> skippedItems = new List<string>();
+
                 if (medicines.Count > 0)
                 {
                     var Groups = medicines.GroupBy(g => g.TDL_MEDICINE_TYPE_ID.Value).ToList();
                     foreach (var group in Groups)
                     {
-                        V_HIS_MEDICINE_TYPE medicineType = BackendDataWorker.Get<V_HIS_MEDICINE_TYPE>().FirstOrDefault(o => o.ID == group.Key);
+                        V_HIS_MEDICINE_TYPE medicineType = dicMedicineType.ContainsKey(group.Key) ? dicMedicineType[group.Key] : null;
                         V_HIS_MEDI_STOCK_METY stockMety = this.mediStockMetys != null ? this.mediStockMetys.FirstOrDefault(o => o.MEDICINE_TYPE_ID == group.Key) : null;
                         MetyMatyADO ado = this.listExpMestDetails.FirstOrDefault(o => o.TYPE == TYPE_METY && o.METY_MATY_ID == group.Key);
                         if (ado == null)
                         {
-
+                            if (medicineType == null)
+                            {
+                                this.AddSkippedItem(skippedItems, "Thuốc", group.Key, group.Select(s => s.EXP_MEST_ID ?? 0).ToList(), group.Select(s => s.ID).ToList());
+                                continue;
+                            }
                             ado = new MetyMatyADO();
                             ado.METY_MATY_ID = group.Key;
                             ado.METY_MATY_CODE = medicineType.MEDICINE_TYPE_CODE;
@@ -635,12 +648,16 @@ namespace HIS.Desktop.Plugins.BaseCompensationCreate
                     var Groups = metyReqs.GroupBy(g => g.MEDICINE_TYPE_ID).ToList();
                     foreach (var group in Groups)
                     {
-                        V_HIS_MEDICINE_TYPE medicineType = BackendDataWorker.Get<V_HIS_MEDICINE_TYPE>().FirstOrDefault(o => o.ID == group.Key);
+                        V_HIS_MEDICINE_TYPE medicineType = dicMedicineType.ContainsKey(group.Key) ? dicMedicineType[group.Key] : null;
                         V_HIS_MEDI_STOCK_METY stockMety = this.mediStockMetys != null ? this.mediStockMetys.FirstOrDefault(o => o.MEDICINE_TYPE_ID == group.Key) : null;
                         MetyMatyADO ado = this.listExpMestDetails.FirstOrDefault(o => o.TYPE == TYPE_METY && o.METY_MATY_ID == group.Key);
                         if (ado == null)
                         {
-
+                            if (medicineType == null)
+                            {
+                                this.AddSkippedItem(skippedItems, "Thuốc", group.Key, group.Select(s => s.EXP_MEST_ID).ToList(), group.Select(s => s.ID).ToList());
+                                continue;
+                            }
                             ado = new MetyMatyADO();
                             ado.METY_MATY_ID = group.Key;
                             ado.METY_MATY_CODE = medicineType.MEDICINE_TYPE_CODE;
@@ -666,12 +683,16 @@ namespace HIS.Desktop.Plugins.BaseCompensationCreate
                     var Groups = materials.GroupBy(g => g.TDL_MATERIAL_TYPE_ID.Value).ToList();
                     foreach (var group in Groups)
                     {
-                        V_HIS_MATERIAL_TYPE materialType = BackendDataWorker.Get<V_HIS_MATERIAL_TYPE>().FirstOrDefault(o => o.ID == group.Key);
+                        V_HIS_MATERIAL_TYPE materialType = dicMaterialType.ContainsKey(group.Key) ? dicMaterialType[group.Key] : null;
                         V_HIS_MEDI_STOCK_MATY stockMaty = this.mediStockMatys != null ? this.mediStockMatys.FirstOrDefault(o => o.MATERIAL_TYPE_ID == group.Key) : null;
                         MetyMatyADO ado = this.listExpMestDetails.FirstOrDefault(o => o.TYPE == TYPE_MATY && o.METY_MATY_ID == group.Key);
                         if (ado == null)
                         {
-
+                            if (materialType == null)
+                            {
+                                this.AddSkippedItem(skippedItems, "Vật tư", group.Key, group.Select(s => s.EXP_MEST_ID ?? 0).ToList(), group.Select(s => s.ID).ToList());
+                                continue;
+                            }
                             ado = new MetyMatyADO();
                             ado.METY_MATY_ID = group.Key;
                             ado.METY_MATY_CODE = materialType.MATERIAL_TYPE_CODE;
@@ -697,12 +718,16 @@ namespace HIS.Desktop.Plugins.BaseCompensationCreate
                     var Groups = matyReqs.GroupBy(g => g.MATERIAL_TYPE_ID).ToList();
                     foreach (var group in Groups)
                     {
-                        V_HIS_MATERIAL_TYPE materialType = BackendDataWorker.Get<V_HIS_MATERIAL_TYPE>().FirstOrDefault(o => o.ID == group.Key);
+                        V_HIS_MATERIAL_TYPE materialType = dicMaterialType.ContainsKey(group.Key) ? dicMaterialType[group.Key] : null;
                         V_HIS_MEDI_STOCK_MATY stockMaty = this.mediStockMatys != null ? this.mediStockMatys.FirstOrDefault(o => o.MATERIAL_TYPE_ID == group.Key) : null;
                         MetyMatyADO ado = this.listExpMestDetails.FirstOrDefault(o => o.TYPE == TYPE_MATY && o.METY_MATY_ID == group.Key);
                         if (ado == null)
                         {
-
+                            if (materialType == null)
+                            {
+                                this.AddSkippedItem(skippedItems, "Vật tư", group.Key, group.Select(s => s.EXP_MEST_ID).ToList(), group.Select(s => s.ID).ToList());
+                                continue;
+                            }
                             ado = new MetyMatyADO();
                             ado.METY_MATY_ID = group.Key;
                             ado.METY_MATY_CODE = materialType.MATERIAL_TYPE_CODE;
@@ -761,6 +786,135 @@ namespace HIS.Desktop.Plugins.BaseCompensationCreate
 
                 gridControlExpMestDetail.EndUpdate();
                 LogSystem.Info("LoadExpMestDetail. End Update");
+
+                if (skippedItems.Count > 0)
+                {
+                    string warning = "Có " + skippedItems.Count + " loại thuốc/vật tư KHÔNG tra được trong danh mục nên chưa đưa vào tổng hợp bù:\r\n- "
+                        + String.Join("\r\n- ", skippedItems)
+                        + "\r\nVui lòng kiểm tra lại danh mục (đã xóa/khóa, thiếu đơn vị tính, sai loại dịch vụ) hoặc đăng nhập lại để cập nhật danh mục rồi tổng hợp lại.";
+                    LogSystem.Warn("LoadExpMestDetail. " + warning);
+                    XtraMessageBox.Show(warning, "Cảnh báo", DevExpress.Utils.DefaultBoolean.True);
+                }
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    LogSystem.Error("LoadExpMestDetail. Loi khi tong hop chi tiet phieu xuat. PresCabinet checked: "
+                        + (this.listPresCabinet != null ? String.Join(",", this.listPresCabinet.Where(o => o.IsCheck).Select(s => s.EXP_MEST_CODE)) : "")
+                        + " | Compensation checked: "
+                        + (this.listCompensation != null ? String.Join(",", this.listCompensation.Where(o => o.IsCheck).Select(s => s.EXP_MEST_CODE)) : ""));
+                }
+                catch { }
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// HTBC-248: lay danh muc thuoc theo ID tu cache client; ID nao cache khong co thi goi API bo sung
+        /// (danh muc moi tao/sua sau khi dang nhap chua co trong cache).
+        /// </summary>
+        private Dictionary<long, V_HIS_MEDICINE_TYPE> GetMedicineTypeDictionary(List<long> ids)
+        {
+            Dictionary<long, V_HIS_MEDICINE_TYPE> result = new Dictionary<long, V_HIS_MEDICINE_TYPE>();
+            try
+            {
+                if (ids == null || ids.Count == 0) return result;
+                HashSet<long> idSet = new HashSet<long>(ids);
+                List<V_HIS_MEDICINE_TYPE> caches = BackendDataWorker.Get<V_HIS_MEDICINE_TYPE>();
+                if (caches != null)
+                {
+                    foreach (var item in caches.Where(o => idSet.Contains(o.ID)))
+                    {
+                        if (!result.ContainsKey(item.ID)) result[item.ID] = item;
+                    }
+                }
+                List<long> missingIds = ids.Where(o => !result.ContainsKey(o)).ToList();
+                if (missingIds.Count > 0)
+                {
+                    LogSystem.Warn("LoadExpMestDetail. Cache client thieu V_HIS_MEDICINE_TYPE, goi API bo sung. IDs: " + String.Join(",", missingIds));
+                    HisMedicineTypeViewFilter filter = new HisMedicineTypeViewFilter();
+                    filter.IDs = missingIds;
+                    List<V_HIS_MEDICINE_TYPE> apis = new BackendAdapter(new CommonParam()).Get<List<V_HIS_MEDICINE_TYPE>>("api/HisMedicineType/GetView", ApiConsumers.MosConsumer, filter, null);
+                    if (apis != null)
+                    {
+                        foreach (var item in apis)
+                        {
+                            if (!result.ContainsKey(item.ID)) result[item.ID] = item;
+                        }
+                    }
+                    LogSystem.Warn("LoadExpMestDetail. API tra ve " + (apis != null ? apis.Count : 0) + "/" + missingIds.Count + " loai thuoc bo sung");
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// HTBC-248: lay danh muc vat tu theo ID tu cache client; ID nao cache khong co thi goi API bo sung.
+        /// </summary>
+        private Dictionary<long, V_HIS_MATERIAL_TYPE> GetMaterialTypeDictionary(List<long> ids)
+        {
+            Dictionary<long, V_HIS_MATERIAL_TYPE> result = new Dictionary<long, V_HIS_MATERIAL_TYPE>();
+            try
+            {
+                if (ids == null || ids.Count == 0) return result;
+                HashSet<long> idSet = new HashSet<long>(ids);
+                List<V_HIS_MATERIAL_TYPE> caches = BackendDataWorker.Get<V_HIS_MATERIAL_TYPE>();
+                if (caches != null)
+                {
+                    foreach (var item in caches.Where(o => idSet.Contains(o.ID)))
+                    {
+                        if (!result.ContainsKey(item.ID)) result[item.ID] = item;
+                    }
+                }
+                List<long> missingIds = ids.Where(o => !result.ContainsKey(o)).ToList();
+                if (missingIds.Count > 0)
+                {
+                    LogSystem.Warn("LoadExpMestDetail. Cache client thieu V_HIS_MATERIAL_TYPE, goi API bo sung. IDs: " + String.Join(",", missingIds));
+                    HisMaterialTypeViewFilter filter = new HisMaterialTypeViewFilter();
+                    filter.IDs = missingIds;
+                    List<V_HIS_MATERIAL_TYPE> apis = new BackendAdapter(new CommonParam()).Get<List<V_HIS_MATERIAL_TYPE>>("api/HisMaterialType/GetView", ApiConsumers.MosConsumer, filter, null);
+                    if (apis != null)
+                    {
+                        foreach (var item in apis)
+                        {
+                            if (!result.ContainsKey(item.ID)) result[item.ID] = item;
+                        }
+                    }
+                    LogSystem.Warn("LoadExpMestDetail. API tra ve " + (apis != null ? apis.Count : 0) + "/" + missingIds.Count + " loai vat tu bo sung");
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// HTBC-248: ghi log + gom thong tin dong bi bo qua (ID loai, ma phieu xuat, ID dong chi tiet) de canh bao nguoi dung.
+        /// </summary>
+        private void AddSkippedItem(List<string> skippedItems, string typeName, long typeId, List<long> expMestIds, List<long> detailIds)
+        {
+            try
+            {
+                List<string> expMestCodes = new List<string>();
+                List<long> distinctExpMestIds = expMestIds != null ? expMestIds.Distinct().ToList() : new List<long>();
+                foreach (long expMestId in distinctExpMestIds)
+                {
+                    HisExpMestADO expMest = null;
+                    if (this.listPresCabinet != null) expMest = this.listPresCabinet.FirstOrDefault(o => o.ID == expMestId);
+                    if (expMest == null && this.listCompensation != null) expMest = this.listCompensation.FirstOrDefault(o => o.ID == expMestId);
+                    expMestCodes.Add(expMest != null && !String.IsNullOrEmpty(expMest.EXP_MEST_CODE) ? expMest.EXP_MEST_CODE : expMestId.ToString());
+                }
+                string message = String.Format("{0} có ID loại = {1} (phiếu xuất: {2})", typeName, typeId, String.Join(", ", expMestCodes));
+                LogSystem.Warn("LoadExpMestDetail. Bo qua vi khong tra duoc danh muc: " + message
+                    + " | ID dong chi tiet: " + (detailIds != null ? String.Join(",", detailIds) : ""));
+                if (skippedItems != null) skippedItems.Add(message);
             }
             catch (Exception ex)
             {
