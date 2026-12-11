@@ -203,7 +203,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             this.cboBanMo = new DevExpress.XtraEditors.GridLookUpEdit();
             this.gridView4 = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.txtBanMoCode = new DevExpress.XtraEditors.TextEdit();
-            this.cboMachine = new DevExpress.XtraEditors.GridLookUpEdit();
+            this.cboMachine = new DevExpress.XtraEditors.SearchLookUpEdit();
             this.gridView3 = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.txtMachineCode = new DevExpress.XtraEditors.TextEdit();
             this.cboMoKTCao = new DevExpress.XtraEditors.GridLookUpEdit();
@@ -2300,7 +2300,6 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             this.cboMachine.MenuManager = this.barManager1;
             this.cboMachine.Name = "cboMachine";
             this.cboMachine.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
-            this.cboMachine.Properties.AutoComplete = false;
             this.cboMachine.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete)});
@@ -4538,7 +4537,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem17;
         private DevExpress.XtraEditors.DropDownButton dropDownButtonGPBL;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem34;
-        private DevExpress.XtraEditors.GridLookUpEdit cboMachine;
+        private DevExpress.XtraEditors.SearchLookUpEdit cboMachine;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView3;
         private DevExpress.XtraEditors.TextEdit txtMachineCode;
         private DevExpress.XtraLayout.LayoutControlItem lciMachine;

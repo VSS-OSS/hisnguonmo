@@ -3227,6 +3227,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                         else
                         {
                             ClearMachines_MultiMachine();
+                            //khong khop ma nao: mo danh sach voi san chu vua go trong o tim de chon tiep
+                            this.pendingFindText_MultiMachine = searchCode;
                             cboMachine.Focus();
                             cboMachine.ShowPopup();
                         }

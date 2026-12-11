@@ -389,7 +389,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
-                GridLookUpEdit cbo = sender as GridLookUpEdit;
+                GridLookUpEditBase cbo = sender as GridLookUpEditBase;
                 if (cbo == null || cbo.Properties == null) return;
 
                 GridView view = cbo.Properties.View as GridView;
@@ -399,6 +399,9 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                 this.machineOriginIds_MultiMachine = new List<long>(machineIds);//anh chup de Esc con tra lai duoc
                 this.popupCloseKey_MultiMachine = Keys.None;
                 this.popupPickedMachineId_MultiMachine = null;
+
+                //dua may dang tich len dau danh sach (truoc khi tich lai: sap xep lai lam doi so dong)
+                RefreshCheckedOnTop_MultiMachine(view, machineIds);
 
                 this.isRestoreCheckedMachine_MultiMachine = true;
                 try
@@ -418,6 +421,10 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     this.isRestoreCheckedMachine_MultiMachine = false;
                 }
 
+                view.TopRowIndex = 0;
+
+                //gan phim cho o tim, dua chu nguoi dung vua go vao o tim
+                PrepareFindBoxOnPopup_MultiMachine();
             }
             catch (Exception ex)
             {
@@ -462,7 +469,11 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
 
                 //DevExpress cung ban SelectionChanged khi loc lai danh sach luc go tim (danh sach may khong doi):
                 //bo qua de khong ghi lai o nhap, xoa mat chu nguoi dung dang go
-                if (newCurrentIds.SequenceEqual(this.currentMachineIds_MultiMachine)) return;
+                //So theo TAP HOP, khong theo thu tu: dang tich >= 2 may ma chu go loc an may dau tien thi may an
+                //bi day len dau => thu tu doi du khong ai tich/bo tich gi, so SequenceEqual se ghi lai o nhap
+                //=> go chu "noi soi" van bi nhay ky tu. Cung tap may thi giu nguyen thu tu cu.
+                if (newCurrentIds.Count == this.currentMachineIds_MultiMachine.Count
+                    && !newCurrentIds.Except(this.currentMachineIds_MultiMachine).Any()) return;
 
                 this.currentMachineIds_MultiMachine = newCurrentIds;
                 DisplayCurrentMachines_MultiMachine();
