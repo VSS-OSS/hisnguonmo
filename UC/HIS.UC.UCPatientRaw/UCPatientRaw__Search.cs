@@ -200,6 +200,7 @@ namespace HIS.UC.UCPatientRaw
                 this.isAlertTreatmentEndInDay = false;
                 this.ResultDataADO = null;
                 this.isReadQrCode = false;
+                this.isCccdTypingError = false;
                 this.hrmEmployeeCode = "";
                 this.dataResult = new DataResultADO();
                 oldValue = strValue;
@@ -1065,6 +1066,14 @@ namespace HIS.UC.UCPatientRaw
                     }
                     if (!this.isAlertTreatmentEndInDay && this.dlgSearchPatient1 != null)
                         this.dlgSearchPatient1(dataResult);
+                    if (this.isCccdTypingError)
+                    {
+                        // TN-356: canh bao sau khi form da dien xong du lieu quet (so CCCD, ngay sinh van dung),
+                        // roi dua con tro ve o Ho ten de nguoi dung go lai ten.
+                        this.isCccdTypingError = false;
+                        DevExpress.XtraEditors.XtraMessageBox.Show(ResourceMessage.TenDocTuCccdBiLoiKieuGo, MessageUtil.GetMessage(Inventec.Desktop.Common.LibraryMessage.Message.Enum.TieuDeCuaSoThongBaoLaCanhBao));
+                        this.FocusToPatientName();
+                    }
                 }
                 else
                 {

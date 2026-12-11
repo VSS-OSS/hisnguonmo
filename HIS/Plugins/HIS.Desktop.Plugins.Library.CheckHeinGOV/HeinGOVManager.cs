@@ -1315,7 +1315,8 @@ namespace HIS.Desktop.Plugins.Library.CheckHeinGOV
                     {
                         if (HandleFailedResult(rsData, true))
                             return rsData;
-                        DateTime dtHanTheTu = DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheTu).Value;
+                        // TN-356: chan gia tri rong (khong dung .Value), HandleFailedResult chi dung khi gtTheTu trong VA ma ket qua khac 000
+                        DateTime dtHanTheTu = (DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheTu) ?? DateTime.MinValue);
                         DateTime dtHanTheDen = (DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheDen) ?? DateTime.MinValue);
 
                         bool isHasNewCard = (!String.IsNullOrEmpty(rsData.ResultHistoryLDO.maTheMoi) && String.IsNullOrEmpty(rsData.ResultHistoryLDO.maTheCu) && (!rsData.ResultHistoryLDO.maThe.Equals(rsData.ResultHistoryLDO.maTheMoi) || rsData.ResultHistoryLDO.maKetQua.Equals(GOV_API_RESULT_004) || rsData.ResultHistoryLDO.maKetQua.Equals(GOV_API_RESULT_003)) && !(dtHanTheTu.Date <= dtIntructionTime.Date && dtHanTheDen.Date >= dtIntructionTime.Date));
@@ -1337,10 +1338,11 @@ namespace HIS.Desktop.Plugins.Library.CheckHeinGOV
                         {
                             if (!String.IsNullOrEmpty(rsData.ResultHistoryLDO.gtTheTuMoi))
                             {
-                                DateTime dtHanTheTuMoi = DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheTuMoi).Value;
+                                // TN-356: cong tra ngay sai dinh dang thi khong nem loi Nullable; ngay khong doc duoc => coi nhu the moi chua toi han / the cu chua het han
+                                DateTime dtHanTheTuMoi = (DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheTuMoi) ?? DateTime.MaxValue);
                                 DateTime dtHanTheDenMoi = (DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheDenMoi) ?? DateTime.MinValue);
 
-                                DateTime dtHanTheDenCu = DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheDen).Value;
+                                DateTime dtHanTheDenCu = (DateTimeHelper.ConvertDateStringToSystemDate(rsData.ResultHistoryLDO.gtTheDen) ?? DateTime.MaxValue);
                                 if ((dtHanTheTuMoi.Date <= dtIntructionTime.Date && (dtHanTheDenMoi == DateTime.MinValue || dtIntructionTime.Date <= dtHanTheDenMoi.Date)) || dtHanTheDenCu.Date <= dtIntructionTime.Date)
                                 {
                                     isShowQuestionUpdateFormData = true;
