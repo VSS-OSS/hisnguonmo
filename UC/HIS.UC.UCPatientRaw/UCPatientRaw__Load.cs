@@ -163,6 +163,12 @@ namespace HIS.UC.UCPatientRaw
         /// </summary>
         public bool IsInSearchByCodeProcess { get; private set; }
 
+        /// <summary>
+        /// TN-356: ho ten / dia chi quet tu CCCD bi loi kieu go (vd "LO69 C") => khong tra cong BHXH bang ten loi,
+        /// SearchPatientByCodeOrQrCode hien canh bao va dua con tro ve o Ho ten sau khi da dien du lieu len form.
+        /// </summary>
+        bool isCccdTypingError = false;
+
         async Task<object> ProcessSearchByCode(string searchCode, int searchType)
         {
             try
@@ -234,6 +240,14 @@ namespace HIS.UC.UCPatientRaw
                         string address = Inventec.Common.String.Convert.HexToUTF8Fix(heinCardDataForCheckGOV.Address);
                         if (!string.IsNullOrEmpty(address))
                             heinCardDataForCheckGOV.Address = address;
+                        if (data is CccdCardData
+                            && (CccdTypingErrorUtil.IsNameTypingError(heinCardDataForCheckGOV.PatientName)
+                                || CccdTypingErrorUtil.IsAddressTypingError(heinCardDataForCheckGOV.Address)))
+                        {
+                            this.isCccdTypingError = true;
+                            Inventec.Common.Logging.LogSystem.Info("TN-356 Ho ten/dia chi quet tu CCCD bi loi kieu go => khong tra cong BHXH. "
+                                + Inventec.Common.Logging.LogUtil.TraceData("PatientName", heinCardDataForCheckGOV.PatientName));
+                        }
                         this._UCPatientRawADO = new HIS.UC.UCPatientRaw.ADO.UCPatientRawADO();
                         this._UCPatientRawADO.PATIENT_NAME = heinCardDataForCheckGOV.PatientName;
                         this._UCPatientRawADO.DOB_STR = heinCardDataForCheckGOV.Dob;
@@ -254,7 +268,7 @@ namespace HIS.UC.UCPatientRaw
                             heinGOVManager.SetDelegateHeinEnableButtonSave(dlgHeinEnableSave);
                         this.ResultDataADO = await heinGOVManager.Check(heinCardDataForCheckGOV, null, false, heinAddressOfPatient, dtIntructionTime, isReadQrCode);
                     }
-                    else if (!this.TD3 && data is CccdCardData
+                    else if (!this.TD3 && data is CccdCardData && !this.isCccdTypingError
                         && (this.IsCheckHeinByCccdWithoutPatientType
                             || patientTypeId == HIS.Desktop.Plugins.Library.RegisterConfig.HisConfigCFG.PatientTypeId__BHYT))
                     {
@@ -320,7 +334,10 @@ namespace HIS.UC.UCPatientRaw
                         // Khong tim ra benh nhan cu thi phai giu du lieu vua quet (CccdCardData / HeinCardData)
                         // de tiep don nhu benh nhan moi.
                         var patientOldByHeinCard = this.CheckPatientOldByHeinCard(heinCardDataForCheckGOV, !(data is HisPatientSDO));
-                        if (patientOldByHeinCard != null)
+                        // TN-356: ten loi kieu go => khong tra cong nen HeinCardNumber van la so CCCD. Khong tim ra benh nhan cu
+                        // thi CheckPatientOldByHeinCard tra ve HeinCardData mang so CCCD => man hinh dien so CCCD vao o So the BHYT.
+                        // Chi nhan khi tim ra benh nhan cu, con lai giu CccdCardData.
+                        if (patientOldByHeinCard != null && !(this.isCccdTypingError && !(patientOldByHeinCard is HisPatientSDO)))
                             data = patientOldByHeinCard;
                     }
                 }
