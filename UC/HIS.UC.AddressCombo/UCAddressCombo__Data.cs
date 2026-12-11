@@ -182,8 +182,8 @@ namespace HIS.UC.AddressCombo
                 if (String.IsNullOrWhiteSpace(previousData.Address))
                     return result;
                 //Chỉ giữ khi chữ địa chỉ mới nằm trong địa chỉ vừa gán (cùng một BN) để không mang địa chỉ BN trước sang BN sau
-                string newAddress = (data.Address ?? "").Trim().ToLower();
-                if (String.IsNullOrEmpty(newAddress) || !previousData.Address.Trim().ToLower().Contains(newAddress))
+                //VHHT-176 (11/12): so khớp đã chuẩn hóa (bỏ dấu, hoa/thường, khoảng trắng, dấu câu) theo từng đoạn ngăn bởi dấu phẩy
+                if (!IsAddressContainedIn(data.Address, previousData.Address))
                     return result;
 
                 if (!HasAdministrativeUnit(data))
@@ -196,11 +196,12 @@ namespace HIS.UC.AddressCombo
                     result.Commune_Code = previousData.Commune_Code;
                     result.Commune_Name = previousData.Commune_Name;
                     result.IsNoDistrict = previousData.IsNoDistrict;
-                    result.Address = previousData.Address;
+                    //VHHT-176 (11/12): giữ chữ địa chỉ của hồ sơ như trước khi có lỗi, ô T/H/X đã lấy theo thẻ
+                    result.Address = data.Address;
                     result.Phone = !String.IsNullOrWhiteSpace(data.Phone) ? data.Phone : previousData.Phone;
                     result.PatientId = data.PatientId;
                     result._FocusNextUserControl = data._FocusNextUserControl;
-                    Inventec.Common.Logging.LogSystem.Debug("UCAddressADO: Du lieu moi khong co Tinh/Huyen/Xa -> giu Tinh/Huyen/Xa va dia chi cua lan gan truoc");
+                    Inventec.Common.Logging.LogSystem.Debug("UCAddressADO: Du lieu moi khong co Tinh/Huyen/Xa -> giu Tinh/Huyen/Xa cua lan gan truoc, giu dia chi + dien thoai cua ho so");
                     return result;
                 }
 
@@ -235,6 +236,78 @@ namespace HIS.UC.AddressCombo
                 result = data;
             }
             return result;
+        }
+
+        /// <summary>
+        /// Chữ địa chỉ hồ sơ có nằm trong địa chỉ đầy đủ (thẻ BHYT/CCCD) không. So theo từng đoạn ngăn bởi dấu phẩy/chấm phẩy,
+        /// sau khi bỏ dấu, hoa/thường, khoảng trắng và dấu câu ("117B Yersin" khớp "117 b yersin, Phường ...").
+        /// Đoạn đầu (số nhà, đường) bắt buộc khớp; đoạn sau là tên đơn vị hành chính (Phường/Xã/Quận/Huyện/Tỉnh...) viết khác thẻ thì bỏ qua.
+        /// </summary>
+        private bool IsAddressContainedIn(string address, string fullAddress)
+        {
+            string full = CompactAddress(fullAddress);
+            if (String.IsNullOrEmpty(full) || String.IsNullOrWhiteSpace(address))
+                return false;
+            bool isFirstSegment = true;
+            int matched = 0;
+            foreach (string segment in address.Split(new char[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string compact = CompactAddress(segment);
+                if (String.IsNullOrEmpty(compact))
+                    continue;
+                if (full.Contains(compact))
+                    matched++;
+                else if (isFirstSegment || !IsAdministrativeSegment(segment))
+                    return false;
+                isFirstSegment = false;
+            }
+            return matched > 0;
+        }
+
+        /// <summary>
+        /// Bỏ dấu tiếng Việt, đưa về chữ thường, chỉ giữ chữ cái và chữ số.
+        /// </summary>
+        private string CompactAddress(string address)
+        {
+            if (String.IsNullOrEmpty(address))
+                return "";
+            string decomposed = address.ToLower().Replace('đ', 'd').Normalize(NormalizationForm.FormD);
+            StringBuilder sb = new StringBuilder(decomposed.Length);
+            foreach (char c in decomposed)
+            {
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark)
+                    continue;
+                if (Char.IsLetterOrDigit(c))
+                    sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        private static readonly string[] AdministrativePrefixes = { "phuong", "xa", "thi tran", "thi xa", "quan", "huyen", "tinh", "thanh pho", "tp", "tt", "p", "q", "x", "h" };
+
+        /// <summary>
+        /// Đoạn địa chỉ bắt đầu bằng tên loại đơn vị hành chính (Phường/Xã/Thị trấn/Quận/Huyện/Tỉnh/Thành phố hoặc viết tắt P./Q./TP...).
+        /// </summary>
+        private bool IsAdministrativeSegment(string segment)
+        {
+            string text = (segment ?? "").Trim().ToLower().Replace('đ', 'd').Normalize(NormalizationForm.FormD);
+            StringBuilder sb = new StringBuilder(text.Length);
+            foreach (char c in text)
+            {
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                    sb.Append(c);
+            }
+            text = sb.ToString();
+            foreach (string prefix in AdministrativePrefixes)
+            {
+                if (text.Length > prefix.Length && text.StartsWith(prefix))
+                {
+                    char next = text[prefix.Length];
+                    if (next == ' ' || next == '.' || Char.IsDigit(next))
+                        return true;
+                }
+            }
+            return false;
         }
 
         private bool HasAdministrativeUnit(UCAddressADO data)
