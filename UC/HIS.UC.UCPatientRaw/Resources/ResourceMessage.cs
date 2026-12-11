@@ -941,6 +941,23 @@ namespace HIS.UC.UCPatientRaw
             }
         }
 
+        /// <summary>TN-356: Tên đọc từ CCCD bị lỗi do sai kiểu gõ trên máy. Vui lòng kiểm tra bộ gõ (Unikey/EVKey) hoặc quét QR thẻ BHYT/VssID.</summary>
+        internal static string TenDocTuCccdBiLoiKieuGo
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("HIS_UC_UCPatientRaw_TenDocTuCccdBiLoiKieuGo", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
         internal static string SaiDinhDangGioAge
         {
             get
