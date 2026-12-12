@@ -688,17 +688,27 @@ git clone -b release https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\c
 
 ### 14.2 Phát hành
 
-**Phát hành** là dựng lại gói SVN `Release/HIS` để viện nâng cấp. Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải **build từ commit có trên nhánh `release` và truy được về commit đó**, trừ hotfix. Nguồn từng phần:
+**Phát hành** là dựng lại gói SVN `Release/HIS` để viện nâng cấp. Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải **build từ commit có trên nhánh `release` và truy được về commit đó**, trừ hotfix.
+
+**Mọi DLL dựng từ mã nguồn trên `release`.** Chỉ DLL của đối tác, gói NuGet và thư viện của nhà cung cấp khác được lấy dựng sẵn từ `frontend/lib`. Không lấy DLL dựng sẵn trong `test/histest` hay DLL của mình trong `frontend/lib` thay cho mã nguồn. Phần nào chưa dựng được từ mã thì gói giữ bản đang có, và phải bổ sung mã vào `release` để lần sau dựng được.
+
+Nguồn từng phần:
 
 | Phần trong gói | Lấy từ | Cách lấy |
 |---|---|---|
 | `BACKEND\<API>` | `backend/<api>`, `report/mrs`, nhánh `release` | Script build bằng MSBuild. Cấu hình trong gói giữ giá trị cũ, chỉ thêm khóa mới. DLL chỉ có trong gói (chép tay lên máy chủ) được giữ |
+| Thư viện của mình mà API tham chiếu (`..\..\..\RELEASE\...`) | Project cùng AssemblyName trong `frontend/common`, `frontend/hisnguonmo`, nhánh `release` | Script dựng rồi thay vào bản trong `frontend/lib` trước khi build API, chỉ khi bản dựng có đủ mọi kiểu, hàm public của bản đang dùng. Thiếu thì giữ DLL cũ và ghi vào `thu-vien-thieu-ma.csv` |
 | `BACKEND\AUPCore`, `WS`, `MOS_PACS` | (chưa có mã nguồn trên GitLab) | Giữ nguyên bản trong gói |
 | `DATABASE\*_RS` | `database`, nhánh `release` | Tệp đổi trong git từ lần phát hành trước |
 | `DESKTOP\x64` | `frontend/hisnguonmo`, `frontend/common`, nhánh `release` | Build bằng `build\build.ps1` (cả bước `Ngoai`, mục 9). Chỉ đưa vào gói DLL của project có tệp đổi trong git từ commit của lần phát hành trước (ghi trong `phat-hanh.json` của gói), project tham chiếu project đổi, và tệp gói chưa có. Lần đầu phát hành build từ `release` thì đưa mọi tệp build, làm mốc |
-| `DESKTOP\x64`, tệp build không sinh ra | `test/histest`, nhánh `test` (bản dựng sẵn) | DLL không có mã nguồn, project chưa build được (mục 12), ảnh, mẫu, `Integrate`… Gói chưa có thì thêm; **gói đã có mà khác thì phải duyệt** |
+| `DESKTOP\x64`, tệp build không sinh ra | `test/histest`, nhánh `test` (bản dựng sẵn) | DLL đối tác, ảnh, mẫu, `Integrate`… Gói chưa có thì thêm. Project build lỗi thì gói giữ DLL đang có. **Gói đã có mà bản dựng sẵn khác thì phải duyệt**: mã của tệp chưa có trên `release` thì bỏ |
 
 `frontend/lib` (DLL dựng sẵn mà các project tham chiếu) chưa có nhánh `release`, script dùng `develop`.
+
+Điều kiện để build được từ mã:
+- `build\build.ps1` chạy bằng Windows PowerShell 5.1 (script phát hành gọi như vậy), không chỉ PowerShell 7.
+- Project mẫu in MPS nhắm .NET Framework 4.5. Thư viện chúng tham chiếu (ví dụ `Inventec.UC.Login`) phải giữ `TargetFrameworkVersion` là `v4.5`. Visual Studio có thể tự đổi lên 4.5.2 khi mở project, cần kiểm lại trước khi commit.
+- Project dùng lớp của thư viện khác phải tham chiếu đủ DLL chứa lớp cha (ví dụ `catch (CmcException)` cần tham chiếu `Inventec.Common.IntegrationError`).
 
 Danh sách repo, nhánh và project nằm ở `tools\his-setup\phat-hanh\phat-hanh.json`. Đổi nguồn thì sửa tệp này, không sửa script.
 
@@ -727,11 +737,12 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
    Script làm những việc sau, chưa ghi gì vào gói:
    - lấy gói SVN về `tools\his-setup\.phat-hanh\Release-HIS`;
    - lấy mã nguồn nhánh `release` bằng `git worktree` vào `.phat-hanh\nguon`, không đụng thư mục làm việc của mình;
-   - build các API, chép DATABASE;
+   - dựng thư viện của mình từ mã, build các API, chép DATABASE;
    - build DESKTOP vào `.phat-hanh\nguon\test\histest\x64` (khởi đầu bằng bản dựng sẵn của `histest`), log ở `.phat-hanh\ket-qua\build\DESKTOP.log`, project lỗi ở `DESKTOP-project-loi.txt`;
-   - ghi danh sách tệp dựng sẵn khác gói ra `.phat-hanh\ket-qua\duyet-dung-san.csv`.
+   - ghi danh sách tệp dựng sẵn khác gói ra `.phat-hanh\ket-qua\duyet-dung-san.csv`;
+   - ghi thư viện không dựng được hoặc mã thiếu so với DLL đang dùng ra `.phat-hanh\ket-qua\thu-vien-thieu-ma.csv`.
 
-2. **Duyệt tệp dựng sẵn:** mở `duyet-dung-san.csv` bằng Excel. Mỗi dòng là một commit `histest` có tệp mà build không sinh ra và khác bản trong gói (thường là DLL của project chưa build được). Hỏi người commit tệp đó đã được duyệt, chạy thử xong chưa, rồi điền cột `Lay`: `C` (lấy) hoặc `K` (bỏ). Không có dòng nào thì bỏ qua bước điền. Sau đó chạy:
+2. **Duyệt tệp dựng sẵn:** mở `duyet-dung-san.csv` bằng Excel. Mỗi dòng là một commit `histest` có tệp mà build không sinh ra và khác bản trong gói (thường là DLL của project chưa build được). Điền cột `Lay`: `K` (bỏ) khi mã của tệp chưa có trên `release` hoặc project chưa build được từ `release`; `C` (lấy) chỉ với DLL đối tác, NuGet, nhà cung cấp khác đã được duyệt. Không có dòng nào thì bỏ qua bước điền. Sau đó chạy:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc ap-dung
@@ -768,6 +779,9 @@ Lỗi thường gặp:
 | `svn checkout lỗi` | Tài khoản SVN chưa có quyền, hoặc chưa lưu mật khẩu trong TortoiseSVN (mục 14.1) |
 | Một API `build lỗi` | Gói giữ bản cũ của API đó. Xem `.phat-hanh\ket-qua\build\<API>.log`, sửa ở repo rồi phát hành lại |
 | `Build DESKTOP không ra HIS.exe` | Xem `.phat-hanh\ket-qua\build\DESKTOP.log` |
+| `[MpsCore] MSBuild loi truoc khi build project` | MSBuild dừng trước khi build (sai tham số, lệch .NET). Chạy lại dòng MSBuild trong `build.ps1` bằng Windows PowerShell 5.1 để xem lỗi |
+| `thư viện dựng từ mã bị lỗi, dùng DLL frontend/lib` | Xem log ở `.phat-hanh\ket-qua\build\thu-vien\<thư viện>.log`, sửa project trong `frontend/common` |
+| `DLL trong frontend/lib có kiểu, hàm mà mã nguồn trên git không có` | Mã của thư viện trên `release` cũ hơn DLL đang dùng. Xem `thu-vien-thieu-ma.csv`, đưa mã đúng vào `release` |
 | `Gói trên máy còn thay đổi chưa commit` | Lần trước chưa commit xong: chạy `-Buoc xong`, hoặc Revert trong TortoiseSVN rồi chạy lại |
 
 ### 14.3 Cài đặt, nâng cấp ở viện (HisSetup)
