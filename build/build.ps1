@@ -254,7 +254,7 @@ $items
 </Project>
 "@ | Set-Content -Encoding UTF8 $proj
             # Ngoai: each project's own default platform (some are x86 only)
-            $plat = if ($st -eq 'Ngoai') { @() } else { @('/p:Platform=AnyCPU') }
+            $plat = @(if ($st -ne 'Ngoai') { '/p:Platform=AnyCPU' })   # @(...) keeps an array: PowerShell 5.1 splats a plain string char by char (MSB1001 Unknown switch: /)
             & $msbuild $proj $m /nr:false /v:q /nologo "@$rsp" @plat "/flp:errorsonly;logfile=$errLog" "/flp1:verbosity=minimal;logfile=$log" | Out-Null
         }
         $failed = @(if (Test-Path $errLog) { Select-String -Path $errLog -Pattern '\[([^\]]+\.csproj)\]\s*$' | ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique })
