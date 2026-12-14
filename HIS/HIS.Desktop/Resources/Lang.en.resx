@@ -420,4 +420,16 @@
   <data name="toolTipItem9.Text" xml:space="preserve">
     <value>Generate report</value>
   </data>
+  <data name="frmLogin.SingleSessionPerMachine.Confirm" xml:space="preserve">
+    <value>This machine has other active HIS sessions:&#xD;&#xA;{0}&#xD;&#xA;Your account is allowed only one session per machine. Do you want to log out these sessions to continue?</value>
+  </data>
+  <data name="frmLogin.SingleSessionPerMachine.SessionLine" xml:space="preserve">
+    <value>- Account {0} ({1}), logged in at {2}</value>
+  </data>
+  <data name="frmLogin.SingleSessionPerMachine.CheckFail" xml:space="preserve">
+    <value>Could not check other sessions on this machine. Please log in again.</value>
+  </data>
+  <data name="frmLogin.SingleSessionPerMachine.RemoveFail" xml:space="preserve">
+    <value>Could not revoke other sessions on this machine. Please log in again.</value>
+  </data>
 </root>
