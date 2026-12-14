@@ -113,6 +113,13 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.gridColumn10 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn11 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn14 = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_BidDecisionDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_WinningCommercialName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_WinningProductCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_ContractNumber = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_ContractDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_TechnicalServiceCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_TechnicalFeature = new DevExpress.XtraGrid.Columns.GridColumn();
             this.RepositoryItemButtonError = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.gridView1 = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.layoutControlGroup1 = new DevExpress.XtraLayout.LayoutControlGroup();
@@ -372,7 +379,14 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.gridColumn9,
             this.gridColumn10,
             this.gridColumn11,
-            this.gridColumn14});
+            this.gridColumn14,
+            this.GcBid_BidDecisionDate,
+            this.GcBid_WinningCommercialName,
+            this.GcBid_WinningProductCode,
+            this.GcBid_ContractNumber,
+            this.GcBid_ContractDate,
+            this.GcBid_TechnicalServiceCode,
+            this.GcBid_TechnicalFeature});
             this.GridViewBid.GridControl = this.GridControlBid;
             this.GridViewBid.Name = "GridViewBid";
             this.GridViewBid.OptionsView.ColumnAutoWidth = false;
@@ -651,6 +665,63 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // 
             // GcBid_TtThau
             // 
+            // Việc TN-256: 7 cột của file thầu vật tư
+            this.GcBid_BidDecisionDate.Caption = "Ngày ban hành QĐ";
+            this.GcBid_BidDecisionDate.FieldName = "BID_DECISION_DATE_STR";
+            this.GcBid_BidDecisionDate.Name = "GcBid_BidDecisionDate";
+            this.GcBid_BidDecisionDate.OptionsColumn.AllowEdit = false;
+            this.GcBid_BidDecisionDate.Visible = true;
+            this.GcBid_BidDecisionDate.VisibleIndex = 39;
+            this.GcBid_BidDecisionDate.Width = 110;
+            //
+            this.GcBid_WinningCommercialName.Caption = "Tên thương mại";
+            this.GcBid_WinningCommercialName.FieldName = "WINNING_COMMERCIAL_NAME";
+            this.GcBid_WinningCommercialName.Name = "GcBid_WinningCommercialName";
+            this.GcBid_WinningCommercialName.OptionsColumn.AllowEdit = false;
+            this.GcBid_WinningCommercialName.Visible = true;
+            this.GcBid_WinningCommercialName.VisibleIndex = 40;
+            this.GcBid_WinningCommercialName.Width = 200;
+            //
+            this.GcBid_WinningProductCode.Caption = "Mã hiệu sản phẩm";
+            this.GcBid_WinningProductCode.FieldName = "WINNING_PRODUCT_CODE";
+            this.GcBid_WinningProductCode.Name = "GcBid_WinningProductCode";
+            this.GcBid_WinningProductCode.OptionsColumn.AllowEdit = false;
+            this.GcBid_WinningProductCode.Visible = true;
+            this.GcBid_WinningProductCode.VisibleIndex = 41;
+            this.GcBid_WinningProductCode.Width = 150;
+            //
+            this.GcBid_ContractNumber.Caption = "Số hợp đồng";
+            this.GcBid_ContractNumber.FieldName = "CONTRACT_NUMBER";
+            this.GcBid_ContractNumber.Name = "GcBid_ContractNumber";
+            this.GcBid_ContractNumber.OptionsColumn.AllowEdit = false;
+            this.GcBid_ContractNumber.Visible = true;
+            this.GcBid_ContractNumber.VisibleIndex = 42;
+            this.GcBid_ContractNumber.Width = 120;
+            //
+            this.GcBid_ContractDate.Caption = "Ngày hợp đồng";
+            this.GcBid_ContractDate.FieldName = "CONTRACT_DATE_STR";
+            this.GcBid_ContractDate.Name = "GcBid_ContractDate";
+            this.GcBid_ContractDate.OptionsColumn.AllowEdit = false;
+            this.GcBid_ContractDate.Visible = true;
+            this.GcBid_ContractDate.VisibleIndex = 43;
+            this.GcBid_ContractDate.Width = 110;
+            //
+            this.GcBid_TechnicalServiceCode.Caption = "DVKT";
+            this.GcBid_TechnicalServiceCode.FieldName = "TECHNICAL_SERVICE_CODE";
+            this.GcBid_TechnicalServiceCode.Name = "GcBid_TechnicalServiceCode";
+            this.GcBid_TechnicalServiceCode.OptionsColumn.AllowEdit = false;
+            this.GcBid_TechnicalServiceCode.Visible = true;
+            this.GcBid_TechnicalServiceCode.VisibleIndex = 44;
+            this.GcBid_TechnicalServiceCode.Width = 150;
+            //
+            this.GcBid_TechnicalFeature.Caption = "Tính năng kỹ thuật";
+            this.GcBid_TechnicalFeature.FieldName = "TECHNICAL_FEATURE";
+            this.GcBid_TechnicalFeature.Name = "GcBid_TechnicalFeature";
+            this.GcBid_TechnicalFeature.OptionsColumn.AllowEdit = false;
+            this.GcBid_TechnicalFeature.Visible = true;
+            this.GcBid_TechnicalFeature.VisibleIndex = 45;
+            this.GcBid_TechnicalFeature.Width = 200;
+            //
             this.GcBid_TtThau.Caption = "Thông tin thầu";
             this.GcBid_TtThau.FieldName = "TT_THAU";
             this.GcBid_TtThau.Name = "GcBid_TtThau";
@@ -1034,5 +1105,12 @@ namespace HIS.Desktop.Plugins.HisImportBid
         private DevExpress.XtraBars.BarDockControl barDockControlLeft;
         private DevExpress.XtraBars.BarDockControl barDockControlRight;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn14;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_BidDecisionDate;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_WinningCommercialName;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_WinningProductCode;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_ContractNumber;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_ContractDate;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_TechnicalServiceCode;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_TechnicalFeature;
     }
 }
