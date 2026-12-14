@@ -86,9 +86,12 @@
             this.layoutControlItem6 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem10 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem21 = new DevExpress.XtraLayout.LayoutControlItem();
+            this.chkConfirmPatientFace = new DevExpress.XtraEditors.CheckEdit();
+            this.layoutControlItem25 = new DevExpress.XtraLayout.LayoutControlItem();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).BeginInit();
             this.layoutControl1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picCCCD.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkConfirmPatientFace.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl2)).BeginInit();
             this.layoutControl2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureEdit1.Properties)).BeginInit();
@@ -125,6 +128,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem6)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem10)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem21)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem25)).BeginInit();
             this.SuspendLayout();
             // 
             // layoutControl1
@@ -143,6 +147,7 @@
             this.layoutControl1.Controls.Add(this.lblCCCD);
             this.layoutControl1.Controls.Add(this.picCCCD);
             this.layoutControl1.Controls.Add(this.layoutControl2);
+            this.layoutControl1.Controls.Add(this.chkConfirmPatientFace);
             this.layoutControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.layoutControl1.Location = new System.Drawing.Point(0, 0);
             this.layoutControl1.Margin = new System.Windows.Forms.Padding(2);
@@ -274,7 +279,17 @@
             this.picCCCD.Size = new System.Drawing.Size(191, 196);
             this.picCCCD.StyleController = this.layoutControl1;
             this.picCCCD.TabIndex = 6;
-            // 
+            //
+            // chkConfirmPatientFace
+            //
+            this.chkConfirmPatientFace.Location = new System.Drawing.Point(197, 153);
+            this.chkConfirmPatientFace.Name = "chkConfirmPatientFace";
+            this.chkConfirmPatientFace.Properties.Caption = "Xác nhận đúng là người đăng ký (bỏ qua xác thực khuôn mặt, VD: bệnh nhân bị sưng mặt)";
+            this.chkConfirmPatientFace.Size = new System.Drawing.Size(693, 19);
+            this.chkConfirmPatientFace.StyleController = this.layoutControl1;
+            this.chkConfirmPatientFace.TabIndex = 15;
+            this.chkConfirmPatientFace.CheckedChanged += new System.EventHandler(this.chkConfirmPatientFace_CheckedChanged);
+            //
             // layoutControl2
             // 
             this.layoutControl2.Controls.Add(this.pictureEdit1);
@@ -586,7 +601,8 @@
             this.layoutControlItem11,
             this.layoutControlItem6,
             this.layoutControlItem10,
-            this.layoutControlItem21});
+            this.layoutControlItem21,
+            this.layoutControlItem25});
             this.layoutControlGroup1.Location = new System.Drawing.Point(0, 0);
             this.layoutControlGroup1.Name = "layoutControlGroup1";
             this.layoutControlGroup1.OptionsItemText.TextToControlDistance = 4;
@@ -680,10 +696,19 @@
             // emptySpaceItem1
             // 
             this.emptySpaceItem1.AllowHotTrack = false;
-            this.emptySpaceItem1.Location = new System.Drawing.Point(195, 151);
+            this.emptySpaceItem1.Location = new System.Drawing.Point(195, 177);
             this.emptySpaceItem1.Name = "emptySpaceItem1";
-            this.emptySpaceItem1.Size = new System.Drawing.Size(697, 66);
+            this.emptySpaceItem1.Size = new System.Drawing.Size(697, 40);
             this.emptySpaceItem1.TextSize = new System.Drawing.Size(0, 0);
+            //
+            // layoutControlItem25
+            //
+            this.layoutControlItem25.Control = this.chkConfirmPatientFace;
+            this.layoutControlItem25.Location = new System.Drawing.Point(195, 151);
+            this.layoutControlItem25.Name = "layoutControlItem25";
+            this.layoutControlItem25.Size = new System.Drawing.Size(697, 26);
+            this.layoutControlItem25.TextSize = new System.Drawing.Size(0, 0);
+            this.layoutControlItem25.TextVisible = false;
             // 
             // layoutControlItem1
             // 
@@ -787,6 +812,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).EndInit();
             this.layoutControl1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.picCCCD.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkConfirmPatientFace.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl2)).EndInit();
             this.layoutControl2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureEdit1.Properties)).EndInit();
@@ -823,6 +849,7 @@
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem6)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem10)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem21)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem25)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -880,6 +907,8 @@
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem3;
         private DevExpress.XtraEditors.LabelControl labelControl12;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem21;
+        private DevExpress.XtraEditors.CheckEdit chkConfirmPatientFace;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem25;
         private DevExpress.XtraEditors.SimpleButton btnDeleteSignPatient;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem22;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem6;
