@@ -16,13 +16,15 @@
 ### Luồng chính
 
 ```
-1. Chọn "Loại file" (cboFileType): "Thuốc" hoặc "Dùng chung (thuốc, vật tư, máu)".
+1. Chọn "Loại file" (cboFileType): "Thuốc", "Dùng chung (thuốc, vật tư, máu)" hoặc "Vật tư".
    Mặc định "Dùng chung", nhớ lựa chọn lần trước (ControlStateWorker, KEY = cboFileType).
 2. "Tải file mẫu": chép Tmp\Imp\<file mẫu>.xlsx ra nơi người dùng chọn
      - Thuốc      → IMPORT_BID_THUOC.xlsx
      - Dùng chung → IMPORT_BID.xlsx
+     - Vật tư     → IMPORT_BID_VATTU.xlsx
 3. "Import": đọc sheet 1 (Inventec.Common.ExcelImport, gán cột theo thẻ {%IMPORT%}.{FIELD} ở dòng 3)
      - Thuốc      → mọi dòng có dữ liệu (IsNotNullRow) vào addListMedicineTypeToProcessList(…, true)
+     - Vật tư     → mọi dòng có dữ liệu (IsNotNullRow) vào addListMaterialTypeToProcessList
      - Dùng chung → cột "Là thuốc" = x vào addListMedicineTypeToProcessList(…, false),
                     còn lại vào addListMaterialTypeToProcessList
 4. Kiểm lỗi từng dòng (CheckDuplicateBatchDivisionCode, CheckValidData → ProcessMessError).
@@ -37,6 +39,7 @@
 | File | Dùng cho | Cột khác biệt |
 |------|----------|---------------|
 | `IMPORT_BID.xlsx` | Dùng chung (thuốc, vật tư, máu) | Có "Là thuốc" (`IS_MEDICINE`), "Mã đường dùng" (`MEDICINE_USE_FORM_CODE`), "Mã vật tư tương đương" (`MATERIAL_TYPE_MAP_CODE`), "Tuổi thọ" Tháng/Ngày/Giờ |
+| `IMPORT_BID_VATTU.xlsx` | Chỉ vật tư | Bỏ "Là thuốc" và các cột riêng thuốc (hoạt chất, đường dùng, dạng bào chế, mã/tên trúng thầu, mã dự thầu, nồng độ, hiệu lực dòng, mã CSKCB chuyển, tuổi thọ); đổi tên 5 cột (Mã vật tư, Quyết định phê duyệt kết quả trúng thầu, Hiệu lực hợp đồng từ/đến, Số lưu hành); thêm 7 cột mới (xem mục 3). "Tên BHYT", "Quy cách đóng gói", "Số lưu hành" vẫn có trong file nhưng dòng vật tư phải để trống |
 | `IMPORT_BID_THUOC.xlsx` | Chỉ thuốc | Bỏ 5 cột trên trừ đường dùng; "Mã thuốc" (`MEDICINE_TYPE_CODE`), "Tên đường dùng" (`MEDICINE_USE_FORM_NAME`). Các cột khác giữ thẻ như `IMPORT_BID.xlsx` |
 
 ### Điều kiện nghiệp vụ
@@ -62,6 +65,21 @@
 | HIS_BID_TYPE, HIS_BID_FORM | Table (API) | Loại thầu, hình thức thầu |
 | HIS_BID | Table | Gói thầu được tạo |
 | HIS_BID_MEDICINE_TYPE / HIS_BID_MATERIAL_TYPE / HIS_BID_BLOOD_TYPE | Table | Dòng thầu thuốc / vật tư / máu |
+
+### 7 cột mới của `HIS_BID_MATERIAL_TYPE` (TN-256)
+
+| Cột trong file | Trường DB | Kiểu | Kiểm |
+|---|---|---|---|
+| Ngày ban hành QĐ | `BID_DECISION_DATE` | NUMBER(14) | dd/MM/yyyy, để trống được |
+| Tên thương mại sản phẩm trúng thầu theo QĐ trúng thầu | `WINNING_COMMERCIAL_NAME` | VARCHAR2(1000) | tối đa 1000 ký tự |
+| Mã hiệu sản phẩm trúng thầu | `WINNING_PRODUCT_CODE` | VARCHAR2(500) | tối đa 500 ký tự |
+| Số hợp đồng | `CONTRACT_NUMBER` | VARCHAR2(500) | tối đa 500 ký tự |
+| Ngày hợp đồng | `CONTRACT_DATE` | NUMBER(14) | dd/MM/yyyy, để trống được |
+| DVKT | `TECHNICAL_SERVICE_CODE` | VARCHAR2(4000) | tối đa 4000 ký tự |
+| TINHNANG_KT | `TECHNICAL_FEATURE` | VARCHAR2(4000) | tối đa 4000 ký tự |
+
+Lưu theo từng dòng vật tư, khác `VALID_FROM_TIME` / `VALID_TO_TIME` nằm ở `HIS_BID` là theo cả gói.
+Script thêm cột: `database/HIS_RS/0618.0/109.sql` (kèm tạo lại view `V_HIS_BID_MATERIAL_TYPE`).
 
 ## 4. UI Layout
 
@@ -99,8 +117,23 @@ Không có. "Xuất lỗi" xuất danh sách dòng lỗi ra Excel (FlexCel).
 
 ## 8. Changelog
 
+### Nâng cấp cho việc TN-256
+
+Làm đủ 3 bước, thiếu bước nào màn nhập thầu cũng hỏng:
+
+1. **DB**: chạy `database/HIS_RS/0618.0/109.sql` (thêm 7 cột + tạo lại view `V_HIS_BID_MATERIAL_TYPE`).
+   Chạy lại nhiều lần được. Sau khi chạy, view khác phụ thuộc `HIS_BID_MATERIAL_TYPE` bị đánh dấu
+   INVALID là bình thường, Oracle tự biên dịch lại khi dùng.
+2. **MOS API**: build lại và triển khai bản có `MOS.EFMODEL` mới.
+3. **Máy trạm HIS**: chép đè plugin `HIS.Desktop.Plugins.HisImportBid.dll` **và** `MOS.EFMODEL.dll`.
+   `MOS.EFMODEL.dll` nằm ở **hai chỗ**: `x64\MOS.EFMODEL.dll` (cạnh `HIS.exe`, là bản .NET thực sự
+   nạp) và `x64\ReferencedAssemblies\MOS.EFMODEL.dll`. **Phải thay cả hai.** Nếu chỉ thay
+   `ReferencedAssemblies`, bấm Lưu sẽ không phản hồi và log ghi
+   `MissingMethodException: ... set_BID_DECISION_DATE`.
+
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 14/12/2026 | ls_hoangminhduc | TN-256 (BV Nguyễn Tri Phương): thêm loại file "Vật tư" (`EnumImportFileType.Material`), mẫu `IMPORT_BID_VATTU.xlsx`, mọi dòng có dữ liệu là vật tư. Thêm 7 cột vào `HIS_BID_MATERIAL_TYPE` (script `HIS_RS/0618.0/109.sql`, sửa `DataModelTable.edmx` và `DataModelView.edmx` trong `MOS.EFMODEL`). `ImportADO` thêm 7 thuộc tính; `SetBidMaterialExtraFields` đọc và kiểm (ngày `dd/MM/yyyy`, độ dài); `ToTimeNumber` chuyển sang số khi lưu; thêm 7 cột vào lưới xem trước. Chuỗi `...FILE_TYPE__MATERIAL` trong `Lang.vi/en.resx`. Giữ nguyên quy định dòng vật tư không được nhập Tên BHYT / Quy cách đóng gói / Số lưu hành. |
 | 10/12/2026 | datht2 | TN-255 (BV Nguyễn Tri Phương, V+ #53507): thêm ô "Loại file" (Thuốc / Dùng chung, mặc định Dùng chung, nhớ bằng ControlStateWorker). Tải mẫu theo loại (`IMPORT_BID_THUOC.xlsx` / `IMPORT_BID.xlsx`). Loại Thuốc: mọi dòng là thuốc, chỉ nhận mã trong `V_HIS_MEDICINE_TYPE`, tìm đường dùng theo tên (0 hoặc nhiều kết quả là lỗi dòng), luôn gán mã/tên trúng thầu, mã dự thầu. `ImportADO.IsNotNullRow` xét thêm `MEDICINE_USE_FORM_NAME`. Thêm kiểm rỗng trước khi đo độ dài mã/tên trúng thầu, mã dự thầu. Thông báo mới trong `Lang.vi/en.resx`. File mới `Base/EnumImportFileType.cs`; tham chiếu thêm `HIS.Desktop.Library.CacheClient`, `IMSys.DbConfig.HIS_RS`. Tạo tài liệu này. |
 
 ## 9. Test Cases
@@ -120,3 +153,12 @@ Không có. "Xuất lỗi" xuất danh sách dòng lỗi ra Excel (FlexCel).
 
 ### Import loại Dùng chung
 - [ ] File IMPORT_BID có thuốc, vật tư, máu → kết quả như trước khi sửa
+
+### Import loại Vật tư (TN-256)
+- [ ] Vật tư + "Tải file mẫu" → tên gợi ý IMPORT_BID_VATTU
+- [ ] Mã vật tư có trong danh mục → lưới hiện đúng tên và đơn vị tính, không báo lỗi
+- [ ] 7 cột mới trong file → hiện đủ trên lưới và lưu đúng vào `HIS_BID_MATERIAL_TYPE`
+- [ ] Ngày ban hành QĐ / Ngày hợp đồng sai định dạng → lỗi dòng "… không đúng định dạng dd/MM/yyyy."
+- [ ] Hai cột ngày để trống → không báo lỗi, lưu null
+- [ ] Số hợp đồng > 500 ký tự → lỗi "Số hợp đồng vượt quá 500 ký tự."
+- [ ] Dòng vật tư điền Số lưu hành → vẫn lỗi "Không được nhập số đăng ký" như trước
