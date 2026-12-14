@@ -19,16 +19,48 @@ using System.Windows.Forms;
 
 namespace HIS.Desktop.Plugins.ExportXmlQD130
 {
-    /// <summary>Dong ket qua gui Kho du lieu dung chung tinh Lao Cai cua 1 ho so.</summary>
+    /// <summary>Dong ket qua gui Kho du lieu dung chung tinh Lao Cai cua 1 data-type cua 1 ho so.</summary>
     public class KdlLaoCaiResultADO
     {
         public const int STATUS__SUCCESS = 1;
         public const int STATUS__FAILED = 2;
         public const int STATUS__SKIPPED = 3;
 
+        private static readonly Dictionary<string, string> DATA_TYPE_NAMES = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "YT_kcb_checkin", "Check-in" },
+            { "YT_kcb_tonghop", "XML1 - Tổng hợp" },
+            { "YT_kcb_thuoc", "XML2 - Thuốc" },
+            { "YT_kcb_dvkt_vtyt", "XML3 - DVKT, VTYT" },
+            { "YT_kcb_canlamsang", "XML4 - Cận lâm sàng" },
+            { "YT_kcb_dienbien", "XML5 - Diễn biến" },
+            { "YT_kcb_hiv", "XML6 - HIV/AIDS" },
+            { "YT_kcb_giayravien", "XML7 - Giấy ra viện" },
+            { "YT_khambenhchuabenh", "XML8 - Tóm tắt bệnh án" },
+            { "YT_kcb_chungsinh", "XML9 - Chứng sinh" },
+            { "YT_kcb_nghiduongthai", "XML10 - Nghỉ dưỡng thai" },
+            { "YT_kcb_nghiviec_bhxh", "XML11 - Nghỉ việc BHXH" },
+            { "YT_kcb_giamdinhyk", "XML12 - Giám định y khoa" },
+            { "YT_kcb_chuyentuyen", "XML13 - Chuyển tuyến" },
+            { "YT_kcb_henkhamlai", "XML14 - Hẹn khám lại" },
+            { "YT_kcb_lao", "XML15 - Lao" },
+        };
+
         public string TreatmentCode { get; set; }
         public string PatientName { get; set; }
+        /// <summary>Data-type Kho (YT_...). Null = dong ket qua chung cua ca ho so.</summary>
+        public string DataType { get; set; }
         public string IdBanGhi { get; set; }
+
+        public string DataTypeText
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(this.DataType)) return "Cả hồ sơ";
+                string name;
+                return DATA_TYPE_NAMES.TryGetValue(this.DataType, out name) ? name : this.DataType;
+            }
+        }
         public int Status { get; set; }
         public string Message { get; set; }
 
@@ -60,7 +92,7 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
         {
             this.Text = "Kết quả gửi Kho dữ liệu dùng chung tỉnh Lào Cai";
             this.StartPosition = FormStartPosition.CenterParent;
-            this.Size = new Size(960, 480);
+            this.Size = new Size(1100, 560);
             this.MinimizeBox = false;
             this.ShowInTaskbar = false;
 
@@ -69,7 +101,8 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
             lblSummary.Padding = new Padding(8, 8, 8, 8);
             lblSummary.AutoSizeMode = LabelAutoSizeMode.None;
             lblSummary.Height = 32;
-            lblSummary.Text = string.Format("Đã chọn: {0}    Thành công: {1}    Lỗi: {2}    Bỏ qua: {3}",
+            lblSummary.Text = string.Format("Hồ sơ: {0}    Dòng kết quả: {1}    Thành công: {2}    Lỗi: {3}    Bỏ qua: {4}",
+                this.results.Select(o => o.TreatmentCode).Distinct().Count(),
                 this.results.Count,
                 this.results.Count(o => o.Status == KdlLaoCaiResultADO.STATUS__SUCCESS),
                 this.results.Count(o => o.Status == KdlLaoCaiResultADO.STATUS__FAILED),
@@ -84,8 +117,9 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
             gridView.OptionsView.ColumnAutoWidth = false;
             gridView.OptionsView.RowAutoHeight = true;
             AddColumn("Mã điều trị", "TreatmentCode", 100);
-            AddColumn("Tên bệnh nhân", "PatientName", 170);
-            AddColumn("Mã bản ghi trên Kho", "IdBanGhi", 150);
+            AddColumn("Tên bệnh nhân", "PatientName", 150);
+            AddColumn("Dữ liệu", "DataTypeText", 140);
+            AddColumn("Mã bản ghi trên Kho", "IdBanGhi", 170);
             AddColumn("Kết quả", "StatusText", 80);
             AddColumn("Chi tiết", "Message", 400);
             gridView.RowCellStyle += gridView_RowCellStyle;
@@ -150,7 +184,7 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
             {
                 List<string> lines = this.results
                     .Where(o => o.Status == KdlLaoCaiResultADO.STATUS__FAILED)
-                    .Select(o => string.Format("{0}\t{1}\t{2}", o.TreatmentCode, o.IdBanGhi, o.Message))
+                    .Select(o => string.Format("{0}\t{1}\t{2}\t{3}", o.TreatmentCode, o.DataType, o.IdBanGhi, o.Message))
                     .ToList();
                 if (lines.Count == 0)
                 {

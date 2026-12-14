@@ -88,10 +88,21 @@ Phân tích ở `docs/A_PhanTich_XML3176_PhanHoiHIS.md`, mục 4. Chỉ sửa th
 | `HIS.QD_130_BYT.CHECKIN.MULTI_CARD_OPTION` | Check-in ghi mọi thẻ của hồ sơ, giống cách XML1 gom thẻ: bỏ trùng (thẻ, nơi ĐKBĐ, từ, đến), xếp theo hạn từ/đến, nối bằng `;` cho `MA_THE_BHYT`, `MA_DKBD`, `GT_THE_TU`, `GT_THE_DEN` | Thư viện `His.Bhyt.ExportXml` (`CheckInProcessor.GetMultiCardValues`, cả 2 mẫu Check-in). Chỉ có tác dụng khi bên gọi truyền `InputADO.ListPatientTypeAlter`. Hiện chỉ TreatmentList truyền (`RunCheckInPath`, chỉ truyền đúng khóa này qua `ConfigData`). Check-in do MOS sinh tự động: MOS chưa truyền danh sách nên vẫn ghi 1 thẻ. Chưa gồm `MA_LOAI_KCB`/`MA_DOITUONG_KCB` nhiều mã |
 | `HIS.QD_130_BYT.XML14.SO_GIAYHEN_KL_OPTION` | XML14 `SO_GIAYHEN_KL` = `APPOINTMENT_CODE`; mã hẹn rỗng thì giữ `END_CODE` | Cả chế độ 130 và 3176. Trường đã có ở MOS 2.416.0 |
 | `HIS.QD_130_BYT.XML3176.NULL_VALUE_OPTION` | Các trường "để null" ghi thẻ rỗng thay vì bỏ thẻ: XML1 `MAHUYEN_CU_TRU`, `T_THUOC`, `T_VTYT`; XML6, 9, 12 `MAHUYEN_CU_TRU`; XML13 `MA_BAC_SI`; XML14 `MA_TTDV` | Chỉ chế độ 3176 (`Xml3176Rules.NullValue(configs)`); chế độ 130 không chạm. Chỉ bật khi BHXH chốt "để null" là thẻ rỗng (câu hỏi Q3) |
+
+## 2g. Gửi Kho dữ liệu dùng chung tỉnh Lào Cai (việc 62218/62313, TN-217)
+
+- Nút "Gửi Kho DL Lào Cai" chỉ tạo khi khai khóa `HIS.KDL_LAOCAI.CONNECTION_INFO` = `ClientID;ClientSecret[;TokenUrl;PushUrl]|MaCoSo;IdNguonDuLieu;ApiKey|...` (cụm cơ sở chọn theo `HEIN_MEDI_ORG_CODE` của hồ sơ). Luồng riêng, không đụng gửi cổng BHYT/4750/Gửi tự động.
+- Chỉ gửi hồ sơ đã kết thúc điều trị (có ngày ra viện). Mỗi hồ sơ gửi theo thứ tự: Check-in (`RunQd130CheckInPlus`), XML1–XML15 (`RunPreliminary` + `RunXml12`; XML8 giữ luồng cũ `YT_khambenhchuabenh`). Thư viện chặn bảng nào thì bảng đó không gửi, màn kết quả ghi lý do của thư viện, các bảng khác vẫn gửi.
+- `Base/KdlLaoCaiSpec.cs`: danh sách trường đúng thứ tự của 44 data-type theo đặc tả v2.1. Trường HIS không có vẫn gửi phần tử rỗng.
+- `Base/KdlLaoCaiXmlReader.cs`: đọc tệp XML 130 thư viện sinh → bản ghi, IdBanGhi theo mẫu Postman v2.1 (`<MaCoSo>_<MA_LK>[_STT|_SO]`, XML12 `<MaCoSo>_<SO_BIEN_BAN>`); XML15 bỏ dòng lặp và đánh lại STT.
+- `Base/KdlLaoCaiWorker.cs` `PushRecordsAsync`: 1 bản ghi gửi dạng đơn, nhiều bản ghi gửi `Root/BanGhi`, tối đa 200 bản ghi/lần; token LGSP lấy lại khi 401.
+- Dòng HIS xóa sau khi đã gửi không tự hủy trên Kho (chưa làm CANCEL, viện tự gửi lại).
+
 ## 3. Changelog
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 14/12/2026 | khainq | TN-217 (mục 2g): nút Gửi Kho DL Lào Cai gửi thêm Check-in và XML1–XML15 (trước chỉ XML8); file mới `KdlLaoCaiSpec.cs`, `KdlLaoCaiXmlReader.cs`; worker gửi chung theo lô ≤ 200; màn kết quả thêm cột "Dữ liệu". Test app trên histest với kho giả lập (KdlMock2, kiểm theo đặc tả CSV): hồ sơ BHYT gửi đủ Check-in + XML1–5; hồ sơ không thẻ Check-in bỏ qua (thiếu mã ĐKBĐ), XML1–5 vẫn gửi; hồ sơ thiếu địa chỉ báo lỗi của thư viện. |
 | 04/12/2026 | vuongnd | Mục 2f: 3 khóa cấu hình theo phản hồi của viện (Check-in nhiều thẻ, XML14 số giấy hẹn từ `APPOINTMENT_CODE`, trường "để null" ghi thẻ rỗng). Mặc định tắt. Đã chạy thử trên dữ liệu giả lập: tắt khóa, khóa = 0 hoặc bật khóa mà không truyền danh sách thẻ đều ra giống hệt bản cũ; bật khóa chỉ đổi đúng các trường mục tiêu; chế độ 130 bật `NULL_VALUE_OPTION` vẫn giống từng byte. |
 | 30/11/2026 | vuongnd | Mục 2e: chốt không đồng bộ MOS/bảng kê với công thức tiền mới (ghi rõ phần lệch giữa XML và bảng kê). |
 | 28/11/2026 | vuongnd | Mục 2e đợt 2 (6 điểm tài liệu quy định rõ): công thức tiền XML2/XML3, giảm trừ nguồn khác, trần 6 tháng lương cơ sở ở XML1; plugin nạp `HIS_BHYT_PARAM` (file mới `UCExportXml___BhytParam.cs`). Kiểm công thức bằng ví dụ A/B tài liệu phân tích + ca 100%, ngoài phạm vi, viện phí, thẻ 95%, vượt trần: đúng hết; chế độ 130 XML1/7/14 vẫn giống từng byte. |

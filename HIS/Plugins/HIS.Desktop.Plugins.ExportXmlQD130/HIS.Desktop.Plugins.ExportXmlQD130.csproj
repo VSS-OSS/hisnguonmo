@@ -336,6 +336,8 @@
     <Compile Include="Base\CsdlCt3176Worker.cs" />
     <Compile Include="Base\Hoc3176KcbWorker.cs" />
     <Compile Include="Base\KdlLaoCaiWorker.cs" />
+    <Compile Include="Base\KdlLaoCaiSpec.cs" />
+    <Compile Include="Base\KdlLaoCaiXmlReader.cs" />
     <Compile Include="Base\VlgKcbHoanTatWorker.cs" />
     <Compile Include="Base\CustomProvider.cs" />
     <Compile Include="ExportXml\HSTH01BHModels.cs" />

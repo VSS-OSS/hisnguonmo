@@ -134,19 +134,42 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
     }
 
     /// <summary>
-    /// Gui du lieu kham benh, chua benh (data-type YT_khambenhchuabenh = 22 truong XML8 QD 130)
-    /// len Kho du lieu dung chung tinh Lao Cai qua truc LGSP, theo tai lieu
-    /// HUONG_DAN_SU_DUNG_API_PUSH_XML_LGSP (ban 17/11/2026):
+    /// 1 ban ghi gui Kho: khoa IdBanGhi + gia tri theo ten truong dac ta.
+    /// Truong khong co trong Values van duoc gui (phan tu rong) - xem KdlLaoCaiSpec.
+    /// </summary>
+    public class KdlLaoCaiRecord
+    {
+        public string IdBanGhi { get; set; }
+        public Dictionary<string, string> Values { get; private set; }
+
+        public KdlLaoCaiRecord()
+        {
+            this.Values = new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+
+        public string Get(string field)
+        {
+            string v;
+            return (field != null && this.Values.TryGetValue(field, out v)) ? v : null;
+        }
+    }
+
+    /// <summary>
+    /// Gui du lieu len Kho du lieu dung chung tinh Lao Cai qua truc LGSP, theo tai lieu
+    /// HUONG_DAN_SU_DUNG_API_PUSH_XML_LGSP (ban 15/11/2026):
     ///   1) POST TokenUrl, Basic ClientID:ClientSecret, grant_type=client_credentials -> access_token
     ///   2) POST PushUrl, Bearer token + api-key + data-type + request-id + request-time, than XML
-    /// Moi lan goi gui 1 ban ghi (ROOT khong co BanGhi). Goi tuan tu - tai lieu cam gui song song
-    /// bang cung api-key.
+    /// 1 ban ghi: ROOT khong co BanGhi (mau don le). Nhieu ban ghi: moi ban ghi 1 the BanGhi, toi da
+    /// 200 ban ghi/lan goi (mau gui theo lo). Goi tuan tu - tai lieu cam gui song song bang cung api-key.
+    /// Viec TN-217: dung chung cho moi data-type; danh sach truong lay tu KdlLaoCaiSpec.
     /// </summary>
     public class KdlLaoCaiWorker
     {
         private static readonly IntegrationPartner PARTNER = IntegrationPartner.HealthPortal("Kho dữ liệu dùng chung tỉnh Lào Cai");
 
         public const string DATA_TYPE = "YT_khambenhchuabenh";
+        //Huong dan API muc 5.2: toi da 200 ban ghi trong 1 lan goi
+        public const int MAX_RECORD_PER_REQUEST = 200;
         private const int HTTP_TIMEOUT_SECOND = 60;
         private const int TOKEN_SAFETY_MARGIN_SECOND = 60;
         private const long TOKEN_TTL_DEFAULT_SECONDS = 3600;
@@ -168,105 +191,152 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
             catch (Exception exTls) { LogSystem.Warn(exTls); }
         }
 
-        /// <summary>Gui 1 ho so. maDieuTri chi dung de ghi nhat ky.</summary>
-        public async Task<KdlLaoCaiPushResult> PushAsync(KdlLaoCaiFacility facility, XML8Data xml8, long? modifyTime, string maDieuTri)
+        /// <summary>Gui XML8 cua 1 ho so (data-type YT_khambenhchuabenh). maDieuTri chi dung de ghi nhat ky.</summary>
+        public Task<KdlLaoCaiPushResult> PushAsync(KdlLaoCaiFacility facility, XML8Data xml8, long? modifyTime, string maDieuTri)
+        {
+            KdlLaoCaiRecord rec = new KdlLaoCaiRecord();
+            rec.IdBanGhi = facility.MaCoSo + "_" + (xml8.MA_LK ?? "");
+            rec.Values["MA_LK"] = xml8.MA_LK;
+            rec.Values["MA_LOAI_KCB"] = xml8.MA_LOAI_KCB;
+            rec.Values["HO_TEN_CHA"] = xml8.HO_TEN_CHA;
+            rec.Values["HO_TEN_ME"] = xml8.HO_TEN_ME;
+            rec.Values["NGUOI_GIAM_HO"] = xml8.NGUOI_GIAM_HO;
+            rec.Values["DON_VI"] = xml8.DON_VI;
+            rec.Values["NGAY_VAO"] = xml8.NGAY_VAO;
+            rec.Values["NGAY_RA"] = xml8.NGAY_RA;
+            rec.Values["CHAN_DOAN_VAO"] = xml8.CHAN_DOAN_VAO;
+            rec.Values["CHAN_DOAN_RV"] = xml8.CHAN_DOAN_RV;
+            rec.Values["QT_BENHLY"] = xml8.QT_BENHLY;
+            rec.Values["TOMTAT_KQ"] = CData(xml8.TOMTAT_KQ);
+            rec.Values["PP_DIEUTRI"] = CData(xml8.PP_DIEUTRI);
+            rec.Values["NGAY_SINHCON"] = xml8.NGAY_SINHCON;
+            rec.Values["NGAY_CONCHET"] = xml8.NGAY_CONCHET;
+            rec.Values["SO_CONCHET"] = xml8.SO_CONCHET;
+            rec.Values["KET_QUA_DTRI"] = CData(xml8.KET_QUA_DTRI);
+            rec.Values["GHI_CHU"] = xml8.GHI_CHU;
+            rec.Values["MA_TTDV"] = xml8.MA_TTDV;
+            rec.Values["NGAY_CT"] = xml8.NGAY_CT;
+            rec.Values["MA_THE_TAM"] = xml8.MA_THE_TAM;
+            rec.Values["DU_PHONG"] = xml8.DU_PHONG;
+            return PushRecordsAsync(facility, DATA_TYPE, new List<KdlLaoCaiRecord> { rec }, modifyTime, maDieuTri);
+        }
+
+        /// <summary>
+        /// Gui cac ban ghi cung 1 data-type cua 1 co so. Chia lo toi da 200 ban ghi/lan goi.
+        /// Thanh cong khi moi lo deu thanh cong. maDieuTri chi dung de ghi nhat ky.
+        /// </summary>
+        public async Task<KdlLaoCaiPushResult> PushRecordsAsync(KdlLaoCaiFacility facility, string dataType, List<KdlLaoCaiRecord> records, long? modifyTime, string maDieuTri)
         {
             KdlLaoCaiPushResult ret = new KdlLaoCaiPushResult();
             try
             {
-                ret.IdBanGhi = facility.MaCoSo + "_" + (xml8.MA_LK ?? "");
-                if (this.batchFatalError != null)
+                if (records == null || records.Count == 0)
                 {
-                    ret.Message = PortalErrorHelper.FromRaw(PARTNER, this.batchFatalError, "Kho dữ liệu dùng chung tỉnh Lào Cai từ chối");
+                    ret.Message = "Không có bản ghi để gửi";
                     return ret;
                 }
-                if (!await EnsureTokenAsync())
+                ret.IdBanGhi = records.Count == 1 ? records[0].IdBanGhi : (records[0].IdBanGhi + " … (" + records.Count + " bản ghi)");
+                if (!KdlLaoCaiSpec.FIELDS.ContainsKey(dataType))
                 {
-                    ret.Message = this.batchFatalError != null
-                        ? PortalErrorHelper.FromRaw(PARTNER, this.batchFatalError, "Kho dữ liệu dùng chung tỉnh Lào Cai từ chối")
-                        : PortalErrorHelper.Login(PARTNER, this.lastLoginError, this.lastLoginException);
+                    ret.Message = "Chưa khai báo danh sách trường của " + dataType;
                     return ret;
                 }
 
-                byte[] body = BuildMessage(facility, ret.IdBanGhi, xml8, modifyTime);
-                PostResult result = await PostAsync(facility, body, maDieuTri);
-                //Token LGSP het han giua lo -> lay lai token va gui lai dung 1 lan
-                if (result.TokenRejected)
+                List<string> errors = new List<string>();
+                for (int skip = 0; skip < records.Count; skip += MAX_RECORD_PER_REQUEST)
                 {
-                    LogSystem.Info("KdlLaoCaiWorker - Token LGSP bi tu choi (401), lay lai token va gui lai. Ma dieu tri: " + maDieuTri);
-                    this.token = null;
-                    this.tokenExpireTime = DateTime.MinValue;
-                    if (!await LoginAsync())
+                    List<KdlLaoCaiRecord> chunk = records.Skip(skip).Take(MAX_RECORD_PER_REQUEST).ToList();
+                    PostResult r = await PostChunkAsync(facility, dataType, chunk, modifyTime, maDieuTri);
+                    if (!r.Ok)
                     {
-                        ret.Message = this.batchFatalError != null
-                            ? PortalErrorHelper.FromRaw(PARTNER, this.batchFatalError, "Kho dữ liệu dùng chung tỉnh Lào Cai từ chối")
-                            : PortalErrorHelper.Login(PARTNER, this.lastLoginError, this.lastLoginException);
-                        return ret;
+                        errors.Add(records.Count > MAX_RECORD_PER_REQUEST
+                            ? string.Format("Lô {0}-{1}: {2}", skip + 1, skip + chunk.Count, r.Message)
+                            : r.Message);
+                        //Loi khong tu het (sai ClientID, mat mang) -> dung, khong goi tiep cac lo sau
+                        if (this.batchFatalError != null) break;
                     }
-                    body = BuildMessage(facility, ret.IdBanGhi, xml8, modifyTime);
-                    result = await PostAsync(facility, body, maDieuTri);
                 }
 
-                ret.Success = result.Ok;
-                ret.Message = result.Message;
+                ret.Success = errors.Count == 0;
+                ret.Message = string.Join(Environment.NewLine, errors);
                 return ret;
             }
             catch (Exception ex)
             {
                 LogSystem.Error(ex);
                 ret.Success = false;
-                ret.Message = IntegrationErrorMessage.FromException(ex, PARTNER, "gửi hồ sơ lên Kho dữ liệu dùng chung tỉnh Lào Cai");
+                ret.Message = IntegrationErrorMessage.FromException(ex, PARTNER, "gửi dữ liệu lên Kho dữ liệu dùng chung tỉnh Lào Cai");
                 return ret;
             }
         }
 
+        private async Task<PostResult> PostChunkAsync(KdlLaoCaiFacility facility, string dataType, List<KdlLaoCaiRecord> chunk, long? modifyTime, string maDieuTri)
+        {
+            if (this.batchFatalError != null)
+            {
+                return new PostResult { Message = PortalErrorHelper.FromRaw(PARTNER, this.batchFatalError, "Kho dữ liệu dùng chung tỉnh Lào Cai từ chối") };
+            }
+            if (!await EnsureTokenAsync())
+            {
+                return new PostResult
+                {
+                    Message = this.batchFatalError != null
+                        ? PortalErrorHelper.FromRaw(PARTNER, this.batchFatalError, "Kho dữ liệu dùng chung tỉnh Lào Cai từ chối")
+                        : PortalErrorHelper.Login(PARTNER, this.lastLoginError, this.lastLoginException)
+                };
+            }
+
+            byte[] body = BuildMessage(facility, dataType, chunk, modifyTime);
+            PostResult result = await PostAsync(facility, dataType, body, maDieuTri);
+            //Token LGSP het han giua lo -> lay lai token va gui lai dung 1 lan
+            if (result.TokenRejected)
+            {
+                LogSystem.Info("KdlLaoCaiWorker - Token LGSP bi tu choi (401), lay lai token va gui lai. Ma dieu tri: " + maDieuTri + "; data-type: " + dataType);
+                this.token = null;
+                this.tokenExpireTime = DateTime.MinValue;
+                if (!await LoginAsync())
+                {
+                    return new PostResult
+                    {
+                        Message = this.batchFatalError != null
+                            ? PortalErrorHelper.FromRaw(PARTNER, this.batchFatalError, "Kho dữ liệu dùng chung tỉnh Lào Cai từ chối")
+                            : PortalErrorHelper.Login(PARTNER, this.lastLoginError, this.lastLoginException)
+                    };
+                }
+                body = BuildMessage(facility, dataType, chunk, modifyTime);
+                result = await PostAsync(facility, dataType, body, maDieuTri);
+            }
+            return result;
+        }
+
         /// <summary>
-        /// Dung ban tin gui don le (tai lieu muc 5.1, mau TEMPLATE_YT_khambenhchuabenh.xml):
-        /// Root/NguonDuLieu + TrangThaiDuLieu + DuLieuTiepNhan (IdBanGhi + du 22 truong, truong rong
-        /// van gui phan tu rong). Ten phan tu phan biet hoa/thuong, viet dung nhu mau.
+        /// Dung ban tin (tai lieu muc 5.1/5.2, mau TEMPLATE_*.xml va mau gui theo lo):
+        /// - 1 ban ghi: Root/NguonDuLieu + TrangThaiDuLieu + DuLieuTiepNhan;
+        /// - nhieu ban ghi: Root/BanGhi*, moi BanGhi tu mang du 3 khoi tren.
+        /// DuLieuTiepNhan = IdBanGhi + DU moi truong dac ta theo dung thu tu; truong khong co gia tri
+        /// van gui phan tu rong. Ten phan tu phan biet hoa/thuong, viet dung nhu dac ta.
         /// </summary>
-        private static byte[] BuildMessage(KdlLaoCaiFacility facility, string idBanGhi, XML8Data x, long? modifyTime)
+        private static byte[] BuildMessage(KdlLaoCaiFacility facility, string dataType, List<KdlLaoCaiRecord> records, long? modifyTime)
         {
             DateTime now = DateTime.Now;
             long phienBan = (long)(now - VERSION_EPOCH).TotalSeconds;
             if (phienBan < 1) phienBan = 1;
             DateTime capNhat = ToDateTime(modifyTime) ?? now;
+            string[] fields = KdlLaoCaiSpec.FIELDS[dataType];
 
-            XElement duLieu = new XElement("DuLieuTiepNhan",
-                new XElement("IdBanGhi", idBanGhi),
-                new XElement("MA_LK", x.MA_LK ?? ""),
-                new XElement("MA_LOAI_KCB", x.MA_LOAI_KCB ?? ""),
-                new XElement("HO_TEN_CHA", x.HO_TEN_CHA ?? ""),
-                new XElement("HO_TEN_ME", x.HO_TEN_ME ?? ""),
-                new XElement("NGUOI_GIAM_HO", x.NGUOI_GIAM_HO ?? ""),
-                new XElement("DON_VI", x.DON_VI ?? ""),
-                new XElement("NGAY_VAO", x.NGAY_VAO ?? ""),
-                new XElement("NGAY_RA", x.NGAY_RA ?? ""),
-                new XElement("CHAN_DOAN_VAO", x.CHAN_DOAN_VAO ?? ""),
-                new XElement("CHAN_DOAN_RV", x.CHAN_DOAN_RV ?? ""),
-                new XElement("QT_BENHLY", x.QT_BENHLY ?? ""),
-                new XElement("TOMTAT_KQ", CData(x.TOMTAT_KQ)),
-                new XElement("PP_DIEUTRI", CData(x.PP_DIEUTRI)),
-                new XElement("NGAY_SINHCON", x.NGAY_SINHCON ?? ""),
-                new XElement("NGAY_CONCHET", x.NGAY_CONCHET ?? ""),
-                new XElement("SO_CONCHET", x.SO_CONCHET ?? ""),
-                new XElement("KET_QUA_DTRI", CData(x.KET_QUA_DTRI)),
-                new XElement("GHI_CHU", x.GHI_CHU ?? ""),
-                new XElement("MA_TTDV", x.MA_TTDV ?? ""),
-                new XElement("NGAY_CT", x.NGAY_CT ?? ""),
-                new XElement("MA_THE_TAM", x.MA_THE_TAM ?? ""),
-                new XElement("DU_PHONG", x.DU_PHONG ?? ""));
-
-            XDocument doc = new XDocument(new XDeclaration("1.0", "UTF-8", null),
-                new XElement("Root",
-                    new XElement("NguonDuLieu",
-                        new XElement("IdNguonDuLieu", facility.IdNguonDuLieu),
-                        new XElement("MaLoaiDuLieu", DATA_TYPE)),
-                    new XElement("TrangThaiDuLieu",
-                        new XElement("SuKien", "NEW"),
-                        new XElement("PhienBan", phienBan.ToString()),
-                        new XElement("ThoiGianCapNhat", capNhat.ToString("yyyy-MM-ddTHH:mm:ss"))),
-                    duLieu));
+            XElement root = new XElement("Root");
+            if (records.Count == 1)
+            {
+                root.Add(BuildNguon(facility, dataType), BuildTrangThai(phienBan, capNhat), BuildDuLieu(records[0], fields));
+            }
+            else
+            {
+                foreach (KdlLaoCaiRecord rec in records)
+                {
+                    root.Add(new XElement("BanGhi", BuildNguon(facility, dataType), BuildTrangThai(phienBan, capNhat), BuildDuLieu(rec, fields)));
+                }
+            }
+            XDocument doc = new XDocument(new XDeclaration("1.0", "UTF-8", null), root);
 
             using (System.IO.MemoryStream ms = new System.IO.MemoryStream())
             {
@@ -279,6 +349,31 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
                 }
                 return ms.ToArray();
             }
+        }
+
+        private static XElement BuildNguon(KdlLaoCaiFacility facility, string dataType)
+        {
+            return new XElement("NguonDuLieu",
+                new XElement("IdNguonDuLieu", facility.IdNguonDuLieu),
+                new XElement("MaLoaiDuLieu", dataType));
+        }
+
+        private static XElement BuildTrangThai(long phienBan, DateTime capNhat)
+        {
+            return new XElement("TrangThaiDuLieu",
+                new XElement("SuKien", "NEW"),
+                new XElement("PhienBan", phienBan.ToString()),
+                new XElement("ThoiGianCapNhat", capNhat.ToString("yyyy-MM-ddTHH:mm:ss")));
+        }
+
+        private static XElement BuildDuLieu(KdlLaoCaiRecord rec, string[] fields)
+        {
+            XElement duLieu = new XElement("DuLieuTiepNhan", new XElement("IdBanGhi", rec.IdBanGhi ?? ""));
+            foreach (string f in fields)
+            {
+                duLieu.Add(new XElement(f, rec.Get(f) ?? ""));
+            }
+            return duLieu;
         }
 
         private static string CData(XmlCDataSection s)
@@ -388,7 +483,7 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
         /// Buoc 2 - gui ban tin. Bien nhan XML: Root/statusCode, data, responseTime.
         /// Thanh cong khi HTTP 200 VA statusCode 200 (tai lieu muc 6).
         /// </summary>
-        private async Task<PostResult> PostAsync(KdlLaoCaiFacility facility, byte[] xmlBytes, string maDieuTri)
+        private async Task<PostResult> PostAsync(KdlLaoCaiFacility facility, string dataType, byte[] xmlBytes, string maDieuTri)
         {
             PostResult result = new PostResult();
             try
@@ -405,7 +500,7 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
                     request.Headers.TryAddWithoutValidation("Authorization", "Bearer " + (this.token ?? ""));
                     request.Headers.TryAddWithoutValidation("Accept", "application/xml");
                     request.Headers.TryAddWithoutValidation("api-key", facility.ApiKey);
-                    request.Headers.TryAddWithoutValidation("data-type", DATA_TYPE);
+                    request.Headers.TryAddWithoutValidation("data-type", dataType);
                     request.Headers.TryAddWithoutValidation("request-id", "HIS-" + Guid.NewGuid().ToString("N"));
                     request.Headers.TryAddWithoutValidation("request-time", DateTime.Now.ToString("ddMMyyyyHHmmss"));
 
@@ -437,8 +532,8 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
                     }
                     catch { }
 
-                    LogSystem.Info(string.Format("KdlLaoCaiWorker - [KET QUA] Ma dieu tri: {0}; co so: {1}; HTTP {2}; statusCode={3}; data={4}",
-                        maDieuTri, facility.MaCoSo, status, statusCode, Cut(data ?? body, 500)));
+                    LogSystem.Info(string.Format("KdlLaoCaiWorker - [KET QUA] Ma dieu tri: {0}; co so: {1}; data-type: {2}; HTTP {3}; statusCode={4}; data={5}",
+                        maDieuTri, facility.MaCoSo, dataType, status, statusCode, Cut(data ?? body, 500)));
 
                     //401 do LGSP (khong co bien nhan cua Kho) = token het han -> caller lay lai token
                     if (status == 401 && statusCode == null)
