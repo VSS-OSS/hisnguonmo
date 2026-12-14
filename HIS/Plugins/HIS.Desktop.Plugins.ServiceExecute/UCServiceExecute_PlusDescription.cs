@@ -1652,19 +1652,19 @@ namespace HIS.Desktop.Plugins.ServiceExecute
                 //chỉ gọi khi Init nên sẽ chỉ có 1 control được gán.
                 if (wordFullDocument != null)
                 {
-                    this.wordFullDocument.txtDescription.ActiveView.ZoomFactor = (float)(trackBarZoom / 100);
+                    this.wordFullDocument.txtDescription.ActiveView.ZoomFactor = ((float)trackBarZoom / 100f);
                 }
                 else if (wordDocument != null)
                 {
-                    this.wordDocument.txtDescription.ActiveView.ZoomFactor = (float)(trackBarZoom / 100);
+                    this.wordDocument.txtDescription.ActiveView.ZoomFactor = ((float)trackBarZoom / 100f);
                 }
                 else if (UcTelerikDocument != null)
                 {
-                    UcTelerikDocument.radRichTextEditor1.ScaleFactor = new Telerik.WinForms.Documents.Model.SizeF((float)(trackBarZoom / 100), (float)(trackBarZoom / 100));
+                    UcTelerikDocument.radRichTextEditor1.ScaleFactor = new Telerik.WinForms.Documents.Model.SizeF(((float)trackBarZoom / 100f), ((float)trackBarZoom / 100f));
                 }
                 else if (UcTelerikFullDocument != null)
                 {
-                    UcTelerikFullDocument.radRichTextEditor1.ScaleFactor = new Telerik.WinForms.Documents.Model.SizeF((float)(trackBarZoom / 100), (float)(trackBarZoom / 100));
+                    UcTelerikFullDocument.radRichTextEditor1.ScaleFactor = new Telerik.WinForms.Documents.Model.SizeF(((float)trackBarZoom / 100f), ((float)trackBarZoom / 100f));
                 }
             }
             catch (Exception ex)
