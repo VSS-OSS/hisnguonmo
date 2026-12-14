@@ -1,4 +1,4 @@
-﻿# Xuất XML QĐ130 — Tài Liệu Module
+# Xuất XML QĐ130 — Tài Liệu Module
 
 ## 1. Tổng Quan
 
@@ -91,11 +91,12 @@ Phân tích ở `docs/A_PhanTich_XML3176_PhanHoiHIS.md`, mục 4. Chỉ sửa th
 
 ## 2g. Gửi Kho dữ liệu dùng chung tỉnh Lào Cai (việc 62218/62313, TN-217)
 
-- Nút "Gửi Kho DL Lào Cai" chỉ tạo khi khai khóa `HIS.KDL_LAOCAI.CONNECTION_INFO` = `ClientID;ClientSecret[;TokenUrl;PushUrl]|MaCoSo;IdNguonDuLieu;ApiKey|...` (cụm cơ sở chọn theo `HEIN_MEDI_ORG_CODE` của hồ sơ). Luồng riêng, không đụng gửi cổng BHYT/4750/Gửi tự động.
+- Nút "Gửi Kho DL Lào Cai" chỉ tạo khi khai khóa `HIS.KDL_LAOCAI.CONNECTION_INFO` = `ClientID;ClientSecret[;TokenUrl;PushUrl]|MaCoSo;IdNguonDuLieu;ApiKey[;TEN=GiaTri...]|...` (cụm cơ sở chọn theo `HEIN_MEDI_ORG_CODE` của hồ sơ). Phần `TEN=GiaTri` khai hằng số theo cơ sở: `MA_CSKCB_GLN`, `CKS_CSKB` (KSK), `CAP_DON_VI`, `ID_CQ_QUAN_LY`, `BENH_AN_DIEN_TU`, `TRIEN_KHAI_QD06` (cơ sở KCB), `MA_NHA_THUOC` (đơn thuốc ngoại trú); không khai thì gửi rỗng. Luồng riêng, không đụng gửi cổng BHYT/4750/Gửi tự động.
 - Chỉ gửi hồ sơ đã kết thúc điều trị (có ngày ra viện). Mỗi hồ sơ gửi theo thứ tự: Check-in (`RunQd130CheckInPlus`), XML1–XML15 (`RunPreliminary` + `RunXml12`; XML8 giữ luồng cũ `YT_khambenhchuabenh`). Thư viện chặn bảng nào thì bảng đó không gửi, màn kết quả ghi lý do của thư viện, các bảng khác vẫn gửi.
 - `Base/KdlLaoCaiSpec.cs`: danh sách trường đúng thứ tự của 44 data-type theo đặc tả v2.1. Trường HIS không có vẫn gửi phần tử rỗng.
 - `Base/KdlLaoCaiXmlReader.cs`: đọc tệp XML 130 thư viện sinh → bản ghi, IdBanGhi theo mẫu Postman v2.1 (`<MaCoSo>_<MA_LK>[_STT|_SO]`, XML12 `<MaCoSo>_<SO_BIEN_BAN>`); XML15 bỏ dòng lặp và đánh lại STT.
 - `Base/KdlLaoCaiWorker.cs` `PushRecordsAsync`: 1 bản ghi gửi dạng đơn, nhiều bản ghi gửi `Root/BanGhi`, tối đa 200 bản ghi/lần; token LGSP lấy lại khi 401.
+- 28 data-type còn lại dựng từ API MOS theo hồ sơ (Base/KdlLaoCaiBuildContext.cs + 4 builder), gửi sau XML1–XML15: KSK 3 bảng (KdlLaoCaiKskBuilder, chọn bảng theo tuổi tại ngày khám, LUOT_KHAM = mã y lệnh), đơn thuốc 4 bảng (KdlLaoCaiPrescriptionBuilder, MA_DON_THUOC sinh như HIS.ERXConnect), sổ sức khỏe 9 bảng (KdlLaoCaiHealthBookBuilder), danh mục và giá 12 bảng (KdlLaoCaiCatalogBuilder: người hành nghề = bác sĩ chính, cơ sở = chi nhánh, thiết bị/kỹ thuật/dịch vụ = cái hồ sơ đã dùng; giá theo MOS.ServicePaty.ServicePatyUtil.GetApplied với đối tượng của hồ sơ, không có chính sách giá thì lấy ORIGINAL_PRICE lần dùng mới nhất). Quy tắc từng trường ghi chú trong code, nguồn: common/TN217-phan-tich-kho-DL-Lao-Cai-v2.1.
 - Dòng HIS xóa sau khi đã gửi không tự hủy trên Kho (chưa làm CANCEL, viện tự gửi lại).
 
 ## 3. Changelog
@@ -103,6 +104,7 @@ Phân tích ở `docs/A_PhanTich_XML3176_PhanHoiHIS.md`, mục 4. Chỉ sửa th
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 14/12/2026 | khainq | TN-217 (mục 2g): nút Gửi Kho DL Lào Cai gửi thêm Check-in và XML1–XML15 (trước chỉ XML8); file mới `KdlLaoCaiSpec.cs`, `KdlLaoCaiXmlReader.cs`; worker gửi chung theo lô ≤ 200; màn kết quả thêm cột "Dữ liệu". Test app trên histest với kho giả lập (KdlMock2, kiểm theo đặc tả CSV): hồ sơ BHYT gửi đủ Check-in + XML1–5; hồ sơ không thẻ Check-in bỏ qua (thiếu mã ĐKBĐ), XML1–5 vẫn gửi; hồ sơ thiếu địa chỉ báo lỗi của thư viện. |
+| 14/12/2026 | khainq | TN-217: đủ 44 data-type — thêm 28 loại KSK, đơn thuốc, sổ sức khỏe, danh mục và giá (4 builder mới); khóa cấu hình nhận thêm hằng số theo cơ sở TEN=GiaTri; thêm tham chiếu MOS.ServicePaty. Test app với kho giả: 6 hồ sơ, 61 lần gửi, 24 data-type chạy thật đều đạt (KSK ≥18, đơn thuốc cơ bản/ngoại trú, sổ SK 6 bảng, danh mục/giá 7 bảng). |
 | 04/12/2026 | vuongnd | Mục 2f: 3 khóa cấu hình theo phản hồi của viện (Check-in nhiều thẻ, XML14 số giấy hẹn từ `APPOINTMENT_CODE`, trường "để null" ghi thẻ rỗng). Mặc định tắt. Đã chạy thử trên dữ liệu giả lập: tắt khóa, khóa = 0 hoặc bật khóa mà không truyền danh sách thẻ đều ra giống hệt bản cũ; bật khóa chỉ đổi đúng các trường mục tiêu; chế độ 130 bật `NULL_VALUE_OPTION` vẫn giống từng byte. |
 | 30/11/2026 | vuongnd | Mục 2e: chốt không đồng bộ MOS/bảng kê với công thức tiền mới (ghi rõ phần lệch giữa XML và bảng kê). |
 | 28/11/2026 | vuongnd | Mục 2e đợt 2 (6 điểm tài liệu quy định rõ): công thức tiền XML2/XML3, giảm trừ nguồn khác, trần 6 tháng lương cơ sở ở XML1; plugin nạp `HIS_BHYT_PARAM` (file mới `UCExportXml___BhytParam.cs`). Kiểm công thức bằng ví dụ A/B tài liệu phân tích + ca 100%, ngoài phạm vi, viện phí, thẻ 95%, vượt trần: đúng hết; chế độ 130 XML1/7/14 vẫn giống từng byte. |

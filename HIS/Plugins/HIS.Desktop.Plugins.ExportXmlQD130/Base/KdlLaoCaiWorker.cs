@@ -91,7 +91,18 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
                         this.Error = "Mã cơ sở " + ma + " được khai nhiều lần";
                         return;
                     }
-                    this.Facilities[ma] = new KdlLaoCaiFacility(ma, idNguon, apiKey);
+                    KdlLaoCaiFacility facility = new KdlLaoCaiFacility(ma, idNguon, apiKey);
+                    //Gia tri theo co so (TEN=GiaTri) sau 3 gia tri bat buoc: MA_CSKCB_GLN, CAP_DON_VI, ID_CQ_QUAN_LY,
+                    //BENH_AN_DIEN_TU, TRIEN_KHAI_QD06, MA_NHA_THUOC, CKS_CSKB (chot 14/12/2026)
+                    for (int k = 3; k < f.Length; k++)
+                    {
+                        string part = GetPart(f, k);
+                        if (string.IsNullOrEmpty(part)) continue;
+                        int eq = part.IndexOf('=');
+                        if (eq <= 0) continue;
+                        facility.Extra[part.Substring(0, eq).Trim()] = part.Substring(eq + 1).Trim();
+                    }
+                    this.Facilities[ma] = facility;
                 }
 
                 if (this.Facilities.Count == 0)
@@ -125,11 +136,22 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130.Base
         public string IdNguonDuLieu { get; private set; }
         public string ApiKey { get; private set; }
 
+        /// <summary>Gia tri khai them theo co so (TEN=GiaTri), vd MA_CSKCB_GLN. Khong phan biet hoa thuong.</summary>
+        public Dictionary<string, string> Extra { get; private set; }
+
         public KdlLaoCaiFacility(string maCoSo, string idNguonDuLieu, string apiKey)
         {
             this.MaCoSo = maCoSo;
             this.IdNguonDuLieu = idNguonDuLieu;
             this.ApiKey = apiKey;
+            this.Extra = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Gia tri khai them; chua khai tra "" (Kho nhan phan tu rong).</summary>
+        public string GetExtra(string name)
+        {
+            string v;
+            return (name != null && this.Extra.TryGetValue(name, out v) && v != null) ? v : "";
         }
     }
 

@@ -230,6 +230,10 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\lib\MOS\MOS.EFMODEL.dll</HintPath>
     </Reference>
+    <Reference Include="MOS.ServicePaty">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\lib\MOS\MOS.ServicePaty.dll</HintPath>
+    </Reference>
     <Reference Include="MOS.Filter">
       <HintPath>..\..\..\..\lib\MOS\MOS.Filter.dll</HintPath>
     </Reference>
@@ -336,6 +340,11 @@
     <Compile Include="Base\CsdlCt3176Worker.cs" />
     <Compile Include="Base\Hoc3176KcbWorker.cs" />
     <Compile Include="Base\KdlLaoCaiWorker.cs" />
+    <Compile Include="Base\KdlLaoCaiBuildContext.cs" />
+    <Compile Include="Base\KdlLaoCaiCatalogBuilder.cs" />
+    <Compile Include="Base\KdlLaoCaiKskBuilder.cs" />
+    <Compile Include="Base\KdlLaoCaiPrescriptionBuilder.cs" />
+    <Compile Include="Base\KdlLaoCaiHealthBookBuilder.cs" />
     <Compile Include="Base\KdlLaoCaiSpec.cs" />
     <Compile Include="Base\KdlLaoCaiXmlReader.cs" />
     <Compile Include="Base\VlgKcbHoanTatWorker.cs" />

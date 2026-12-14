@@ -56,7 +56,7 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                 this.btnSendKdlLaoCai = new SimpleButton();
                 this.btnSendKdlLaoCai.Name = "btnSendKdlLaoCai";
                 this.btnSendKdlLaoCai.Text = "Gửi Kho DL Lào Cai";
-                this.btnSendKdlLaoCai.ToolTip = "Gửi dữ liệu khám bệnh, chữa bệnh (Check-in, XML1–XML15) của các hồ sơ đang chọn lên Kho dữ liệu dùng chung tỉnh Lào Cai";
+                this.btnSendKdlLaoCai.ToolTip = "Gửi dữ liệu khám bệnh, chữa bệnh (Check-in, XML1–XML15, KSK, đơn thuốc, sổ sức khỏe, danh mục và giá) của các hồ sơ đang chọn lên Kho dữ liệu dùng chung tỉnh Lào Cai";
                 this.btnSendKdlLaoCai.Click += btnSendKdlLaoCai_Click;
 
                 this.layoutControl1.SuspendLayout();
@@ -102,7 +102,7 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                     return;
                 }
 
-                string confirm = string.Format("Gửi dữ liệu Check-in, XML1–XML15 của {0} hồ sơ đã chọn lên Kho dữ liệu dùng chung tỉnh Lào Cai?", selected.Count)
+                string confirm = string.Format("Gửi dữ liệu (Check-in, XML1–XML15, KSK, đơn thuốc, sổ sức khỏe, danh mục và giá) của {0} hồ sơ đã chọn lên Kho dữ liệu dùng chung tỉnh Lào Cai?", selected.Count)
                     + Environment.NewLine + "(Cơ sở đã khai báo: " + string.Join(", ", config.Facilities.Keys) + ")";
                 if (XtraMessageBox.Show(confirm, Resources.ResourceMessageLang.ThongBao, MessageBoxButtons.YesNo) != DialogResult.Yes)
                 {
@@ -336,6 +336,46 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                 KdlLaoCaiResultADO row = KdlRow(sel, dataType, push.Success ? KdlLaoCaiResultADO.STATUS__SUCCESS : KdlLaoCaiResultADO.STATUS__FAILED, push.Message);
                 row.IdBanGhi = push.IdBanGhi;
                 results.Add(row);
+            }
+
+            //4. 28 data-type muc I.2 - VI (KSK, don thuoc, so suc khoe, danh muc, chi phi, dich vu + gia)
+            KdlLaoCaiBuildContext buildContext = new KdlLaoCaiBuildContext();
+            buildContext.Facility = facility;
+            buildContext.Treatment = treatment;
+            buildContext.Treatment3 = treatment3;
+            buildContext.PatientTypeAlters = ptas;
+            buildContext.SereServs = (ctx.DicSereServ != null && ctx.DicSereServ.ContainsKey(treatment.ID)) ? ctx.DicSereServ[treatment.ID] : null;
+            buildContext.Branch = BackendDataWorker.Get<HIS_BRANCH>().FirstOrDefault(o => o.ID == treatment.BRANCH_ID);
+
+            List<KeyValuePair<string, Func<KdlLaoCaiBuildContext, List<KdlLaoCaiTable>>>> builders = new List<KeyValuePair<string, Func<KdlLaoCaiBuildContext, List<KdlLaoCaiTable>>>>
+            {
+                new KeyValuePair<string, Func<KdlLaoCaiBuildContext, List<KdlLaoCaiTable>>>("Khám sức khỏe", KdlLaoCaiKskBuilder.Build),
+                new KeyValuePair<string, Func<KdlLaoCaiBuildContext, List<KdlLaoCaiTable>>>("Đơn thuốc", KdlLaoCaiPrescriptionBuilder.Build),
+                new KeyValuePair<string, Func<KdlLaoCaiBuildContext, List<KdlLaoCaiTable>>>("Sổ sức khỏe", KdlLaoCaiHealthBookBuilder.Build),
+                new KeyValuePair<string, Func<KdlLaoCaiBuildContext, List<KdlLaoCaiTable>>>("Danh mục, chi phí, dịch vụ và giá", KdlLaoCaiCatalogBuilder.Build),
+            };
+            foreach (KeyValuePair<string, Func<KdlLaoCaiBuildContext, List<KdlLaoCaiTable>>> builder in builders)
+            {
+                List<KdlLaoCaiTable> groupTables;
+                try
+                {
+                    groupTables = builder.Value(buildContext) ?? new List<KdlLaoCaiTable>();
+                }
+                catch (Exception ex)
+                {
+                    LogSystem.Error(ex);
+                    results.Add(KdlRow(sel, builder.Key, KdlLaoCaiResultADO.STATUS__FAILED, "Không dựng được dữ liệu nhóm " + builder.Key + ": " + ex.Message));
+                    continue;
+                }
+
+                foreach (KdlLaoCaiTable table in groupTables)
+                {
+                    if (table == null || table.Records == null || table.Records.Count == 0) continue;
+                    KdlLaoCaiPushResult push = await worker.PushRecordsAsync(facility, table.DataType, table.Records, treatment.MODIFY_TIME, treatment.TREATMENT_CODE);
+                    KdlLaoCaiResultADO row = KdlRow(sel, table.DataType, push.Success ? KdlLaoCaiResultADO.STATUS__SUCCESS : KdlLaoCaiResultADO.STATUS__FAILED, push.Message);
+                    row.IdBanGhi = push.IdBanGhi;
+                    results.Add(row);
+                }
             }
         }
 
