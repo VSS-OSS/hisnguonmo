@@ -1289,7 +1289,8 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                         //}
 
                         //Xuất xml có check Ký số (vCong 63027: không tạo được XML thì không gọi ký - trước đây vẫn gửi EMR ký tệp rỗng)
-                        if (rs != null && isNotFileSign == false && SettingSignADO != null)
+                        //Bấm cột Xem XML chỉ dựng XML trong bộ nhớ, không có tệp để ký - bỏ qua bước ký (trước đây lỗi ký làm màn xem không mở khi tích Ký số)
+                        if (rs != null && isNotFileSign == false && SettingSignADO != null && !viewXml)
                         {
                             if (File.Exists(fullFileName))
                             {
