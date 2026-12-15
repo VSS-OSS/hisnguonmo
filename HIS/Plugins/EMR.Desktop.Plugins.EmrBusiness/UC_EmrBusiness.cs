@@ -50,6 +50,7 @@ using EMR.Desktop.Plugins.EmrBusiness.Resources;
 using Inventec.Desktop.Common.LanguageManager;
 using DevExpress.XtraEditors;
 using MOS.EFMODEL.DataModels;
+using ACS.EFMODEL.DataModels;
 using Inventec.Common.Controls.EditorLoader;
 using DevExpress.XtraEditors.Controls;
 
@@ -57,6 +58,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
 {
     public partial class UC_EmrBusiness : HIS.Desktop.Utility.UserControlBase
     {
+        private string currentLoginName;
         #region Declera variable
         Module moduleData;
         PagingGrid pagingGrid;
@@ -114,6 +116,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
                 FillDataToGridControl();
                 SetCaptionByLanguageKey();
                 LoadDataToComboDepartment();
+                LoadDataToComboCreator();
             }
             catch (Exception ex)
             {
@@ -248,6 +251,80 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             }
         }
 
+        private void LoadDataToComboCreator()
+        {
+            try
+            {
+                List<ACS_USER> users = (BackendDataWorker.Get<ACS_USER>() ?? new List<ACS_USER>())
+                    .Where(o => !string.IsNullOrEmpty(o.LOGINNAME))
+                    .OrderBy(o => o.LOGINNAME).ToList();
+                List<ColumnInfo> columnInfos = new List<ColumnInfo>();
+                columnInfos.Add(new ColumnInfo("LOGINNAME", "", 100, 1));
+                columnInfos.Add(new ColumnInfo("USERNAME", "", 250, 2));
+                ControlEditorADO controlEditorADO = new ControlEditorADO("LOGINNAME", "LOGINNAME", columnInfos, false, 350);
+                ControlEditorLoader.Load(cboCreator, users, controlEditorADO);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private string GetCreatorFilter()
+        {
+            string creator = cboCreator.EditValue == null ? null : cboCreator.EditValue.ToString().Trim();
+            return string.IsNullOrEmpty(creator) ? null : creator;
+        }
+
+        private bool IsCreatedByCurrentUser(string creator)
+        {
+            try
+            {
+                if (this.currentLoginName == null)
+                {
+                    this.currentLoginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName() ?? "";
+                }
+                return !string.IsNullOrWhiteSpace(creator)
+                    && string.Equals(creator.Trim(), this.currentLoginName.Trim(), StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return false;
+            }
+        }
+
+        private void cboCreator_Properties_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
+        {
+            try
+            {
+                if (e.Button.Kind == ButtonPredefines.Delete)
+                {
+                    cboCreator.EditValue = null;
+                    FillDataToGridControl();
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void cboCreator_Closed(object sender, DevExpress.XtraEditors.Controls.ClosedEventArgs e)
+        {
+            try
+            {
+                if (e.CloseMode == PopupCloseMode.Normal)
+                {
+                    FillDataToGridControl();
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
         private void SetFilter(ref EmrBusinessFilter filter)
         {
             try
@@ -255,6 +332,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
                 filter.ORDER_DIRECTION = "DESC";
                 filter.ORDER_FIELD = "MODIFY_TIME";
                 filter.KEY_WORD = txtSearch.Text.Trim();
+                filter.CREATOR = GetCreatorFilter();
             }
             catch (Exception ex)
             {
@@ -888,7 +966,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
                     }
                     if (e.Column.FieldName == "DELETE")
                     {
-                        if (RowData.IS_ACTIVE == 1)
+                        if (RowData.IS_ACTIVE == 1 && IsCreatedByCurrentUser(RowData.CREATOR))
                             e.RepositoryItem = btnDelete;
                         else
                             e.RepositoryItem = btnEnableDelete;
