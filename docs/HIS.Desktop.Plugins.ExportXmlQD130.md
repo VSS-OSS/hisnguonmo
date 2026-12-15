@@ -88,10 +88,28 @@ Phân tích ở `docs/A_PhanTich_XML3176_PhanHoiHIS.md`, mục 4. Chỉ sửa th
 | `HIS.QD_130_BYT.CHECKIN.MULTI_CARD_OPTION` | Check-in ghi mọi thẻ của hồ sơ, giống cách XML1 gom thẻ: bỏ trùng (thẻ, nơi ĐKBĐ, từ, đến), xếp theo hạn từ/đến, nối bằng `;` cho `MA_THE_BHYT`, `MA_DKBD`, `GT_THE_TU`, `GT_THE_DEN` | Thư viện `His.Bhyt.ExportXml` (`CheckInProcessor.GetMultiCardValues`, cả 2 mẫu Check-in). Chỉ có tác dụng khi bên gọi truyền `InputADO.ListPatientTypeAlter`. Hiện chỉ TreatmentList truyền (`RunCheckInPath`, chỉ truyền đúng khóa này qua `ConfigData`). Check-in do MOS sinh tự động: MOS chưa truyền danh sách nên vẫn ghi 1 thẻ. Chưa gồm `MA_LOAI_KCB`/`MA_DOITUONG_KCB` nhiều mã |
 | `HIS.QD_130_BYT.XML14.SO_GIAYHEN_KL_OPTION` | XML14 `SO_GIAYHEN_KL` = `APPOINTMENT_CODE`; mã hẹn rỗng thì giữ `END_CODE` | Cả chế độ 130 và 3176. Trường đã có ở MOS 2.416.0 |
 | `HIS.QD_130_BYT.XML3176.NULL_VALUE_OPTION` | Các trường "để null" ghi thẻ rỗng thay vì bỏ thẻ: XML1 `MAHUYEN_CU_TRU`, `T_THUOC`, `T_VTYT`; XML6, 9, 12 `MAHUYEN_CU_TRU`; XML13 `MA_BAC_SI`; XML14 `MA_TTDV` | Chỉ chế độ 3176 (`Xml3176Rules.NullValue(configs)`); chế độ 130 không chạm. Chỉ bật khi BHXH chốt "để null" là thẻ rỗng (câu hỏi Q3) |
+
+**Thay đổi 11/12/2026 (TKT-574):** `CHECKIN.MULTI_CARD_OPTION` và `XML3176.NULL_VALUE_OPTION` đã bỏ, gộp vào khóa mục 2g. `XML14.SO_GIAYHEN_KL_OPTION` vẫn còn trong code nhưng **không khai** (nguồn số sai: `APPOINTMENT_CODE` là mã điều trị đợt trước, xem `A_PhanTich_XML3176_PhanHoiHIS.md` mục 6.1).
+
+## 2g. Khóa bật chuẩn đầu ra QĐ 3176 sửa đổi (11/12/2026, TKT-574)
+
+Bản 2.424 xuất chế độ XML 3176 theo chuẩn sửa đổi (mục 2e) trong khi cổng BHXH vẫn kiểm cấu trúc cũ: XML1 có `MA_BENH_KHAC` → cổng báo `invalid child element 'MA_BENH_KHAC'` và dừng kiểm cả hồ sơ (XACC, 11/12/2026).
+
+| Khóa `HIS.QD_130_BYT.XML3176.AMENDED_OPTION` | Chế độ XML 3176 |
+|---|---|
+| Trống / khác `1` (mặc định) | Xuất như trước 2.424: không ghi `MA_BENH_KHAC`, `T_BNCCT_LK`, XML7 `NGAY_VAO_NOI_TRU`; giữ `MAHUYEN_CU_TRU`, `T_THUOC`, `T_VTYT` và các trường "để null"; 1 mã `MA_LOAI_KCB`/`MA_DOITUONG_KCB`; `MA_KHOA` theo `MA_KHOA_OPTION`; `MA_TTDV` theo `GetMaBacSi`; XML10 `CHAN_DOAN_RV` = "dưỡng thai"; XML14 `NGAY_HEN_KL` 8 ký tự; tiền XML2/XML3 và XML1 như cũ; Check-in 1 thẻ |
+| `1` | Toàn bộ chuẩn sửa đổi đợt 1 + 2 (mục 2e) và Check-in nhiều thẻ. Chỉ bật khi cổng BHXH nhận cấu trúc mới |
+
+- Đọc khóa: `Xml3176Rules.IsAmended(...)` trong từng processor; Check-in đọc cùng khóa (`HisConfigKey.XML3176__AMENDED_OPTION`); TreatmentList truyền khóa này qua `ConfigData`.
+- Chế độ XML 130 không đổi. Sửa lỗi chung của đợt 1 (chặn null, XML3 `_GT`, XML4/XML5 điều kiện) giữ nguyên.
+- SQL tạo khóa: `docs/SQL_TKT574_XML3176_AMENDED_OPTION.sql` (`DEFAULT_VALUE` để trống).
+- Bản vá 2.424.0: `common` nhánh `hotfix/tkt-574-xml3176-amended-option` (rẽ từ `7b8f33db`), gói `E:\Release\Frontend\_BanVa_XML3176_AmendedOption\2.424.0`.
+
 ## 3. Changelog
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 11/12/2026 | vuongnd | TKT-574 (XACC, bản 2.424 cổng báo sai cấu trúc XML1 `MA_BENH_KHAC`): khóa `HIS.QD_130_BYT.XML3176.AMENDED_OPTION` (mục 2g) - mặc định chế độ 3176 xuất như trước 2.424, `=1` mới theo chuẩn sửa đổi; gộp 2 khóa `CHECKIN.MULTI_CARD_OPTION`, `XML3176.NULL_VALUE_OPTION`; TreatmentList truyền khóa mới cho Check-in. Build 17 project thư viện không lỗi; DLL bản vá 2.424 nạp đủ kiểu cùng MOS 2.424, chuỗi chỉ khác tên khóa. Chưa chạy thử xuất XML trên dữ liệu thật. |
 | 04/12/2026 | vuongnd | Mục 2f: 3 khóa cấu hình theo phản hồi của viện (Check-in nhiều thẻ, XML14 số giấy hẹn từ `APPOINTMENT_CODE`, trường "để null" ghi thẻ rỗng). Mặc định tắt. Đã chạy thử trên dữ liệu giả lập: tắt khóa, khóa = 0 hoặc bật khóa mà không truyền danh sách thẻ đều ra giống hệt bản cũ; bật khóa chỉ đổi đúng các trường mục tiêu; chế độ 130 bật `NULL_VALUE_OPTION` vẫn giống từng byte. |
 | 30/11/2026 | vuongnd | Mục 2e: chốt không đồng bộ MOS/bảng kê với công thức tiền mới (ghi rõ phần lệch giữa XML và bảng kê). |
 | 28/11/2026 | vuongnd | Mục 2e đợt 2 (6 điểm tài liệu quy định rõ): công thức tiền XML2/XML3, giảm trừ nguồn khác, trần 6 tháng lương cơ sở ở XML1; plugin nạp `HIS_BHYT_PARAM` (file mới `UCExportXml___BhytParam.cs`). Kiểm công thức bằng ví dụ A/B tài liệu phân tích + ca 100%, ngoài phạm vi, viện phí, thẻ 95%, vượt trần: đúng hết; chế độ 130 XML1/7/14 vẫn giống từng byte. |
