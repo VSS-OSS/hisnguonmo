@@ -689,6 +689,7 @@ namespace LIS.Desktop.Plugins.SampleInfo
             tubeExistingTubes = list.Where((TubeResultADO o) => o != null && o.SampleId == sample.ID).ToList();
             RebuildTubeRows();
             UpdateTubeControlState();
+            RefreshTubeCodesText(tubeExistingTubes);
             if (tubeBuild.HasServiceWithoutTube || tubeBuild.Rows.Where((TubeRowADO o) => !o.IsWarning).Any((TubeRowADO o) => string.IsNullOrWhiteSpace(o.Barcode)))
             {
                 LogSystem.Warn("SampleInfo.SetTubes tra ve thieu ma ong. SampleId=" + tubeSetInputADO.SampleId);
@@ -924,6 +925,97 @@ namespace LIS.Desktop.Plugins.SampleInfo
             clientPrintADO.ResultTime = Inventec.Common.DateTime.Convert.TimeNumberToTimeString(label.RESULT_TIME.GetValueOrDefault());
             clientPrintADO.AppointmentTime = Inventec.Common.DateTime.Convert.TimeNumberToTimeString(label.APPOINTMENT_TIME.GetValueOrDefault());
             return clientPrintADO;
+        }
+
+        private LayoutControlItem lciTubeCodes;
+
+        private TextEdit txtTubeCodes;
+
+        /// <summary>
+        /// Key mã ống bật, mở 1 mẫu: thêm dòng "Mã ống" (đủ các mã ống của y lệnh) ngay dưới Barcode. Gọi sau InitTubeMode.
+        /// </summary>
+        private void InitTubeCodesRow()
+        {
+            try
+            {
+                if (LisConfigCFG.IS_TUBE_BARCODE_BY_SAMPLE_TYPE != "1" || sample == null
+                    || (sampleList != null && sampleList.Count > 0)
+                    || lciBarcode.Visibility == LayoutVisibility.Never)
+                {
+                    return;
+                }
+                int oldHeight = base.Height;
+                int rowHeight = lciBarcode.Height;
+                layoutControl1.BeginUpdate();
+                try
+                {
+                    txtTubeCodes = new TextEdit();
+                    txtTubeCodes.Name = "txtTubeCodes";
+                    txtTubeCodes.StyleController = layoutControl1;
+                    txtTubeCodes.Properties.ReadOnly = true;
+                    txtTubeCodes.TabStop = false;
+                    lciTubeCodes = layoutControlGroup1.AddItem("Mã ống:", txtTubeCodes, lciBarcode, InsertType.Bottom);
+                    lciTubeCodes.Name = "lciTubeCodes";
+                    lciTubeCodes.AppearanceItemCaption.Options.UseTextOptions = true;
+                    lciTubeCodes.AppearanceItemCaption.TextOptions.HAlignment = HorzAlignment.Far;
+                    lciTubeCodes.TextAlignMode = TextAlignModeItem.CustomSize;
+                    lciTubeCodes.TextSize = new Size(lciBarcode.TextSize.Width, 20);
+                    lciTubeCodes.TextToControlDistance = 5;
+                }
+                finally
+                {
+                    layoutControl1.EndUpdate();
+                }
+                List<TubeResultADO> tubes = IsTubeMode ? tubeExistingTubes : GetTubesFromLis(sample.ID);
+                RefreshTubeCodesText(tubes);
+                ResizeFormForTubeCodesRow(oldHeight, rowHeight);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Mã ống: ống chính (barcode mẫu) đứng đầu, sau đó các ống phụ; chưa có ống thì để trống
+        /// </summary>
+        private void RefreshTubeCodesText(List<TubeResultADO> tubes)
+        {
+            try
+            {
+                if (txtTubeCodes == null)
+                {
+                    return;
+                }
+                List<string> codes = (tubes == null) ? new List<string>()
+                    : (from o in tubes
+                       where o != null && !string.IsNullOrWhiteSpace(o.Barcode)
+                       orderby o.IsMain descending
+                       select o.Barcode.Trim()).Distinct().ToList();
+                txtTubeCodes.Text = string.Join(", ", codes);
+                txtTubeCodes.ToolTip = txtTubeCodes.Text;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Warn(ex);
+            }
+        }
+
+        private void ResizeFormForTubeCodesRow(int oldHeight, int addedHeight)
+        {
+            try
+            {
+                int newHeight = oldHeight + addedHeight;
+                base.Size = new Size(base.Width, newHeight);
+                Rectangle workingArea = Screen.FromControl(this).WorkingArea;
+                int top = base.Top - addedHeight / 2;
+                top = Math.Max(workingArea.Top, Math.Min(top, workingArea.Bottom - newHeight));
+                base.Location = new Point(base.Left, top);
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Warn(ex);
+            }
         }
     }
 }
