@@ -49,6 +49,28 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         private List<long> currentMachineIds_MultiMachine = new List<long>();
 
         /// <summary>
+        /// Ten CA danh sach may dang chon (ngan cach "; "), de cboMachine_CustomDisplayText hien len o nhap.
+        /// Tinh san trong DisplayCurrentMachines_MultiMachine, khong tra cuu lai moi lan editor ve.
+        /// </summary>
+        private string currentMachineNames_MultiMachine = "";
+
+        /// <summary>
+        /// Phim cuoi cung nguoi dung bam khi popup dang mo (Enter/Esc), de cboMachine_Closed biet
+        /// popup dong vi dau: CloseMode = Cancel ca khi bam Esc lan khi bam nut mui ten dong popup.
+        /// </summary>
+        private Keys popupCloseKey_MultiMachine = Keys.None;
+
+        /// <summary>
+        /// May dang chon tren danh sach luc bam Enter (xem GetPopupPickedMachineId_MultiMachine).
+        /// </summary>
+        private long? popupPickedMachineId_MultiMachine;
+
+        /// <summary>
+        /// Dang dong popup do click chuot vao cot ma/ten may (gridView3_MouseDown), khong phai do ban phim.
+        /// </summary>
+        private bool isClosingByMouse_MultiMachine;
+
+        /// <summary>
         /// Tach chuoi ID may (vd "12;15") thanh danh sach, bo trung va bo gia tri khong hop le.
         /// </summary>
         private List<long> ParseMachineIds_MultiMachine(string machineIds)
@@ -184,6 +206,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
 
         /// <summary>
         /// Hien thi cac may dang chon len o nhap va o ma may.
+        /// EditValue = may DAU TIEN (de editor co gia tri ma ve text); ten CA danh sach may
+        /// do cboMachine_CustomDisplayText tra ve.
         /// </summary>
         private void DisplayCurrentMachines_MultiMachine()
         {
@@ -191,34 +215,41 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             {
                 List<string> codes = new List<string>();
                 List<string> names = new List<string>();
+                long? firstMachineId = null;
                 foreach (long machineId in this.currentMachineIds_MultiMachine)
                 {
                     var machine = GetMachineById_MultiMachine(machineId);
                     if (machine == null) continue;
+                    if (!firstMachineId.HasValue) firstMachineId = machine.ID;
                     codes.Add(machine.MACHINE_CODE ?? "");
                     names.Add(machine.MACHINE_NAME ?? "");
                 }
-
-                if (this.txtMachineCode != null)
-                {
-                    this.txtMachineCode.Text = String.Join(";", codes);
-                }
+                this.currentMachineNames_MultiMachine = String.Join("; ", names);
 
                 if (this.cboMachine != null)
                 {
-                    //Luon hien ten may qua NullText va de EditValue = null, ke ca khi chi tich 1 may.
-                    //Khong duoc de EditValue mang id roi trong cho GridLookUpEdit tu tra ten:
-                    //view dang bat MultiSelectMode = CheckBoxRowSelect nen DevExpress dong bo lai EditValue
-                    //theo dong focus khi dong popup, ket qua la o nhap bi trang khi chi chon 1 may.
-                    this.cboMachine.Properties.NullText = names.Count > 0 ? String.Join("; ", names) : "";
+                    //Gan null roi moi gan may dau tien: neu may dau tien khong doi ma gan thang thi khong sinh
+                    //EditValueChanged, editor khong tinh lai text => o nhap khong hien ten may vua tich them.
                     this.cboMachine.EditValue = null;
-                    this.cboMachine.Properties.Buttons[1].Visible = this.currentMachineIds_MultiMachine.Count > 0;
+                    if (firstMachineId.HasValue) this.cboMachine.EditValue = firstMachineId.Value;
 
-                    //Doi NullText KHONG tu lam editor ve lai text: EditValue von da la null nen gan null
-                    //lan nua khong sinh EditValueChanged, o nhap giu nguyen anh cu va chi doi khi popup
-                    //mo lai => nguoi dung phai chon 2 lan moi thay ten may.
-                    //UpdateDisplayText() la protected nen goi qua reflection; that bai thi ve lai ca control.
-                    ForceRefreshDisplayText_MultiMachine(this.cboMachine);
+                    //KHONG doi Properties (NullText, Buttons...) khi popup dang mo: DevExpress coi la doi cau hinh
+                    //editor va dong popup ngay (OnPropertiesChanged_SyncPopup) => tich 1 may la popup tat.
+                    //Nut xoa duoc cap nhat lai khi popup dong (cboMachine_Closed goi lai ham nay).
+                    if (!this.cboMachine.IsPopupOpen)
+                    {
+                        bool hasMachine = this.currentMachineIds_MultiMachine.Count > 0;
+                        if (this.cboMachine.Properties.Buttons[1].Visible != hasMachine)
+                        {
+                            this.cboMachine.Properties.Buttons[1].Visible = hasMachine;
+                        }
+                    }
+                }
+
+                //gan o ma may SAU EditValue de EditValueChanged khong ghi de
+                if (this.txtMachineCode != null)
+                {
+                    this.txtMachineCode.Text = String.Join(";", codes);
                 }
             }
             catch (Exception ex)
@@ -228,35 +259,125 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         }
 
         /// <summary>
-        /// Ep editor tinh lai text hien thi tu NullText ngay lap tuc.
-        /// Can vi doi rieng Properties.NullText khong lam editor ve lai: no chi doc lai NullText
-        /// khi co EditValueChanged hoac khi popup mo lai, nen o nhap se tre mot nhip
-        /// (chon may lan 1 khong thay ten, lan 2 moi thay).
-        /// UpdateDisplayText() la protected tu TextEdit nen phai goi qua reflection;
-        /// neu DevExpress doi API thi rot xuong Invalidate() de it nhat con ve lai control.
+        /// O nhap hien ten CA danh sach may dang chon. EditValue chi mang duoc may dau tien,
+        /// nen de DevExpress tu tra ten theo EditValue thi chi ra ten 1 may.
         /// </summary>
-        private void ForceRefreshDisplayText_MultiMachine(BaseEdit editor)
+        private void cboMachine_CustomDisplayText(object sender, DevExpress.XtraEditors.Controls.CustomDisplayTextEventArgs e)
         {
             try
             {
-                if (editor == null) return;
+                if (this.currentMachineIds_MultiMachine == null || this.currentMachineIds_MultiMachine.Count == 0) return;
+                if (String.IsNullOrEmpty(this.currentMachineNames_MultiMachine)) return;
 
-                var method = editor.GetType().GetMethod(
-                    "UpdateDisplayText",
-                    System.Reflection.BindingFlags.Instance
-                        | System.Reflection.BindingFlags.Public
-                        | System.Reflection.BindingFlags.NonPublic
-                        | System.Reflection.BindingFlags.FlattenHierarchy,
-                    null, Type.EmptyTypes, null);
-
-                if (method != null) method.Invoke(editor, null);
-
-                editor.Invalidate();
+                e.DisplayText = this.currentMachineNames_MultiMachine;
             }
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Warn(ex);
             }
+        }
+
+        /// <summary>
+        /// Ghi lai phim Enter/Esc bam khi popup dang mo. Su kien nay chay TRUOC khi popup dong.
+        /// </summary>
+        private void cboMachine_KeyDown(object sender, KeyEventArgs e)
+        {
+            try
+            {
+                if (this.cboMachine == null || !this.cboMachine.IsPopupOpen) return;
+                if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Escape)
+                {
+                    this.popupCloseKey_MultiMachine = e.KeyCode;
+                    this.popupPickedMachineId_MultiMachine = e.KeyCode == Keys.Enter ? GetPopupPickedMachineId_MultiMachine() : null;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// May nguoi dung dang chon tren danh sach luc bam Enter: dong dang focus, hoac dong duy nhat
+        /// con lai sau khi go tim (go tim xong DevExpress chua focus dong nao). Khong doc EditValue:
+        /// khi dong popup DevExpress van tra ve may cu neu chua focus dong nao.
+        /// </summary>
+        private long? GetPopupPickedMachineId_MultiMachine()
+        {
+            try
+            {
+                GridView view = this.cboMachine != null ? this.cboMachine.Properties.View as GridView : null;
+                if (view == null) return null;
+
+                HIS_MACHINE machine = null;
+                if (view.IsDataRow(view.FocusedRowHandle))
+                {
+                    machine = view.GetRow(view.FocusedRowHandle) as HIS_MACHINE;
+                }
+                if (machine == null && view.RowCount == 1 && view.IsDataRow(0))
+                {
+                    machine = view.GetRow(0) as HIS_MACHINE;
+                }
+                return machine != null && machine.ID > 0 ? (long?)machine.ID : null;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Xu ly khi popup chon may dong:
+        /// - Bam Esc: tra danh sach may ve dung trang thai truoc khi mo popup.
+        /// - Dong cach khac (bam nut mui ten, click ra ngoai, Enter...): GIU cac may da tich.
+        ///   Bam nut mui ten cung ra CloseMode = Cancel nen phai dua vao phim Esc, khong dua vao CloseMode.
+        /// - Go tim roi Enter ma chua tich gi: chon dung may dang chon tren danh sach (giong go ma may roi Enter).
+        ///   Lay may o luc bam Enter (cboMachine_KeyDown), khong lay EditValue.
+        /// Tra ve true neu popup dong binh thuong (khong phai Esc).
+        /// </summary>
+        private bool ProcessPopupClosed_MultiMachine(PopupCloseMode closeMode)
+        {
+            bool result = true;
+            try
+            {
+                Keys closeKey = this.popupCloseKey_MultiMachine;
+                long? pickedMachineId = this.popupPickedMachineId_MultiMachine;
+                this.popupCloseKey_MultiMachine = Keys.None;
+                this.popupPickedMachineId_MultiMachine = null;
+
+                if (closeMode == PopupCloseMode.Cancel && closeKey == Keys.Escape)
+                {
+                    RestoreMachinesOnCancel_MultiMachine();
+                    return false;
+                }
+
+                if (closeMode == PopupCloseMode.Normal
+                    && closeKey == Keys.Enter
+                    && !this.isClosingByMouse_MultiMachine
+                    && pickedMachineId.HasValue
+                    && this.machineOriginIds_MultiMachine != null
+                    && this.machineOriginIds_MultiMachine.SequenceEqual(this.currentMachineIds_MultiMachine))
+                {
+                    if (!this.currentMachineIds_MultiMachine.Contains(pickedMachineId.Value)
+                        && GetMachineById_MultiMachine(pickedMachineId.Value) != null)
+                    {
+                        this.currentMachineIds_MultiMachine = new List<long> { pickedMachineId.Value };
+                    }
+                }
+
+                //bo anh chup, khong Esc lan sau lai hoan tac nham
+                this.machineOriginIds_MultiMachine = null;
+
+                //dua EditValue ve may dau tien (DevExpress vua gan theo dong dang chon tren danh sach)
+                //va cap nhat nut xoa (khong doi duoc luc popup con mo)
+                DisplayCurrentMachines_MultiMachine();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
         }
 
         /// <summary>
@@ -268,7 +389,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
-                GridLookUpEdit cbo = sender as GridLookUpEdit;
+                GridLookUpEditBase cbo = sender as GridLookUpEditBase;
                 if (cbo == null || cbo.Properties == null) return;
 
                 GridView view = cbo.Properties.View as GridView;
@@ -276,6 +397,11 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
 
                 List<long> machineIds = new List<long>(this.currentMachineIds_MultiMachine);
                 this.machineOriginIds_MultiMachine = new List<long>(machineIds);//anh chup de Esc con tra lai duoc
+                this.popupCloseKey_MultiMachine = Keys.None;
+                this.popupPickedMachineId_MultiMachine = null;
+
+                //dua may dang tich len dau danh sach (truoc khi tich lai: sap xep lai lam doi so dong)
+                RefreshCheckedOnTop_MultiMachine(view, machineIds);
 
                 this.isRestoreCheckedMachine_MultiMachine = true;
                 try
@@ -295,6 +421,10 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     this.isRestoreCheckedMachine_MultiMachine = false;
                 }
 
+                view.TopRowIndex = 0;
+
+                //gan phim cho o tim, dua chu nguoi dung vua go vao o tim
+                PrepareFindBoxOnPopup_MultiMachine();
             }
             catch (Exception ex)
             {
@@ -332,11 +462,20 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                 }
 
                 //giu may an dung vi tri cu de khong dao thu tu nguoi dung da chon
-                this.currentMachineIds_MultiMachine = this.currentMachineIds_MultiMachine
+                List<long> newCurrentIds = this.currentMachineIds_MultiMachine
                     .Where(o => hiddenIds.Contains(o))
                     .Concat(newIds.Where(o => !hiddenIds.Contains(o)))
                     .ToList();
 
+                //DevExpress cung ban SelectionChanged khi loc lai danh sach luc go tim (danh sach may khong doi):
+                //bo qua de khong ghi lai o nhap, xoa mat chu nguoi dung dang go
+                //So theo TAP HOP, khong theo thu tu: dang tich >= 2 may ma chu go loc an may dau tien thi may an
+                //bi day len dau => thu tu doi du khong ai tich/bo tich gi, so SequenceEqual se ghi lai o nhap
+                //=> go chu "noi soi" van bi nhay ky tu. Cung tap may thi giu nguyen thu tu cu.
+                if (newCurrentIds.Count == this.currentMachineIds_MultiMachine.Count
+                    && !newCurrentIds.Except(this.currentMachineIds_MultiMachine).Any()) return;
+
+                this.currentMachineIds_MultiMachine = newCurrentIds;
                 DisplayCurrentMachines_MultiMachine();
             }
             catch (Exception ex)
@@ -346,11 +485,13 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         }
 
         /// <summary>
-        /// Giu nguyen thao tac cu: click vao 1 dong may la chon may do va dong popup.
-        /// Khi bat MultiSelect, DevExpress khong tu dong popup khi click dong nua nen phai tu dong o day;
-        /// rieng click vao cot checkbox thi GIU popup de con tich tiep may khac.
+        /// Xu ly click tren danh sach may ngay o MouseDown va bao DevExpress la da xu ly (Handled):
+        /// de DevExpress tu xu ly thi o MouseUp GridLookUpEdit dong popup khi click vao BAT KY dong nao,
+        /// ke ca o tich.
+        /// - Click o tich: tich/bo tich may do, GIU popup de chon tiep may khac.
+        /// - Click cot ma/ten may: giu thao tac cu, chon dung may do (khi dang tich toi da 1 may) va dong popup.
         /// </summary>
-        private void gridView3_MouseUp(object sender, MouseEventArgs e)
+        private void gridView3_MouseDown(object sender, MouseEventArgs e)
         {
             try
             {
@@ -362,8 +503,18 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                 GridHitInfo hitInfo = view.CalcHitInfo(e.Location);
                 if (hitInfo == null || !hitInfo.InRowCell || !view.IsDataRow(hitInfo.RowHandle)) return;
                 if (hitInfo.Column == null) return;
+
+                DevExpress.Utils.DXMouseEventArgs.GetMouseArgs(e).Handled = true;
+
                 if (hitInfo.Column.Name == CHECKBOX_SELECTOR_COLUMN_NAME
-                    || hitInfo.Column.FieldName == CHECKBOX_SELECTOR_COLUMN_NAME) return;//dang tich nhieu may, giu popup
+                    || hitInfo.Column.FieldName == CHECKBOX_SELECTOR_COLUMN_NAME)
+                {
+                    if (view.IsRowSelected(hitInfo.RowHandle))
+                        view.UnselectRow(hitInfo.RowHandle);
+                    else
+                        view.SelectRow(hitInfo.RowHandle);
+                    return;//dang tich nhieu may, giu popup
+                }
 
                 //dang tich tu 2 may tro len thi chi dong popup, khong duoc pha lua chon cua nguoi dung
                 int[] selected = view.GetSelectedRows();
@@ -375,7 +526,18 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     view.EndSelection();
                 }
 
-                if (this.cboMachine != null) this.cboMachine.ClosePopup();
+                if (this.cboMachine != null)
+                {
+                    this.isClosingByMouse_MultiMachine = true;
+                    try
+                    {
+                        this.cboMachine.ClosePopup();
+                    }
+                    finally
+                    {
+                        this.isClosingByMouse_MultiMachine = false;
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -385,7 +547,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
 
         /// <summary>
         /// Dang co it nhat 1 may duoc tich hay khong.
-        /// Dung thay cho cboMachine.EditValue != null: khi tich tu 2 may tro len EditValue co chu y de null.
+        /// Dung thay cho cboMachine.EditValue != null: EditValue chi mang may dau tien.
         /// </summary>
         private bool HasCheckedMachine_MultiMachine()
         {
@@ -443,10 +605,6 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             try
             {
                 this.currentMachineIds_MultiMachine = new List<long>();
-                if (this.cboMachine != null)
-                {
-                    this.cboMachine.Properties.NullText = "";
-                }
                 if (this.txtMachineCode != null)
                 {
                     this.txtMachineCode.Text = "";
