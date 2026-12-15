@@ -54,6 +54,8 @@ namespace HIS.Desktop.Plugins.HisImportBid
 
         private const string TEMPLATE_FILE_NAME__COMMON = "IMPORT_BID";
         private const string TEMPLATE_FILE_NAME__MEDICINE = "IMPORT_BID_THUOC";
+        //Việc TN-256: mẫu import thầu vật tư
+        private const string TEMPLATE_FILE_NAME__MATERIAL = "IMPORT_BID_VATTU";
 
         private HIS.Desktop.Library.CacheClient.ControlStateWorker controlStateWorker;
         private List<HIS.Desktop.Library.CacheClient.ControlStateRDO> currentControlStateRDO;
@@ -117,6 +119,8 @@ namespace HIS.Desktop.Plugins.HisImportBid
                 this.cboFileType.Properties.Items.Clear();
                 this.cboFileType.Properties.Items.Add(GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__MEDICINE"));
                 this.cboFileType.Properties.Items.Add(GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__COMMON"));
+                //Việc TN-256: thêm loại file thầu vật tư
+                this.cboFileType.Properties.Items.Add(GetLanguageControl("HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__MATERIAL"));
                 this.cboFileType.SelectedIndex = (int)Base.EnumImportFileType.Common;
                 this.isNotLoadWhileChangeControlStateInFirst = false;
             }
@@ -183,9 +187,26 @@ namespace HIS.Desktop.Plugins.HisImportBid
             }
         }
 
+        //Việc TN-256: tên tệp mẫu theo loại file đang chọn
+        private string GetTemplateFileName()
+        {
+            switch (GetFileType())
+            {
+                case Base.EnumImportFileType.Medicine:
+                    return TEMPLATE_FILE_NAME__MEDICINE;
+                case Base.EnumImportFileType.Material:
+                    return TEMPLATE_FILE_NAME__MATERIAL;
+                default:
+                    return TEMPLATE_FILE_NAME__COMMON;
+            }
+        }
+
         private Base.EnumImportFileType GetFileType()
         {
-            return this.cboFileType.SelectedIndex == (int)Base.EnumImportFileType.Medicine ? Base.EnumImportFileType.Medicine : Base.EnumImportFileType.Common;
+            //Việc TN-256: nhận cả loại vật tư, chỉ số lạ thì về mặc định Common
+            return Enum.IsDefined(typeof(Base.EnumImportFileType), this.cboFileType.SelectedIndex)
+                ? (Base.EnumImportFileType)this.cboFileType.SelectedIndex
+                : Base.EnumImportFileType.Common;
         }
 
         private void LoadBidType()
@@ -307,7 +328,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
         {
             try
             {
-                string templateFileName = GetFileType() == Base.EnumImportFileType.Medicine ? TEMPLATE_FILE_NAME__MEDICINE : TEMPLATE_FILE_NAME__COMMON;
+                string templateFileName = GetTemplateFileName();
                 var source = System.IO.Path.Combine(Application.StartupPath + "/Tmp/Imp", templateFileName + ".xlsx");
 
                 if (File.Exists(source))
@@ -359,6 +380,12 @@ namespace HIS.Desktop.Plugins.HisImportBid
                                 // Medicine template has no IS_MEDICINE column: every non-empty row is a medicine
                                 var listMedicine = ImpMestListProcessor.Where(o => o.IsNotNullRow).ToList();
                                 addListMedicineTypeToProcessList(listMedicine, true);
+                            }
+                            else if (GetFileType() == Base.EnumImportFileType.Material)
+                            {
+                                //Việc TN-256: mẫu vật tư không có cột IS_MEDICINE, mọi dòng có dữ liệu đều là vật tư
+                                var listMaterial = ImpMestListProcessor.Where(o => o.IsNotNullRow).ToList();
+                                addListMaterialTypeToProcessList(listMaterial);
                             }
                             else
                             {
@@ -908,6 +935,67 @@ namespace HIS.Desktop.Plugins.HisImportBid
             }
         }
 
+        //Việc TN-256: đọc và kiểm 7 trường quyết định trúng thầu, hợp đồng, kỹ thuật
+        private void SetBidMaterialExtraFields(ADO.ImportADO target, ADO.ImportADO source)
+        {
+            try
+            {
+                target.BID_DECISION_DATE_STR = source.BID_DECISION_DATE_STR;
+                target.CONTRACT_DATE_STR = source.CONTRACT_DATE_STR;
+                target.WINNING_COMMERCIAL_NAME = source.WINNING_COMMERCIAL_NAME;
+                target.WINNING_PRODUCT_CODE = source.WINNING_PRODUCT_CODE;
+                target.CONTRACT_NUMBER = source.CONTRACT_NUMBER;
+                target.TECHNICAL_SERVICE_CODE = source.TECHNICAL_SERVICE_CODE;
+                target.TECHNICAL_FEATURE = source.TECHNICAL_FEATURE;
+
+                if (!IsValidImportDate(target.BID_DECISION_DATE_STR))
+                {
+                    target.ERROR += "Ngày ban hành QĐ không đúng định dạng dd/MM/yyyy. ";
+                }
+
+                if (!IsValidImportDate(target.CONTRACT_DATE_STR))
+                {
+                    target.ERROR += "Ngày hợp đồng không đúng định dạng dd/MM/yyyy. ";
+                }
+
+                CheckMaxLength(target, target.WINNING_COMMERCIAL_NAME, 1000, "Tên thương mại");
+                CheckMaxLength(target, target.WINNING_PRODUCT_CODE, 500, "Mã hiệu sản phẩm trúng thầu");
+                CheckMaxLength(target, target.CONTRACT_NUMBER, 500, "Số hợp đồng");
+                CheckMaxLength(target, target.TECHNICAL_SERVICE_CODE, 4000, "DVKT");
+                CheckMaxLength(target, target.TECHNICAL_FEATURE, 4000, "TINHNANG_KT");
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        //Việc TN-256: chuyển chuỗi dd/MM/yyyy sang số yyyyMMddHHmmss, trống thì trả null
+        private long? ToTimeNumber(string value)
+        {
+            if (!string.IsNullOrWhiteSpace(value)
+                && DateTime.TryParseExact(value, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateValue))
+            {
+                return Inventec.Common.DateTime.Convert.SystemDateTimeToTimeNumber(dateValue);
+            }
+            return null;
+        }
+
+        //Việc TN-256: để trống là hợp lệ, có giá trị thì phải đúng dd/MM/yyyy
+        private bool IsValidImportDate(string value)
+        {
+            return string.IsNullOrWhiteSpace(value)
+                || DateTime.TryParseExact(value, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+        }
+
+        private void CheckMaxLength(ADO.ImportADO target, string value, int maxLength, string fieldName)
+        {
+            if (!string.IsNullOrEmpty(value) && value.Length > maxLength)
+            {
+                target.ERROR += fieldName + " vượt quá " + maxLength + " ký tự. ";
+            }
+        }
+
         private void addListMaterialTypeToProcessList(List<ADO.ImportADO> materialTypeImports)
         {
             try
@@ -1027,7 +1115,10 @@ namespace HIS.Desktop.Plugins.HisImportBid
                         {
                             medicineType.ERROR = "Thời gian từ không được lớn hơn thời gian đến";
                         }
-                    }     
+                    }
+
+                    //Việc TN-256: 7 trường của file thầu vật tư
+                    SetBidMaterialExtraFields(medicineType, materialTypeImport);
 
                     var bidType = bidTypes.FirstOrDefault(o => o.BID_TYPE_CODE == materialTypeImport.BID_TYPE_CODE);
                     if (bidType != null)
@@ -1654,6 +1745,16 @@ namespace HIS.Desktop.Plugins.HisImportBid
                                 bidMaterialType.BATCH_DIVISION_CODE = item.BATCH_DIVISION_CODE;
                                 bidMaterialType.HEIN_LIMIT_PRICE = item.HEIN_LIMIT_PRICE;
                                 bidMaterialType.TT_THAU = item.TT_THAU;
+
+                                //Việc TN-256: 7 trường theo từng dòng vật tư
+                                bidMaterialType.BID_DECISION_DATE = ToTimeNumber(item.BID_DECISION_DATE_STR);
+                                bidMaterialType.CONTRACT_DATE = ToTimeNumber(item.CONTRACT_DATE_STR);
+                                bidMaterialType.WINNING_COMMERCIAL_NAME = item.WINNING_COMMERCIAL_NAME;
+                                bidMaterialType.WINNING_PRODUCT_CODE = item.WINNING_PRODUCT_CODE;
+                                bidMaterialType.CONTRACT_NUMBER = item.CONTRACT_NUMBER;
+                                bidMaterialType.TECHNICAL_SERVICE_CODE = item.TECHNICAL_SERVICE_CODE;
+                                bidMaterialType.TECHNICAL_FEATURE = item.TECHNICAL_FEATURE;
+
                                 bidModel.HIS_BID_MATERIAL_TYPE.Add(bidMaterialType);
                             }
                             else if (item.Type == MAU)

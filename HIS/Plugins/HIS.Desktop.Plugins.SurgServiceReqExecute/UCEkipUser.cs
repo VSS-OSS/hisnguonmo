@@ -364,6 +364,21 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             }
         }
 
+        /// <summary>TN-161: current value set by SetEnableControl (true = ekip grid locked)</summary>
+        public bool IsControlLocked()
+        {
+            bool result = false;
+            try
+            {
+                result = grdViewInformationSurg.OptionsBehavior.ReadOnly;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
         public void EnableControl(bool enable)
         {
             try

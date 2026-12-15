@@ -1,4 +1,4 @@
-# Xuất XML QĐ130 — Tài Liệu Module
+﻿# Xuất XML QĐ130 — Tài Liệu Module
 
 ## 1. Tổng Quan
 
@@ -89,7 +89,23 @@ Phân tích ở `docs/A_PhanTich_XML3176_PhanHoiHIS.md`, mục 4. Chỉ sửa th
 | `HIS.QD_130_BYT.XML14.SO_GIAYHEN_KL_OPTION` | XML14 `SO_GIAYHEN_KL` = `APPOINTMENT_CODE`; mã hẹn rỗng thì giữ `END_CODE` | Cả chế độ 130 và 3176. Trường đã có ở MOS 2.416.0 |
 | `HIS.QD_130_BYT.XML3176.NULL_VALUE_OPTION` | Các trường "để null" ghi thẻ rỗng thay vì bỏ thẻ: XML1 `MAHUYEN_CU_TRU`, `T_THUOC`, `T_VTYT`; XML6, 9, 12 `MAHUYEN_CU_TRU`; XML13 `MA_BAC_SI`; XML14 `MA_TTDV` | Chỉ chế độ 3176 (`Xml3176Rules.NullValue(configs)`); chế độ 130 không chạm. Chỉ bật khi BHXH chốt "để null" là thẻ rỗng (câu hỏi Q3) |
 
-## 2g. Gửi Kho dữ liệu dùng chung tỉnh Lào Cai (việc 62218/62313, TN-217)
+**Thay đổi 11/12/2026 (TKT-574):** `CHECKIN.MULTI_CARD_OPTION` và `XML3176.NULL_VALUE_OPTION` đã bỏ, gộp vào khóa mục 2g. `XML14.SO_GIAYHEN_KL_OPTION` vẫn còn trong code nhưng **không khai** (nguồn số sai: `APPOINTMENT_CODE` là mã điều trị đợt trước, xem `A_PhanTich_XML3176_PhanHoiHIS.md` mục 6.1).
+
+## 2g. Khóa bật chuẩn đầu ra QĐ 3176 sửa đổi (11/12/2026, TKT-574)
+
+Bản 2.424 xuất chế độ XML 3176 theo chuẩn sửa đổi (mục 2e) trong khi cổng BHXH vẫn kiểm cấu trúc cũ: XML1 có `MA_BENH_KHAC` → cổng báo `invalid child element 'MA_BENH_KHAC'` và dừng kiểm cả hồ sơ (XACC, 11/12/2026).
+
+| Khóa `HIS.QD_130_BYT.XML3176.AMENDED_OPTION` | Chế độ XML 3176 |
+|---|---|
+| Trống / khác `1` (mặc định) | Xuất như trước 2.424: không ghi `MA_BENH_KHAC`, `T_BNCCT_LK`, XML7 `NGAY_VAO_NOI_TRU`; giữ `MAHUYEN_CU_TRU`, `T_THUOC`, `T_VTYT` và các trường "để null"; 1 mã `MA_LOAI_KCB`/`MA_DOITUONG_KCB`; `MA_KHOA` theo `MA_KHOA_OPTION`; `MA_TTDV` theo `GetMaBacSi`; XML10 `CHAN_DOAN_RV` = "dưỡng thai"; XML14 `NGAY_HEN_KL` 8 ký tự; tiền XML2/XML3 và XML1 như cũ; Check-in 1 thẻ |
+| `1` | Toàn bộ chuẩn sửa đổi đợt 1 + 2 (mục 2e) và Check-in nhiều thẻ. Chỉ bật khi cổng BHXH nhận cấu trúc mới |
+
+- Đọc khóa: `Xml3176Rules.IsAmended(...)` trong từng processor; Check-in đọc cùng khóa (`HisConfigKey.XML3176__AMENDED_OPTION`); TreatmentList truyền khóa này qua `ConfigData`.
+- Chế độ XML 130 không đổi. Sửa lỗi chung của đợt 1 (chặn null, XML3 `_GT`, XML4/XML5 điều kiện) giữ nguyên.
+- SQL tạo khóa: `docs/SQL_TKT574_XML3176_AMENDED_OPTION.sql` (`DEFAULT_VALUE` để trống).
+- Bản vá 2.424.0: `common` nhánh `hotfix/tkt-574-xml3176-amended-option` (rẽ từ `7b8f33db`), gói `E:\Release\Frontend\_BanVa_XML3176_AmendedOption\2.424.0`.
+
+## 2h. Gửi Kho dữ liệu dùng chung tỉnh Lào Cai (việc 62218/62313, TN-217)
 
 - Nút "Gửi Kho DL Lào Cai" chỉ tạo khi khai khóa `HIS.KDL_LAOCAI.CONNECTION_INFO` = `ClientID;ClientSecret[;TokenUrl;PushUrl]|MaCoSo;IdNguonDuLieu;ApiKey[;TEN=GiaTri...]|...` (cụm cơ sở chọn theo `HEIN_MEDI_ORG_CODE` của hồ sơ). Phần `TEN=GiaTri` khai hằng số theo cơ sở: `MA_CSKCB_GLN`, `CKS_CSKB` (KSK), `CAP_DON_VI`, `ID_CQ_QUAN_LY`, `BENH_AN_DIEN_TU`, `TRIEN_KHAI_QD06` (cơ sở KCB), `MA_NHA_THUOC` (đơn thuốc ngoại trú); không khai thì gửi rỗng. Luồng riêng, không đụng gửi cổng BHYT/4750/Gửi tự động.
 - Chỉ gửi hồ sơ đã kết thúc điều trị (có ngày ra viện). Mỗi hồ sơ gửi theo thứ tự: Check-in (`RunQd130CheckInPlus`), XML1–XML15 (`RunPreliminary` + `RunXml12`; XML8 giữ luồng cũ `YT_khambenhchuabenh`). Thư viện chặn bảng nào thì bảng đó không gửi, màn kết quả ghi lý do của thư viện, các bảng khác vẫn gửi.
@@ -104,9 +120,10 @@ Phân tích ở `docs/A_PhanTich_XML3176_PhanHoiHIS.md`, mục 4. Chỉ sửa th
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
-| 14/12/2026 | khainq | TN-217 (mục 2g): nút Gửi Kho DL Lào Cai gửi thêm Check-in và XML1–XML15 (trước chỉ XML8); file mới `KdlLaoCaiSpec.cs`, `KdlLaoCaiXmlReader.cs`; worker gửi chung theo lô ≤ 200; màn kết quả thêm cột "Dữ liệu". Test app trên histest với kho giả lập (KdlMock2, kiểm theo đặc tả CSV): hồ sơ BHYT gửi đủ Check-in + XML1–5; hồ sơ không thẻ Check-in bỏ qua (thiếu mã ĐKBĐ), XML1–5 vẫn gửi; hồ sơ thiếu địa chỉ báo lỗi của thư viện. |
-| 14/12/2026 | khainq | TN-217: đủ 44 data-type — thêm 28 loại KSK, đơn thuốc, sổ sức khỏe, danh mục và giá (4 builder mới); khóa cấu hình nhận thêm hằng số theo cơ sở TEN=GiaTri; thêm tham chiếu MOS.ServicePaty. Test app với kho giả: 6 hồ sơ, 61 lần gửi, 24 data-type chạy thật đều đạt (KSK ≥18, đơn thuốc cơ bản/ngoại trú, sổ SK 6 bảng, danh mục/giá 7 bảng). |
 | 15/12/2026 | khainq | TN-217: màn kết quả gửi Kho DL Lào Cai gom theo bệnh nhân (trước 1 dòng/bảng, 44 dòng/BN): số bảng thành công/chưa thành công/không có dữ liệu + lý do, mở rộng xem từng bảng, lọc hồ sơ có bảng chưa thành công, sao chép bảng chưa thành công; XML8/XML1–15 không thuộc diện không tính là lỗi. Test app với kho giả: 30 hồ sơ, 7 Đạt, 23 có bảng chưa thành công (thiếu địa chỉ/mã bệnh, thiếu mã ĐKBĐ), 424 bảng đạt. |
+| 14/12/2026 | khainq | TN-217 (mục 2h): nút Gửi Kho DL Lào Cai gửi thêm Check-in và XML1–XML15 (trước chỉ XML8); file mới `KdlLaoCaiSpec.cs`, `KdlLaoCaiXmlReader.cs`; worker gửi chung theo lô ≤ 200; màn kết quả thêm cột "Dữ liệu". Test app trên histest với kho giả lập (KdlMock2, kiểm theo đặc tả CSV): hồ sơ BHYT gửi đủ Check-in + XML1–5; hồ sơ không thẻ Check-in bỏ qua (thiếu mã ĐKBĐ), XML1–5 vẫn gửi; hồ sơ thiếu địa chỉ báo lỗi của thư viện. |
+| 14/12/2026 | khainq | TN-217: đủ 44 data-type — thêm 28 loại KSK, đơn thuốc, sổ sức khỏe, danh mục và giá (4 builder mới); khóa cấu hình nhận thêm hằng số theo cơ sở TEN=GiaTri; thêm tham chiếu MOS.ServicePaty. Test app với kho giả: 6 hồ sơ, 61 lần gửi, 24 data-type chạy thật đều đạt (KSK ≥18, đơn thuốc cơ bản/ngoại trú, sổ SK 6 bảng, danh mục/giá 7 bảng). |
+| 11/12/2026 | vuongnd | TKT-574 (XACC, bản 2.424 cổng báo sai cấu trúc XML1 `MA_BENH_KHAC`): khóa `HIS.QD_130_BYT.XML3176.AMENDED_OPTION` (mục 2g) - mặc định chế độ 3176 xuất như trước 2.424, `=1` mới theo chuẩn sửa đổi; gộp 2 khóa `CHECKIN.MULTI_CARD_OPTION`, `XML3176.NULL_VALUE_OPTION`; TreatmentList truyền khóa mới cho Check-in. Build 17 project thư viện không lỗi; DLL bản vá 2.424 nạp đủ kiểu cùng MOS 2.424, chuỗi chỉ khác tên khóa. Chưa chạy thử xuất XML trên dữ liệu thật. |
 | 04/12/2026 | vuongnd | Mục 2f: 3 khóa cấu hình theo phản hồi của viện (Check-in nhiều thẻ, XML14 số giấy hẹn từ `APPOINTMENT_CODE`, trường "để null" ghi thẻ rỗng). Mặc định tắt. Đã chạy thử trên dữ liệu giả lập: tắt khóa, khóa = 0 hoặc bật khóa mà không truyền danh sách thẻ đều ra giống hệt bản cũ; bật khóa chỉ đổi đúng các trường mục tiêu; chế độ 130 bật `NULL_VALUE_OPTION` vẫn giống từng byte. |
 | 30/11/2026 | vuongnd | Mục 2e: chốt không đồng bộ MOS/bảng kê với công thức tiền mới (ghi rõ phần lệch giữa XML và bảng kê). |
 | 28/11/2026 | vuongnd | Mục 2e đợt 2 (6 điểm tài liệu quy định rõ): công thức tiền XML2/XML3, giảm trừ nguồn khác, trần 6 tháng lương cơ sở ở XML1; plugin nạp `HIS_BHYT_PARAM` (file mới `UCExportXml___BhytParam.cs`). Kiểm công thức bằng ví dụ A/B tài liệu phân tích + ca 100%, ngoài phạm vi, viện phí, thẻ 95%, vượt trần: đúng hết; chế độ 130 XML1/7/14 vẫn giống từng byte. |

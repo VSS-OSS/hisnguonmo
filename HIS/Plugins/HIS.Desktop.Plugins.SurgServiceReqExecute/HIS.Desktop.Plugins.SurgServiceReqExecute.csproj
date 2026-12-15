@@ -443,6 +443,9 @@
     <Compile Include="SurgServiceReqExecuteControl___Combo.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="SurgServiceReqExecuteControl___MachineSearch.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="SurgServiceReqExecuteControl___MultiMachine.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -463,6 +466,12 @@
     </Compile>
     <Compile Include="SurgServiceReqExecuteControl___LockStartTime.cs">
       <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="SurgServiceReqExecuteControl___LockNoExecute.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="frmInputDetail__ViewOnly.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="SurgServiceReqExecuteControl___ValidateVtytTime.cs">
       <SubType>UserControl</SubType>

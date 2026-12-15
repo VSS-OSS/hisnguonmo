@@ -94,6 +94,7 @@ Không thay đổi trong phạm vi việc này. (Muốn in 5 chỉ số mới c�
 | 13/10/2026 | phuongnm | Việc 57960 (NTP): thêm tab "DS tờ điều trị" sau tab "Thực hiện đơn dự trù", nhúng khung xem chỉ xem của HisTrackingList (toàn bộ tờ của hồ sơ, tờ mới nhất ở trên, không in/ký/sao chép); kiểm quyền theo module HisTrackingList; tải lại sau Lưu/Lưu ký. Partial `frmTrackingCreate__Pluss__TrackingList.cs`. |
 | 14/10/2026 | phuongnm | Việc 57960: chốt lại theo yêu cầu — tab "DS tờ điều trị" luôn hiện, khóa `IsViewTrackingNewestFirst` chỉ quyết định thứ tự tờ trong khung (1 = mới nhất trên cùng, khác 1 = cũ nhất trên cùng; code nằm bên HisTrackingList). Bỏ phương án ẩn tab đã làm trong ngày. |
 | 14/10/2026 | dangth2 | Việc 59656 (sửa theo test chị Hân 14/10): GỠ toàn bộ thay đổi 59656 ở màn này, trả về như trước ngày 09/10. Màn đã có ô "Tôi chỉ định" và key `HIS.Desktop.Plugins.TrackingCreate.IsMineCheckedByDefault` để chỉ lấy y lệnh của tài khoản đăng nhập. Key `HIS.Desktop.Plugins.Tracking.AssignToOwnTrackingOption` không còn đọc ở màn này (chỉ lọc ô Tờ điều trị ở 6 màn kê đơn/chỉ định). |
+| 11/12/2026 | tungpd | Việc 51566: chặn điều dưỡng tạo tờ điều trị (để XML5 gửi BHXH không mang CCHN điều dưỡng). Key `MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE` = 1 (mặc định 0): mở màn ở chế độ tạo mới (kể cả "Sao chép" từ Buồng bệnh) mà tài khoản đăng nhập không tích "Là bác sĩ" (`HIS_EMPLOYEE.IS_DOCTOR`) hoặc không có trong danh mục nhân viên → báo "Tài khoản của bạn không phải bác sĩ, không được phép tạo tờ điều trị. Vui lòng liên hệ bác sĩ điều trị." rồi đóng màn, không tải dữ liệu (`IsBlockedCreateByAccount` đầu `frmTrackingCreateNew_Load`; `FormClosed` bỏ qua lưu trạng thái control). Sửa tờ cũ không chặn. Danh mục nhân viên chưa tải được thì không chặn ở máy trạm — backend `api/HisTracking/Create` vẫn chặn (repo `backend/mos`, cùng việc). Message `Plugin_TrackingCreate__KhongPhaiBacSiKhongDuocTaoToDieuTri` (vi/en/my). |
 
 ## 9. Test Cases
 
@@ -119,3 +120,10 @@ Không thay đổi trong phạm vi việc này. (Muốn in 5 chỉ số mới c�
 - [ ] Lưu / Lưu ký thành công rồi mở tab: có tờ vừa lưu ở trên cùng
 - [ ] Tài khoản không có chức năng Danh sách tờ điều trị: tab hiện thông báo chưa được phân quyền
 - [ ] Mất kết nối khi tải: "Không tải được danh sách tờ điều trị. Vui lòng thử lại." + nút Thử lại
+
+### Việc 51566 - Chỉ bác sĩ được tạo tờ điều trị (key `MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE`)
+- [ ] Key = 1, tài khoản điều dưỡng (không tích "Là bác sĩ") bấm Thêm tờ điều trị → hiện cảnh báo, bấm OK màn đóng, không tạo tờ
+- [ ] Key = 1, điều dưỡng bấm "Sao chép" tờ cũ → bị chặn như trên
+- [ ] Key = 1, điều dưỡng mở Sửa tờ điều trị đã có → mở bình thường, lưu được
+- [ ] Key = 1, tài khoản bác sĩ → tạo mới bình thường
+- [ ] Key = 0 / không khai báo → điều dưỡng tạo mới như trước

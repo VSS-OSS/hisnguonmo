@@ -30,6 +30,8 @@ namespace HIS.Desktop.ApiConsumer
         public const string ACS_TOKEN__AUTHORIZE = "api/AcsToken/Authorize";
         public const string ACS_TIMER__SYNC = "api/Timer/Sync";
         public const string ACS_TOKEN__GETCREDENTIALTRACKING = "api/Token/GetCredentialTracking";
+        public const string ACS_TOKEN__GET_OTHER_SESSION_IN_MACHINE = "api/Token/GetOtherSessionInMachine";
+        public const string ACS_TOKEN__REMOVE_OTHER_SESSION_IN_MACHINE = "api/Token/RemoveOtherSessionInMachine";
 
 
         public static string ACS_TOKEN__GETCREDENTIALTRACKING_USER { get; set; }

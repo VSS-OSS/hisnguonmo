@@ -1862,7 +1862,9 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                     }
 
                     //Việc 60262: tệp hồ sơ đang điều trị chỉ để kiểm tra - không ký chữ ký đơn vị (CHUKYDONVI), tránh ra tệp trông như nộp cổng được
-                    if (isNotFileSign == false && SettingSignADO != null && !isInTreatment)
+                    //vCong 63027: bấm cột Xem XML chỉ dựng XML trong bộ nhớ, không có tệp để ký - bỏ qua bước ký. Trước đây vẫn gọi EMR ký tệp rỗng,
+                    //lỗi ký bị gom vào DicErrorMess nên màn xem không mở khi đang tích Ký số
+                    if (isNotFileSign == false && SettingSignADO != null && !isInTreatment && !viewXml)
                     {
                         string currentDirectory = Directory.GetCurrentDirectory();
 

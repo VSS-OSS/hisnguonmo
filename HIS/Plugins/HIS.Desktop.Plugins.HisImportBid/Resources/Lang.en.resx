@@ -402,6 +402,9 @@
   <data name="HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__COMMON" xml:space="preserve">
     <value>Common (medicine, material, blood)</value>
   </data>
+  <data name="HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__MATERIAL" xml:space="preserve">
+    <value>Material</value>
+  </data>
   <data name="TenDuongDungKhongHopLe" xml:space="preserve">
     <value>Invalid route of administration name. </value>
   </data>

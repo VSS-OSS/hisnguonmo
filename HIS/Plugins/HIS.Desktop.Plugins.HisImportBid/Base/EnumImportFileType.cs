@@ -28,6 +28,9 @@ namespace HIS.Desktop.Plugins.HisImportBid.Base
         Medicine = 0,
 
         /// <summary>Common (medicine, material, blood): template IMPORT_BID.xlsx, split by column IS_MEDICINE</summary>
-        Common = 1
+        Common = 1,
+
+        /// <summary>Material only: template IMPORT_BID_VATTU.xlsx, every row is a material</summary>
+        Material = 2
     }
 }

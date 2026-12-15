@@ -127,6 +127,11 @@
     <Compile Include="HisTransReqList\ITransReq.cs" />
     <Compile Include="HisTransReqList\TransReqBehavior.cs" />
     <Compile Include="HisTransReqList\TransReqFactory.cs" />
+    <Compile Include="ADO\ResolveUnsettledSDO.cs" />
+    <Compile Include="HisTransReqList\frmTransReqList__Plus__AutoCredit.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="QrAutoCreditCFG.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -170,6 +175,10 @@
     <ProjectReference Include="..\..\HIS.Desktop.LocalStorage.ConfigApplication\HIS.Desktop.LocalStorage.ConfigApplication.csproj">
       <Project>{3a2c932a-9d3a-483b-89a0-9f9c8225b283}</Project>
       <Name>HIS.Desktop.LocalStorage.ConfigApplication</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\HIS.Desktop.LocalStorage.HisConfig\HIS.Desktop.LocalStorage.HisConfig.csproj">
+      <Project>{d1e5461b-8a8e-46f7-9aee-5c1b327e5f2b}</Project>
+      <Name>HIS.Desktop.LocalStorage.HisConfig</Name>
     </ProjectReference>
     <ProjectReference Include="..\..\HIS.Desktop.LocalStorage.Location\HIS.Desktop.LocalStorage.Location.csproj">
       <Project>{67e93829-79bd-407e-a4dd-b46cebb55a41}</Project>

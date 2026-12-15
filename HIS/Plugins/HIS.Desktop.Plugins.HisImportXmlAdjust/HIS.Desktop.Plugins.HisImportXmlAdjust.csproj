@@ -76,6 +76,15 @@
     <Reference Include="Inventec.Common.SignLibrary">
       <HintPath>..\..\..\..\histest\x64\ReferencedAssemblies\Inventec.Common.SignLibrary.dll</HintPath>
     </Reference>
+    <Reference Include="Inventec.Common.FlexCelExport">
+      <HintPath>..\..\..\..\histest\x64\ReferencedAssemblies\Inventec.Common.FlexCelExport.dll</HintPath>
+    </Reference>
+    <Reference Include="Inventec.Common.FlexCelPrint">
+      <HintPath>..\..\..\..\histest\x64\ReferencedAssemblies\Inventec.Common.FlexCelPrint.dll</HintPath>
+    </Reference>
+    <Reference Include="HIS.Desktop.Plugins.Library.EmrGenerate">
+      <HintPath>..\..\..\..\histest\x64\ReferencedAssemblies\HIS.Desktop.Plugins.Library.EmrGenerate.dll</HintPath>
+    </Reference>
     <Reference Include="Inventec.Core">
       <HintPath>..\..\..\..\LIB\Inventec.Core\Inventec.Core.dll</HintPath>
     </Reference>
@@ -125,6 +134,7 @@
     <Reference Include="System.Net.Http" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ADO\Print09BHRDO.cs" />
     <Compile Include="ADO\SignXml09BhADO.cs" />
     <Compile Include="ADO\XmlAdjustADO.cs" />
     <Compile Include="frmImportXmlAdjust.cs">
@@ -132,6 +142,9 @@
     </Compile>
     <Compile Include="frmImportXmlAdjust.Designer.cs">
       <DependentUpon>frmImportXmlAdjust.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmImportXmlAdjust__Print09BH.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="HisImportXmlAdjustProcessor.cs" />
     <Compile Include="HisImportXmlAdjust\HisImportXmlAdjustBehavior.cs" />

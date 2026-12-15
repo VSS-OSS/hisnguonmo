@@ -161,7 +161,12 @@ flowchart TD
 6. Đồng bộ thời gian (mục 3.11). Đổi ngôn ngữ giao diện theo lựa chọn trên form và đặt mã ngôn ngữ cho lớp truy cập backend.
 7. Gắn token vào mọi kết nối backend. Gọi `api/HisEmployeeSchedule/CheckSchedule`:
    - kết quả `false`: hiển thị thông báo backend trả về, thu hồi token, ở lại form đăng nhập;
-   - kết quả `true`: ẩn form đăng nhập và nạp dữ liệu phiên.
+   - kết quả `true`: sang bước 8.
+8. Giới hạn một phiên trên một máy (TN-357). Chỉ chạy khi khóa `HIS.Desktop.SingleSessionPerMachine.RoleCodes` có giá trị và `RoleDatas` của token (gồm vai trò kế thừa) có mã vai trò trùng với một mã trong khóa. Gọi ACS `api/Token/GetOtherSessionInMachine` lấy các phiên `IS_ACTIVE = 1` khác cùng `MACHINE_NAME` (tên máy lấy từ bản ghi ACS_TOKEN của phiên vừa tạo):
+   - không có phiên khác: sang bước 9;
+   - có: hộp hỏi nêu tài khoản, tên và giờ đăng nhập của từng phiên. Đồng ý thì gọi `api/Token/RemoveOtherSessionInMachine` (khóa bản ghi ACS_TOKEN, xóa RAM ACS, xóa credential ở các resource backend) rồi sang bước 9; Không thì thu hồi token vừa cấp, ở lại form đăng nhập;
+   - gọi API lỗi hoặc thu hồi thất bại: báo lỗi, ghi log, thu hồi token vừa cấp, ở lại form đăng nhập.
+9. Ẩn form đăng nhập và nạp dữ liệu phiên.
 
 Lỗi trong lúc đăng nhập:
 
@@ -404,6 +409,8 @@ Lấy bằng authorize tới ACS. Input gồm `LOGIN_NAME` và `APPLICATION_CODE
 | `api/HisUserRoom/GetView` | MOS | Get | `LOGINNAME`, `IS_ACTIVE` | Danh sách phòng của người dùng | Form đăng nhập, N3, mục 3.5 |
 | `api/HisEmployeeSchedule/CheckSchedule` | MOS | Post | — | `true`/`false`, kèm thông báo trong tham số chung | Lối 3 bước 7 |
 | `api/Token/RemoveOtherSession` | MOS | Post | — | `true`/`false` | B9 |
+| `api/Token/GetOtherSessionInMachine` | ACS | Get | — | Danh sách `AcsCredentialTrackingSDO` (LoginName, UserName, LoginTime, MachineName, LoginAddress; không có mã token) | Lối 3 bước 8 |
+| `api/Token/RemoveOtherSessionInMachine` | ACS | Post | — | `true`/`false` | Lối 3 bước 8 |
 | `api/Token/UpdateWorkPlaceList` | MOS | Post | Danh sách id phòng | Danh sách nơi làm việc (phòng, loại phòng, chi nhánh) | Mục 3.5 |
 | `api/AcsUser/Get` | ACS | Get | `LOGINNAME` | Thông tin tài khoản, có mốc đổi mật khẩu | Mục 3.5 |
 | `api/HisAccountBook/Cancel` | MOS | Post | — | `true`/`false` | Mục 3.10 |
@@ -427,6 +434,7 @@ Tên của hai header đầu chưa đọc được trực tiếp từ hằng g�
 |------|--------------|---------|----------|
 | `HIS.Desktop.IsUseRegistryToken` | Toàn viện | `"1"` bật | Cho phép dùng token lưu cục bộ (lối 1) |
 | `HIS.Desktop.IsUsingSingleSession` | Toàn viện | `"1"` bật | Xóa các phiên khác của tài khoản sau khi nạp xong |
+| `HIS.Desktop.SingleSessionPerMachine.RoleCodes` | Toàn viện | Mã vai trò ACS cách nhau bởi `;`, để trống thì tắt | Tài khoản có vai trò này chỉ có một phiên trên mỗi máy (lối 3 bước 8, TN-357). Độc lập với `IsUsingSingleSession` |
 | `MOS.ACS_USER.PasswordComplexity.Require` | Toàn viện | `"1"` bật | Kiểm tra độ phức tạp mật khẩu lúc đăng nhập và lúc đổi mật khẩu |
 | `MOS.ACS_USER.PasswordExpire.WarningDays` | Toàn viện | số ngày, lớn hơn 0 thì bật | Ngưỡng nhắc đổi mật khẩu |
 | `HIS.Desktop.TimeApplicationCheckTokenTimeout` | Toàn viện | `"A\|B"` | Mục 3.8 |
@@ -493,6 +501,7 @@ Tên của hai header đầu chưa đọc được trực tiếp từ hằng g�
 | Input đăng nhập, ngôn ngữ mặc định | `Common/Inventec.UC/Inventec.UC.Login/UCD/LoginSuccessUCD.cs:29`, `Common/Inventec.UC/Inventec.UC.Login/Design/Template3/Template3Plus_ButtonsEvent.cs:41` |
 | Sau đăng nhập: đồng bộ giờ, ngôn ngữ | `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:557`, `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:558`, `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:560` |
 | Gắn token, kiểm tra lịch làm việc | `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:567`, `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:569`, `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:576` |
+| Giới hạn một phiên trên một máy (TN-357) | `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:580`, `HIS/HIS.Desktop/Modules/Login/frmLogin__SingleSessionPerMachine.cs`; ACS `ACS.MANAGER/Token/TokenManager.cs` (`GetOtherSessionInMachine`, `RemoveOtherSessionInMachine`) |
 | Ẩn form, nạp dữ liệu lối 3 | `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:583`, `HIS/HIS.Desktop/Modules/Login/frmLogin.cs:589` |
 
 ### 6.3 Nạp dữ liệu phiên (mục 3.4)
