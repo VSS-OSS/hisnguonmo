@@ -3246,7 +3246,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
         //InputADO chứa thông tin V_HIS_TREATMENT_3 Treatment(thông tin hồ sơ điều trị), HIS_BRANCH Branch(chi nhánh tiếp đón), V_HIS_PATIENT_TYPE_ALTER PatientTypeAlter(Diện điều trị cuối cùng), HIS_SERVICE_REQ ExamServiceReq(y lệnh khám có thời gian y lệnh nhỏ nhất)
 
         /// <summary>
-        /// Configs passed to the Check-in library: only HIS.QD_130_BYT.CHECKIN.MULTI_CARD_OPTION (read from the local config cache).
+        /// Configs passed to the Check-in library: only HIS.QD_130_BYT.XML3176.AMENDED_OPTION (read from the local config cache).
         /// Key not declared -> empty value -> the library keeps writing the current card only (as before).
         /// </summary>
         private List<HIS_CONFIG> GetCheckInConfigs()
@@ -3255,8 +3255,8 @@ namespace HIS.Desktop.Plugins.TreatmentList
             try
             {
                 HIS_CONFIG config = new HIS_CONFIG();
-                config.KEY = Config.HisConfigCFG.CONFIG_KEY__CHECKIN_MULTI_CARD_OPTION;
-                config.VALUE = HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(Config.HisConfigCFG.CONFIG_KEY__CHECKIN_MULTI_CARD_OPTION) ?? "";
+                config.KEY = Config.HisConfigCFG.CONFIG_KEY__XML3176_AMENDED_OPTION;
+                config.VALUE = HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(Config.HisConfigCFG.CONFIG_KEY__XML3176_AMENDED_OPTION) ?? "";
                 result.Add(config);
             }
             catch (Exception ex)
@@ -3295,7 +3295,7 @@ namespace HIS.Desktop.Plugins.TreatmentList
 
                     lstSereServ2 = new BackendAdapter(new CommonParam()).Get<List<V_HIS_SERE_SERV_2>>("/api/HisSereServ/GetView", ApiConsumers.MosConsumer, ssFilter, new CommonParam());
 
-                    // HIS.QD_130_BYT.CHECKIN.MULTI_CARD_OPTION: only this key is passed, the library ignores the card list when it is not "1"
+                    // HIS.QD_130_BYT.XML3176.AMENDED_OPTION: only this key is passed, the library ignores the card list when it is not "1"
                     List<HIS_CONFIG> checkInConfigs = GetCheckInConfigs();
 
                     foreach (var treatment in hisTreatments)
