@@ -367,11 +367,7 @@ namespace HIS.Desktop.Plugins.HisMediOrg
                         .FirstOrDefault(p => p.PROVINCE_CODE == cboProvince.EditValue.ToString());
                     if (province != null)
                     {
-                        var communeData = BackendDataWorker.Get<V_SDA_COMMUNE>()
-                        .Where(c => c.IS_ACTIVE == IMSys.DbConfig.SDA_RS.COMMON.IS_ACTIVE__TRUE
-                                 && c.PROVINCE_CODE == province.PROVINCE_CODE
-                                 && (isNewAddress ? c.IS_NO_DISTRICT == 1 : c.IS_NO_DISTRICT != 1))
-                        .ToList();
+                        var communeData = GetCommunesByProvince(province.PROVINCE_CODE);
                         FillDataToLookupedit(this.cboCommune, "COMMUNE_NAME", "COMMUNE_CODE", "COMMUNE_CODE", communeData);
                     }
                     else
@@ -394,6 +390,89 @@ namespace HIS.Desktop.Plugins.HisMediOrg
                 Inventec.Common.Logging.LogSystem.Warn(ex);
             }
         }
+        /// <summary>
+        /// Active communes of the province for the current address mode, sorted by name (A-Z).
+        /// </summary>
+        private List<V_SDA_COMMUNE> GetCommunesByProvince(string provinceCode)
+        {
+            List<V_SDA_COMMUNE> result = new List<V_SDA_COMMUNE>();
+            try
+            {
+                result = BackendDataWorker.Get<V_SDA_COMMUNE>()
+                    .Where(c => c.IS_ACTIVE == IMSys.DbConfig.SDA_RS.COMMON.IS_ACTIVE__TRUE
+                             && c.PROVINCE_CODE == provinceCode
+                             && (isNewAddress ? c.IS_NO_DISTRICT == 1 : c.IS_NO_DISTRICT != 1))
+                    .OrderBy(c => c.COMMUNE_NAME)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Commune-Province mode: find communes of the selected province by code or name (accent-insensitive).
+        /// One match is selected; several matches open the filtered list; no match opens the full list.
+        /// </summary>
+        private void SearchCommuneByProvince(string keyword)
+        {
+            try
+            {
+                string provinceCode = cboProvince.EditValue?.ToString() ?? "";
+                List<V_SDA_COMMUNE> allCommunes = GetCommunesByProvince(provinceCode);
+                string key = (keyword ?? "").Trim();
+
+                List<V_SDA_COMMUNE> matched = new List<V_SDA_COMMUNE>();
+                if (!string.IsNullOrEmpty(key))
+                {
+                    matched = allCommunes.Where(c => string.Equals(c.COMMUNE_CODE, key, StringComparison.OrdinalIgnoreCase)).ToList();
+                    if (matched.Count != 1)
+                    {
+                        string unsignKey = Inventec.Common.String.Convert.UnSignVNese(key.ToLower());
+                        matched = allCommunes.Where(c => IsCommuneMatched(c, unsignKey)).ToList();
+                    }
+                }
+
+                if (matched.Count == 1)
+                {
+                    FillDataToLookupedit(this.cboCommune, "COMMUNE_NAME", "COMMUNE_CODE", "COMMUNE_CODE", allCommunes);
+                    cboCommune.EditValue = matched[0].COMMUNE_CODE;
+                    txtCommune.Text = matched[0].COMMUNE_CODE;
+                    FocusMoveText(txtAddress);
+                }
+                else
+                {
+                    cboCommune.EditValue = null;
+                    cboCommune.Properties.Buttons[1].Visible = false;
+                    FillDataToLookupedit(this.cboCommune, "COMMUNE_NAME", "COMMUNE_CODE", "COMMUNE_CODE", matched.Count > 1 ? matched : allCommunes);
+                    FocusShowPopup(cboCommune);
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private bool IsCommuneMatched(V_SDA_COMMUNE commune, string unsignKey)
+        {
+            bool result = false;
+            try
+            {
+                string code = Inventec.Common.String.Convert.UnSignVNese((commune.COMMUNE_CODE ?? "").ToLower());
+                string name = Inventec.Common.String.Convert.UnSignVNese((commune.COMMUNE_NAME ?? "").ToLower());
+                string fullName = Inventec.Common.String.Convert.UnSignVNese(((commune.INITIAL_NAME ?? "") + " " + (commune.COMMUNE_NAME ?? "")).Trim().ToLower());
+                result = code.Contains(unsignKey) || name.Contains(unsignKey) || fullName.Contains(unsignKey);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
         private void InitCommuneByDistrict()
         {
             try
@@ -2487,6 +2566,19 @@ namespace HIS.Desktop.Plugins.HisMediOrg
         {
             try
             {
+                // TK-608: Commune-Province mode searches by code or name, on Enter or Tab
+                if (isNewAddress)
+                {
+                    bool isTab = e.KeyCode == Keys.Tab && e.Modifiers == Keys.None;
+                    if (e.KeyCode == Keys.Enter || (isTab && !string.IsNullOrWhiteSpace(txtCommune.Text)))
+                    {
+                        if (isTab)
+                            e.IsInputKey = true;
+                        SearchCommuneByProvince(txtCommune.Text);
+                    }
+                    return;
+                }
+
                 if (e.KeyCode == Keys.Enter)
                 {
                     //string strValue = (sender as DevExpress.XtraEditors.TextEdit).Text;

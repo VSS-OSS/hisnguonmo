@@ -137,4 +137,19 @@
   <data name="frmApproveExpMestBCS.gridColumn_Material_ReplaceAmount.Caption" xml:space="preserve">
     <value>Số lượng thay thế</value>
   </data>
+  <data name="frmReplace.Message.KhacHoatChatHamLuong" xml:space="preserve">
+    <value>Thuốc thay thế khác {0} so với thuốc bị thay thế.
+- Thuốc bị thay thế: {1} ({2})
+- Thuốc thay thế: {3} ({4})
+Bạn có muốn tiếp tục thay thế không?</value>
+  </data>
+  <data name="frmReplace.Message.TieuDeCanhBao" xml:space="preserve">
+    <value>Cảnh báo</value>
+  </data>
+  <data name="frmReplace.Message.HoatChat" xml:space="preserve">
+    <value>hoạt chất</value>
+  </data>
+  <data name="frmReplace.Message.HamLuong" xml:space="preserve">
+    <value>hàm lượng</value>
+  </data>
 </root>

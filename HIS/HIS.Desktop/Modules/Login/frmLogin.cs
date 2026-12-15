@@ -577,6 +577,15 @@ namespace HIS.Desktop.Modules.Login
                     return;
                 }
 
+                //TN-357: limit one session per machine for accounts having configured roles
+                if (!CheckSingleSessionPerMachine(tokenData))
+                {
+                    GlobalVariables.IsLostToken = true;
+                    GlobalVariables.isLogouter = true;
+                    Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.Logout(new CommonParam());
+                    return;
+                }
+
                 // Thời gian kết thúc
                 watch.Stop();
                 Inventec.Common.Logging.LogAction.Info(String.Format("{0}____{1}____{2}____{3}____{4}____{5}____{6}____{7}", GlobalVariables.APPLICATION_CODE, GlobalString.VersionApp, (double)((double)watch.ElapsedMilliseconds / (double)1000), "HIS.Desktop", "LoginApp:CallApi", Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName(), StringUtil.GetIpLocal(), StringUtil.CustomerCode));

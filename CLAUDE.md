@@ -33,7 +33,7 @@ File `ONBOARDING.md` (gốc repo) có đủ thông tin để chạy, build, kế
 | Kết nối DB (SID `orcl`, schema `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`), lệnh `sqlplus` | 4, 6 |
 | Ghi cấu hình địa chỉ API: `build\tao-config.ps1` | 7 |
 | Build: `build\build.ps1` (cả bộ hoặc `-Stage His -Project <tên project>`) | 9 |
-| Nhánh: rẽ `feature/...` từ `release`, merge request vào `release`; không push thẳng `release`. Không dùng `develop` cho các repo đã có `release` | 10 |
+| Nhánh: rẽ `feature/...` từ `release` (hotfix rẽ từ nhãn bản viện đang chạy), merge request vào `release` kèm mã việc; không push thẳng `release`, không merge. Chỉ hai trưởng nhóm merge, không dùng approve. Bản giao viện chỉ build từ `release`. Không dùng `develop` cho các repo đã có `release` | 10 |
 | Project đang build lỗi và lý do | 12 |
 | Phát hành gói ChuongTrinh/HIS (skill `/phat-hanh`), cài đặt và nâng cấp ở viện bằng HisSetup | 14 |
 

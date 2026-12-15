@@ -349,24 +349,35 @@ Build ghi đè DLL trong `test\histest\x64`. Đó là kết quả build trên m�
 
 ## 10. Nhánh và đẩy code
 
-Áp dụng **Quy trình quản lý source code, release và hotfix** (VSS-QT-DEV-01, ban hành kèm Quyết định 0212/2026/VSS-QĐ, hiệu lực từ 02/12/2026) cho mã nguồn HIS và EMR. Mục này hướng dẫn làm theo quy trình đó; chỗ nào khác nhau thì theo quy trình.
+Áp dụng **[Quy định quản lý và merge source code HISPRO](https://hkpro.notion.site/QUY-NH-QU-N-L-V-MERGE-SOURCE-CODE-HISPRO-436a4e37105080e7a289ea4996af4bd3)** cho mã nguồn HIS và EMR, chung cho đội phát triển HCM và HN: **hai đội, một nguồn code, một nhánh phát hành (`release`), một đầu ra sản phẩm**. Phần quy định này không nói tới thì theo **Quy trình quản lý source code, release và hotfix** (VSS-QT-DEV-01). Mục này hướng dẫn làm theo hai văn bản đó; chỗ nào khác nhau thì theo văn bản.
 
 ### `frontend/hisnguonmo` và các repo có nhánh `release`
 
 ```
-release ──► feature/1234-bed-assign ──► MR vào release (changelog, 2 lượt approve)
+release ──► feature/1234-bed-assign ──► MR vào release (mã việc, changelog) ──► người có quyền merge kiểm tra, merge
 
-nhãn bản viện đang chạy ──► hotfix/1270-sua-in-phieu ──► build, gửi bản vá cho bộ phận xử lý triển khai
-(vd 2.425.0)                                        └─► trong 2 giờ làm việc: MR vào release ([Hotfix])
+nhãn bản viện đang chạy ──► hotfix/1270-sua-in-phieu ──► build bản vá, gửi bộ phận xử lý triển khai
+(vd 2.425.0)                                        └─► ngay sau khi build xong: MR vào release ([Hotfix])
 ```
 
 | Nhánh | Dùng để | Đưa code vào bằng |
 |---|---|---|
-| `release` | Mã nguồn chính thức của các tính năng và bản vá đã phát hành cho viện, luôn khớp bản viện đang chạy. Bản giao cho viện phải build từ commit có trên nhánh này | Merge request, chỉ trưởng nhóm được merge |
+| `release` | Mã nguồn chính thức của các tính năng và bản vá đã phát hành cho viện, luôn khớp bản viện đang chạy. Bản giao cho viện phải build từ commit có trên nhánh này | Merge request, chỉ người có quyền merge được merge |
 | `feature/<mã việc>-<mô tả ngắn>` | Mỗi việc một nhánh, **rẽ từ `release`** | Người làm tự commit, push |
 | `hotfix/<mã việc>-<mô tả ngắn>` | Sửa gấp lỗi đang xảy ra ở viện, **rẽ từ nhãn bản phát hành viện đang chạy** | Như trên |
 
-`release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. Push hay merge thẳng vào `release` không qua merge request là vi phạm quy trình.
+`release` được bảo vệ: **không ai push thẳng**, chỉ vào qua merge request. Push thẳng vào `release`, hay merge khi không có quyền, là vi phạm quy định.
+
+**Bản giao cho viện chỉ build từ `release`.** Không build từ nhánh khác để bàn giao chính thức; build sai nhánh gây lệch code, mất tính năng hoặc ảnh hưởng viện thì người chịu trách nhiệm bị trừ điểm KPI theo mức ảnh hưởng.
+
+**Phân quyền:**
+
+| Vai trò | Được làm | Không được làm |
+|---|---|---|
+| Thành viên phát triển | Tạo nhánh làm việc; commit, push lên nhánh đó; tạo merge request | Merge; push thẳng vào `release` |
+| Người có quyền merge: **chỉ hai trưởng nhóm, một ở HCM, một ở HN** | Kiểm tra nội dung thay đổi, gỡ hoặc yêu cầu người làm gỡ xung đột, merge vào `release` | |
+
+Merge request **chỉ cần một trong hai** người có quyền merge kiểm tra và merge. **Không dùng approve trên GitLab**, không cần cả hai cùng xác nhận. Người merge chịu trách nhiệm về lần merge của mình.
 
 Xung đột với `release` thì gộp `origin/release` vào nhánh của mình rồi gỡ.
 
@@ -397,12 +408,12 @@ Lệnh in ra link merge request. Lệnh lỗi thì tạo bằng tay trên GitLab
 3. **Tự gỡ xung đột** trên nhánh của mình, kể cả xung đột phát sinh sau khi đã mở merge request.
 4. Merge xong thì **xóa nhánh làm việc** (lệnh trên đã tích "Delete source branch").
 
-Merge request vào `release` chỉ được merge khi đủ cả ba:
-- không còn xung đột;
-- đã ghi changelog trong mô tả;
-- được **approve trên GitLab**: merge request của thành viên cần cả hai trưởng nhóm phụ trách approve, thành viên không tự approve; merge request do trưởng nhóm tạo thì trưởng nhóm tự approve. Đồng ý qua tin nhắn, lời nói không tính là approve.
+Người làm chịu trách nhiệm về chất lượng code của mình, không làm mất hay ảnh hưởng tính năng đang có.
 
-Chỉ trưởng nhóm merge vào `release`.
+Merge request vào `release` được merge khi:
+- không còn xung đột;
+- tiêu đề có mã việc, mô tả có changelog;
+- một trong hai người có quyền merge đã kiểm tra nội dung thay đổi.
 
 ### Changelog
 
@@ -430,7 +441,7 @@ Yêu cầu triển khai
 ### Hạn tạo merge request vào `release`
 
 - **Gửi bản có tính năng mới cho bộ phận Vận hành triển khai**: trong **02 giờ làm việc** kể từ lúc gửi, phải tạo merge request vào `release` với changelog `[Tính năng]` kèm mã task.
-- **Hotfix**: trong **02 giờ làm việc** kể từ khi bộ phận xử lý triển khai báo thành công, phải tạo merge request vào `release` với changelog `[Hotfix]` kèm mã task.
+- **Hotfix**: **ngay sau khi build bản vá xong**, phải tạo merge request từ nhánh `hotfix/...` vào `release` với changelog `[Hotfix]` kèm mã task.
 
 Bản giao cho viện mà mã nguồn chưa có trên `release` thì viện chạy code không có trong `release` (lệch code). Quy trình trừ điểm KPI cho trường hợp này.
 
@@ -443,7 +454,7 @@ Chỉ làm hotfix khi có **đủ cả ba**:
 
 Thiếu một trong ba thì làm như việc thường.
 
-Rẽ từ **nhãn của bản viện đang chạy**, không rẽ từ đầu `release`: sau lần phát hành đó `release` có thể đã có thêm việc chưa giao cho viện, rẽ từ đầu nhánh thì bản vá kéo theo cả những việc đó.
+Rẽ từ **nhãn (hoặc commit) của bản viện đang chạy**, không rẽ từ đầu `release`: sau lần phát hành đó `release` có thể đã có thêm việc chưa giao cho viện, rẽ từ đầu nhánh thì bản vá kéo theo cả những việc đó.
 
 Các bước:
 1. Tìm nhãn của bản viện đang chạy: nhãn trùng số phiên bản viện đã cài (biên bản nâng cấp của HisSetup ghi số này, ví dụ `2.425.0`; mục Nhãn phát hành).
@@ -453,8 +464,9 @@ Các bước:
 git checkout -b hotfix/1270-sua-in-phieu 2.425.0
 ```
 
-3. Trong 02 giờ làm việc kể từ khi triển khai báo thành công: tạo merge request từ nhánh hotfix vào `release`, changelog `[Hotfix]` kèm mã task, gửi vào Nhóm duyệt release.
-4. Trưởng nhóm theo dõi đến khi mã nguồn bản vá đã có trên `release`.
+3. Ngay sau khi build bản vá xong: tạo merge request từ nhánh hotfix vào `release`, changelog `[Hotfix]` kèm mã task, gửi vào Nhóm duyệt release.
+4. Một trong hai người có quyền merge kiểm tra và merge vào `release`.
+5. **Chỉ đóng task hotfix khi mã nguồn bản vá đã có trên `release`.**
 
 **Merge request hotfix báo xung đột** (sau nhãn đó, `release` đã có việc khác sửa đúng những dòng này): không gỡ trên nhánh hotfix, vì nhánh đó là bản đã giao cho viện. Rẽ nhánh mới từ `origin/release`, chép bản vá sang rồi gỡ xung đột ở đó, tạo merge request nhánh mới vào `release`:
 
@@ -495,7 +507,7 @@ Nhãn ở `test/histest` ghi lại bản dựng sẵn đã lấy cho những t�
 - Không commit file cấu hình riêng của máy, `bin\`, `obj\`, `build\logs\`.
 - Nhánh rẽ từ `release`: `git log --oneline origin/release..HEAD` chỉ ra commit của việc mình.
 
-Claude của thành viên **không được** push vào `release`, `test`, push đè (`--force`), merge hay approve merge request.
+Claude của thành viên **không được** push vào `release`, `test`, push đè (`--force`) hay merge merge request.
 
 ### Các repo khác
 
@@ -688,17 +700,27 @@ git clone -b release https://gitlab.hkpro.vn/linksoft/database.git D:\linksoft\c
 
 ### 14.2 Phát hành
 
-**Phát hành** là dựng lại gói SVN `Release/HIS` để viện nâng cấp. Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải **build từ commit có trên nhánh `release` và truy được về commit đó**, trừ hotfix. Nguồn từng phần:
+**Phát hành** là dựng lại gói SVN `Release/HIS` để viện nâng cấp. Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải **build từ commit có trên nhánh `release` và truy được về commit đó**, trừ hotfix.
+
+**Mọi DLL dựng từ mã nguồn trên `release`.** Chỉ DLL của đối tác, gói NuGet và thư viện của nhà cung cấp khác được lấy dựng sẵn từ `frontend/lib`. Không lấy DLL dựng sẵn trong `test/histest` hay DLL của mình trong `frontend/lib` thay cho mã nguồn. Phần nào chưa dựng được từ mã thì gói giữ bản đang có, và phải bổ sung mã vào `release` để lần sau dựng được.
+
+Nguồn từng phần:
 
 | Phần trong gói | Lấy từ | Cách lấy |
 |---|---|---|
 | `BACKEND\<API>` | `backend/<api>`, `report/mrs`, nhánh `release` | Script build bằng MSBuild. Cấu hình trong gói giữ giá trị cũ, chỉ thêm khóa mới. DLL chỉ có trong gói (chép tay lên máy chủ) được giữ |
+| Thư viện của mình mà API tham chiếu (`..\..\..\RELEASE\...`) | Project cùng AssemblyName trong `frontend/common`, `frontend/hisnguonmo`, nhánh `release` | Script dựng rồi thay vào bản trong `frontend/lib` trước khi build API, chỉ khi bản dựng có đủ mọi kiểu, hàm public của bản đang dùng. Thiếu thì giữ DLL cũ và ghi vào `thu-vien-thieu-ma.csv` |
 | `BACKEND\AUPCore`, `WS`, `MOS_PACS` | (chưa có mã nguồn trên GitLab) | Giữ nguyên bản trong gói |
 | `DATABASE\*_RS` | `database`, nhánh `release` | Tệp đổi trong git từ lần phát hành trước |
 | `DESKTOP\x64` | `frontend/hisnguonmo`, `frontend/common`, nhánh `release` | Build bằng `build\build.ps1` (cả bước `Ngoai`, mục 9). Chỉ đưa vào gói DLL của project có tệp đổi trong git từ commit của lần phát hành trước (ghi trong `phat-hanh.json` của gói), project tham chiếu project đổi, và tệp gói chưa có. Lần đầu phát hành build từ `release` thì đưa mọi tệp build, làm mốc |
-| `DESKTOP\x64`, tệp build không sinh ra | `test/histest`, nhánh `test` (bản dựng sẵn) | DLL không có mã nguồn, project chưa build được (mục 12), ảnh, mẫu, `Integrate`… Gói chưa có thì thêm; **gói đã có mà khác thì phải duyệt** |
+| `DESKTOP\x64`, tệp build không sinh ra | `test/histest`, nhánh `test` (bản dựng sẵn) | DLL đối tác, ảnh, mẫu, `Integrate`… Gói chưa có thì thêm. Project build lỗi thì gói giữ DLL đang có. **Gói đã có mà bản dựng sẵn khác thì phải duyệt**: mã của tệp chưa có trên `release` thì bỏ |
 
 `frontend/lib` (DLL dựng sẵn mà các project tham chiếu) chưa có nhánh `release`, script dùng `develop`.
+
+Điều kiện để build được từ mã:
+- `build\build.ps1` chạy bằng Windows PowerShell 5.1 (script phát hành gọi như vậy), không chỉ PowerShell 7.
+- Project mẫu in MPS nhắm .NET Framework 4.5. Thư viện chúng tham chiếu (ví dụ `Inventec.UC.Login`) phải giữ `TargetFrameworkVersion` là `v4.5`. Visual Studio có thể tự đổi lên 4.5.2 khi mở project, cần kiểm lại trước khi commit.
+- Project dùng lớp của thư viện khác phải tham chiếu đủ DLL chứa lớp cha (ví dụ `catch (CmcException)` cần tham chiếu `Inventec.Common.IntegrationError`).
 
 Danh sách repo, nhánh và project nằm ở `tools\his-setup\phat-hanh\phat-hanh.json`. Đổi nguồn thì sửa tệp này, không sửa script.
 
@@ -727,11 +749,12 @@ powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-h
    Script làm những việc sau, chưa ghi gì vào gói:
    - lấy gói SVN về `tools\his-setup\.phat-hanh\Release-HIS`;
    - lấy mã nguồn nhánh `release` bằng `git worktree` vào `.phat-hanh\nguon`, không đụng thư mục làm việc của mình;
-   - build các API, chép DATABASE;
+   - dựng thư viện của mình từ mã, build các API, chép DATABASE;
    - build DESKTOP vào `.phat-hanh\nguon\test\histest\x64` (khởi đầu bằng bản dựng sẵn của `histest`), log ở `.phat-hanh\ket-qua\build\DESKTOP.log`, project lỗi ở `DESKTOP-project-loi.txt`;
-   - ghi danh sách tệp dựng sẵn khác gói ra `.phat-hanh\ket-qua\duyet-dung-san.csv`.
+   - ghi danh sách tệp dựng sẵn khác gói ra `.phat-hanh\ket-qua\duyet-dung-san.csv`;
+   - ghi thư viện không dựng được hoặc mã thiếu so với DLL đang dùng ra `.phat-hanh\ket-qua\thu-vien-thieu-ma.csv`.
 
-2. **Duyệt tệp dựng sẵn:** mở `duyet-dung-san.csv` bằng Excel. Mỗi dòng là một commit `histest` có tệp mà build không sinh ra và khác bản trong gói (thường là DLL của project chưa build được). Hỏi người commit tệp đó đã được duyệt, chạy thử xong chưa, rồi điền cột `Lay`: `C` (lấy) hoặc `K` (bỏ). Không có dòng nào thì bỏ qua bước điền. Sau đó chạy:
+2. **Duyệt tệp dựng sẵn:** mở `duyet-dung-san.csv` bằng Excel. Mỗi dòng là một commit `histest` có tệp mà build không sinh ra và khác bản trong gói (thường là DLL của project chưa build được). Điền cột `Lay`: `K` (bỏ) khi mã của tệp chưa có trên `release` hoặc project chưa build được từ `release`; `C` (lấy) chỉ với DLL đối tác, NuGet, nhà cung cấp khác đã được duyệt. Không có dòng nào thì bỏ qua bước điền. Sau đó chạy:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc ap-dung
@@ -768,6 +791,9 @@ Lỗi thường gặp:
 | `svn checkout lỗi` | Tài khoản SVN chưa có quyền, hoặc chưa lưu mật khẩu trong TortoiseSVN (mục 14.1) |
 | Một API `build lỗi` | Gói giữ bản cũ của API đó. Xem `.phat-hanh\ket-qua\build\<API>.log`, sửa ở repo rồi phát hành lại |
 | `Build DESKTOP không ra HIS.exe` | Xem `.phat-hanh\ket-qua\build\DESKTOP.log` |
+| `[MpsCore] MSBuild loi truoc khi build project` | MSBuild dừng trước khi build (sai tham số, lệch .NET). Chạy lại dòng MSBuild trong `build.ps1` bằng Windows PowerShell 5.1 để xem lỗi |
+| `thư viện dựng từ mã bị lỗi, dùng DLL frontend/lib` | Xem log ở `.phat-hanh\ket-qua\build\thu-vien\<thư viện>.log`, sửa project trong `frontend/common` |
+| `DLL trong frontend/lib có kiểu, hàm mà mã nguồn trên git không có` | Mã của thư viện trên `release` cũ hơn DLL đang dùng. Xem `thu-vien-thieu-ma.csv`, đưa mã đúng vào `release` |
 | `Gói trên máy còn thay đổi chưa commit` | Lần trước chưa commit xong: chạy `-Buoc xong`, hoặc Revert trong TortoiseSVN rồi chạy lại |
 
 ### 14.3 Cài đặt, nâng cấp ở viện (HisSetup)
