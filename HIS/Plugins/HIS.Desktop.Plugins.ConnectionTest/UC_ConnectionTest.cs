@@ -288,6 +288,8 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                 // Nút Duyệt KQ / Hủy duyệt KQ + cột Người duyệt KQ, TG duyệt (sau restore layout)
                 InitApproveResultControls();
                 InitTubeSampleTypeColumn();
+                // Key mã ống bật: thêm cột Mã ống, Khoa chỉ định, Bác sĩ chỉ định vào lưới y lệnh
+                InitTubeSampleGridColumns();
                 GetNewestBarcode();
                 FillDataToGridControl();
                 LoadCboMachine();
@@ -1672,6 +1674,8 @@ namespace HIS.Desktop.Plugins.ConnectionTest
             try
             {
                 InitRestoreLayoutGridViewFromXml(gridViewSample);
+                // Restore layout có thể đè caption cột thêm bằng code -> gán lại
+                InitTubeSampleGridColumns();
                 WaitingManager.Show();
                 // Nạp lại danh sách mẫu (tìm kiếm/phân trang/làm mới) -> bỏ cache KQ từ máy để lấy KQ mới nhất
                 ClearMachineResultCache();
@@ -1921,6 +1925,8 @@ namespace HIS.Desktop.Plugins.ConnectionTest
                                 lstSampleAll = lstSampleAll.OrderByDescending(o => o.IS_EMERGENCY ?? 0).ThenByDescending(o => o.PRIORITY ?? 0).ThenByDescending(o => o.INTRUCTION_TIME).ThenByDescending(o => o.BARCODE_TIME).ToList();
                             }
                         }
+                        // Key mã ống bật: gán cột Mã ống (1 lần gọi GetTubes/trang)
+                        FillTubeCodes(lstSampleAll);
                         gridControlSample.DataSource = lstSampleAll;
                         rowCount = (lstSampleAll == null ? 0 : lstSampleAll.Count);
                         dataTotal = (apiResult.Param == null ? 0 : apiResult.Param.Count ?? 0);
