@@ -82,6 +82,10 @@ namespace EMR.Desktop.Plugins.EmrPatientCertificateRegister
         private bool isSignHand = false;
         private bool isCer = true;
         private bool _closeByCode = false;
+        // Nen tang chung thu luc mo form (EMR.HSM.CMC.INTEGRATE_OPTION khac 0 => CMC)
+        private bool isCmcPlatform = false;
+        // The CCCD vua doc khong qua duoc xac thuc khuon mat (chi giu lai du lieu khi la CMC)
+        private bool isFaceNotVerified = false;
         public frmEmrPatientCertificateRegister()
         {
             InitializeComponent();
@@ -96,7 +100,8 @@ namespace EMR.Desktop.Plugins.EmrPatientCertificateRegister
                 this.ModuleData = module;
                 this.LoginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName().Trim();
                 // Hien nha cung cap tren tieu de: EMR.HSM.CMC.INTEGRATE_OPTION khac 0 => CMC, con lai => 2ID
-                string providerName = EmrPatientCertificateRegisterBehavior.IsCmcPlatform() ? "CMC" : "2ID";
+                this.isCmcPlatform = EmrPatientCertificateRegisterBehavior.IsCmcPlatform();
+                string providerName = this.isCmcPlatform ? "CMC" : "2ID";
                 Inventec.Common.Logging.LogSystem.Info("Phat hanh chung thu so: nen tang " + providerName);
                 this.Text = module.text + " - " + providerName;
                 this.Icon = Icon.ExtractAssociatedIcon(System.IO.Path.Combine(HIS.Desktop.LocalStorage.Location.ApplicationStoreLocation.ApplicationDirectory, System.Configuration.ConfigurationManager.AppSettings["Inventec.Desktop.Icon"]));
@@ -111,7 +116,28 @@ namespace EMR.Desktop.Plugins.EmrPatientCertificateRegister
         {
             try
             {
+                // O tich "Xac nhan dung la nguoi dang ky" chi dung cho CMC: CMC phat hanh chung thu khong can anh khuon mat
+                // (anh gui di la anh trong chip CCCD), cho phep bo qua khi khong quet duoc khuon mat (VD benh nhan bi sung mat)
+                layoutControlItem25.Visibility = this.isCmcPlatform ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                chkConfirmPatientFace.Checked = false;
                 LoadDefaultImage();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        private void chkConfirmPatientFace_CheckedChanged(object sender, EventArgs e)
+        {
+            try
+            {
+                Inventec.Common.Logging.LogSystem.Info("chkConfirmPatientFace: " + this.LoginName + (chkConfirmPatientFace.Checked ? " tich" : " bo tich") + " xac nhan dung la nguoi dang ky (bo qua xac thuc khuon mat)");
+                // The da doc nhung khong khop khuon mat: chi cho phat hanh khi da tich xac nhan
+                if (this.currentCCCDInfo != null && this.isFaceNotVerified)
+                {
+                    btnRelease.Enabled = chkConfirmPatientFace.Checked;
+                }
             }
             catch (Exception ex)
             {
@@ -676,15 +702,23 @@ namespace EMR.Desktop.Plugins.EmrPatientCertificateRegister
                     }
 
                     var info = root.result.data;
-                    if (info.isPass != true)
+                    // Dich vu xac thuc tren may tram so khop khuon mat voi anh trong chip (score) va tra isPass.
+                    // 2ID: giu nguyen chan nhu cu. CMC: khong can anh khuon mat => giu du lieu the, cho nguoi dung tich xac nhan roi moi phat hanh
+                    bool faceNotVerified = info.isPass != true || info.score == null || info.score < 70;
+                    if (faceNotVerified)
                     {
-                        XtraMessageBox.Show("CCCD không hợp lệ hoặc không xác thực được.", "Thông báo");
-                        return;
-                    }
-                    if (info.score == null || info.score < 70)
-                    {
-                        XtraMessageBox.Show("Không xác thực được khuôn mặt.", "Thông báo");
-                        return;
+                        Inventec.Common.Logging.LogSystem.Warn(string.Format("Doc CCCD: khong qua xac thuc, isPass={0}, score={1}, verifySOD={2}, aaCaAuthen={3}, CMC={4}",
+                            info.isPass, info.score, info.verifySOD, info.aaCaAuthen, this.isCmcPlatform));
+                        if (!this.isCmcPlatform)
+                        {
+                            if (info.isPass != true)
+                            {
+                                XtraMessageBox.Show("CCCD không hợp lệ hoặc không xác thực được.", "Thông báo");
+                                return;
+                            }
+                            XtraMessageBox.Show("Không xác thực được khuôn mặt.", "Thông báo");
+                            return;
+                        }
                     }
                     if (string.IsNullOrWhiteSpace(info.identifyNumber) || string.IsNullOrWhiteSpace(info.name))
                     {
@@ -757,6 +791,23 @@ namespace EMR.Desktop.Plugins.EmrPatientCertificateRegister
                     lblStatus.ForeColor = info.isPass == true ? Color.Green : Color.Red;
 
                     this.currentCCCDInfo = info;
+                    this.isFaceNotVerified = faceNotVerified;
+                    if (faceNotVerified)
+                    {
+                        // Chi den day khi la CMC
+                        lblStatus.Text = "Không xác thực được khuôn mặt";
+                        lblStatus.ForeColor = Color.Red;
+                        lblMatch.ForeColor = Color.Red;
+                        btnRelease.Enabled = chkConfirmPatientFace.Checked;
+                        Inventec.Desktop.Common.Message.WaitingManager.Hide();
+                        XtraMessageBox.Show("Đọc được CCCD nhưng không xác thực được khuôn mặt"
+                            + (info.score != null ? " (độ khớp " + info.score.Value.ToString("0.##") + "/100)" : "") + "."
+                            + (chkConfirmPatientFace.Checked
+                                ? "\nĐã tích xác nhận đúng là người đăng ký: có thể phát hành chứng thư."
+                                : "\nNếu đúng là người đăng ký (VD: bệnh nhân bị sưng mặt), tích \"Xác nhận đúng là người đăng ký\" để phát hành chứng thư."),
+                            "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
                     btnRelease.Enabled = true;
 
                     XtraMessageBox.Show("Đọc CCCD thành công!", "Thông báo", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
@@ -787,6 +838,16 @@ namespace EMR.Desktop.Plugins.EmrPatientCertificateRegister
                     param.Messages.Add("Vui lòng quét CCCD trước khi phát hành chứng thư.");
                     MessageManager.Show(this.ParentForm, param, success);
                     return;
+                }
+                if (this.isFaceNotVerified)
+                {
+                    if (!chkConfirmPatientFace.Checked)
+                    {
+                        param.Messages.Add("Chưa xác thực được khuôn mặt. Nếu đúng là người đăng ký, tích \"Xác nhận đúng là người đăng ký\" trước khi phát hành chứng thư.");
+                        MessageManager.Show(this.ParentForm, param, success);
+                        return;
+                    }
+                    Inventec.Common.Logging.LogSystem.Warn("Phat hanh chung thu so: " + this.LoginName + " xac nhan dung la nguoi dang ky, bo qua xac thuc khuon mat");
                 }
                 if (isSignHand)
                 {
