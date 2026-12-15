@@ -15,8 +15,8 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
     /// <summary>
     /// TK-713: pre-fill the administrative fields of the sick-leave dialog from the latest previous
     /// treatment of the same patient that was finished with the same end type ext.
-    /// The ext type ID is the one selected on the TreatmentFinish screen; its code differs per site
-    /// (e.g. "XH" = ID 3 "Nghi viec huong BHXH" at BV Me Kong), so it is never matched by code.
+    /// The ext type ID follows the dialog type: NGHI_OM = ID 1 ("Nghi viec huong BHXH", code "XH" at BV Me Kong,
+    /// code may differ per site; ID 3 was merged into ID 1 in 2019), NGHI_DUONG_THAI = ID 2.
     /// </summary>
     public partial class frmSickLeave : FormBase
     {
@@ -24,15 +24,10 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
         const string InheritSourceLangKey = "frmSickLeave.lblInheritSource.Text";
         const string InheritSourceDateFormat = "dd/MM/yyyy";
 
-        /// <summary>Ext type ID selected on the TreatmentFinish screen (0 = not passed, fall back to form type)</summary>
-        long treatmentEndTypeExtId;
-
         private long GetCurrentEndTypeExtId()
         {
             try
             {
-                if (this.treatmentEndTypeExtId > 0)
-                    return this.treatmentEndTypeExtId;
                 if (this.type == FormEnum.TYPE.NGHI_OM)
                     return IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM;
                 if (this.type == FormEnum.TYPE.NGHI_DUONG_THAI)
@@ -53,7 +48,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
         {
             try
             {
-                lblInheritSource.Text = "";
+                SetInheritSourceText("");
                 long extId = GetCurrentEndTypeExtId();
                 if (this.treatment == null || extId <= 0 || this.treatment.TREATMENT_END_TYPE_EXT_ID == extId)
                     return;
@@ -63,7 +58,23 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
                     return;
 
                 FillInheritFields(source);
-                lblInheritSource.Text = BuildInheritSourceText(source);
+                SetInheritSourceText(BuildInheritSourceText(source));
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Source line is hidden unless the dialog was filled from a source treatment</summary>
+        private void SetInheritSourceText(string text)
+        {
+            try
+            {
+                lblInheritSource.Text = text ?? "";
+                lciInheritSource.Visibility = String.IsNullOrEmpty(text)
+                    ? DevExpress.XtraLayout.Utils.LayoutVisibility.Never
+                    : DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             }
             catch (Exception ex)
             {

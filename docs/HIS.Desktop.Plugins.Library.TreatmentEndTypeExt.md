@@ -97,10 +97,12 @@ Không in trực tiếp trong plugin này (in giấy nghỉ do `HIS.Desktop.Plug
 
 ### TK-713 — Tự điền từ đợt trước
 - [ ] Bệnh nhân chưa có đợt nào kết thúc cùng loại → hộp thoại như cũ, không có dòng báo nguồn.
-- [ ] Đợt 1 kết thúc loại ID 3, nhập đủ → DB đợt 1 lưu đủ cột như ID 1.
+- [ ] Đợt 1 kết thúc Nghỉ việc hưởng BHXH (ID 1), nhập đủ các ô.
 - [ ] Đợt 2 chọn cùng loại → các ô kế thừa (kể cả số thẻ BHYT) lấy từ đợt 1; dòng báo nguồn đúng khoa + ngày ra đợt 1.
 - [ ] Số chứng từ, Mã, Người cấp, Số ngày, Nghỉ từ/đến, đình chỉ thai, PP điều trị, Ghi chú không lấy từ đợt 1.
 - [ ] Đợt nguồn trống một trường kế thừa → ô đó trống.
 - [ ] Bấm Đồng ý rồi mở lại trong cùng lần kết thúc → giữ dữ liệu vừa nhập.
 - [ ] Mở lại hồ sơ đã kết thúc cùng loại rồi kết thúc lần nữa → hiện dữ liệu của chính hồ sơ, không có dòng báo nguồn.
-- [ ] Lặp lại với Nghỉ ốm (ID 1): chỉ lấy nguồn từ hồ sơ Nghỉ ốm; bệnh nhân khác cùng tên không bị lấy.
+- [ ] Nghỉ dưỡng thai (ID 2): chỉ lấy nguồn từ hồ sơ Nghỉ dưỡng thai, không lấy hồ sơ ID 1; bệnh nhân khác cùng tên không bị lấy.
+- [ ] Đợt 1 có, đợt 2 không chọn loại này, đợt 3 chọn → lấy từ đợt 1; đợt 4 sau khi đợt 3 lưu → lấy từ đợt 3.
+- [ ] Đóng bằng X → không ghi nhận; bỏ trống PP điều trị → vẫn báo lỗi như cũ.

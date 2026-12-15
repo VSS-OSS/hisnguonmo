@@ -72,10 +72,9 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt
                     case IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_DUONG_THAI:
                         formType = FormEnum.TYPE.NGHI_DUONG_THAI;
                         break;
-                    // TK-713: ID 3 (code "XH" at BV Me Kong; code may differ per site) uses the same dialog as ID 1
-                    case IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH:
-                        formType = FormEnum.TYPE.NGHI_OM;
-                        break;
+                    //case IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_VIEC_HUONG_BHXH:
+                    //    formType = FormEnum.TYPE.NGHI_VIEC_HUONG_BHXH;
+                    //    break;
                     case IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__HEN_MO:
                         formType = FormEnum.TYPE.HEN_MO;
                         break;
@@ -84,7 +83,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt
                 }
 
                 IRun behavior = RunFactory.MakeTreatmentEndTypeExt(param, arg);
-                frm = behavior != null ? (behavior.Run(this.formType, this.ReloadDataTreatmentEndTypeExt, TreatmentEndTypeExt.ID)) : null;
+                frm = behavior != null ? (behavior.Run(this.formType, this.ReloadDataTreatmentEndTypeExt)) : null;
                 if (frm != null)
                 {
                     ((Form)(frm)).ShowDialog();

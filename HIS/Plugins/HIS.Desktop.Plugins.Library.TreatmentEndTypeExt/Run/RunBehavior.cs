@@ -51,7 +51,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.Run
             this.data = _data;
         }
 
-        object IRun.Run(FormEnum.TYPE _formType, DelegateSelectData _reloadDataTreatmentEndTypeExt, long treatmentEndTypeExtId)
+        object IRun.Run(FormEnum.TYPE _formType, DelegateSelectData _reloadDataTreatmentEndTypeExt)
         {
             object frm = null;
             try
@@ -59,7 +59,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.Run
                 InitData();
                 if (_formType == FormEnum.TYPE.NGHI_OM || _formType == FormEnum.TYPE.NGHI_DUONG_THAI)
                 {
-                    frm = new frmSickLeave(moduleData, treatmentId, _formType, this.SickLeaveData, _reloadDataTreatmentEndTypeExt, treatmentFinishSDO, treatmentEndTypeExtId);
+                    frm = new frmSickLeave(moduleData, treatmentId, _formType, this.SickLeaveData, _reloadDataTreatmentEndTypeExt, treatmentFinishSDO);
                 }
                 else
                 {

@@ -819,6 +819,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             this.lciInheritSource.Size = new System.Drawing.Size(505, 26);
             this.lciInheritSource.TextSize = new System.Drawing.Size(0, 0);
             this.lciInheritSource.TextVisible = false;
+            this.lciInheritSource.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             // 
             // lciMaternityLeave
             // 

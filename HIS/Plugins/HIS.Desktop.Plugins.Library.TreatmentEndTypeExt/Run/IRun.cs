@@ -26,6 +26,6 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.Run
 {
     interface IRun
     {
-        object Run(FormEnum.TYPE _formType, DelegateSelectData _delegateSelectData, long treatmentEndTypeExtId);
+        object Run(FormEnum.TYPE _formType, DelegateSelectData _delegateSelectData);
     }
 }
