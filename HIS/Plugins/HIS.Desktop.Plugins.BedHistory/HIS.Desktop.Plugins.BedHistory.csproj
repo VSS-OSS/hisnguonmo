@@ -151,6 +151,7 @@
     <Compile Include="BedHistory\BedHistoryFactory.cs" />
     <Compile Include="BedHistory\IBedHistory.cs" />
     <Compile Include="ControlCode.cs" />
+    <Compile Include="BedAmountGroupWorker.cs" />
     <Compile Include="FormBedHistory.cs">
       <SubType>Form</SubType>
     </Compile>

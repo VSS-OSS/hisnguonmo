@@ -225,6 +225,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ADO\TaxRateTypeADO.cs" />
+    <Compile Include="ADO\BedAmountGroupADO.cs" />
     <Compile Include="BillOption.cs" />
     <Compile Include="Config\HisPatientTypeCFG.cs" />
     <Compile Include="frmServiceIndex.cs">
@@ -257,6 +258,9 @@
     <Compile Include="Resources\ResourceLanguageManager.cs" />
     <Compile Include="Resources\ResourceMessage.cs" />
     <Compile Include="Status.cs" />
+    <Compile Include="UC_HisService___BedAmountGroup.cs">
+      <DependentUpon>UC_HisService.cs</DependentUpon>
+    </Compile>
     <Compile Include="UC_HisService.cs">
       <SubType>UserControl</SubType>
     </Compile>

@@ -1251,4 +1251,13 @@
 	<data name="UC_HisService.chkKy.Properties.Caption" xml:space="preserve">
     <value>Ký</value>
   </data>
+  <data name="UC_HisService.lciBedAmountGroup.Text" xml:space="preserve">
+    <value>Nhóm dv:</value>
+  </data>
+  <data name="UC_HisService.lciBedAmountGroup.ToolTip" xml:space="preserve">
+    <value>Nhóm tính số lượng dịch vụ giường theo block 12 giờ, chỉ áp dụng cho dịch vụ loại Giường</value>
+  </data>
+  <data name="UC_HisService.cboBedAmountGroup.ItemText" xml:space="preserve">
+    <value>Nhóm {0}</value>
+  </data>
 </root>

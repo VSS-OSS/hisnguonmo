@@ -3221,6 +3221,11 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
                 {
                     serviceIdClick = sereServADO.SERVICE_ID;
 
+                    if (e.Column.FieldName == "TIME_FROM" && view != null && e.RowHandle >= 0)
+                    {
+                        this.RecalculateBedAmountGroup(view, e.RowHandle, sereServADO);
+                    }
+
                     if (e.Column.FieldName == "TIME_TO")
                     {
                         var timeFromVal = view?.GetRowCellValue(e.RowHandle, "TIME_FROM");
@@ -3240,11 +3245,13 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
                             && e.Value is DateTime timeToVal && timeFromVal is DateTime timeFromVal2
                             && view != null && e.RowHandle >= 0)
                         {
-                            int newQty = Math.Max(1, (int)(timeToVal.Date - timeFromVal2.Date).TotalDays + 1);
+                            // TK-609: bed services with "Nhom dv" are counted by 12-hour blocks
+                            decimal newQty = BedAmountGroupWorker.Calculate(sereServADO.SERVICE_ID, timeFromVal2, timeToVal)
+                                ?? Math.Max(1, (int)(timeToVal.Date - timeFromVal2.Date).TotalDays + 1);
                             this.isSyncingQuantityTimeTo = true;
                             try
                             {
-                                view.SetRowCellValue(e.RowHandle, "QUANTITY", (decimal)newQty);
+                                view.SetRowCellValue(e.RowHandle, "QUANTITY", newQty);
                             }
                             finally
                             {
@@ -5589,6 +5596,19 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
 
                             TimeSpan timeSpan = timeTo - timeFrom;
                             int calculatedDays = timeSpan.Days + 1;
+                            // TK-609: group bed services use the 12-hour block formula; admin may set another amount
+                            decimal? groupAmount = BedAmountGroupWorker.Calculate(item.SERVICE_ID, timeFrom, timeTo);
+                            if (groupAmount.HasValue)
+                            {
+                                if (item.QUANTITY != groupAmount && this.IsBedAmountGroupLocked(item))
+                                {
+                                    if (!listMessError.Contains(item.TDL_SERVICE_CODE))
+                                    {
+                                        listMessError.Add(item.TDL_SERVICE_CODE);
+                                    }
+                                }
+                                continue;
+                            }
 
                             if (item.QUANTITY != calculatedDays)
                             {
@@ -9769,6 +9789,22 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
         {
             // Không làm gì với BED_CODE ở đây — việc mở popup được xử lý
             // trong gridViewServiceProcess_ShownEditor để tránh mở 2 lần.
+            try
+            {
+                // TK-609: amount of group bed services is calculated, only admin may edit it
+                if (this.gridViewServiceProcess.FocusedColumn != null && this.gridViewServiceProcess.FocusedColumn.FieldName == "QUANTITY")
+                {
+                    var row = this.gridViewServiceProcess.GetFocusedRow() as DataGridAdo;
+                    if (row != null && this.IsBedAmountGroupLocked(row))
+                    {
+                        e.Cancel = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
         }
 
         private void gridViewServiceProcess_ShownEditor(object sender, EventArgs e)

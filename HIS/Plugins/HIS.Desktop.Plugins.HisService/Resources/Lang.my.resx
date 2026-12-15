@@ -1240,4 +1240,13 @@
     <value>ĐTCT áp dụng:
 </value>
   </data>
+  <data name="UC_HisService.lciBedAmountGroup.Text" xml:space="preserve">
+    <value>Group:</value>
+  </data>
+  <data name="UC_HisService.lciBedAmountGroup.ToolTip" xml:space="preserve">
+    <value>Bed service amount group per 12-hour block, only for bed services</value>
+  </data>
+  <data name="UC_HisService.cboBedAmountGroup.ItemText" xml:space="preserve">
+    <value>Group {0}</value>
+  </data>
 </root>

@@ -284,6 +284,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="BedAmountGroupWorker.cs" />
     <Compile Include="ChangeBedWarning.cs" />
     <Compile Include="HeldBedProcessor.cs" />
     <Compile Include="ADO\AcsUserADO.cs" />
@@ -313,6 +314,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="AssignBed\frmAssignBed_Uc.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AssignBed\frmAssignBed__BedAmountGroup.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="AssignBed\frmAssignBed__Button.cs">
