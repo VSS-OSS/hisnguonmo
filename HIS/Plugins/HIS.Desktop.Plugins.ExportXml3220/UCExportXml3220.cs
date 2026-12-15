@@ -2622,7 +2622,8 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                         isExportXml = false;
                     }
 
-                    if (chkSignFileCertUtil.Checked == false)
+                    //Xem xml thi khong ky so: truoc day tich Ky so thi nhanh duoi dat lai isNotFileSign = false, luong xem chay ca phan ky (khong co tep nguon) -> ky hong, khong mo duoc man xem
+                    if (viewXml || chkSignFileCertUtil.Checked == false)
                     {
                         isNotFileSign = true;
                         //qtcode
@@ -2965,9 +2966,10 @@ namespace HIS.Desktop.Plugins.ExportXml3220
                                         MessageManager.Show(Resources.ResourceMessageLang.ChucNangChuaHoTroPhienBanHienTai);
                                     }
                                 }
-                                else if (!success && param.Messages.Count > 0)
+                                else if (param.Messages.Count > 0)
                                 {
-                                    MessageManager.Show(param, success);
+                                    //Tao duoc xml nhung co thong bao loi thi van phai bao, truoc day roi vao truong hop nay thi man hinh im lang
+                                    MessageManager.Show(param, false);
                                 }
 
                                 this.gridControlTreatment.RefreshDataSource();
