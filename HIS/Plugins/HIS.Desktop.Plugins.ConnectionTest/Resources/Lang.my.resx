@@ -951,4 +951,7 @@
   <data name="UC_ConnectionTest.btnApproveResult.ToolTipNotAccepted" xml:space="preserve">
     <value>The sample has not been accepted; results cannot be approved yet</value>
   </data>
+  <data name="UC_ConnectionTest.GridLookUpEdit__Machine.BtnClear.ToolTip" xml:space="preserve">
+    <value>Clear the result machine (saved immediately, leaves the machine empty)</value>
+  </data>
 </root>

@@ -1026,12 +1026,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     }
                 }
 
-                List<ColumnInfo> columnInfos = new List<ColumnInfo>();
-                columnInfos.Add(new ColumnInfo("MACHINE_CODE", "", 150, 1));
-                columnInfos.Add(new ColumnInfo("MACHINE_NAME", "", 250, 2));
-                ControlEditorADO controlEditorADO = new ControlEditorADO("MACHINE_NAME", "ID", columnInfos, false, 250);
-                controlEditorADO.ImmediatePopup = true;
-                ControlEditorLoader.Load(this.cboMachine, datas, controlEditorADO);
+                //cboMachine la SearchLookUpEdit (co o tim o dau danh sach): ControlEditorLoader khong ho tro loai nay
+                InitMachineCombo_MultiMachine(datas);
 
                 // Tich lai cac may da luu cua lan xu ly truoc (ca truong hop nhieu may lan du lieu cu 1 may)
                 if (datas != null && datas.Count > 0)

@@ -953,4 +953,7 @@
   <data name="UC_ConnectionTest.btnApproveResult.ToolTipNotAccepted" xml:space="preserve">
     <value>Mẫu chưa được chấp nhận, chưa thể duyệt kết quả</value>
   </data>
+  <data name="UC_ConnectionTest.GridLookUpEdit__Machine.BtnClear.ToolTip" xml:space="preserve">
+    <value>Bỏ chọn máy trả kết quả (lưu ngay, ô máy để trống)</value>
+  </data>
 </root>

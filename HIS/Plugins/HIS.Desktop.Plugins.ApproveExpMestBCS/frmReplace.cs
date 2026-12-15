@@ -350,6 +350,13 @@ namespace HIS.Desktop.Plugins.ApproveExpMestBCS
             if (cboMedicineType.EditValue != null)
             {
                 var select = this.mediMatyTypeCombos.FirstOrDefault(o => o.Id == Convert.ToInt64(cboMedicineType.EditValue.ToString()));
+                if (select == null)
+                    return;
+
+                // Drug replacement with different active ingredient or concentration: warn and let user decide
+                if (this.expMestMedicineADO != null && !ConfirmDifferentActiveIngredientOrConcentra(select.Id))
+                    return;
+
                 select.YCD_AMOUNT = spinAmount.Value;
                 if (delegateSelectData != null)
                 {
@@ -357,6 +364,107 @@ namespace HIS.Desktop.Plugins.ApproveExpMestBCS
                 }
 
                 this.Close();
+            }
+        }
+
+        /// <summary>
+        /// Returns true when the replacement drug can be chosen: same active ingredient and concentration
+        /// as the replaced drug, or the user confirmed the warning.
+        /// </summary>
+        private bool ConfirmDifferentActiveIngredientOrConcentra(long replaceMedicineTypeId)
+        {
+            bool result = true;
+            try
+            {
+                long replacedMedicineTypeId = this.expMestMedicineADO.MEDICINE_TYPE_ID;
+                if (replacedMedicineTypeId == replaceMedicineTypeId)
+                    return true;
+
+                var medicineTypeDict = BackendDataWorker.Get<V_HIS_MEDICINE_TYPE>()
+                    .Where(o => o.ID == replacedMedicineTypeId || o.ID == replaceMedicineTypeId)
+                    .ToDictionary(o => o.ID);
+                V_HIS_MEDICINE_TYPE replaced = null;
+                V_HIS_MEDICINE_TYPE replace = null;
+                medicineTypeDict.TryGetValue(replacedMedicineTypeId, out replaced);
+                medicineTypeDict.TryGetValue(replaceMedicineTypeId, out replace);
+
+                // Active ingredient: compare by active ingredient ids, fallback to BHYT active ingredient name
+                bool isDiffActiveIngredient;
+                var dicActive = GetActiveIngredient(new List<long> { replacedMedicineTypeId, replaceMedicineTypeId }, "");
+                string replacedActive = null;
+                string replaceActive = null;
+                if (dicActive != null)
+                {
+                    dicActive.TryGetValue(replacedMedicineTypeId, out replacedActive);
+                    dicActive.TryGetValue(replaceMedicineTypeId, out replaceActive);
+                }
+                if (!string.IsNullOrEmpty(replacedActive) && !string.IsNullOrEmpty(replaceActive))
+                {
+                    isDiffActiveIngredient = replacedActive != replaceActive;
+                }
+                else
+                {
+                    isDiffActiveIngredient = NormalizeCompareText(replaced != null ? replaced.ACTIVE_INGR_BHYT_NAME : this.expMestMedicineADO.ACTIVE_INGR_BHYT_NAME)
+                        != NormalizeCompareText(replace != null ? replace.ACTIVE_INGR_BHYT_NAME : null);
+                }
+
+                string replacedConcentra = replaced != null ? replaced.CONCENTRA : this.expMestMedicineADO.CONCENTRA;
+                string replaceConcentra = replace != null ? replace.CONCENTRA : null;
+                bool isDiffConcentra = NormalizeCompareText(replacedConcentra) != NormalizeCompareText(replaceConcentra);
+
+                if (isDiffActiveIngredient || isDiffConcentra)
+                {
+                    string message = String.Format(
+                        GetLangValue("frmReplace.Message.KhacHoatChatHamLuong",
+                            "Thuốc thay thế khác {0} so với thuốc bị thay thế.\r\n- Thuốc bị thay thế: {1} ({2})\r\n- Thuốc thay thế: {3} ({4})\r\nBạn có muốn tiếp tục thay thế không?"),
+                        GetDiffText(isDiffActiveIngredient, isDiffConcentra),
+                        this.expMestMedicineADO.MEDICINE_TYPE_NAME, replacedConcentra,
+                        replace != null ? replace.MEDICINE_TYPE_NAME : "", replaceConcentra);
+                    result = XtraMessageBox.Show(message,
+                        GetLangValue("frmReplace.Message.TieuDeCanhBao", "Cảnh báo"),
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
+        private string GetDiffText(bool isDiffActiveIngredient, bool isDiffConcentra)
+        {
+            string activeText = GetLangValue("frmReplace.Message.HoatChat", "hoạt chất");
+            string concentraText = GetLangValue("frmReplace.Message.HamLuong", "hàm lượng");
+            if (isDiffActiveIngredient && isDiffConcentra)
+                return activeText + ", " + concentraText;
+            return isDiffActiveIngredient ? activeText : concentraText;
+        }
+
+        /// <summary>Ignore whitespace and letter case when comparing catalogue text</summary>
+        private string NormalizeCompareText(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return "";
+            return new string(value.Where(c => !char.IsWhiteSpace(c)).ToArray()).ToLowerInvariant();
+        }
+
+        private string GetLangValue(string key, string fallback)
+        {
+            try
+            {
+                if (Resources.ResourceLanguageManager.LanguageResource == null)
+                    return fallback;
+                string val = Inventec.Common.Resource.Get.Value(
+                    key,
+                    Resources.ResourceLanguageManager.LanguageResource,
+                    Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                return string.IsNullOrEmpty(val) ? fallback : val;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return fallback;
             }
         }
 

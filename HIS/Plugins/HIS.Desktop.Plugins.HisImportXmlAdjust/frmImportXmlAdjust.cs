@@ -111,6 +111,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
                 SetIcon();
                 btnImport.Enabled = false;
                 btnPushPortal.Enabled = false;
+                btnPrintSign.Enabled = false;
                 btnShowLineError.Enabled = false;
                 InitControlState();
             }
@@ -430,6 +431,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
                 {
                     btnImport.Enabled = false;
                     btnPushPortal.Enabled = false;
+                    btnPrintSign.Enabled = false;
                     btnShowLineError.Enabled = false;
                     return;
                 }
@@ -437,6 +439,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
                 var hasError = _XmlAdjustAdos.Exists(o => !string.IsNullOrEmpty(o.ERROR));
                 btnImport.Enabled = !hasError;
                 btnPushPortal.Enabled = !hasError;
+                btnPrintSign.Enabled = !hasError;
                 btnShowLineError.Enabled = hasError;
             }
             catch (Exception ex)

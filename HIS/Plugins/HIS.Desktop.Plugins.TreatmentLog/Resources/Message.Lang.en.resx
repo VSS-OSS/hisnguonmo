@@ -126,4 +126,18 @@
   <data name="Plugin_UCTreatmentProcessPartial__BenhNhanDaDuocCapSoVaoVien" xml:space="preserve">
     <value>Patient has been assigned hospital number {0}. Do you want to cancel the number to the library?</value>
   </data>
+  <data name="Plugin_TreatmentLog__KhongDuocXoaDongKhoaCuoiCung" xml:space="preserve">
+    <value>The treatment must keep at least 1 department line (received) on the timeline. This department line cannot be deleted.</value>
+  </data>
+  <data name="Plugin_TreatmentLog__KhongDuocXoaDongDienDieuTriCuoiCung" xml:space="preserve">
+    <value>The treatment must keep at least 1 treatment type line on the timeline. The last treatment type line cannot be deleted.</value>
+  </data>
+  <data name="Plugin_TreatmentLog__XacNhanXoaDongKhoa" xml:space="preserve">
+    <value>You are about to delete the department line "{0}" (in time: {1}) from the treatment timeline.
+Are you sure you want to delete it?</value>
+  </data>
+  <data name="Plugin_TreatmentLog__XacNhanXoaDongDienDieuTri" xml:space="preserve">
+    <value>You are about to delete the treatment type line "{0}", patient type "{1}" (time: {2}) from the treatment timeline.
+Are you sure you want to delete it?</value>
+  </data>
 </root>

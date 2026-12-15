@@ -785,7 +785,14 @@ namespace HIS.Desktop.Plugins.TreatmentLog
 
                 if (dataTreatmentLog != null)
                 {
-                    if (MessageBox.Show(String.Format(ResourceMessage.BanCoMuonXoaDuLieuKhong), "", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    //TKT-990: dong thoi gian luon phai con it nhat 1 dong khoa va 1 dong dien dieu tri
+                    string blockMessage = GetDeleteBlockMessage(dataTreatmentLog);
+                    if (!String.IsNullOrEmpty(blockMessage))
+                    {
+                        DevExpress.XtraEditors.XtraMessageBox.Show(blockMessage, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        notHandler = true;
+                    }
+                    else if (MessageBox.Show(GetDeleteConfirmMessage(dataTreatmentLog), "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                     {
                         if (dataTreatmentLog.type == (long)TypeEnum.typeTwo)
                         {
@@ -873,6 +880,75 @@ namespace HIS.Desktop.Plugins.TreatmentLog
                 #endregion
             }
             SetEnableButton();
+        }
+
+        /// <summary>
+        /// Tra ve thong bao chan xoa neu dong dang chon la dong khoa / dien dieu tri cuoi cung cua ho so, rong neu duoc xoa
+        /// </summary>
+        private string GetDeleteBlockMessage(PatientTypeDepartmentADO data)
+        {
+            string result = "";
+            try
+            {
+                if (data.type == (long)TypeEnum.typeTwo && data.departmentTran != null)
+                {
+                    var remains = (this.resultDepartmentTran ?? new List<V_HIS_DEPARTMENT_TRAN>()).Where(o => o.ID != data.departmentTran.ID).ToList();
+                    //Phai con lai it nhat 1 dong khoa, va neu dong bi xoa da vao khoa thi phai con 1 dong khoa da vao khoa khac
+                    if (remains.Count == 0
+                        || (data.departmentTran.DEPARTMENT_IN_TIME.HasValue && !remains.Any(o => o.DEPARTMENT_IN_TIME.HasValue)))
+                    {
+                        result = ResourceMessage.KhongDuocXoaDongKhoaCuoiCung;
+                    }
+                }
+                else if (data.type == (long)TypeEnum.typeOne && data.patientTypeAlter != null)
+                {
+                    var remains = (this.resultPatientTypeAlter ?? new List<V_HIS_PATIENT_TYPE_ALTER>()).Where(o => o.ID != data.patientTypeAlter.ID).ToList();
+                    if (remains.Count == 0)
+                    {
+                        result = ResourceMessage.KhongDuocXoaDongDienDieuTriCuoiCung;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Cau hoi xac nhan xoa neu ro dong khoa / dien dieu tri se bi xoa
+        /// </summary>
+        private string GetDeleteConfirmMessage(PatientTypeDepartmentADO data)
+        {
+            string result = ResourceMessage.BanCoMuonXoaDuLieuKhong;
+            try
+            {
+                if (data.type == (long)TypeEnum.typeTwo && data.departmentTran != null)
+                {
+                    string inTime = data.departmentTran.DEPARTMENT_IN_TIME.HasValue
+                        ? Inventec.Common.DateTime.Convert.TimeNumberToTimeString(data.departmentTran.DEPARTMENT_IN_TIME.Value)
+                        : "chưa vào khoa";
+                    result = String.Format(ResourceMessage.XacNhanXoaDongKhoa, data.departmentTran.DEPARTMENT_NAME, inTime);
+                }
+                else if (data.type == (long)TypeEnum.typeOne && data.patientTypeAlter != null)
+                {
+                    result = String.Format(ResourceMessage.XacNhanXoaDongDienDieuTri,
+                        data.patientTypeAlter.TREATMENT_TYPE_NAME,
+                        data.patientTypeAlter.PATIENT_TYPE_NAME,
+                        Inventec.Common.DateTime.Convert.TimeNumberToTimeString(data.patientTypeAlter.LOG_TIME));
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                result = ResourceMessage.BanCoMuonXoaDuLieuKhong;
+            }
+            if (String.IsNullOrEmpty(result))
+            {
+                result = "Bạn có chắc chắn muốn xóa dữ liệu không?";
+            }
+            return result;
         }
 
         private void gridControlTreatment_Click(object sender, EventArgs e)

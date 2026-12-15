@@ -120,6 +120,9 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             this.layoutControlGroup2 = new DevExpress.XtraLayout.LayoutControlGroup();
             this.btnSearch = new DevExpress.XtraEditors.SimpleButton();
             this.txtSearch = new DevExpress.XtraEditors.TextEdit();
+            this.cboCreator = new DevExpress.XtraEditors.GridLookUpEdit();
+            this.cboCreatorView = new DevExpress.XtraGrid.Views.Grid.GridView();
+            this.lciCreator = new DevExpress.XtraLayout.LayoutControlItem();
             this.Root = new DevExpress.XtraLayout.LayoutControlGroup();
             this.layoutControlItem2 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem3 = new DevExpress.XtraLayout.LayoutControlItem();
@@ -168,6 +171,9 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtSearch.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboCreator.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboCreatorView)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciCreator)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Root)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).BeginInit();
@@ -202,6 +208,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             this.layoutControl2.Controls.Add(this.layoutControl3);
             this.layoutControl2.Controls.Add(this.btnSearch);
             this.layoutControl2.Controls.Add(this.txtSearch);
+            this.layoutControl2.Controls.Add(this.cboCreator);
             this.layoutControl2.Location = new System.Drawing.Point(3, 3);
             this.layoutControl2.Margin = new System.Windows.Forms.Padding(4);
             this.layoutControl2.Name = "layoutControl2";
@@ -748,12 +755,39 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             this.txtSearch.TabIndex = 4;
             this.txtSearch.KeyUp += new System.Windows.Forms.KeyEventHandler(this.txtSearch_KeyUp);
             // 
+            // cboCreator
+            // 
+            this.cboCreator.Location = new System.Drawing.Point(357, 3);
+            this.cboCreator.Margin = new System.Windows.Forms.Padding(4);
+            this.cboCreator.Name = "cboCreator";
+            this.cboCreator.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete)});
+            this.cboCreator.Properties.NullText = "";
+            this.cboCreator.Properties.NullValuePrompt = "Người tạo";
+            this.cboCreator.Properties.NullValuePromptShowForEmptyValue = true;
+            this.cboCreator.Properties.ShowNullValuePromptWhenFocused = true;
+            this.cboCreator.Properties.View = this.cboCreatorView;
+            this.cboCreator.Size = new System.Drawing.Size(235, 22);
+            this.cboCreator.StyleController = this.layoutControl2;
+            this.cboCreator.TabIndex = 7;
+            this.cboCreator.Properties.ButtonClick += new DevExpress.XtraEditors.Controls.ButtonPressedEventHandler(this.cboCreator_Properties_ButtonClick);
+            this.cboCreator.Closed += new DevExpress.XtraEditors.Controls.ClosedEventHandler(this.cboCreator_Closed);
+            // 
+            // cboCreatorView
+            // 
+            this.cboCreatorView.FocusRectStyle = DevExpress.XtraGrid.Views.Grid.DrawFocusRectStyle.RowFocus;
+            this.cboCreatorView.Name = "cboCreatorView";
+            this.cboCreatorView.OptionsSelection.EnableAppearanceFocusedCell = false;
+            this.cboCreatorView.OptionsView.ShowGroupPanel = false;
+            // 
             // Root
             // 
             this.Root.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.False;
             this.Root.GroupBordersVisible = false;
             this.Root.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
             this.layoutControlItem2,
+            this.lciCreator,
             this.layoutControlItem3,
             this.layoutControlItem4,
             this.layoutControlItem6,
@@ -770,9 +804,18 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             this.layoutControlItem2.Control = this.txtSearch;
             this.layoutControlItem2.Location = new System.Drawing.Point(0, 0);
             this.layoutControlItem2.Name = "layoutControlItem2";
-            this.layoutControlItem2.Size = new System.Drawing.Size(591, 33);
+            this.layoutControlItem2.Size = new System.Drawing.Size(350, 33);
             this.layoutControlItem2.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem2.TextVisible = false;
+            // 
+            // lciCreator
+            // 
+            this.lciCreator.Control = this.cboCreator;
+            this.lciCreator.Location = new System.Drawing.Point(350, 0);
+            this.lciCreator.Name = "lciCreator";
+            this.lciCreator.Size = new System.Drawing.Size(241, 33);
+            this.lciCreator.TextSize = new System.Drawing.Size(0, 0);
+            this.lciCreator.TextVisible = false;
             // 
             // layoutControlItem3
             // 
@@ -896,6 +939,9 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtSearch.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboCreator.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboCreatorView)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciCreator)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Root)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem3)).EndInit();
@@ -921,6 +967,9 @@ namespace EMR.Desktop.Plugins.EmrBusiness
         private DevExpress.XtraLayout.LayoutControlGroup layoutControlGroup2;
         private DevExpress.XtraEditors.SimpleButton btnSearch;
         private DevExpress.XtraEditors.TextEdit txtSearch;
+        private DevExpress.XtraEditors.GridLookUpEdit cboCreator;
+        private DevExpress.XtraGrid.Views.Grid.GridView cboCreatorView;
+        private DevExpress.XtraLayout.LayoutControlItem lciCreator;
         private DevExpress.XtraLayout.LayoutControlGroup Root;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem2;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem3;
