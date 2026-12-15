@@ -186,5 +186,21 @@ namespace HIS.Desktop.Plugins.TrackingCreate.Resources
             }
         }
 
+        internal static string KhongPhaiBacSiKhongDuocTaoToDieuTri
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("Plugin_TrackingCreate__KhongPhaiBacSiKhongDuocTaoToDieuTri", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
     }
 }
