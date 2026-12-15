@@ -412,6 +412,9 @@
     <Compile Include="UC_ConnectionTest___CG300.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="UC_ConnectionTest___BoChonMay.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Validation\ConditionValidationRule.cs" />
     <Compile Include="Validation\ValidateSampleTime.cs" />
     <Compile Include="Validation\ReasonRejectValidationRule.cs" />
