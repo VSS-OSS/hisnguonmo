@@ -164,6 +164,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                     this.layoutControlItem361.AppearanceItemCaption.ForeColor = System.Drawing.Color.Maroon;
                 }
                 isFirstLoad = false;
+                //TN-161: cancelled (swapped) service -> view only
+                SetViewOnlyMode();
             }
             catch (Exception ex)
             {
@@ -3014,6 +3016,9 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
+                //TN-161: cancelled (swapped) service -> view only
+                if (this.IsViewOnly)
+                    return;
                 bool isValid = checkValidDate(null, EventArgs.Empty);
                 if (!isValid)
                 {
@@ -3289,6 +3294,9 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
+                //TN-161: cancelled (swapped) service -> view only
+                if (this.IsViewOnly)
+                    return;
                 if (xtraTabAddInfo.SelectedTabPage == xtraTabEye)
                 {
                     eyeSurgDesc = new HIS_EYE_SURGRY_DESC();

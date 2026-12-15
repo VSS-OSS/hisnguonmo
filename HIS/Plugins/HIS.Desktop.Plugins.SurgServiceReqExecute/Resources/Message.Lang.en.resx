@@ -279,4 +279,7 @@
   <data name="DichVuChuaCoMoTaKhongChoKetThucXuLy" xml:space="preserve">
     <value>Service {0} has no Description content. Please enter the Description before finishing the processing.</value>
   </data>
+  <data name="Plugin_SurgServiceReqExecute__DichVuDaHuyChiDuocXemLai" xml:space="preserve">
+    <value>The service has been cancelled; entering, editing, saving or finishing is not allowed. Information can only be viewed.</value>
+  </data>
 </root>
