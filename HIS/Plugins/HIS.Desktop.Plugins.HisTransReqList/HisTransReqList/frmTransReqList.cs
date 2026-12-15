@@ -72,6 +72,7 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
         {
             try
             {
+                InitAutoCredit();
                 FillDataToControl();
                 SetDefaultFocus();
                 SetResourceByLanguageKey();
@@ -203,7 +204,13 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
                 }
                 filter.ORDER_DIRECTION = "DESC";
                 filter.ORDER_FIELD = "CREATE_TIME";
-                filter.TREATMENT_ID = treatmentID;
+                // Mo tu menu thi khong co ho so dieu tri. Loc TREATMENT_ID = 0 lam luoi luon rong,
+                // nen chi loc khi that su co ho so.
+                if (treatmentID > 0)
+                {
+                    filter.TREATMENT_ID = treatmentID;
+                }
+                filter.QR_SETTLE_OPTION = GetAutoCreditFilterOption();
                 gridView1.BeginDataUpdate();
                 apiResult = new BackendAdapter(paramCommon).GetRO<List<MOS.EFMODEL.DataModels.V_HIS_TRANS_REQ>>(TransReqUriStore.TRANS_REQ_GET,
                    ApiConsumers.MosConsumer, filter, paramCommon);
@@ -261,8 +268,10 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
                     V_HIS_TRANS_REQ data = (V_HIS_TRANS_REQ)((IList)((BaseView)sender).DataSource)[e.RowHandle];
                     if (e.Column.FieldName == "LOOK_UP")
                     {
+                        // PTTK_TKT63: tien da ve roi thi khong cho hoi ngan hang de chot lan hai.
                         if (data.TRANS_REQ_STT_ID != IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__FINISHED &&
-                            data.TRANS_REQ_STT_ID != IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__FAILED)
+                            data.TRANS_REQ_STT_ID != IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__FAILED &&
+                            !IsCreditedUnsettled(data))
                         {
                             e.RepositoryItem = btnLookUp;
                         }
@@ -288,13 +297,23 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
                 {
                     V_HIS_TRANS_REQ pData = (V_HIS_TRANS_REQ)((IList)((BaseView)sender).DataSource)[e.ListSourceRowIndex];
                     short status = Inventec.Common.TypeConvert.Parse.ToInt16((pData.IS_ACTIVE ?? -1).ToString());
+                    object autoCreditValue;
+                    if (TryGetAutoCreditCellValue(e.Column.FieldName, pData, out autoCreditValue))
+                    {
+                        e.Value = autoCreditValue;
+                    }
                     if (e.Column.FieldName == "STT")
                     {
                         e.Value = e.ListSourceRowIndex + 1 + startPage;
                     }
                     if(e.Column.FieldName == "TRANS_REQ_STATUS")
                     {
-                        if (pData.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST) e.Value = "Yêu cầu";
+                        // PTTK_TKT63: giao dich thuoc luong ghi co ngay deu mang trang thai Hoan thanh,
+                        // chu "Hoan thanh" khong noi duoc da gach no hay chua nen uu tien trang thai gach no.
+                        // Tra null khi khoa cau hinh tat hoac dong khong thuoc luong nay -> giu nguyen chu cu.
+                        string autoCreditSttName = GetAutoCreditStatusName(pData);
+                        if (!string.IsNullOrEmpty(autoCreditSttName)) e.Value = autoCreditSttName;
+                        else if (pData.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST) e.Value = "Yêu cầu";
                         else if (pData.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__FINISHED) e.Value = "Hoàn thành";
                         else if (pData.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__FAILED) e.Value = "Thất bại và kết thúc";
                         else if (pData.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__CANCEL) e.Value = "Hủy";
