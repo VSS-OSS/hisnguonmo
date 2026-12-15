@@ -26,7 +26,7 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
     {
         #region Control va cot them luc chay
 
-        private LookUpEdit cboSettleStt;
+        private LookUpEdit cboQrSettleOption;
         private SimpleButton btnManualSettle;
         private SimpleButton btnMarkRefunded;
         private DevExpress.XtraGrid.Columns.GridColumn colCreditTime;
@@ -74,36 +74,36 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
         {
             try
             {
-                List<SettleSttItemADO> source = new List<SettleSttItemADO>();
-                source.Add(new SettleSttItemADO(null, "-- Tất cả --"));
-                source.Add(new SettleSttItemADO(QrAutoCreditCFG.SETTLE_STT__CREDITED_UNSETTLED,
-                    QrAutoCreditCFG.SETTLE_STT_NAME__CREDITED_UNSETTLED));
-                source.Add(new SettleSttItemADO(QrAutoCreditCFG.SETTLE_STT__SETTLED,
-                    QrAutoCreditCFG.SETTLE_STT_NAME__SETTLED));
-                source.Add(new SettleSttItemADO(QrAutoCreditCFG.SETTLE_STT__REFUNDED,
-                    QrAutoCreditCFG.SETTLE_STT_NAME__REFUNDED));
+                List<QrSettleOptionItemADO> source = new List<QrSettleOptionItemADO>();
+                source.Add(new QrSettleOptionItemADO(null, "-- Tất cả --"));
+                source.Add(new QrSettleOptionItemADO(QrAutoCreditCFG.QR_SETTLE_OPTION__CREDITED_UNSETTLED,
+                    QrAutoCreditCFG.QR_SETTLE_NAME__CREDITED_UNSETTLED));
+                source.Add(new QrSettleOptionItemADO(QrAutoCreditCFG.QR_SETTLE_OPTION__SETTLED,
+                    QrAutoCreditCFG.QR_SETTLE_NAME__SETTLED));
+                source.Add(new QrSettleOptionItemADO(QrAutoCreditCFG.QR_SETTLE_OPTION__REFUNDED,
+                    QrAutoCreditCFG.QR_SETTLE_NAME__REFUNDED));
 
-                this.cboSettleStt = new LookUpEdit();
-                this.cboSettleStt.Name = "cboSettleStt";
-                this.cboSettleStt.Properties.DataSource = source;
-                this.cboSettleStt.Properties.DisplayMember = "NAME";
-                this.cboSettleStt.Properties.ValueMember = "ID";
-                this.cboSettleStt.Properties.ShowHeader = false;
-                this.cboSettleStt.Properties.ShowFooter = false;
-                this.cboSettleStt.Properties.NullText = "-- Tất cả --";
-                this.cboSettleStt.Properties.Columns.Add(
+                this.cboQrSettleOption = new LookUpEdit();
+                this.cboQrSettleOption.Name = "cboQrSettleOption";
+                this.cboQrSettleOption.Properties.DataSource = source;
+                this.cboQrSettleOption.Properties.DisplayMember = "NAME";
+                this.cboQrSettleOption.Properties.ValueMember = "ID";
+                this.cboQrSettleOption.Properties.ShowHeader = false;
+                this.cboQrSettleOption.Properties.ShowFooter = false;
+                this.cboQrSettleOption.Properties.NullText = "-- Tất cả --";
+                this.cboQrSettleOption.Properties.Columns.Add(
                     new DevExpress.XtraEditors.Controls.LookUpColumnInfo("NAME"));
                 // Mo tu ho so dieu tri thi ke toan dang xem giao dich cua chinh ho so do,
                 // loc san se lam luoi rong. Chi loc san khi mo tu menu.
-                this.cboSettleStt.EditValue = this.treatmentID > 0
+                this.cboQrSettleOption.EditValue = this.treatmentID > 0
                     ? (short?)null
-                    : QrAutoCreditCFG.SETTLE_STT__CREDITED_UNSETTLED;
+                    : QrAutoCreditCFG.QR_SETTLE_OPTION__CREDITED_UNSETTLED;
 
-                this.layoutControl4.Controls.Add(this.cboSettleStt);
+                this.layoutControl4.Controls.Add(this.cboQrSettleOption);
 
                 LayoutControlItem item = new LayoutControlItem();
-                item.Name = "lciSettleStt";
-                item.Control = this.cboSettleStt;
+                item.Name = "lciQrSettleOption";
+                item.Control = this.cboQrSettleOption;
                 item.Text = "Trạng thái:";
                 // Phai copy ca TextAlignMode, khong thi DevExpress bo qua TextSize va tu co nhan lai
                 // -> o nhap lech trai so voi "Tu:" / "Den:". Xem [[o-nhap-cung-nhom-phai-bang-nhau]].
@@ -265,18 +265,18 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
         #region Loc va hien thi
 
         /// <summary>
-        /// Tra ve trang thai gach no dang chon o o loc.
+        /// Tra ve lua chon tinh trang gach no dang chon o o loc.
         /// Khoa tat thi tra null (khong them dieu kien loc nao).
         /// </summary>
-        internal short? GetAutoCreditFilterSettleStt()
+        internal short? GetAutoCreditFilterOption()
         {
             try
             {
-                if (!QrAutoCreditCFG.IsEnable || this.cboSettleStt == null || this.cboSettleStt.EditValue == null)
+                if (!QrAutoCreditCFG.IsEnable || this.cboQrSettleOption == null || this.cboQrSettleOption.EditValue == null)
                 {
                     return null;
                 }
-                return Convert.ToInt16(this.cboSettleStt.EditValue);
+                return Convert.ToInt16(this.cboQrSettleOption.EditValue);
             }
             catch (Exception ex)
             {
@@ -297,16 +297,13 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
             {
                 return null;
             }
-            return QrAutoCreditCFG.GetSettleSttName(data.SETTLE_STT);
+            return QrAutoCreditCFG.GetQrSettleName(data);
         }
 
-        /// <summary>Dong dang o trang thai "Tien da ve chua gach no".</summary>
+        /// <summary>Dong dang o tinh trang "Tien da ve chua gach no".</summary>
         internal static bool IsCreditedUnsettled(V_HIS_TRANS_REQ data)
         {
-            return QrAutoCreditCFG.IsEnable
-                && data != null
-                && data.SETTLE_STT.HasValue
-                && data.SETTLE_STT.Value == QrAutoCreditCFG.SETTLE_STT__CREDITED_UNSETTLED;
+            return QrAutoCreditCFG.IsEnable && QrAutoCreditCFG.IsCreditedUnsettled(data);
         }
 
         /// <summary>Gia tri cho ba cot bo sung. Tra false neu khong phai cot cua phan nay.</summary>
@@ -348,22 +345,26 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
 
         #region Nguon du lieu ba cot bo sung
 
-        // Cot that tren HIS_TRANS_REQ, them o script 0620.0/6.sql.
+        // Khong co cot rieng cho luong nay: ba cot duoi deu doc tu cot san co cua
+        // V_HIS_TRANS_REQ, dung dung cho ma backend ghi vao.
         // Dong khong thuoc luong ghi co doc ra null -> o trong.
 
+        /// <summary>Thoi diem ngan hang bao ghi co - backend ghi vao BANK_QUERY_TIME.</summary>
         private static long? ResolveCreditTime(V_HIS_TRANS_REQ data)
         {
-            return data.CREDIT_TIME;
+            return String.IsNullOrWhiteSpace(data.BANK_TRANS_CODE) ? null : data.BANK_QUERY_TIME;
         }
 
+        /// <summary>Ly do chua gach no - backend ghi vao BANK_MESSAGE.</summary>
         private static string ResolveUnsettledReason(V_HIS_TRANS_REQ data)
         {
-            return data.UNSETTLED_REASON;
+            return String.IsNullOrWhiteSpace(data.BANK_TRANS_CODE) ? null : data.BANK_MESSAGE;
         }
 
+        /// <summary>Nguoi xu ly - ke toan gach no hay danh dau hoan tien se thanh MODIFIER.</summary>
         private static string ResolveResolver(V_HIS_TRANS_REQ data)
         {
-            return data.RESOLVER;
+            return String.IsNullOrWhiteSpace(data.BANK_TRANS_CODE) ? null : data.MODIFIER;
         }
 
         #endregion

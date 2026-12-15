@@ -210,7 +210,7 @@ namespace HIS.Desktop.Plugins.HisTransReqList.HisTransReqList
                 {
                     filter.TREATMENT_ID = treatmentID;
                 }
-                filter.SETTLE_STT = GetAutoCreditFilterSettleStt();
+                filter.QR_SETTLE_OPTION = GetAutoCreditFilterOption();
                 gridView1.BeginDataUpdate();
                 apiResult = new BackendAdapter(paramCommon).GetRO<List<MOS.EFMODEL.DataModels.V_HIS_TRANS_REQ>>(TransReqUriStore.TRANS_REQ_GET,
                    ApiConsumers.MosConsumer, filter, paramCommon);

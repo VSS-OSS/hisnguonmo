@@ -19,16 +19,17 @@ namespace HIS.Desktop.Plugins.HisTransReqList.ADO
     }
 
     /// <summary>
-    /// Mot dong trong o loc trang thai gach no.
-    /// ID khop kieu voi cot SETTLE_STT (NUMBER(2,0) -> short?), null la "tat ca".
+    /// Mot dong trong o loc tinh trang gach no.
+    /// ID khop kieu voi filter QR_SETTLE_OPTION cua backend (short?), null la "tat ca".
+    /// Day la lua chon cua o loc, khong phai cot tren bang.
     /// </summary>
-    public class SettleSttItemADO
+    public class QrSettleOptionItemADO
     {
-        public SettleSttItemADO()
+        public QrSettleOptionItemADO()
         {
         }
 
-        public SettleSttItemADO(short? id, string name)
+        public QrSettleOptionItemADO(short? id, string name)
         {
             this.ID = id;
             this.NAME = name;

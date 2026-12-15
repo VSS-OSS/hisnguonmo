@@ -1,4 +1,5 @@
 ﻿using System;
+using MOS.EFMODEL.DataModels;
 
 namespace HIS.Desktop.Plugins.HisTransReqList
 {
@@ -10,26 +11,29 @@ namespace HIS.Desktop.Plugins.HisTransReqList
     {
         internal const string CONFIG_KEY__AUTO_CREDIT_MODE = "MOS.HIS_TRANSACTION.QR_PAYMENT.AUTO_CREDIT_MODE";
 
-        #region Trang thai gach no - cot SETTLE_STT tren HIS_TRANS_REQ
+        #region Tinh trang gach no - suy ra tu cot san co
 
-        // Khong them ban ghi moi vao danh muc HIS_TRANS_REQ_STT: danh muc do dung chung moi vien,
-        // them gia tri thu 5 thi man hinh va bao cao cua vien khac gap ma la.
-        // Giao dich co tien da ve van mang TRANS_REQ_STT_ID = ID__FINISHED (2) nhu moi giao dich
-        // thanh cong khac; rieng da gach no hay chua thi doc o cot SETTLE_STT.
-        // Vien chua bat khoa cau hinh doc ra NULL o cot nay.
+        // Luong nay KHONG them cot nao vao HIS_TRANS_REQ. Ba tinh trang duoi deu suy ra tu
+        // cot san co cua V_HIS_TRANS_REQ:
+        //   - BANK_TRANS_CODE  : ngan hang da bao tien ve (rong = chua den luot luong nay)
+        //   - TRANSACTION_CODE : ma bien lai, view lay tu HIS_TRANSACTION qua LEFT JOIN
+        //                        (co bien lai nghia la da gach no)
+        //   - TRANS_REQ_STT_ID : REQUEST = con treo, CANCEL = da hoan tien nguoi benh
+        // Ba gia tri duoi chi la lua chon cua o loc: backend nhan qua filter QR_SETTLE_OPTION
+        // roi dich thanh dieu kien tren dung cac cot tren.
 
         /// <summary>Tien da ve vien nhung chua lap duoc bien lai - ke toan phai xu ly tay.</summary>
-        internal const short SETTLE_STT__CREDITED_UNSETTLED = 1;
+        internal const short QR_SETTLE_OPTION__CREDITED_UNSETTLED = 1;
 
         /// <summary>Da gach no (tu dong luc ngan hang bao ghi co, hoac ke toan gach tay).</summary>
-        internal const short SETTLE_STT__SETTLED = 2;
+        internal const short QR_SETTLE_OPTION__SETTLED = 2;
 
         /// <summary>Da hoan tien lai cho nguoi benh.</summary>
-        internal const short SETTLE_STT__REFUNDED = 3;
+        internal const short QR_SETTLE_OPTION__REFUNDED = 3;
 
-        internal const string SETTLE_STT_NAME__CREDITED_UNSETTLED = "Tiền đã về chưa gạch nợ";
-        internal const string SETTLE_STT_NAME__SETTLED = "Đã gạch nợ";
-        internal const string SETTLE_STT_NAME__REFUNDED = "Đã hoàn tiền người bệnh";
+        internal const string QR_SETTLE_NAME__CREDITED_UNSETTLED = "Tiền đã về chưa gạch nợ";
+        internal const string QR_SETTLE_NAME__SETTLED = "Đã gạch nợ";
+        internal const string QR_SETTLE_NAME__REFUNDED = "Đã hoàn tiền người bệnh";
 
         #endregion
 
@@ -62,23 +66,57 @@ namespace HIS.Desktop.Plugins.HisTransReqList
             }
         }
 
-        /// <summary>Ten hien thi cua trang thai gach no. Tra null neu khong thuoc luong nay.</summary>
-        internal static string GetSettleSttName(short? settleStt)
+        /// <summary>
+        /// Ten tinh trang gach no cua mot dong, suy ra tu cac cot san co.
+        /// Tra null neu dong khong thuoc luong nay - luc do man hinh giu nguyen chu cu.
+        /// </summary>
+        internal static string GetQrSettleName(V_HIS_TRANS_REQ data)
         {
-            if (!settleStt.HasValue)
+            try
             {
-                return null;
-            }
-            switch (settleStt.Value)
-            {
-                case SETTLE_STT__CREDITED_UNSETTLED:
-                    return SETTLE_STT_NAME__CREDITED_UNSETTLED;
-                case SETTLE_STT__SETTLED:
-                    return SETTLE_STT_NAME__SETTLED;
-                case SETTLE_STT__REFUNDED:
-                    return SETTLE_STT_NAME__REFUNDED;
-                default:
+                //Chua co ma giao dich ngan hang nghia la tien chua ve: khong phai dien theo doi.
+                if (data == null || String.IsNullOrWhiteSpace(data.BANK_TRANS_CODE))
+                {
                     return null;
+                }
+                if (!String.IsNullOrWhiteSpace(data.TRANSACTION_CODE))
+                {
+                    return QR_SETTLE_NAME__SETTLED;
+                }
+                if (data.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__CANCEL)
+                {
+                    return QR_SETTLE_NAME__REFUNDED;
+                }
+                if (data.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST)
+                {
+                    return QR_SETTLE_NAME__CREDITED_UNSETTLED;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Dong dang o tinh trang "Tien da ve chua gach no" - tuong ung
+        /// HisTransReqUtil.IsCreditedUnsettled ben backend.
+        /// </summary>
+        internal static bool IsCreditedUnsettled(V_HIS_TRANS_REQ data)
+        {
+            try
+            {
+                return data != null
+                    && data.TRANS_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_TRANS_REQ_STT.ID__REQUEST
+                    && !String.IsNullOrWhiteSpace(data.BANK_TRANS_CODE)
+                    && !String.IsNullOrWhiteSpace(data.BANK_JSON_DATA)
+                    && String.IsNullOrWhiteSpace(data.TRANSACTION_CODE);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return false;
             }
         }
     }
