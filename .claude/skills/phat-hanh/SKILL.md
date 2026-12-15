@@ -77,7 +77,7 @@ Người dùng nói vá phiên bản nào (`-Tu 2.425.0`), tệp vá ở đâu (
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc va -Tu 2.425.0 -Tep <thư mục tệp vá> -TinhNang <tệp tính năng>
 ```
 
-Script tạo bản vá `2.425.1`, không đụng `2.425.0` và `Release/HIS`. Nhắc người dùng đánh nhãn trên commit nhánh hotfix và đưa bản vá vào `release` trong 2 giờ làm việc.
+Script tạo bản vá `2.425.1`, không đụng `2.425.0` và `Release/HIS`. Nhắc người dùng đánh nhãn trên commit nhánh hotfix, tạo merge request từ nhánh hotfix vào `release` ngay sau khi build bản vá xong, và chỉ đóng task hotfix khi bản vá đã vào `release`.
 
 ## Không làm
 
