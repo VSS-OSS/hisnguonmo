@@ -35,6 +35,15 @@ namespace HIS.Desktop.Plugins.HisImportBid.ADO
         public string TT_THAU { get; set; }
         public string IS_MEDICINE { get; set; }
 
+        //Việc TN-256: 7 trường của file import thầu VTYT. Hai cột ngày đọc dạng chuỗi dd/MM/yyyy
+        public string BID_DECISION_DATE_STR { get; set; }
+        public string WINNING_COMMERCIAL_NAME { get; set; }
+        public string WINNING_PRODUCT_CODE { get; set; }
+        public string CONTRACT_NUMBER { get; set; }
+        public string CONTRACT_DATE_STR { get; set; }
+        public string TECHNICAL_SERVICE_CODE { get; set; }
+        public string TECHNICAL_FEATURE { get; set; }
+
         public double IdRow { get; set; }
         public long Type { get; set; }
         public decimal? ImpVatRatio { get; set; }
@@ -109,6 +118,7 @@ namespace HIS.Desktop.Plugins.HisImportBid.ADO
                     string.IsNullOrWhiteSpace(PACKING_TYPE_NAME) &&
                     string.IsNullOrWhiteSpace(ACTIVE_INGR_BHYT_NAME) &&
                     string.IsNullOrWhiteSpace(MEDICINE_USE_FORM_CODE) &&
+                    string.IsNullOrWhiteSpace(MEDICINE_USE_FORM_NAME) &&
                     string.IsNullOrWhiteSpace(DOSAGE_FORM) &&
                     string.IsNullOrWhiteSpace(BID_MATERIAL_TYPE_CODE) &&
                     string.IsNullOrWhiteSpace(BID_MATERIAL_TYPE_NAME) &&

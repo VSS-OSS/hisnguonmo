@@ -856,5 +856,37 @@ namespace HIS.Desktop.Plugins.HisImportBid.Resources
                 return "";
             }
         }
+
+        internal static string TenDuongDungKhongHopLe
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("TenDuongDungKhongHopLe", LanguageResource, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
+
+        internal static string TenDuongDungTrungNhieuDuongDung
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("TenDuongDungTrungNhieuDuongDung", LanguageResource, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "";
+            }
+        }
     }
 }

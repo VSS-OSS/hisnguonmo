@@ -121,6 +121,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\lib\MOS\MOS.Filter.dll</HintPath>
     </Reference>
+    <Reference Include="MOS.ServicePaty">
+      <HintPath>..\..\..\lib\MOS\MOS.ServicePaty.dll</HintPath>
+    </Reference>
     <Reference Include="MOS.SDO">
       <HintPath>..\..\..\lib\MOS\MOS.SDO.dll</HintPath>
     </Reference>

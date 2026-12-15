@@ -50,6 +50,7 @@ namespace MPS.Processor.Mps000048
 
                 ProcessSingleKey();
                 ProcessListPrint();
+                SortListAdoByPackage();
 
                 //ghi đè PrintLogData và UniqueCodeData
                 ProcessPrintLogData();
@@ -84,6 +85,40 @@ namespace MPS.Processor.Mps000048
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
             return result;
+        }
+
+        /// <summary>
+        /// Sort the per-lot list (ListMediMatePackage1..3) so lots of the same medicine/material are next to each other:
+        /// same drug order as listAdoPrint, then expiry date, then package number. listAdoPrint is not changed.
+        /// </summary>
+        private void SortListAdoByPackage()
+        {
+            try
+            {
+                if (rdo.listAdo == null || rdo.listAdo.Count < 2)
+                    return;
+                rdo.listAdo = rdo.listAdo
+                    .OrderBy(p => p.TYPE_ID)
+                    .ThenBy(p => p.MEDI_MATE_NUM_ORDER)
+                    .ThenBy(p => p.MEDI_MATE_TYPE_NAME)
+                    .ThenBy(p => GetExpiredDateSortKey(p.EXPIRED_DATE_STR))
+                    .ThenBy(p => p.PACKAGE_NUMBER)
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>EXPIRED_DATE_STR is dd/MM/yyyy; empty or invalid sorts last</summary>
+        private static DateTime GetExpiredDateSortKey(string expiredDateStr)
+        {
+            DateTime date;
+            if (!String.IsNullOrWhiteSpace(expiredDateStr)
+                && DateTime.TryParseExact(expiredDateStr.Trim(), "dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out date))
+                return date;
+            return DateTime.MaxValue;
         }
 
         private void ProcessListPrint()

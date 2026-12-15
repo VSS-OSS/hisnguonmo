@@ -36,6 +36,7 @@ Tiếp đón 1/2 (Register, RegisterV2), UC nhập BN (UCPatientRaw), Đổi đ�
 
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
+| 11/12/2026 | datht2 | TN-356 (BV Nguyễn Tri Phương): `CheckCccdQrCode` bỏ 3 chỗ `.Value` khi đọc hạn thẻ (`gtTheTu`, `gtTheTuMoi`, `gtTheDen` trong nhánh có thẻ mới) — cổng trả ngày rỗng/sai định dạng không còn lỗi `InvalidOperationException: Nullable object must have a value`. Ngày không đọc được: `gtTheTu` coi như `MinValue` (giống `gtTheDen` sẵn có), `gtTheTuMoi`/`gtTheDen` cũ coi như `MaxValue` (thẻ mới chưa tới hạn, thẻ cũ chưa hết hạn ⇒ không tự lấy thẻ mới). Hàm `Check` (quét QR thẻ BHYT) giữ nguyên. Thông báo theo mã kết quả cổng và việc không ghi token/mật khẩu đã có từ bản 2.426 |
 | 07/08/2026 | nampp | Tạo tài liệu module. PTTK_3155 (PT-53435): khối cảnh báo lịch sử kiểm tra thẻ — BỎ ràng buộc bắt buộc có `dsLichSuKCB2018` (BN chưa có hồ sơ quyết toán trên cổng vẫn được cảnh báo, kể cả lần kiểm tra thẻ khác ngày hiện tại; KCB rỗng → maxNgayRa=0); gia cố parse `thoiGianKT` 12/14 ký tự, sai định dạng vẫn hiển thị chuỗi thô. Sửa đồng bộ 3 vị trí trong HeinGOVManager.cs (+ vị trí thứ 4 tại CheckInfoBHYT). Giữ nguyên message, maKetQua 8888, config, lọc viện khác, điều kiện thoiGianKT > maxNgayRa. |
 
 ## 9. Test Cases

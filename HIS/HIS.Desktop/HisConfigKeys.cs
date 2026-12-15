@@ -48,6 +48,8 @@ namespace HIS.Desktop
         internal const string CONFIG_KEY__LOG_TIMER = "HIS.Desktop.Plugins.Log.Timer";
         internal const string CONFIG_KEY__MPS_PROCESSOR_BASE__DISPOSE_AFTER_PROCESS = "MPS.ProcessorBase.DisposeAfterProcess";
         internal const string CONFIG_KEY__IsUsingSingleSession = "HIS.Desktop.IsUsingSingleSession";
+        /// <summary>TN-357: ACS role codes (separated by ;) limited to one login session per machine. Empty: not applied</summary>
+        internal const string CONFIG_KEY__SingleSessionPerMachine_RoleCodes = "HIS.Desktop.SingleSessionPerMachine.RoleCodes";
         internal const string CONFIG_KEY__SyncVlog_IsUAT = "HIS.Desktop.SyncVlog.IsUAT";
     }
 }

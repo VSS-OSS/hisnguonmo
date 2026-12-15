@@ -95,6 +95,8 @@ namespace HIS.Desktop.Plugins.TrackingCreate
         List<HisTrackingADO> HisTrackingADO;
         /// <summary>Task 57970: sheet to copy when the form is opened by "Sao chép" of BedRoomPartial (0 = none)</summary>
         long copySourceTrackingId;
+        /// <summary>Man tao moi bi chan vi tai khoan khong phai bac si (MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE = 1)</summary>
+        bool isBlockedCreateByAccount;
 
         IcdProcessor icdProcessor;
         UserControl ucIcd;
@@ -613,6 +615,17 @@ namespace HIS.Desktop.Plugins.TrackingCreate
         {
             try
             {
+                //Key MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE = 1: khong phai bac si thi bao va dong man tao moi (ke ca sao chep), khong tai du lieu
+                if (this.IsBlockedCreateByAccount())
+                {
+                    this.isBlockedCreateByAccount = true;
+                    if (this.TopLevel)
+                        this.Opacity = 0;
+                    DevExpress.XtraEditors.XtraMessageBox.Show(ResourceMessage.KhongPhaiBacSiKhongDuocTaoToDieuTri, ResourceMessage.ThongBao, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    this.BeginInvoke(new Action(() => this.Close()));
+                    return;
+                }
+
                 isNotLoadWhileChangeControlStateInFirst = true;
                 SetIconFrm();
                 this.SetCaptionByLanguageKey();
@@ -1572,6 +1585,36 @@ namespace HIS.Desktop.Plugins.TrackingCreate
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
             }
+        }
+
+        /// <summary>
+        /// Key MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE = 1 va man mo de tao moi (ke ca sao chep):
+        /// tai khoan dang nhap khong duoc tich "La bac si" (hoac khong co trong danh muc nhan vien) thi chan.
+        /// Danh muc nhan vien chua tai duoc thi khong chan o day - backend van chan khi luu.
+        /// </summary>
+        private bool IsBlockedCreateByAccount()
+        {
+            bool result = false;
+            try
+            {
+                if (this.action == GlobalVariables.ActionAdd
+                    && HIS.Desktop.LocalStorage.HisConfig.HisConfigs.Get<string>(ConfigKeyss.DBCODE__MOS_HIS_TRACKING_ONLY_DOCTOR_CAN_CREATE) == "1")
+                {
+                    string loginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
+                    List<HIS_EMPLOYEE> employees = BackendDataWorker.Get<HIS_EMPLOYEE>();
+                    if (!String.IsNullOrWhiteSpace(loginName) && employees != null)
+                    {
+                        HIS_EMPLOYEE employee = employees.FirstOrDefault(o => o.LOGINNAME == loginName);
+                        result = (employee == null || employee.IS_DOCTOR != 1);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                result = false;
+            }
+            return result;
         }
 
         /// <summary>
@@ -5068,6 +5111,10 @@ namespace HIS.Desktop.Plugins.TrackingCreate
         {
             try
             {
+                //Man bi chan tu luc mo (MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE): chua tai trang thai control nen khong luu
+                if (this.isBlockedCreateByAccount)
+                    return;
+
                 //PrintDocumentSigned
                 HIS.Desktop.Library.CacheClient.ControlStateRDO csAddOrUpdatePrintDocumentSigned = (this.currentControlStateRDO != null && this.currentControlStateRDO.Count > 0) ? this.currentControlStateRDO.Where(o => o.KEY == ControlStateConstan.chkPrintDocumentSigned && o.MODULE_LINK == moduleLink).FirstOrDefault() : null;
                 if (csAddOrUpdatePrintDocumentSigned != null)

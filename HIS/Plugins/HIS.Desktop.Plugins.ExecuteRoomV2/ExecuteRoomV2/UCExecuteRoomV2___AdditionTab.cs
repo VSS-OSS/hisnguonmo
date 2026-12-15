@@ -335,6 +335,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 {
                     layoutControl1.EndUpdate();
                 }
+                // a second line of chips takes its room from the tabs below, not from the patient panel
+                FitPatientPanelHeight();
             }
             catch (Exception ex)
             {

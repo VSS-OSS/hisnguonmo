@@ -1438,6 +1438,31 @@ namespace HIS.Desktop.Plugins.EmrDocument
             }
         }
 
+        // His.EventLog.Logger.Log blocks on an async call (.Result); on the UI thread that deadlocks the form, so log from the thread pool.
+        private void LogEventInBackground(string message)
+        {
+            try
+            {
+                string loginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
+                string loginAddress = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginAddress();
+                System.Threading.Tasks.Task.Run(() =>
+                {
+                    try
+                    {
+                        His.EventLog.Logger.Log(GlobalVariables.APPLICATION_CODE, loginName, message, loginAddress);
+                    }
+                    catch (Exception ex)
+                    {
+                        Inventec.Common.Logging.LogSystem.Warn(ex);
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
         private void LoadPdf(V_EMR_DOCUMENT data)
         {
             try
@@ -1507,7 +1532,7 @@ namespace HIS.Desktop.Plugins.EmrDocument
                     this.panel1.Controls.Add(uc);
 
                     string message = "Xem văn bản gộp. Mã văn bản: " + data.DOCUMENT_CODE + ", MERGE_CODE:" + data.MERGE_CODE + ", TREATMENT_CODE: " + data.TREATMENT_CODE + ". Thời gian xem: " + Inventec.Common.DateTime.Convert.SystemDateTimeToTimeSeparateString(DateTime.Now) + ". Người xem: " + Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                    His.EventLog.Logger.Log(GlobalVariables.APPLICATION_CODE, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName(), message, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginAddress());
+                    LogEventInBackground(message);
 
                     Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => message), message));
                 }
@@ -1670,7 +1695,7 @@ namespace HIS.Desktop.Plugins.EmrDocument
                     this.panel1.Controls.Add(uc);
 
                     string message = "Xem văn bản gộp ngang. Mã văn bản: " + data.DOCUMENT_CODE + ", MERGE_CODE:" + data.MERGE_CODE + ", TREATMENT_CODE: " + data.TREATMENT_CODE + ". Thời gian xem: " + Inventec.Common.DateTime.Convert.SystemDateTimeToTimeSeparateString(DateTime.Now) + ". Người xem: " + Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                    His.EventLog.Logger.Log(GlobalVariables.APPLICATION_CODE, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName(), message, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginAddress());
+                    LogEventInBackground(message);
                 }
                 else
                 {
@@ -1781,7 +1806,7 @@ namespace HIS.Desktop.Plugins.EmrDocument
                         this.panel1.Controls.Add(uc);
 
                         string message = "Xem văn bản. Mã văn bản: " + data.DOCUMENT_CODE + ", TREATMENT_CODE: " + data.TREATMENT_CODE + ". Thời gian xem: " + Inventec.Common.DateTime.Convert.SystemDateTimeToTimeSeparateString(DateTime.Now) + ". Người xem: " + Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                        His.EventLog.Logger.Log(GlobalVariables.APPLICATION_CODE, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName(), message, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginAddress());
+                        LogEventInBackground(message);
                     }
                     else
                     {
@@ -4106,7 +4131,7 @@ namespace HIS.Desktop.Plugins.EmrDocument
                 foreach (var item in representatives)
                 {
                     string message = "In văn bản gộp ngang. MERGE_CODE: " + item.MERGE_CODE + ". DOCUMENT_NAME: " + item.DOCUMENT_NAME + ". TREATMENT_CODE: " + item.TREATMENT_CODE + ". Thời gian: " + Inventec.Common.DateTime.Convert.SystemDateTimeToTimeSeparateString(DateTime.Now) + ". Người in: " + Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                    His.EventLog.Logger.Log(GlobalVariables.APPLICATION_CODE, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName(), message, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginAddress());
+                    LogEventInBackground(message);
                 }
 
                 if (warnings.Count > 0)
@@ -4282,7 +4307,7 @@ namespace HIS.Desktop.Plugins.EmrDocument
                         foreach (var item in this.listDataTrue)
                         {
                             string message = "In chi tiết bệnh án. DOCUMENT_CODE: " + item.DOCUMENT_CODE + ". DOCUMENT_NAME: " + item.DOCUMENT_NAME + ". TREATMENT_CODE: " + item.TREATMENT_CODE + ". PATIENT_NAME: " + item.VIR_PATIENT_NAME + ". Thời gian xem: " + Inventec.Common.DateTime.Convert.SystemDateTimeToTimeSeparateString(DateTime.Now) + ". Người xem: " + Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                            His.EventLog.Logger.Log(GlobalVariables.APPLICATION_CODE, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName(), message, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginAddress());
+                            LogEventInBackground(message);
                         }
 
                         DocumentView.ShowDialog();
@@ -4373,7 +4398,7 @@ namespace HIS.Desktop.Plugins.EmrDocument
                         foreach (var item in this.listDataTrue)
                         {
                             string message = "In chi tiết bệnh án. DOCUMENT_CODE: " + item.DOCUMENT_CODE + ". DOCUMENT_NAME: " + item.DOCUMENT_NAME + ". TREATMENT_CODE: " + item.TREATMENT_CODE + ". PATIENT_NAME: " + item.VIR_PATIENT_NAME + ". Thời gian xem: " + Inventec.Common.DateTime.Convert.SystemDateTimeToTimeSeparateString(DateTime.Now) + ". Người xem: " + Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                            His.EventLog.Logger.Log(GlobalVariables.APPLICATION_CODE, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName(), message, Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginAddress());
+                            LogEventInBackground(message);
                         }
 
                         DocumentView.ShowDialog();

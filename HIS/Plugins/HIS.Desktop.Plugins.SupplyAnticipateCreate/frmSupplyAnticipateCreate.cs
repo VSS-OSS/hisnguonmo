@@ -388,6 +388,9 @@ namespace HIS.Desktop.Plugins.SupplyAnticipateCreate
                 this.cboItem.Properties.NullText = "";
                 this.cboItem.Properties.PopupFilterMode = DevExpress.XtraEditors.PopupFilterMode.Contains;
                 this.cboItem.Properties.ImmediatePopup = true;
+                // Cho go chu vao o: GridLookUpEdit mac dinh TextEditStyle = DisableTextEditor nen khong go duoc.
+                // Dat Standard giong o tra cuu nhieu cot dung chung (Inventec.Desktop.CustomControl.CustomGridLookUpEdit).
+                this.cboItem.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.Standard;
                 // Tat tu hoan thanh: go de loc danh sach, chi them dong khi chon (Enter / bam chuot)
                 this.cboItem.Properties.AutoComplete = false;
                 this.cboItem.Properties.PopupFormSize = new Size(760, 300);

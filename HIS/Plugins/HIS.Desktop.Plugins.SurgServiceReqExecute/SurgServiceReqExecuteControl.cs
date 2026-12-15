@@ -465,8 +465,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             try
             {
                 // Kiem tra trung gio cho CA danh sach may da tich.
-                // Khong doc cboMachine.EditValue: khi tich tu 2 may tro len, EditValue co chu y de null
-                // (ten may hien qua NullText) nen doc EditValue se bo qua het viec kiem tra.
+                // Khong doc cboMachine.EditValue: EditValue chi mang may dau tien,
+                // doc EditValue se bo sot cac may con lai.
                 var extList = new List<HIS_SERE_SERV_EXT>();
 
                 if (SereServExt != null
@@ -5213,8 +5213,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                 {
                     //xoa CA danh sach may dang chon, khong chi may dau tien
                     this.currentMachineIds_MultiMachine = new List<long>();
-                    cboMachine.Properties.NullText = "";
-                    cboMachine.EditValue = null;
+                    DisplayCurrentMachines_MultiMachine();
                     txtMachineCode.Text = "";
                     txtMachineCode.Focus();
                     txtMachineCode.SelectAll();
@@ -5230,24 +5229,16 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
-                if (e.CloseMode == PopupCloseMode.Cancel)
-                {
-                    //bam Esc: tra danh sach may ve dung trang thai truoc khi mo popup,
-                    //vi SelectionChanged da ghi thang vao currentMachineIds_MultiMachine ngay khi tich
-                    RestoreMachinesOnCancel_MultiMachine();
-                }
-                else
-                {
-                    //dong popup binh thuong => bo anh chup, khong Esc lan sau lai hoan tac nham
-                    this.machineOriginIds_MultiMachine = null;
+                //Esc: tra danh sach may ve truoc khi mo popup (SelectionChanged da ghi ngay khi tich);
+                //dong cach khac thi giu cac may da tich
+                bool closedNormally = ProcessPopupClosed_MultiMachine(e.CloseMode);
 
-                    //da tich may (1 hoac nhieu) thi nhay focus sang o tiep theo. Khong doc cboMachine.EditValue:
-                    //khi tich tu 2 may tro len, EditValue co chu y de null nen Enter se khong an.
-                    if (e.CloseMode == PopupCloseMode.Normal && HasCheckedMachine_MultiMachine())
-                    {
-                        txtMoKTCao.Focus();
-                        txtMoKTCao.SelectAll();
-                    }
+                //da tich may (1 hoac nhieu) thi nhay focus sang o tiep theo. Khong doc cboMachine.EditValue:
+                //EditValue chi mang may dau tien.
+                if (closedNormally && e.CloseMode == PopupCloseMode.Normal && HasCheckedMachine_MultiMachine())
+                {
+                    txtMoKTCao.Focus();
+                    txtMoKTCao.SelectAll();
                 }
             }
             catch (Exception ex)
@@ -5260,25 +5251,14 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
         {
             try
             {
-                if (cboMachine.EditValue != null)
+                //Danh sach may that nam o currentMachineIds_MultiMachine; o ma may va nut xoa do
+                //DisplayCurrentMachines_MultiMachine cap nhat. KHONG suy ra o ma may tu EditValue:
+                //EditValue chi mang may dau tien, va khi dong popup DevExpress gan EditValue theo dong dang chon
+                //tren danh sach. KHONG doi Properties.Buttons khi popup dang mo: DevExpress se dong popup ngay.
+                if (cboMachine.EditValue == null
+                    && (this.currentMachineIds_MultiMachine == null || this.currentMachineIds_MultiMachine.Count == 0))
                 {
-                    MOS.EFMODEL.DataModels.HIS_MACHINE data = HIS.Desktop.LocalStorage.BackendData.BackendDataWorker.Get<HIS_MACHINE>().FirstOrDefault(o => o.ID == Inventec.Common.TypeConvert.Parse.ToInt64((cboMachine.EditValue ?? 0).ToString()));
-                    if (data != null)
-                    {
-                        txtMachineCode.Text = data.MACHINE_CODE;
-                        cboMachine.Properties.Buttons[1].Visible = true;
-                    }
-                }
-                else
-                {
-                    //EditValue luon de null khi da tich may (ten may hien qua NullText),
-                    //nen chi duoc xoa trang o ma may khi that su khong con may nao duoc tich
-                    if (this.currentMachineIds_MultiMachine == null || this.currentMachineIds_MultiMachine.Count == 0)
-                    {
-                        txtMachineCode.Text = "";
-                    }
-                    cboMachine.Properties.Buttons[1].Visible =
-                        this.currentMachineIds_MultiMachine != null && this.currentMachineIds_MultiMachine.Count > 0;
+                    txtMachineCode.Text = "";
                 }
             }
             catch (Exception ex)
@@ -5294,7 +5274,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
                 if (e.KeyCode == Keys.Enter)
                 {
                     //da tich may (1 hoac nhieu) thi nhay focus sang o tiep theo. Khong doc cboMachine.EditValue:
-                    //khi tich tu 2 may tro len, EditValue co chu y de null nen Enter se khong an.
+                    //EditValue chi mang may dau tien.
                     if (HasCheckedMachine_MultiMachine())
                     {
                         txtMoKTCao.Focus();
@@ -6005,7 +5985,7 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute
             try
             {
                 //da tich may (1 hoac nhieu) thi coi nhu da khai bao du. Khong doc cboMachine.EditValue:
-                //khi tich tu 2 may tro len, EditValue co chu y de null nen se bao thieu may oan.
+                //EditValue chi mang may dau tien.
                 if (this.currentMachineIds_MultiMachine != null && this.currentMachineIds_MultiMachine.Count > 0)
                     return true;
 

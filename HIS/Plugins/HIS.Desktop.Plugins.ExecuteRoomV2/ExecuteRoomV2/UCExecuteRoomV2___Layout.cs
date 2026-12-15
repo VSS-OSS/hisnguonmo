@@ -746,6 +746,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         {
             FitInfoLabels();
             FitPanelToGrid();
+            // the cap of the panel height is a share of the right column: a taller screen raises it
+            FitPatientPanelHeight();
             FitPatientCardViewToItem();
             gridControlSereServ_SizeChanged(sender, e);
         }

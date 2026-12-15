@@ -402,4 +402,22 @@
 	<data name="ThongTinThauQuaDai" xml:space="preserve">
   <value>Thông tin thầu dài hơn 50 ký tự</value>
 </data>
+  <data name="HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__LCI_FILE_TYPE" xml:space="preserve">
+    <value>Loại file:</value>
+  </data>
+  <data name="HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__MEDICINE" xml:space="preserve">
+    <value>Thuốc</value>
+  </data>
+  <data name="HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__COMMON" xml:space="preserve">
+    <value>Dùng chung (thuốc, vật tư, máu)</value>
+  </data>
+  <data name="HIS_DESKTOP_PLUGINS_HIS_IMPORT_BID__FILE_TYPE__MATERIAL" xml:space="preserve">
+    <value>Vật tư</value>
+  </data>
+  <data name="TenDuongDungKhongHopLe" xml:space="preserve">
+    <value>Tên đường dùng không hợp lệ. </value>
+  </data>
+  <data name="TenDuongDungTrungNhieuDuongDung" xml:space="preserve">
+    <value>Tên đường dùng trùng nhiều đường dùng. </value>
+  </data>
 </root>

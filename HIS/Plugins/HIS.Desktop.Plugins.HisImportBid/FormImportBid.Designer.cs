@@ -64,6 +64,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.barDockControlLeft = new DevExpress.XtraBars.BarDockControl();
             this.barDockControlRight = new DevExpress.XtraBars.BarDockControl();
             this.BtnDownload = new DevExpress.XtraEditors.SimpleButton();
+            this.cboFileType = new DevExpress.XtraEditors.ComboBoxEdit();
             this.layoutControl1 = new DevExpress.XtraLayout.LayoutControl();
             this.BtnExportError = new DevExpress.XtraEditors.SimpleButton();
             this.BtnSave = new DevExpress.XtraEditors.SimpleButton();
@@ -112,6 +113,13 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.gridColumn10 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn11 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.gridColumn14 = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_BidDecisionDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_WinningCommercialName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_WinningProductCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_ContractNumber = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_ContractDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_TechnicalServiceCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GcBid_TechnicalFeature = new DevExpress.XtraGrid.Columns.GridColumn();
             this.RepositoryItemButtonError = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.gridView1 = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.layoutControlGroup1 = new DevExpress.XtraLayout.LayoutControlGroup();
@@ -122,10 +130,12 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.layoutControlItem4 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
             this.LblBtnExportError = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciFileType = new DevExpress.XtraLayout.LayoutControlItem();
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip();
             ((System.ComponentModel.ISupportInitialize)(this.barManager1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).BeginInit();
             this.layoutControl1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.cboFileType.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.GridControlBid)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.GridViewBid)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.RepositoryItemButtonDelete)).BeginInit();
@@ -139,6 +149,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.LblBtnExportError)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciFileType)).BeginInit();
             this.SuspendLayout();
             // 
             // GcBid_STT
@@ -225,7 +236,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // 
             // BtnDownload
             // 
-            this.BtnDownload.Location = new System.Drawing.Point(3, 3);
+            this.BtnDownload.Location = new System.Drawing.Point(263, 3);
             this.BtnDownload.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.BtnDownload.Name = "BtnDownload";
             this.BtnDownload.Size = new System.Drawing.Size(151, 27);
@@ -233,6 +244,18 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.BtnDownload.TabIndex = 0;
             this.BtnDownload.Text = "Tải file mẫu";
             this.BtnDownload.Click += new System.EventHandler(this.BtnDownload_Click);
+            // 
+            // cboFileType
+            // 
+            this.cboFileType.Location = new System.Drawing.Point(63, 3);
+            this.cboFileType.Name = "cboFileType";
+            this.cboFileType.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
+            this.cboFileType.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            this.cboFileType.Size = new System.Drawing.Size(194, 20);
+            this.cboFileType.StyleController = this.layoutControl1;
+            this.cboFileType.TabIndex = 7;
+            this.cboFileType.SelectedIndexChanged += new System.EventHandler(this.cboFileType_SelectedIndexChanged);
             // 
             // layoutControl1
             // 
@@ -242,6 +265,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.layoutControl1.Controls.Add(this.BtnShowLineError);
             this.layoutControl1.Controls.Add(this.GridControlBid);
             this.layoutControl1.Controls.Add(this.BtnDownload);
+            this.layoutControl1.Controls.Add(this.cboFileType);
             this.layoutControl1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.layoutControl1.Location = new System.Drawing.Point(0, 38);
             this.layoutControl1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
@@ -254,7 +278,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // 
             // BtnExportError
             // 
-            this.BtnExportError.Location = new System.Drawing.Point(631, 3);
+            this.BtnExportError.Location = new System.Drawing.Point(891, 3);
             this.BtnExportError.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.BtnExportError.Name = "BtnExportError";
             this.BtnExportError.Size = new System.Drawing.Size(151, 27);
@@ -265,7 +289,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // 
             // BtnSave
             // 
-            this.BtnSave.Location = new System.Drawing.Point(474, 3);
+            this.BtnSave.Location = new System.Drawing.Point(734, 3);
             this.BtnSave.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.BtnSave.Name = "BtnSave";
             this.BtnSave.Size = new System.Drawing.Size(151, 27);
@@ -276,7 +300,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // 
             // BtnImport
             // 
-            this.BtnImport.Location = new System.Drawing.Point(160, 3);
+            this.BtnImport.Location = new System.Drawing.Point(420, 3);
             this.BtnImport.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.BtnImport.Name = "BtnImport";
             this.BtnImport.Size = new System.Drawing.Size(151, 27);
@@ -287,7 +311,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // 
             // BtnShowLineError
             // 
-            this.BtnShowLineError.Location = new System.Drawing.Point(317, 3);
+            this.BtnShowLineError.Location = new System.Drawing.Point(577, 3);
             this.BtnShowLineError.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.BtnShowLineError.Name = "BtnShowLineError";
             this.BtnShowLineError.Size = new System.Drawing.Size(151, 27);
@@ -355,7 +379,14 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.gridColumn9,
             this.gridColumn10,
             this.gridColumn11,
-            this.gridColumn14});
+            this.gridColumn14,
+            this.GcBid_BidDecisionDate,
+            this.GcBid_WinningCommercialName,
+            this.GcBid_WinningProductCode,
+            this.GcBid_ContractNumber,
+            this.GcBid_ContractDate,
+            this.GcBid_TechnicalServiceCode,
+            this.GcBid_TechnicalFeature});
             this.GridViewBid.GridControl = this.GridControlBid;
             this.GridViewBid.Name = "GridViewBid";
             this.GridViewBid.OptionsView.ColumnAutoWidth = false;
@@ -634,6 +665,63 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // 
             // GcBid_TtThau
             // 
+            // Việc TN-256: 7 cột của file thầu vật tư
+            this.GcBid_BidDecisionDate.Caption = "Ngày ban hành QĐ";
+            this.GcBid_BidDecisionDate.FieldName = "BID_DECISION_DATE_STR";
+            this.GcBid_BidDecisionDate.Name = "GcBid_BidDecisionDate";
+            this.GcBid_BidDecisionDate.OptionsColumn.AllowEdit = false;
+            this.GcBid_BidDecisionDate.Visible = true;
+            this.GcBid_BidDecisionDate.VisibleIndex = 39;
+            this.GcBid_BidDecisionDate.Width = 110;
+            //
+            this.GcBid_WinningCommercialName.Caption = "Tên thương mại";
+            this.GcBid_WinningCommercialName.FieldName = "WINNING_COMMERCIAL_NAME";
+            this.GcBid_WinningCommercialName.Name = "GcBid_WinningCommercialName";
+            this.GcBid_WinningCommercialName.OptionsColumn.AllowEdit = false;
+            this.GcBid_WinningCommercialName.Visible = true;
+            this.GcBid_WinningCommercialName.VisibleIndex = 40;
+            this.GcBid_WinningCommercialName.Width = 200;
+            //
+            this.GcBid_WinningProductCode.Caption = "Mã hiệu sản phẩm";
+            this.GcBid_WinningProductCode.FieldName = "WINNING_PRODUCT_CODE";
+            this.GcBid_WinningProductCode.Name = "GcBid_WinningProductCode";
+            this.GcBid_WinningProductCode.OptionsColumn.AllowEdit = false;
+            this.GcBid_WinningProductCode.Visible = true;
+            this.GcBid_WinningProductCode.VisibleIndex = 41;
+            this.GcBid_WinningProductCode.Width = 150;
+            //
+            this.GcBid_ContractNumber.Caption = "Số hợp đồng";
+            this.GcBid_ContractNumber.FieldName = "CONTRACT_NUMBER";
+            this.GcBid_ContractNumber.Name = "GcBid_ContractNumber";
+            this.GcBid_ContractNumber.OptionsColumn.AllowEdit = false;
+            this.GcBid_ContractNumber.Visible = true;
+            this.GcBid_ContractNumber.VisibleIndex = 42;
+            this.GcBid_ContractNumber.Width = 120;
+            //
+            this.GcBid_ContractDate.Caption = "Ngày hợp đồng";
+            this.GcBid_ContractDate.FieldName = "CONTRACT_DATE_STR";
+            this.GcBid_ContractDate.Name = "GcBid_ContractDate";
+            this.GcBid_ContractDate.OptionsColumn.AllowEdit = false;
+            this.GcBid_ContractDate.Visible = true;
+            this.GcBid_ContractDate.VisibleIndex = 43;
+            this.GcBid_ContractDate.Width = 110;
+            //
+            this.GcBid_TechnicalServiceCode.Caption = "DVKT";
+            this.GcBid_TechnicalServiceCode.FieldName = "TECHNICAL_SERVICE_CODE";
+            this.GcBid_TechnicalServiceCode.Name = "GcBid_TechnicalServiceCode";
+            this.GcBid_TechnicalServiceCode.OptionsColumn.AllowEdit = false;
+            this.GcBid_TechnicalServiceCode.Visible = true;
+            this.GcBid_TechnicalServiceCode.VisibleIndex = 44;
+            this.GcBid_TechnicalServiceCode.Width = 150;
+            //
+            this.GcBid_TechnicalFeature.Caption = "Tính năng kỹ thuật";
+            this.GcBid_TechnicalFeature.FieldName = "TECHNICAL_FEATURE";
+            this.GcBid_TechnicalFeature.Name = "GcBid_TechnicalFeature";
+            this.GcBid_TechnicalFeature.OptionsColumn.AllowEdit = false;
+            this.GcBid_TechnicalFeature.Visible = true;
+            this.GcBid_TechnicalFeature.VisibleIndex = 45;
+            this.GcBid_TechnicalFeature.Width = 200;
+            //
             this.GcBid_TtThau.Caption = "Thông tin thầu";
             this.GcBid_TtThau.FieldName = "TT_THAU";
             this.GcBid_TtThau.Name = "GcBid_TtThau";
@@ -811,7 +899,8 @@ namespace HIS.Desktop.Plugins.HisImportBid
             this.layoutControlItem3,
             this.layoutControlItem4,
             this.layoutControlItem5,
-            this.LblBtnExportError});
+            this.LblBtnExportError,
+            this.lciFileType});
             this.layoutControlGroup1.Location = new System.Drawing.Point(0, 0);
             this.layoutControlGroup1.Name = "Root";
             this.layoutControlGroup1.Padding = new DevExpress.XtraLayout.Utils.Padding(0, 0, 0, 0);
@@ -821,7 +910,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // layoutControlItem1
             // 
             this.layoutControlItem1.Control = this.BtnDownload;
-            this.layoutControlItem1.Location = new System.Drawing.Point(0, 0);
+            this.layoutControlItem1.Location = new System.Drawing.Point(260, 0);
             this.layoutControlItem1.Name = "layoutControlItem1";
             this.layoutControlItem1.Size = new System.Drawing.Size(157, 33);
             this.layoutControlItem1.TextSize = new System.Drawing.Size(0, 0);
@@ -839,15 +928,15 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // emptySpaceItem1
             // 
             this.emptySpaceItem1.AllowHotTrack = false;
-            this.emptySpaceItem1.Location = new System.Drawing.Point(785, 0);
+            this.emptySpaceItem1.Location = new System.Drawing.Point(1045, 0);
             this.emptySpaceItem1.Name = "emptySpaceItem1";
-            this.emptySpaceItem1.Size = new System.Drawing.Size(984, 33);
+            this.emptySpaceItem1.Size = new System.Drawing.Size(724, 33);
             this.emptySpaceItem1.TextSize = new System.Drawing.Size(0, 0);
             // 
             // layoutControlItem3
             // 
             this.layoutControlItem3.Control = this.BtnShowLineError;
-            this.layoutControlItem3.Location = new System.Drawing.Point(314, 0);
+            this.layoutControlItem3.Location = new System.Drawing.Point(574, 0);
             this.layoutControlItem3.Name = "layoutControlItem3";
             this.layoutControlItem3.Size = new System.Drawing.Size(157, 33);
             this.layoutControlItem3.TextSize = new System.Drawing.Size(0, 0);
@@ -856,7 +945,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // layoutControlItem4
             // 
             this.layoutControlItem4.Control = this.BtnImport;
-            this.layoutControlItem4.Location = new System.Drawing.Point(157, 0);
+            this.layoutControlItem4.Location = new System.Drawing.Point(417, 0);
             this.layoutControlItem4.Name = "layoutControlItem4";
             this.layoutControlItem4.Size = new System.Drawing.Size(157, 33);
             this.layoutControlItem4.TextSize = new System.Drawing.Size(0, 0);
@@ -865,7 +954,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // layoutControlItem5
             // 
             this.layoutControlItem5.Control = this.BtnSave;
-            this.layoutControlItem5.Location = new System.Drawing.Point(471, 0);
+            this.layoutControlItem5.Location = new System.Drawing.Point(731, 0);
             this.layoutControlItem5.Name = "layoutControlItem5";
             this.layoutControlItem5.Size = new System.Drawing.Size(157, 33);
             this.layoutControlItem5.TextSize = new System.Drawing.Size(0, 0);
@@ -874,11 +963,24 @@ namespace HIS.Desktop.Plugins.HisImportBid
             // LblBtnExportError
             // 
             this.LblBtnExportError.Control = this.BtnExportError;
-            this.LblBtnExportError.Location = new System.Drawing.Point(628, 0);
+            this.LblBtnExportError.Location = new System.Drawing.Point(888, 0);
             this.LblBtnExportError.Name = "LblBtnExportError";
             this.LblBtnExportError.Size = new System.Drawing.Size(157, 33);
             this.LblBtnExportError.TextSize = new System.Drawing.Size(0, 0);
             this.LblBtnExportError.TextVisible = false;
+            // 
+            // lciFileType
+            // 
+            this.lciFileType.AppearanceItemCaption.Options.UseTextOptions = true;
+            this.lciFileType.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.lciFileType.Control = this.cboFileType;
+            this.lciFileType.Location = new System.Drawing.Point(0, 0);
+            this.lciFileType.Name = "lciFileType";
+            this.lciFileType.Size = new System.Drawing.Size(260, 33);
+            this.lciFileType.Text = "Loại file:";
+            this.lciFileType.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
+            this.lciFileType.TextSize = new System.Drawing.Size(55, 20);
+            this.lciFileType.TextToControlDistance = 5;
             // 
             // contextMenuStrip1
             // 
@@ -909,6 +1011,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             ((System.ComponentModel.ISupportInitialize)(this.barManager1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControl1)).EndInit();
             this.layoutControl1.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.cboFileType.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.GridControlBid)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.GridViewBid)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.RepositoryItemButtonDelete)).EndInit();
@@ -922,6 +1025,7 @@ namespace HIS.Desktop.Plugins.HisImportBid
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.LblBtnExportError)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciFileType)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -941,6 +1045,8 @@ namespace HIS.Desktop.Plugins.HisImportBid
         private DevExpress.XtraGrid.GridControl GridControlBid;
         private DevExpress.XtraGrid.Views.Grid.GridView GridViewBid;
         private DevExpress.XtraEditors.SimpleButton BtnDownload;
+        private DevExpress.XtraEditors.ComboBoxEdit cboFileType;
+        private DevExpress.XtraLayout.LayoutControlItem lciFileType;
         private DevExpress.XtraLayout.LayoutControlGroup layoutControlGroup1;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem1;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem2;
@@ -999,5 +1105,12 @@ namespace HIS.Desktop.Plugins.HisImportBid
         private DevExpress.XtraBars.BarDockControl barDockControlLeft;
         private DevExpress.XtraBars.BarDockControl barDockControlRight;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn14;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_BidDecisionDate;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_WinningCommercialName;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_WinningProductCode;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_ContractNumber;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_ContractDate;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_TechnicalServiceCode;
+        private DevExpress.XtraGrid.Columns.GridColumn GcBid_TechnicalFeature;
     }
 }

@@ -126,4 +126,18 @@
   <data name="Plugin_UCTreatmentProcessPartial__BenhNhanDaDuocCapSoVaoVien" xml:space="preserve">
     <value>Bệnh nhân đã được cấp số vào viện {0}. Bạn có muốn hủy số vào viện không?</value>
   </data>
+  <data name="Plugin_TreatmentLog__KhongDuocXoaDongKhoaCuoiCung" xml:space="preserve">
+    <value>Hồ sơ điều trị phải có ít nhất 1 dòng khoa (đã vào khoa) trên dòng thời gian. Không được xóa dòng khoa này.</value>
+  </data>
+  <data name="Plugin_TreatmentLog__KhongDuocXoaDongDienDieuTriCuoiCung" xml:space="preserve">
+    <value>Hồ sơ điều trị phải có ít nhất 1 dòng diện điều trị trên dòng thời gian. Không được xóa dòng diện điều trị cuối cùng.</value>
+  </data>
+  <data name="Plugin_TreatmentLog__XacNhanXoaDongKhoa" xml:space="preserve">
+    <value>Bạn sắp xóa dòng khoa "{0}" (thời gian vào khoa: {1}) khỏi dòng thời gian của hồ sơ.
+Bạn có chắc chắn muốn xóa không?</value>
+  </data>
+  <data name="Plugin_TreatmentLog__XacNhanXoaDongDienDieuTri" xml:space="preserve">
+    <value>Bạn sắp xóa dòng diện điều trị "{0}", đối tượng "{1}" (thời gian: {2}) khỏi dòng thời gian của hồ sơ.
+Bạn có chắc chắn muốn xóa không?</value>
+  </data>
 </root>

@@ -150,4 +150,7 @@
   <data name="Plugin_TrackingCreate__Validate_Tracking_Time" xml:space="preserve">
     <value>ကုသမှုစာရွက်ဖန်တီးသည့်ရက်စွဲသည် ဝင်ခွင့်လက်ခံသည့်နေ့ထက် မနည်းသင့်ပါ။</value>
   </data>
+  <data name="Plugin_TrackingCreate__KhongPhaiBacSiKhongDuocTaoToDieuTri" xml:space="preserve">
+    <value>Your account is not a doctor and is not allowed to create treatment sheets. Please contact the attending doctor.</value>
+  </data>
 </root>

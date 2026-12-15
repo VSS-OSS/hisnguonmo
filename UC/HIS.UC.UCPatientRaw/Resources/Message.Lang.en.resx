@@ -264,4 +264,7 @@
   <data name="HIS_UC_UCPatientRaw_HoTenCoKyTuLaHoacSaiBangMa" xml:space="preserve">
     <value>The name has invalid characters or a wrong encoding (separated diacritics, hidden characters, extra spaces). Please delete and re-type the name (use a precomposed Unicode input method).</value>
   </data>
+  <data name="HIS_UC_UCPatientRaw_TenDocTuCccdBiLoiKieuGo" xml:space="preserve">
+    <value>The name read from the CCCD is broken because of a wrong typing mode on this computer. Please check the input method (Unikey/EVKey) or scan the QR code of the health insurance card/VssID.</value>
+  </data>
 </root>
