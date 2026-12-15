@@ -242,6 +242,7 @@ namespace HIS.Desktop.Plugins.ConnectionTest
             try
             {
                 this.SetCaptionByLanguageKey();
+                this.InitClearMachineButton();
                 if (HisConfigCFG.IsRequiredSampled)
                 {
                     chkKhongHienThiChuaLayMau.ForeColor = Color.Gray;

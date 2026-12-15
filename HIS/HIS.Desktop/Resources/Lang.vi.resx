@@ -422,4 +422,16 @@ Phiên bản cần nâng cấp: {1}</value>
   <data name="toolTipItem9.Text" xml:space="preserve">
     <value>Tạo báo cáo</value>
   </data>
+  <data name="frmLogin.SingleSessionPerMachine.Confirm" xml:space="preserve">
+    <value>Máy này đang có phiên đăng nhập HIS khác còn hiệu lực:&#xD;&#xA;{0}&#xD;&#xA;Tài khoản của bạn chỉ được có một phiên đăng nhập trên mỗi máy. Bạn có muốn đăng xuất các phiên trên để tiếp tục không?</value>
+  </data>
+  <data name="frmLogin.SingleSessionPerMachine.SessionLine" xml:space="preserve">
+    <value>- Tài khoản {0} ({1}), đăng nhập lúc {2}</value>
+  </data>
+  <data name="frmLogin.SingleSessionPerMachine.CheckFail" xml:space="preserve">
+    <value>Không kiểm tra được phiên đăng nhập khác trên máy. Vui lòng đăng nhập lại.</value>
+  </data>
+  <data name="frmLogin.SingleSessionPerMachine.RemoveFail" xml:space="preserve">
+    <value>Không thu hồi được phiên đăng nhập khác trên máy. Vui lòng đăng nhập lại.</value>
+  </data>
 </root>

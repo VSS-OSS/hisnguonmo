@@ -189,10 +189,17 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 if (lciPatientCards == null || patientCardView == null) return;
-                int column = lcgPatientInfo.Height + lciTabAdditionType.Height + tabRightBottom.Height;
+                // the right column from the top of the panel to the bottom of the shown items under the chips: tabRightBottom
+                // is hidden (FillRightBottomPages), its height is stale
+                int bottom = lcgPatientInfo.Y + lcgPatientInfo.Height + lciTabAdditionType.Height;
+                foreach (LayoutControlItem item in new LayoutControlItem[] { lciGridControlAddition, lciGridControlExam, lciEmrDocumentReq, lciEmrDocumentResult })
+                {
+                    if (item != null && item.Visible) bottom = Math.Max(bottom, item.Y + item.Height);
+                }
+                int column = bottom - lcgPatientInfo.Y;
                 int max = Math.Max(PATIENT_PANEL_MIN_HEIGHT, (int)(column * PATIENT_PANEL_MAX_SHARE));
                 int height = Math.Max(PATIENT_PANEL_MIN_HEIGHT, Math.Min(max, patientCardView.NaturalHeight + 2));
-                if (lciPatientCards.MinSize.Height == height && lciPatientCards.MaxSize.Height == height && patientCardView.Height <= height) return;
+                if (lciPatientCards.MinSize.Height == height && lciPatientCards.MaxSize.Height == height && lciPatientCards.Height == height && patientCardView.Height <= height) return;
                 // inside BeginUpdate/EndUpdate: the layout then places the card view again; without it the view kept its old
                 // (taller) height and covered the top of the tabs below
                 layoutControl1.BeginUpdate();

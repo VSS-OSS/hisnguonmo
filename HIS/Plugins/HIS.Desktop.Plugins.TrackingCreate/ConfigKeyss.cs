@@ -46,6 +46,8 @@ namespace HIS.Desktop.Plugins.TrackingCreate
         public const string DBCODE__HIS_DESKTOP_PLUGINS_TRACKINGPRINT_USED_DAY_COUNTING_ADD_PREVIOUS_USE_DAY = "HIS.Desktop.Plugins.TrackingPrint.UsedDayCountingAddPreviousUseDay";
         public const string DBCODE__HIS_TRACKING_SERVICE_REQ_ICD_OPTION = "HIS.HIS_TRACKING.SERVICE_REQ_ICD_OPTION";
         public const string DBCODE__MOS_HIS_TRACKING_IS_READ_ONLY_SHEET_ORDER = "MOS.HIS_TRACKING.IS_READ_ONLY_SHEET_ORDER";
+        // 1: chi tai khoan duoc tich "La bac si" moi duoc tao moi to dieu tri (backend cung chan); khac 1: nhu cu
+        public const string DBCODE__MOS_HIS_TRACKING_ONLY_DOCTOR_CAN_CREATE = "MOS.HIS_TRACKING.ONLY_DOCTOR_CAN_CREATE";
         public const string HIS_DESKTOP_AI_CONNECTIONINFO = "HIS.Desktop.AI.ConnectionInfo";
         public const string ENABLE_TREATMENT_PRESCRIPTION = "HIS.Desktop.Plugins.AssignPrescription.ENABLE_TREATMENT_PRESCRIPTION";
         // So chu so thap phan hien thi cua cot so luong. Khong khai bao = giu nguyen hien thi cu.

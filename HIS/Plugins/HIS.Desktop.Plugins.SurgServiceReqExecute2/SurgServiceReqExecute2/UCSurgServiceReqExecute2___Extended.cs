@@ -229,7 +229,9 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
                     cboMachine_v45072.Popup += CboMachine_v45072_Popup_MultiMachine;
                     cboMachine_v45072.Closed += CboMachine_v45072_Closed_MultiMachine;
                     cboMachine_v45072.Properties.View.SelectionChanged += MachineView_v45072_SelectionChanged_MultiMachine;
-                    cboMachine_v45072.Properties.View.MouseUp += MachineView_v45072_MouseUp_MultiMachine;
+                    cboMachine_v45072.Properties.View.MouseDown += MachineView_v45072_MouseDown_MultiMachine;
+                    cboMachine_v45072.CustomDisplayText += CboMachine_v45072_CustomDisplayText_MultiMachine;
+                    cboMachine_v45072.KeyDown += CboMachine_v45072_KeyDown_MultiMachine;
 
                     // E: nạp danh sách máy theo cấu hình HisMachine_ShowOption
                     LoadMachineByShowOption_v45072();
@@ -393,9 +395,10 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
                 if (e.Button.Kind == DevExpress.XtraEditors.Controls.ButtonPredefines.Delete)
                 {
                     //xoa CA danh sach may dang chon, khong chi may dau tien
+                    //Khong dung ClearGridLookupDeferred_v45072: RefreshEditValue khi o dang focus se doc lai
+                    //ten may con trong o nhap va gan lai EditValue = may cu (danh sach rong nhung o van hien ten).
                     this.currentMachineIds_MM = new List<long>();
-                    cboMachine_v45072.Properties.NullText = "";
-                    ClearGridLookupDeferred_v45072(cboMachine_v45072, null);
+                    DisplayCurrentMachines_MM();
                 }
             }
             catch (Exception ex)

@@ -151,6 +151,20 @@ Cho phép người dùng chọn thuốc/vật tư thay thế từ kho khi mặt 
 
 - **Lọc theo hoạt chất** (`chkMappingMediMaty`): khi bật, chỉ hiển thị các mặt hàng có cùng hoạt chất BHYT với mặt hàng gốc.
 
+### Cảnh báo khác hoạt chất, hàm lượng (TN-182)
+
+- Chỉ áp dụng cho **thuốc** (vật tư không cảnh báo).
+- Khi bấm **Chọn**, so thuốc thay thế với thuốc bị thay thế:
+  - Hoạt chất: theo danh sách hoạt chất của loại thuốc (`HisMedicineTypeAcin`); thiếu dữ liệu thì so tên hoạt chất BHYT.
+  - Hàm lượng: trường `CONCENTRA`, bỏ qua khoảng trắng và chữ hoa/thường.
+- Khác hoạt chất hoặc hàm lượng → hộp cảnh báo Có/Không. **Có**: chọn thay thế như bình thường; **Không**: quay lại form.
+
+### Changelog
+
+| Ngày | Người sửa | Mô tả |
+|------|-----------|-------|
+| 14/12/2026 | thongdq | TN-182: cảnh báo khi thay thuốc khác hoạt chất, hàm lượng (yêu cầu bổ sung của khoa Dược BV Nguyễn Tri Phương) |
+
 ---
 
 ## Mô hình dữ liệu (ADO)
