@@ -26,6 +26,7 @@ using EMR.Desktop.Plugins.EmrFlow.Validate;
 using EMR.EFMODEL.DataModels;
 using EMR.Filter;
 using EMR.URI;
+using ACS.EFMODEL.DataModels;
 using HIS.Desktop.ApiConsumer;
 using HIS.Desktop.Controls.Session;
 using HIS.Desktop.LibraryMessage;
@@ -63,6 +64,7 @@ namespace EMR.Desktop.Plugins.EmrFlow.EmrFlow
 {
     public partial class frmEmrFlow : FormBase
     {
+        private string currentLoginName;
         #region Declare avariable
         PagingGrid paging;
         Module module;
@@ -213,6 +215,7 @@ namespace EMR.Desktop.Plugins.EmrFlow.EmrFlow
             LoadDataTo_cboBusinessID();
             LoadDataTo_cboRoomCode();
             LoadDataTo_cboTemp();
+            LoadDataTo_cboCreator();
         }
 
         private void LoadDataTo_cboTemp()
@@ -558,6 +561,80 @@ namespace EMR.Desktop.Plugins.EmrFlow.EmrFlow
             }
         }
 
+        private void LoadDataTo_cboCreator()
+        {
+            try
+            {
+                List<ACS_USER> users = (BackendDataWorker.Get<ACS_USER>() ?? new List<ACS_USER>())
+                    .Where(o => !string.IsNullOrEmpty(o.LOGINNAME))
+                    .OrderBy(o => o.LOGINNAME).ToList();
+                List<ColumnInfo> columnInfos = new List<ColumnInfo>();
+                columnInfos.Add(new ColumnInfo("LOGINNAME", "", 100, 1));
+                columnInfos.Add(new ColumnInfo("USERNAME", "", 250, 2));
+                ControlEditorADO controlEditorADO = new ControlEditorADO("LOGINNAME", "LOGINNAME", columnInfos, false, 350);
+                ControlEditorLoader.Load(cboCreator, users, controlEditorADO);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private string GetCreatorFilter()
+        {
+            string creator = cboCreator.EditValue == null ? null : cboCreator.EditValue.ToString().Trim();
+            return string.IsNullOrEmpty(creator) ? null : creator;
+        }
+
+        private bool IsCreatedByCurrentUser(string creator)
+        {
+            try
+            {
+                if (this.currentLoginName == null)
+                {
+                    this.currentLoginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName() ?? "";
+                }
+                return !string.IsNullOrWhiteSpace(creator)
+                    && string.Equals(creator.Trim(), this.currentLoginName.Trim(), StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return false;
+            }
+        }
+
+        private void cboCreator_Properties_ButtonClick(object sender, DevExpress.XtraEditors.Controls.ButtonPressedEventArgs e)
+        {
+            try
+            {
+                if (e.Button.Kind == ButtonPredefines.Delete)
+                {
+                    cboCreator.EditValue = null;
+                    LoadDataToForm(EmrBusinessData);
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void cboCreator_Closed(object sender, DevExpress.XtraEditors.Controls.ClosedEventArgs e)
+        {
+            try
+            {
+                if (e.CloseMode == PopupCloseMode.Normal)
+                {
+                    LoadDataToForm(EmrBusinessData);
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
         private void SetFilter(ref EmrFlowViewFilter filter)
         {
             try
@@ -566,6 +643,7 @@ namespace EMR.Desktop.Plugins.EmrFlow.EmrFlow
                 filter.ORDER_FIELD = "MODIFY_TIME";
                 filter.BUSINESS_ID = this.EmrBusinessID;
                 filter.KEY_WORD = txtSearch.Text.Trim();
+                filter.CREATOR = GetCreatorFilter();
             }
             catch (Exception ex)
             {
@@ -1098,7 +1176,7 @@ namespace EMR.Desktop.Plugins.EmrFlow.EmrFlow
                     }
                     if (e.Column.FieldName == "DELETE")
                     {
-                        e.RepositoryItem = (data.IS_ACTIVE == 0 ? btnEnableDelete : btnDelete);
+                        e.RepositoryItem = ((data.IS_ACTIVE == 0 || !IsCreatedByCurrentUser(data.CREATOR)) ? btnEnableDelete : btnDelete);
                     }
                 }
             }
