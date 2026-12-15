@@ -208,6 +208,9 @@
     <Compile Include="SickLeave\frmSickLeave__SetValue.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="SickLeave\frmSickLeave__InheritSource.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="SickLeave\frmSickLeave__Load.cs">
       <SubType>Form</SubType>
     </Compile>

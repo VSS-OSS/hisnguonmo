@@ -68,7 +68,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
         const string RequireCccdNumberConfigKey = "HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave.RequireCccdNumber";
         bool isRequireCccdNumber = false;
 
-        public frmSickLeave(Inventec.Desktop.Common.Modules.Module module, long _treatmentId, FormEnum.TYPE _type, TreatmentEndTypeExtData _sickLeaveData, DelegateSelectData _reloadDataTreatmentEndTypeExt, HisTreatmentFinishSDO _treatmentFinishSDO)
+        public frmSickLeave(Inventec.Desktop.Common.Modules.Module module, long _treatmentId, FormEnum.TYPE _type, TreatmentEndTypeExtData _sickLeaveData, DelegateSelectData _reloadDataTreatmentEndTypeExt, HisTreatmentFinishSDO _treatmentFinishSDO, long _treatmentEndTypeExtId = 0)
             : base(module)
         {
             InitializeComponent();
@@ -80,6 +80,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
                 this.TreatmentEndTypeExtData = _sickLeaveData;
                 this.type = _type;
                 this.treatmentFinishSDO = _treatmentFinishSDO;
+                this.treatmentEndTypeExtId = _treatmentEndTypeExtId;
                 SetIcon();
                 if (this.moduleData == null)
                 {
@@ -363,7 +364,10 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
                     sickLeaveOut.WorkPlaceId = (long)cboWorkPlace.EditValue;
                 }
 
-                switch (type)
+                // TK-713: return the selected ext type ID (e.g. ID 3) instead of always ID 1
+                if (this.treatmentEndTypeExtId > 0)
+                    sickLeaveOut.TreatmentEndTypeExtId = this.treatmentEndTypeExtId;
+                else switch (type)
                 {
                     case FormEnum.TYPE.NGHI_OM:
                         sickLeaveOut.TreatmentEndTypeExtId = IMSys.DbConfig.HIS_RS.HIS_TREATMENT_END_TYPE_EXT.ID__NGHI_OM;
