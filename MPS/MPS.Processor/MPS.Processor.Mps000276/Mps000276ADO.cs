@@ -93,6 +93,11 @@ namespace MPS.Processor.Mps000276
         public string SampleRoomName { get; set; }
         public string ASSIGN_TURN_CODE { get; set; }
         public string Note { get; set; }
+        /// <summary>
+        /// Ghi chu chi dinh cua dich vu (HIS_SERE_SERV_EXT.INSTRUCTION_NOTE), cung gia tri voi Note;
+        /// them ten goc de mau dung duoc ca hai ten
+        /// </summary>
+        public string INSTRUCTION_NOTE { get; set; }
 
         /// <summary>
         /// Doi tuong uu tien cua y lenh chua dong dich vu nay (HIS_PRIORITY_TYPE)
@@ -112,5 +117,28 @@ namespace MPS.Processor.Mps000276
         public int RowNum { get; set; }
         public int NextRowNum { get; set; }
         public TreatmentADO() { }
+    }
+
+    /// <summary>
+    /// Bang "ReqTypeTurnCodes": 1 dong = 1 luot chi dinh (ASSIGN_TURN_CODE) cua 1 loai y lenh (SERVICE_REQ_TYPE_CODE)
+    /// co tren phieu. Mau dung lam bang cha cua ServiceReqs (quan he ASSIGN_TURN_CODE) de in khoi
+    /// dich vu theo luot: so goi lay mau, noi lay mau, ma vach luot chi dinh.
+    /// </summary>
+    public class ReqTypeTurnCodeADO
+    {
+        public string SERVICE_REQ_TYPE_CODE { get; set; }
+        public string ASSIGN_TURN_CODE { get; set; }
+        /// <summary>
+        /// true = luot cua y lenh khong nam tren phieu dang in. Phieu chi gom y lenh dang in nen luon false.
+        /// </summary>
+        public bool IS_OTHER { get; set; }
+        public long? CALL_SAMPLE_ORDER { get; set; }
+        public string SAMPLE_ROOM_CODE { get; set; }
+        public string SAMPLE_ROOM_NAME { get; set; }
+        /// <summary>
+        /// Anh ma vach (CODE128) cua ASSIGN_TURN_CODE; null khi y lenh khong co ma luot
+        /// </summary>
+        public byte[] BARCODE_PRINT { get; set; }
+        public ReqTypeTurnCodeADO() { }
     }
 }

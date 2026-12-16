@@ -33,5 +33,7 @@ namespace MPS.Processor.Mps000276
         internal const string PRIORITY_TYPE_NAME = "PRIORITY_TYPE_NAME";
         //1 = y lenh co danh dau uu tien (HIS_SERVICE_REQ.PRIORITY), 0 = khong
         internal const string IS_PRIORITY = "IS_PRIORITY";
+        //Ngay sinh benh nhan (= HIS_TREATMENT.TDL_PATIENT_DOB)
+        internal const string PATIENT_DOB = "PATIENT_DOB";
     }
 }
