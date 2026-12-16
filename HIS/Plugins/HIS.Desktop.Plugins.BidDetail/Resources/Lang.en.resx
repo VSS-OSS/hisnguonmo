@@ -190,7 +190,7 @@
     <comment>Số lượng</comment>
   </data>
   <data name="FormBidDetail.GvMaterial_GcBidNumber.Caption" xml:space="preserve">
-    <value>number of bids</value>
+    <value>Bid result approval decision</value>
     <comment>Số thầu</comment>
   </data>
   <data name="FormBidDetail.GvMaterial_GcBidNumOrder.Caption" xml:space="preserve">
@@ -375,7 +375,40 @@
     <comment>Nước sản xuất</comment>
   </data>
   <data name="FormBidDetail.GvMaterial_GcRegisterNumber.Caption" xml:space="preserve">
-    <value>number Register</value>
+    <value>Circulation number</value>
     <comment>Số đăng ký</comment>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcInAmount.Caption" xml:space="preserve">
+    <value>Purchased quantity</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcRemainAmount.Caption" xml:space="preserve">
+    <value>Remaining quantity available for purchase</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcBidDecisionDate.Caption" xml:space="preserve">
+    <value>Decision issue date</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcWinningProductCode.Caption" xml:space="preserve">
+    <value>Winning product code</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcWinningCommercialName.Caption" xml:space="preserve">
+    <value>Winning product commercial name</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcContractNumber.Caption" xml:space="preserve">
+    <value>Contract number</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcContractDate.Caption" xml:space="preserve">
+    <value>Contract date</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcValidFromTime.Caption" xml:space="preserve">
+    <value>Contract valid from</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcValidToTime.Caption" xml:space="preserve">
+    <value>Contract valid to</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcTechnicalServiceCode.Caption" xml:space="preserve">
+    <value>DVKT</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcTechnicalFeature.Caption" xml:space="preserve">
+    <value>Technical feature</value>
   </data>
 </root>

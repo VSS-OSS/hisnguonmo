@@ -1,4 +1,4 @@
-/* IVT
+﻿/* IVT
  * @Project : hisnguonmo
  * Copyright (C) 2017 INVENTEC
  *  
@@ -199,6 +199,17 @@ namespace HIS.Desktop.Plugins.BidDetail
                 this.GvMaterial_GcCreator.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcCreator.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.GvMaterial_GcModifyTime.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcModifyTime.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.GvMaterial_GcModifier.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcModifier.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcInAmount.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcInAmount.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcRemainAmount.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcRemainAmount.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcBidDecisionDate.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcBidDecisionDate.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcWinningProductCode.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcWinningProductCode.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcWinningCommercialName.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcWinningCommercialName.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcContractNumber.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcContractNumber.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcContractDate.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcContractDate.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcValidFromTime.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcValidFromTime.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcValidToTime.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcValidToTime.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcTechnicalServiceCode.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcTechnicalServiceCode.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                this.GvMaterial_GcTechnicalFeature.Caption = Inventec.Common.Resource.Get.Value("FormBidDetail.GvMaterial_GcTechnicalFeature.Caption", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 #endregion
 
                 #region<GvBlood>
@@ -361,7 +372,7 @@ namespace HIS.Desktop.Plugins.BidDetail
                     "IVT_LANGUAGE_KEY__FORM_BID_DETAIL__GC_AMOUNT",
                     Resources.ResourceLanguageManager.LanguageFormBidDetail,
                     cultureLang);
-                this.GvBlood_GcBidNumber.Caption = this.GvMaterial_GcBidNumber.Caption = this.GvMedicine_GcBidNumOrder.Caption = Inventec.Common.Resource.Get.Value(
+                this.GvBlood_GcBidNumber.Caption = this.GvMedicine_GcBidNumOrder.Caption = Inventec.Common.Resource.Get.Value(
                     "IVT_LANGUAGE_KEY__FORM_BID_DETAIL__GC_BID_NUMBER",
                     Resources.ResourceLanguageManager.LanguageFormBidDetail,
                     cultureLang);
@@ -665,7 +676,26 @@ namespace HIS.Desktop.Plugins.BidDetail
                         {
                             e.Value = data.IMP_VAT_RATIO;
                         }
-                        if (e.Column.FieldName == "MATERIAL_TYPE_CODE_STR")
+                        if (e.Column.FieldName == "REMAIN_AMOUNT")
+                        {
+                            e.Value = data.AMOUNT - (data.IN_AMOUNT ?? 0);
+                        }
+                        if (e.Column.FieldName == "BID_DECISION_DATE_DISPLAY")
+                        {
+                            e.Value = data.BID_DECISION_DATE.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToDateString(data.BID_DECISION_DATE.Value) : "";
+                        }
+                        if (e.Column.FieldName == "CONTRACT_DATE_DISPLAY")
+                        {
+                            e.Value = data.CONTRACT_DATE.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToDateString(data.CONTRACT_DATE.Value) : "";
+                        }
+                        if (e.Column.FieldName == "VALID_FROM_TIME_DISPLAY")
+                        {
+                            e.Value = data.VALID_FROM_TIME.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToDateString(data.VALID_FROM_TIME.Value) : "";
+                        }
+                        if (e.Column.FieldName == "VALID_TO_TIME_DISPLAY")
+                        {
+                            e.Value = data.VALID_TO_TIME.HasValue ? Inventec.Common.DateTime.Convert.TimeNumberToDateString(data.VALID_TO_TIME.Value) : "";
+                        }                        if (e.Column.FieldName == "MATERIAL_TYPE_CODE_STR")
                         {
                             //if (data.MATERIAL_TYPE_ID == null)
                             //{
