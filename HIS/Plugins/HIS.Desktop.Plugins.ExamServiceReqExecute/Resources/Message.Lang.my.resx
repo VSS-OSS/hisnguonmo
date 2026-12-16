@@ -255,4 +255,7 @@
   <data name="IcdChinhLaBenhManTinhChuaTichManTinh" xml:space="preserve">
     <value>The main diagnosis {0} is a chronic disease but "Chronic" is not checked. Do you want to continue finishing the treatment?</value>
   </data>
+  <data name="Plugin_ExamServiceReqExecute__ThongTinLayTuLanKhamTruoc" xml:space="preserve">
+    <value>Information is taken from the exam on {0} – {1}. Please check it before saving.</value>
+  </data>
 </root>

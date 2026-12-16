@@ -751,7 +751,25 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                 // Tự động hiển thị thông tin khám theo lần khám trước đó trong trường hợp điều trị ngoại trú (TH xử lý khám đầu tiên START_TIME = MODIFY_TIME hoặc START_TIME + 1 = MODIFY_TIME)
                 AutoMapper.Mapper.CreateMap<V_HIS_SERVICE_REQ, HIS_SERVICE_REQ>();
                 HIS_SERVICE_REQ serviceReq = AutoMapper.Mapper.Map<V_HIS_SERVICE_REQ, HIS_SERVICE_REQ>(HisServiceReqView);
+                // TK-714: new key fills the main exam (not saved yet) from the patient's latest saved exam, except diagnosis.
+                // When the new key is on, the old out-patient branch below is skipped.
+                this.previousExamSource = null;
                 if (this.HisServiceReqView != null
+                    && Config.HisConfigCFG.IsAutoSetExamInforByPreviousExam
+                    && (this.HisServiceReqView.IS_MAIN_EXAM ?? 0) == 1
+                    && serviceReq.START_TIME != null
+                    && IsExamNotSavedYet(serviceReq))
+                {
+                    HIS_SERVICE_REQ previousExam = GetPreviousExamByPatientID(serviceReq.TDL_PATIENT_ID, serviceReq.ID, serviceReq.INTRUCTION_TIME);
+                    Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData("previousExam.ID", previousExam != null ? (long?)previousExam.ID : null));
+                    if (previousExam != null)
+                    {
+                        SetExamInforByPreviousExam(previousExam);
+                        this.previousExamSource = previousExam;
+                    }
+                }
+                else if (this.HisServiceReqView != null
+                    && !Config.HisConfigCFG.IsAutoSetExamInforByPreviousExam
                     && Config.HisConfigCFG.IsAutoSetExamInforByPreviousTreatmentInCaseOfOutPatient
                     && serviceReq.START_TIME != null
                     && (serviceReq.START_TIME == serviceReq.MODIFY_TIME || serviceReq.START_TIME + 1 == serviceReq.MODIFY_TIME))
@@ -781,6 +799,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
 
                 this.LoadDataFromTreatment();
                 this.FillDataToControlEditor();
+                this.ShowPreviousExamSourceInfo();
                 Inventec.Common.Logging.LogSystem.Debug("LoadTreatmentInfomation .Ended!");
             }
             catch (Exception ex)
@@ -886,6 +905,232 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                 this.HisServiceReqView.PART_EYE_GLASS_ADD_RIGHT = serviceReq.PART_EYE_GLASS_ADD_RIGHT;
                 this.HisServiceReqView.PART_EXAM_EYESIGHT_GLASS_RIGHT = serviceReq.PART_EXAM_EYESIGHT_GLASS_RIGHT;
                 this.HisServiceReqView.PART_EXAM_EYESIGHT_GLASS_LEFT = serviceReq.PART_EXAM_EYESIGHT_GLASS_LEFT;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        // TK-714: source exam used to fill the current main exam; null when nothing was filled
+        private HIS_SERVICE_REQ previousExamSource;
+
+        /// <summary>
+        /// TK-714: latest exam of the same patient that already has saved exam info
+        /// (in progress or finished, not the current one, not "no execute", not later than the current one).
+        /// </summary>
+        private HIS_SERVICE_REQ GetPreviousExamByPatientID(long patientID, long currentServiceReqID, long currentIntructionTime)
+        {
+            HIS_SERVICE_REQ result = null;
+            try
+            {
+                if (patientID <= 0)
+                    return null;
+                HisServiceReqFilter filter = new HisServiceReqFilter();
+                filter.TDL_PATIENT_ID = patientID;
+                filter.SERVICE_REQ_TYPE_ID = IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH;
+                filter.SERVICE_REQ_STT_IDs = new List<long>() { IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL, IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT };
+                CommonParam param = new CommonParam();
+                var apiResult = new BackendAdapter(param).Get<List<HIS_SERVICE_REQ>>("api/HisServiceReq/Get", ApiConsumers.MosConsumer, filter, param);
+                if (apiResult != null && apiResult.Any())
+                {
+                    result = apiResult
+                        .Where(o => o.ID != currentServiceReqID
+                            && o.IS_NO_EXECUTE != 1
+                            && o.INTRUCTION_TIME <= currentIntructionTime
+                            && IsExamInfoSaved(o))
+                        .OrderByDescending(o => o.INTRUCTION_TIME)
+                        .ThenByDescending(o => o.ID)
+                        .FirstOrDefault();
+                }
+            }
+            catch (Exception ex)
+            {
+                result = null;
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// TK-714: the started exam has not been saved in "Xu ly kham" yet.
+        /// - MODIFY_TIME is null: the view comes from the start call, not reloaded.
+        /// - IS_REQUEST_SKIN_CARE is set (0/1) by every exam save, so null means never saved.
+        /// - START_TIME is the workstation clock, MODIFY_TIME the server clock: a few seconds early or late is still "not saved".
+        /// </summary>
+        private bool IsExamNotSavedYet(HIS_SERVICE_REQ data)
+        {
+            bool result = false;
+            try
+            {
+                if (data == null || !data.START_TIME.HasValue)
+                    return false;
+                result = !data.MODIFY_TIME.HasValue
+                    || (data.IS_REQUEST_SKIN_CARE == null && data.MODIFY_TIME <= data.START_TIME + 1);
+            }
+            catch (Exception ex)
+            {
+                result = false;
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// TK-714: the exam was saved in "Xu ly kham" and holds at least one field that is taken.
+        /// Reception already fills reason/sick day, so an exam opened but not saved (IsExamNotSavedYet) is skipped.
+        /// </summary>
+        private bool IsExamInfoSaved(HIS_SERVICE_REQ data)
+        {
+            bool result = false;
+            try
+            {
+                if (data == null)
+                    return false;
+                bool isSaved = data.SERVICE_REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT
+                    || (data.START_TIME.HasValue && !IsExamNotSavedYet(data));
+                if (!isSaved)
+                    return false;
+                string[] texts = new string[] { data.HOSPITALIZATION_REASON, data.PATHOLOGICAL_PROCESS, data.PATHOLOGICAL_HISTORY, data.PATHOLOGICAL_HISTORY_FAMILY,
+                    data.HISTORY_ALLERGY, data.FULL_EXAM, data.PART_EXAM, data.PART_EXAM_CIRCULATION, data.PART_EXAM_RESPIRATORY, data.PART_EXAM_DIGESTION,
+                    data.PART_EXAM_KIDNEY_UROLOGY, data.PART_EXAM_NEUROLOGICAL, data.PART_EXAM_MUSCLE_BONE, data.PART_EXAM_EAR, data.PART_EXAM_NOSE,
+                    data.PART_EXAM_THROAT, data.PART_EXAM_STOMATOLOGY, data.PART_EXAM_EYE, data.PART_EXAM_OEND, data.PART_EXAM_MENTAL, data.PART_EXAM_NUTRITION,
+                    data.PART_EXAM_MOTION, data.PART_EXAM_OBSTETRIC, data.PART_EXAM_DERMATOLOGY, data.SUBCLINICAL, data.TREATMENT_INSTRUCTION, data.NOTE,
+                    data.NEXT_TREAT_INTR_CODE };
+                result = texts.Any(o => !string.IsNullOrWhiteSpace(o))
+                    || data.SICK_DAY.HasValue || data.SICK_HOUR.HasValue || data.PATIENT_CASE_ID.HasValue
+                    || data.HEALTH_EXAM_RANK_ID.HasValue || data.DHST_ID.HasValue;
+            }
+            catch (Exception ex)
+            {
+                result = false;
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// TK-714: copy the taken fields of the source exam into HisServiceReqView before FillDataToControlEditor.
+        /// Empty source fields stay empty. Not copied: START_TIME, PROVISIONAL_DIAGNOSIS, ICD_*, ICD_CAUSE_*, TRADITIONAL_ICD_*.
+        /// </summary>
+        private void SetExamInforByPreviousExam(HIS_SERVICE_REQ serviceReq)
+        {
+            try
+            {
+                if (this.HisServiceReqView == null || serviceReq == null)
+                    return;
+                Inventec.Common.Logging.LogSystem.Debug("SetExamInforByPreviousExam()");
+
+                this.HisServiceReqView.SICK_DAY = serviceReq.SICK_DAY;
+                this.HisServiceReqView.SICK_HOUR = serviceReq.SICK_HOUR;
+                this.HisServiceReqView.HOSPITALIZATION_REASON = serviceReq.HOSPITALIZATION_REASON;
+                this.HisServiceReqView.PATHOLOGICAL_PROCESS = serviceReq.PATHOLOGICAL_PROCESS;
+                this.HisServiceReqView.PATHOLOGICAL_HISTORY = serviceReq.PATHOLOGICAL_HISTORY;
+                this.HisServiceReqView.PATHOLOGICAL_HISTORY_FAMILY = serviceReq.PATHOLOGICAL_HISTORY_FAMILY;
+                this.HisServiceReqView.HISTORY_ALLERGY = serviceReq.HISTORY_ALLERGY;
+                this.HisServiceReqView.IS_HISTORY_RELATED = serviceReq.IS_HISTORY_RELATED;
+                this.HisServiceReqView.IS_HISTORY_FAMILY_RELATED = serviceReq.IS_HISTORY_FAMILY_RELATED;
+                this.HisServiceReqView.IS_HISTORY_ALLERGY_RELATED = serviceReq.IS_HISTORY_ALLERGY_RELATED;
+
+                this.HisServiceReqView.FULL_EXAM = serviceReq.FULL_EXAM;
+                this.HisServiceReqView.IS_FULL_EXAM_ABNORMAL = serviceReq.IS_FULL_EXAM_ABNORMAL;
+                this.HisServiceReqView.IS_PART_EXAM_ABNORMAL = serviceReq.IS_PART_EXAM_ABNORMAL;
+                this.HisServiceReqView.PART_EXAM = serviceReq.PART_EXAM;
+                this.HisServiceReqView.PART_EXAM_CIRCULATION = serviceReq.PART_EXAM_CIRCULATION;
+                this.HisServiceReqView.PART_EXAM_RESPIRATORY = serviceReq.PART_EXAM_RESPIRATORY;
+                this.HisServiceReqView.PART_EXAM_DIGESTION = serviceReq.PART_EXAM_DIGESTION;
+                this.HisServiceReqView.PART_EXAM_KIDNEY_UROLOGY = serviceReq.PART_EXAM_KIDNEY_UROLOGY;
+                this.HisServiceReqView.PART_EXAM_NEUROLOGICAL = serviceReq.PART_EXAM_NEUROLOGICAL;
+                this.HisServiceReqView.PART_EXAM_MUSCLE_BONE = serviceReq.PART_EXAM_MUSCLE_BONE;
+                this.HisServiceReqView.PART_EXAM_MENTAL = serviceReq.PART_EXAM_MENTAL;
+                this.HisServiceReqView.PART_EXAM_NUTRITION = serviceReq.PART_EXAM_NUTRITION;
+                this.HisServiceReqView.PART_EXAM_MOTION = serviceReq.PART_EXAM_MOTION;
+                this.HisServiceReqView.PART_EXAM_OBSTETRIC = serviceReq.PART_EXAM_OBSTETRIC;
+                this.HisServiceReqView.PART_EXAM_DERMATOLOGY = serviceReq.PART_EXAM_DERMATOLOGY;
+                this.HisServiceReqView.PART_EXAM_OEND = serviceReq.PART_EXAM_OEND;
+
+                this.HisServiceReqView.PART_EXAM_EAR = serviceReq.PART_EXAM_EAR;
+                this.HisServiceReqView.PART_EXAM_EAR_RIGHT_NORMAL = serviceReq.PART_EXAM_EAR_RIGHT_NORMAL;
+                this.HisServiceReqView.PART_EXAM_EAR_RIGHT_WHISPER = serviceReq.PART_EXAM_EAR_RIGHT_WHISPER;
+                this.HisServiceReqView.PART_EXAM_EAR_LEFT_NORMAL = serviceReq.PART_EXAM_EAR_LEFT_NORMAL;
+                this.HisServiceReqView.PART_EXAM_EAR_LEFT_WHISPER = serviceReq.PART_EXAM_EAR_LEFT_WHISPER;
+                this.HisServiceReqView.PART_EXAM_NOSE = serviceReq.PART_EXAM_NOSE;
+                this.HisServiceReqView.PART_EXAM_THROAT = serviceReq.PART_EXAM_THROAT;
+                this.HisServiceReqView.PART_EXAM_UPPER_JAW = serviceReq.PART_EXAM_UPPER_JAW;
+                this.HisServiceReqView.PART_EXAM_LOWER_JAW = serviceReq.PART_EXAM_LOWER_JAW;
+                this.HisServiceReqView.PART_EXAM_STOMATOLOGY = serviceReq.PART_EXAM_STOMATOLOGY;
+
+                this.HisServiceReqView.PART_EXAM_EYE = serviceReq.PART_EXAM_EYE;
+                this.HisServiceReqView.PART_EXAM_HORIZONTAL_SIGHT = serviceReq.PART_EXAM_HORIZONTAL_SIGHT;
+                this.HisServiceReqView.PART_EXAM_VERTICAL_SIGHT = serviceReq.PART_EXAM_VERTICAL_SIGHT;
+                this.HisServiceReqView.PART_EXAM_EYE_BLIND_COLOR = serviceReq.PART_EXAM_EYE_BLIND_COLOR;
+                this.HisServiceReqView.PART_EXAM_EYE_TENSION = serviceReq.PART_EXAM_EYE_TENSION;
+                this.HisServiceReqView.PART_EXAM_EYE_TENSION_LEFT = serviceReq.PART_EXAM_EYE_TENSION_LEFT;
+                this.HisServiceReqView.PART_EXAM_EYE_TENSION_RIGHT = serviceReq.PART_EXAM_EYE_TENSION_RIGHT;
+                this.HisServiceReqView.PART_EXAM_EYESIGHT_LEFT = serviceReq.PART_EXAM_EYESIGHT_LEFT;
+                this.HisServiceReqView.PART_EXAM_EYESIGHT_RIGHT = serviceReq.PART_EXAM_EYESIGHT_RIGHT;
+                this.HisServiceReqView.PART_EXAM_HOLE_GLASS_LEFT = serviceReq.PART_EXAM_HOLE_GLASS_LEFT;
+                this.HisServiceReqView.PART_EXAM_HOLE_GLASS_RIGHT = serviceReq.PART_EXAM_HOLE_GLASS_RIGHT;
+                this.HisServiceReqView.PART_EXAM_EYE_ST_PLUS = serviceReq.PART_EXAM_EYE_ST_PLUS;
+                this.HisServiceReqView.PART_EXAM_EYE_ST_MINUS = serviceReq.PART_EXAM_EYE_ST_MINUS;
+                this.HisServiceReqView.PART_EXAM_EYE_COUNT_FINGER = serviceReq.PART_EXAM_EYE_COUNT_FINGER;
+
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_SPH_LEFT = serviceReq.PART_EYE_GLASS_OLD_SPH_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_SPH_RIGHT = serviceReq.PART_EYE_GLASS_OLD_SPH_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_CYL_LEFT = serviceReq.PART_EYE_GLASS_OLD_CYL_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_CYL_RIGHT = serviceReq.PART_EYE_GLASS_OLD_CYL_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_AXE_LEFT = serviceReq.PART_EYE_GLASS_OLD_AXE_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_AXE_RIGHT = serviceReq.PART_EYE_GLASS_OLD_AXE_RIGHT;
+                this.HisServiceReqView.PART_EYESIGHT_GLASS_OLD_LEFT = serviceReq.PART_EYESIGHT_GLASS_OLD_LEFT;
+                this.HisServiceReqView.PART_EYESIGHT_GLASS_OLD_RIGHT = serviceReq.PART_EYESIGHT_GLASS_OLD_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_KCDT_LEFT = serviceReq.PART_EYE_GLASS_OLD_KCDT_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_KCDT_RIGHT = serviceReq.PART_EYE_GLASS_OLD_KCDT_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_ADD_LEFT = serviceReq.PART_EYE_GLASS_OLD_ADD_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_OLD_ADD_RIGHT = serviceReq.PART_EYE_GLASS_OLD_ADD_RIGHT;
+
+                this.HisServiceReqView.PART_EYE_GLASS_SPH_LEFT = serviceReq.PART_EYE_GLASS_SPH_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_SPH_RIGHT = serviceReq.PART_EYE_GLASS_SPH_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_CYL_LEFT = serviceReq.PART_EYE_GLASS_CYL_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_CYL_RIGHT = serviceReq.PART_EYE_GLASS_CYL_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_AXE_LEFT = serviceReq.PART_EYE_GLASS_AXE_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_AXE_RIGHT = serviceReq.PART_EYE_GLASS_AXE_RIGHT;
+                this.HisServiceReqView.PART_EXAM_EYESIGHT_GLASS_LEFT = serviceReq.PART_EXAM_EYESIGHT_GLASS_LEFT;
+                this.HisServiceReqView.PART_EXAM_EYESIGHT_GLASS_RIGHT = serviceReq.PART_EXAM_EYESIGHT_GLASS_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_KCDT_LEFT = serviceReq.PART_EYE_GLASS_KCDT_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_KCDT_RIGHT = serviceReq.PART_EYE_GLASS_KCDT_RIGHT;
+                this.HisServiceReqView.PART_EYE_GLASS_ADD_LEFT = serviceReq.PART_EYE_GLASS_ADD_LEFT;
+                this.HisServiceReqView.PART_EYE_GLASS_ADD_RIGHT = serviceReq.PART_EYE_GLASS_ADD_RIGHT;
+
+                this.HisServiceReqView.SUBCLINICAL = serviceReq.SUBCLINICAL;
+                this.HisServiceReqView.TREATMENT_INSTRUCTION = serviceReq.TREATMENT_INSTRUCTION;
+                this.HisServiceReqView.NOTE = serviceReq.NOTE;
+                this.HisServiceReqView.NEXT_TREAT_INTR_CODE = serviceReq.NEXT_TREAT_INTR_CODE;
+                this.HisServiceReqView.NEXT_TREATMENT_INSTRUCTION = serviceReq.NEXT_TREATMENT_INSTRUCTION;
+                this.HisServiceReqView.HEALTH_EXAM_RANK_ID = serviceReq.HEALTH_EXAM_RANK_ID;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// TK-714: show "Thong tin duoc lay tu lan kham ngay ... - phong ..." when the exam was filled from a source exam, empty otherwise.
+        /// The layout item stays visible: re-showing a hidden item puts it at the row end with its minimum width.
+        /// </summary>
+        private void ShowPreviousExamSourceInfo()
+        {
+            try
+            {
+                if (this.previousExamSource == null)
+                {
+                    lblPreviousExamSource.Text = "";
+                    return;
+                }
+                string date = Inventec.Common.DateTime.Convert.TimeNumberToDateString(this.previousExamSource.INTRUCTION_TIME);
+                var room = HIS.Desktop.LocalStorage.BackendData.BackendDataWorker.Get<V_HIS_ROOM>().FirstOrDefault(o => o.ID == this.previousExamSource.EXECUTE_ROOM_ID);
+                string roomName = room != null ? room.ROOM_NAME : "";
+                lblPreviousExamSource.Text = String.Format(Resources.ResourceMessage.ThongTinLayTuLanKhamTruoc, date, roomName);
             }
             catch (Exception ex)
             {
@@ -1311,6 +1556,20 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                     WaitingManager.Hide();
                     Inventec.Common.Logging.LogSystem.Debug("Get dhst from treatment");
                 }
+                // TK-714: current exam has no vital signs -> take the ones of the source exam, keep the default measuring time
+                bool isDhstFromPreviousExam = false;
+                if ((listDHST == null || listDHST.Count == 0) && this.previousExamSource != null && this.previousExamSource.DHST_ID.HasValue)
+                {
+                    WaitingManager.Show();
+                    HisDhstFilter dhstFilter = new HisDhstFilter();
+                    dhstFilter.ID = this.previousExamSource.DHST_ID;
+                    CommonParam param = new CommonParam();
+                    listDHST = await new BackendAdapter(param)
+                .GetAsync<List<MOS.EFMODEL.DataModels.HIS_DHST>>("api/HisDHST/Get", ApiConsumers.MosConsumer, dhstFilter, param);
+                    WaitingManager.Hide();
+                    isDhstFromPreviousExam = listDHST != null && listDHST.Count > 0;
+                    Inventec.Common.Logging.LogSystem.Debug("Get dhst from previous exam");
+                }
                 if (listDHST != null && listDHST.Count > 0)
                 {
                     listDHST = listDHST.OrderByDescending(o => o.EXECUTE_TIME).ThenByDescending(o => o.ID).ToList();
@@ -1344,6 +1603,8 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                 else
                     currentDhst = null;
 
+                if (isDhstFromPreviousExam && currentDhst != null)
+                    currentDhst.EXECUTE_TIME = null;
                 this.DHSTSetValue(currentDhst);
                 if (IsCheckedGetLastDHSTByPatient)
                 {
