@@ -60,13 +60,14 @@ namespace HIS.Desktop.Plugins.AssignService.AssignService
         private GridControl gridControlTests;
         private GridView gridViewTests;
         private List<BloodBagADO> bags;
-        private Func<List<BloodBagTestADO>> makeDefaultTests;
+        //Tham so: vi tri tui (dem tu 0) => bo xet nghiem mac dinh cua tui do
+        private Func<int, List<BloodBagTestADO>> makeDefaultTests;
         private List<HIS_PATIENT_TYPE> patientTypes;
         private int currentBagIndex = -1;
 
         public List<BloodBagADO> ResultBags { get; private set; }
 
-        public frmBloodBagService(string bloodServiceName, List<BloodBagADO> bags, Func<List<BloodBagTestADO>> makeDefaultTests, List<HIS_PATIENT_TYPE> patientTypes)
+        public frmBloodBagService(string bloodServiceName, List<BloodBagADO> bags, Func<int, List<BloodBagTestADO>> makeDefaultTests, List<HIS_PATIENT_TYPE> patientTypes)
         {
             this.bags = bags != null ? bags.Select(o => o.Clone()).ToList() : new List<BloodBagADO>();
             this.makeDefaultTests = makeDefaultTests;
@@ -239,7 +240,7 @@ namespace HIS.Desktop.Plugins.AssignService.AssignService
                 this.CommitGrid();
                 if (this.currentBagIndex < 0 || this.makeDefaultTests == null)
                     return;
-                this.bags[this.currentBagIndex] = new BloodBagADO() { Tests = this.makeDefaultTests() };
+                this.bags[this.currentBagIndex] = new BloodBagADO() { Tests = this.makeDefaultTests(this.currentBagIndex) };
                 this.BindBag(this.currentBagIndex);
             }
             catch (Exception ex)

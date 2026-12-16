@@ -369,6 +369,9 @@
     <Compile Include="frmServiceReqList__Plus__DeleteSameDepartment.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="frmServiceReqList__Plus__DeleteBloodBagService.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="frmServiceReqList__Plus__InChiDinhTongHopMps190001.cs">
       <SubType>Form</SubType>
     </Compile>
