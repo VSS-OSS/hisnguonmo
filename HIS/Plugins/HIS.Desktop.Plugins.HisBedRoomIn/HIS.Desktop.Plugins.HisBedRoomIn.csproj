@@ -70,6 +70,9 @@
     <Reference Include="DevExpress.XtraNavBar.v15.2, Version=15.2.9.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
     <Reference Include="DevExpress.XtraPrinting.v15.2, Version=15.2.9.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" />
     <Reference Include="DevExpress.XtraRichEdit.v15.2, Version=15.2.9.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a, processorArchitecture=MSIL" />
+    <Reference Include="HIS.Desktop.Plugins.Library.KhaiBaoLuuTru">
+      <HintPath>..\..\..\..\LIB\HIS\HIS.Desktop.Plugins.Library.KhaiBaoLuuTru\HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.dll</HintPath>
+    </Reference>
     <Reference Include="HIS.UC.MenuPrint, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\LIB\HIS\HIS.UC.MenuPrint\HIS.UC.MenuPrint.dll</HintPath>
@@ -182,6 +185,9 @@
       <DependentUpon>FormHisBedRoomIn.cs</DependentUpon>
     </Compile>
     <Compile Include="HisBedRoomIn\FormHisBedRoomIn__BedService.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="HisBedRoomIn\FormHisBedRoomIn__Kbtt.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="HisBedRoomIn\IBedRoomInList.cs" />
