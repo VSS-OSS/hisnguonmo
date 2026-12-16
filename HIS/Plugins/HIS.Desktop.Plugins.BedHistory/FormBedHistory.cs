@@ -1439,6 +1439,10 @@ namespace HIS.Desktop.Plugins.BedHistory
                     bool isServiceReqAssigned = ado.IS_SERVICE_REQ_ASSIGNED == 1;
                     CheckErrorDataBedLog(ado);
 
+                    // TK-609: changing the time of a checked group bed service keeps it checked, so its amount is recalculated at once
+                    bool isKeepChecked = ado.IsChecked && !ado.Error && ado.finishTime.HasValue && ado.finishTime > ado.startTime
+                        && BedAmountGroupWorker.IsGroupService(ado.BED_SERVICE_TYPE_ID ?? 0);
+
                     if (e.Column.FieldName == "startTime")
                     {
                         ado.IsSave = false;
@@ -1461,6 +1465,7 @@ namespace HIS.Desktop.Plugins.BedHistory
                             }
                             ProcessSaveBedLog(ado);
                         }
+                        ado.IsChecked = isKeepChecked && ado.IsSave;
 
                         //if (dataBedADOs != null && dataBedADOs.Count > 0)
                         //{
@@ -1511,6 +1516,7 @@ namespace HIS.Desktop.Plugins.BedHistory
                             }
                             ProcessSaveBedLog(ado);
                         }
+                        ado.IsChecked = isKeepChecked && ado.IsSave;
                         if (!BreakServiceCondition)
                         {
                             RefeshDataToCboBed(0, ado, false);

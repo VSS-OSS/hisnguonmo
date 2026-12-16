@@ -1928,7 +1928,7 @@ namespace HIS.Desktop.Plugins.HisService
             // 
             // cboBedAmountGroup
             // 
-            this.cboBedAmountGroup.Location = new System.Drawing.Point(549, 456);
+            this.cboBedAmountGroup.Location = new System.Drawing.Point(501, 456);
             this.cboBedAmountGroup.Name = "cboBedAmountGroup";
             this.cboBedAmountGroup.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
@@ -1937,7 +1937,7 @@ namespace HIS.Desktop.Plugins.HisService
             this.cboBedAmountGroup.Properties.ShowFooter = false;
             this.cboBedAmountGroup.Properties.ShowHeader = false;
             this.cboBedAmountGroup.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
-            this.cboBedAmountGroup.Size = new System.Drawing.Size(60, 22);
+            this.cboBedAmountGroup.Size = new System.Drawing.Size(110, 22);
             this.cboBedAmountGroup.StyleController = this.lcEditorInfo;
             this.cboBedAmountGroup.TabIndex = 37;
             this.cboBedAmountGroup.ToolTip = "Nhóm tính số lượng dịch vụ giường theo block 12 giờ, chỉ áp dụng cho dịch vụ loại Giường";
@@ -3923,7 +3923,7 @@ namespace HIS.Desktop.Plugins.HisService
             this.lciBedAmountGroup.Size = new System.Drawing.Size(190, 28);
             this.lciBedAmountGroup.Text = "Nhóm dv:";
             this.lciBedAmountGroup.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
-            this.lciBedAmountGroup.TextSize = new System.Drawing.Size(120, 20);
+            this.lciBedAmountGroup.TextSize = new System.Drawing.Size(70, 20);
             this.lciBedAmountGroup.TextToControlDistance = 5;
             // 
             // lciSpMinProcess
