@@ -217,6 +217,7 @@ namespace HIS.Desktop.Plugins.HisService
             this.label1 = new System.Windows.Forms.Label();
             this.spinWARNING = new DevExpress.XtraEditors.SpinEdit();
             this.cboFILM_SIZE = new DevExpress.XtraEditors.GridLookUpEdit();
+            this.cboBedAmountGroup = new DevExpress.XtraEditors.LookUpEdit();
             this.gridView17 = new DevExpress.XtraGrid.Views.Grid.GridView();
             this.spnMaxProcessTime = new DevExpress.XtraEditors.SpinEdit();
             this.cboAttachAssignPrintTypeCode = new DevExpress.XtraEditors.GridLookUpEdit();
@@ -353,6 +354,7 @@ namespace HIS.Desktop.Plugins.HisService
             this.layoutControlItem66 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem45 = new DevExpress.XtraLayout.LayoutControlItem();
             this.lcFILM_SIZE = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciBedAmountGroup = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciSpMinProcess = new DevExpress.XtraLayout.LayoutControlItem();
             this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.layoutControlItem38 = new DevExpress.XtraLayout.LayoutControlItem();
@@ -465,6 +467,7 @@ namespace HIS.Desktop.Plugins.HisService
             ((System.ComponentModel.ISupportInitialize)(this.spMaxTotalProcessTime.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.spinWARNING.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cboFILM_SIZE.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboBedAmountGroup.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridView17)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.spnMaxProcessTime.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cboAttachAssignPrintTypeCode.Properties)).BeginInit();
@@ -594,6 +597,7 @@ namespace HIS.Desktop.Plugins.HisService
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem66)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem45)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcFILM_SIZE)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciBedAmountGroup)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciSpMinProcess)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem38)).BeginInit();
@@ -1524,6 +1528,7 @@ namespace HIS.Desktop.Plugins.HisService
             this.lcEditorInfo.Controls.Add(this.label1);
             this.lcEditorInfo.Controls.Add(this.spinWARNING);
             this.lcEditorInfo.Controls.Add(this.cboFILM_SIZE);
+            this.lcEditorInfo.Controls.Add(this.cboBedAmountGroup);
             this.lcEditorInfo.Controls.Add(this.spnMaxProcessTime);
             this.lcEditorInfo.Controls.Add(this.cboAttachAssignPrintTypeCode);
             this.lcEditorInfo.Controls.Add(this.cboChiSo);
@@ -1914,12 +1919,29 @@ namespace HIS.Desktop.Plugins.HisService
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete)});
             this.cboFILM_SIZE.Properties.NullText = "";
             this.cboFILM_SIZE.Properties.View = this.gridView17;
-            this.cboFILM_SIZE.Size = new System.Drawing.Size(270, 22);
+            this.cboFILM_SIZE.Size = new System.Drawing.Size(80, 22);
             this.cboFILM_SIZE.StyleController = this.lcEditorInfo;
             this.cboFILM_SIZE.TabIndex = 36;
             this.cboFILM_SIZE.ToolTip = "Kích thước phim sử dụng cho chẩn đoán hình ảnh";
             this.cboFILM_SIZE.ButtonClick += new DevExpress.XtraEditors.Controls.ButtonPressedEventHandler(this.cboFILM_SIZE_ButtonClick);
             this.cboFILM_SIZE.KeyUp += new System.Windows.Forms.KeyEventHandler(this.cboFILM_SIZE_KeyUp);
+            // 
+            // cboBedAmountGroup
+            // 
+            this.cboBedAmountGroup.Location = new System.Drawing.Point(501, 456);
+            this.cboBedAmountGroup.Name = "cboBedAmountGroup";
+            this.cboBedAmountGroup.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete)});
+            this.cboBedAmountGroup.Properties.NullText = "";
+            this.cboBedAmountGroup.Properties.ShowFooter = false;
+            this.cboBedAmountGroup.Properties.ShowHeader = false;
+            this.cboBedAmountGroup.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            this.cboBedAmountGroup.Size = new System.Drawing.Size(110, 22);
+            this.cboBedAmountGroup.StyleController = this.lcEditorInfo;
+            this.cboBedAmountGroup.TabIndex = 37;
+            this.cboBedAmountGroup.ToolTip = "Nhóm tính số lượng dịch vụ giường theo block 12 giờ, chỉ áp dụng cho dịch vụ loại Giường";
+            this.cboBedAmountGroup.ButtonClick += new DevExpress.XtraEditors.Controls.ButtonPressedEventHandler(this.cboBedAmountGroup_ButtonClick);
             // 
             // gridView17
             // 
@@ -3254,6 +3276,7 @@ namespace HIS.Desktop.Plugins.HisService
             this.layoutControlItem66,
             this.layoutControlItem45,
             this.lcFILM_SIZE,
+            this.lciBedAmountGroup,
             this.lciSpMinProcess,
             this.emptySpaceItem1,
             this.layoutControlItem38,
@@ -3883,11 +3906,25 @@ namespace HIS.Desktop.Plugins.HisService
             this.lcFILM_SIZE.Location = new System.Drawing.Point(222, 453);
             this.lcFILM_SIZE.Name = "lcFILM_SIZE";
             this.lcFILM_SIZE.OptionsToolTip.ToolTip = "Kích thước phim sử dụng cho chẩn đoán hình ảnh";
-            this.lcFILM_SIZE.Size = new System.Drawing.Size(391, 28);
+            this.lcFILM_SIZE.Size = new System.Drawing.Size(201, 28);
             this.lcFILM_SIZE.Text = "Cỡ phim:";
             this.lcFILM_SIZE.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
             this.lcFILM_SIZE.TextSize = new System.Drawing.Size(110, 20);
             this.lcFILM_SIZE.TextToControlDistance = 5;
+            // 
+            // lciBedAmountGroup
+            // 
+            this.lciBedAmountGroup.AppearanceItemCaption.Options.UseTextOptions = true;
+            this.lciBedAmountGroup.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.lciBedAmountGroup.Control = this.cboBedAmountGroup;
+            this.lciBedAmountGroup.Location = new System.Drawing.Point(423, 453);
+            this.lciBedAmountGroup.Name = "lciBedAmountGroup";
+            this.lciBedAmountGroup.OptionsToolTip.ToolTip = "Nhóm tính số lượng dịch vụ giường theo block 12 giờ, chỉ áp dụng cho dịch vụ loại Giường";
+            this.lciBedAmountGroup.Size = new System.Drawing.Size(190, 28);
+            this.lciBedAmountGroup.Text = "Nhóm dv:";
+            this.lciBedAmountGroup.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
+            this.lciBedAmountGroup.TextSize = new System.Drawing.Size(70, 20);
+            this.lciBedAmountGroup.TextToControlDistance = 5;
             // 
             // lciSpMinProcess
             // 
@@ -4717,6 +4754,7 @@ namespace HIS.Desktop.Plugins.HisService
             ((System.ComponentModel.ISupportInitialize)(this.spMaxTotalProcessTime.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.spinWARNING.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cboFILM_SIZE.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.cboBedAmountGroup.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.gridView17)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.spnMaxProcessTime.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cboAttachAssignPrintTypeCode.Properties)).EndInit();
@@ -4846,6 +4884,7 @@ namespace HIS.Desktop.Plugins.HisService
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem66)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem45)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lcFILM_SIZE)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciBedAmountGroup)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciSpMinProcess)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem38)).EndInit();
@@ -5149,6 +5188,8 @@ namespace HIS.Desktop.Plugins.HisService
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem71;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem4;
         private DevExpress.XtraEditors.GridLookUpEdit cboFILM_SIZE;
+        private DevExpress.XtraEditors.LookUpEdit cboBedAmountGroup;
+        private DevExpress.XtraLayout.LayoutControlItem lciBedAmountGroup;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView17;
         private DevExpress.XtraLayout.LayoutControlItem lcFILM_SIZE;
         private System.Windows.Forms.Label label1;

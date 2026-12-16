@@ -1134,7 +1134,7 @@ namespace HIS.Desktop.Plugins.BedHistory
             // 
             this.Gv_BedServiceType__Gc_SoNgay.Caption = "Số ngày";
             this.Gv_BedServiceType__Gc_SoNgay.ColumnEdit = this.repositoryItemSpinAmount;
-            this.Gv_BedServiceType__Gc_SoNgay.DisplayFormat.FormatString = "#,##0.00";
+            this.Gv_BedServiceType__Gc_SoNgay.DisplayFormat.FormatString = "#,##0.##";
             this.Gv_BedServiceType__Gc_SoNgay.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Custom;
             this.Gv_BedServiceType__Gc_SoNgay.FieldName = "AMOUNT";
             this.Gv_BedServiceType__Gc_SoNgay.Name = "Gv_BedServiceType__Gc_SoNgay";
@@ -1147,7 +1147,7 @@ namespace HIS.Desktop.Plugins.BedHistory
             this.repositoryItemSpinAmount.AutoHeight = false;
             this.repositoryItemSpinAmount.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
             new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo)});
-            this.repositoryItemSpinAmount.DisplayFormat.FormatString = "#,##0.00";
+            this.repositoryItemSpinAmount.DisplayFormat.FormatString = "#,##0.##";
             this.repositoryItemSpinAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Custom;
             this.repositoryItemSpinAmount.EditFormat.FormatString = "#,##0.00";
             this.repositoryItemSpinAmount.EditFormat.FormatType = DevExpress.Utils.FormatType.Custom;

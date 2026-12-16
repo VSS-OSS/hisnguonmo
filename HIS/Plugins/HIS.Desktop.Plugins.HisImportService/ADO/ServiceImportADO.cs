@@ -55,6 +55,8 @@ namespace HIS.Desktop.Plugins.HisImportService.ADO
 
         // TT12 - MAU_05 (DMDICHVUKBCB)
         public string SO_LUONG_CGKT_STR { get; set; }
+        /// <summary>TK-609: "Nhóm dv" column (HIS_SERVICE.BED_AMOUNT_GROUP), raw text from Excel</summary>
+        public string BED_AMOUNT_GROUP_STR { get; set; }
         public string EMR_FORM_CODES { get; set; }
         
         public ServiceImportADO()

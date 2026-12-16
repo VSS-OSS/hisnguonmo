@@ -44,6 +44,10 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
 {
     public partial class frmService : HIS.Desktop.Utility.FormBase
     {
+        /// <summary>TK-609: smallest value of HIS_SERVICE.BED_AMOUNT_GROUP</summary>
+        private const long BED_AMOUNT_GROUP__MIN = 1;
+        /// <summary>TK-609: largest value of HIS_SERVICE.BED_AMOUNT_GROUP</summary>
+        private const long BED_AMOUNT_GROUP__MAX = 3;
         List<ServiceImportADO> serviceAdos;
         List<ServiceImportADO> currentAdos;
         RefeshReference delegateRefresh;
@@ -665,6 +669,22 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
                         else
                         {
                             error += string.Format(Message.MessageImport.KhongHopLe, "SL CGKT");
+                        }
+                    }
+
+                    // TK-609: bed amount group (1..3), only for bed services
+                    if (!string.IsNullOrWhiteSpace(item.BED_AMOUNT_GROUP_STR))
+                    {
+                        long bedAmountGroup = 0;
+                        if (serAdo.SERVICE_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__G
+                            && long.TryParse(item.BED_AMOUNT_GROUP_STR.Trim(), out bedAmountGroup)
+                            && bedAmountGroup >= BED_AMOUNT_GROUP__MIN && bedAmountGroup <= BED_AMOUNT_GROUP__MAX)
+                        {
+                            serAdo.BED_AMOUNT_GROUP = bedAmountGroup;
+                        }
+                        else
+                        {
+                            error += string.Format(Message.MessageImport.KhongHopLe, "Nhóm dv");
                         }
                     }
                     #endregion

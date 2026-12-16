@@ -505,6 +505,9 @@ namespace HIS.Desktop.Plugins.HisService
                 this.lcEditorInfo.Text = Inventec.Common.Resource.Get.Value("UC_HisService.lcEditorInfo.Text", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboFILM_SIZE.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboFILM_SIZE.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboFILM_SIZE.ToolTip = Inventec.Common.Resource.Get.Value("UC_HisService.cboFILM_SIZE.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
+                SetCaptionBedAmountGroup();
+                // item text comes from Lang.resx, so load the combo after LanguageResource is created
+                InitComboBedAmountGroup();
                 this.cboAttachAssignPrintTypeCode.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboAttachAssignPrintTypeCode.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboChiSo.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboChiSo.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboOTHER_PAY_SOURCE.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboOTHER_PAY_SOURCE.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
@@ -785,6 +788,7 @@ namespace HIS.Desktop.Plugins.HisService
                 cboAttachAssignPrintTypeCode.EditValue = null;
                 cboFILM_SIZE.EditValue = null;
                 cboFILM_SIZE.Enabled = false;
+                SetEnableBedAmountGroup(null);
                 cboAppliedPatientType.Enabled = false;
                 cboPatientClassify.Enabled = false;
                 //cboDTTT1.Enabled = false;
@@ -2364,6 +2368,8 @@ namespace HIS.Desktop.Plugins.HisService
                     txtOTHER_PAY_SOURCE.Text = data.OTHER_PAY_SOURCE_ICDS;
                     cboAttachAssignPrintTypeCode.EditValue = data.ATTACH_ASSIGN_PRINT_TYPE_CODE;
                     cboFILM_SIZE.EditValue = data.FILM_SIZE_ID;
+                    SetEnableBedAmountGroup(data.SERVICE_TYPE_ID);
+                    cboBedAmountGroup.EditValue = data.BED_AMOUNT_GROUP;
                     cboSampleType.EditValue = data.SAMPLE_TYPE_CODE;
                     cboPetroleum.EditValue = data.PETROLEUM_CODE;
                     //load phieu benh an
@@ -2750,6 +2756,7 @@ namespace HIS.Desktop.Plugins.HisService
                 cboRationGroup.EditValue = null;
                 cboFILM_SIZE.Enabled = false;
                 cboFILM_SIZE.EditValue = null;
+                SetEnableBedAmountGroup(null);
                 layoutControlItem35.Enabled = false;
                 setEnableSpinHein(true);
                 cboChiSo.Enabled = false;
@@ -3500,6 +3507,7 @@ namespace HIS.Desktop.Plugins.HisService
                 {
                     currentDTO.FILM_SIZE_ID = null;
                 }
+                currentDTO.BED_AMOUNT_GROUP = GetBedAmountGroup();
 
                 currentDTO.SAMPLE_TYPE_CODE = cboSampleType.EditValue != null ? cboSampleType.EditValue.ToString() : null;
                 if (cboPetroleum.EditValue != null)
@@ -4879,6 +4887,7 @@ namespace HIS.Desktop.Plugins.HisService
                 {
                     SetEnableDD(true);
                     var servicceType = Inventec.Common.TypeConvert.Parse.ToInt64(cboServiceType.EditValue.ToString() ?? "0");
+                    SetEnableBedAmountGroup(servicceType);
                     if (!typeIdNotShowPtttInfos.Contains(servicceType))
                     {
                         SetEnablePTTT(true, servicceType == IMSys.DbConfig.HIS_RS.HIS_SERVICE_TYPE.ID__PT);
