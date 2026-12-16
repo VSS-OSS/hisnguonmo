@@ -1,4 +1,4 @@
-/* IVT
+﻿/* IVT
  * @Project : hisnguonmo
  * Copyright (C) 2017 INVENTEC
  *  
@@ -124,6 +124,17 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcSupplierName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.GvMaterial_GcManufacturerName = new DevExpress.XtraGrid.Columns.GridColumn();
             this.GvMaterial_GcNationalName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcInAmount = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcRemainAmount = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcBidDecisionDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcWinningProductCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcWinningCommercialName = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcContractNumber = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcContractDate = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcValidFromTime = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcValidToTime = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcTechnicalServiceCode = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.GvMaterial_GcTechnicalFeature = new DevExpress.XtraGrid.Columns.GridColumn();
             this.GvMaterial_GcCreateTime = new DevExpress.XtraGrid.Columns.GridColumn();
             this.GvMaterial_GcCreator = new DevExpress.XtraGrid.Columns.GridColumn();
             this.GvMaterial_GcModifyTime = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -730,6 +741,17 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcSupplierName,
             this.GvMaterial_GcManufacturerName,
             this.GvMaterial_GcNationalName,
+            this.GvMaterial_GcInAmount,
+            this.GvMaterial_GcRemainAmount,
+            this.GvMaterial_GcBidDecisionDate,
+            this.GvMaterial_GcWinningProductCode,
+            this.GvMaterial_GcWinningCommercialName,
+            this.GvMaterial_GcContractNumber,
+            this.GvMaterial_GcContractDate,
+            this.GvMaterial_GcValidFromTime,
+            this.GvMaterial_GcValidToTime,
+            this.GvMaterial_GcTechnicalServiceCode,
+            this.GvMaterial_GcTechnicalFeature,
             this.GvMaterial_GcCreateTime,
             this.GvMaterial_GcCreator,
             this.GvMaterial_GcModifyTime,
@@ -761,6 +783,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcStt.Name = "GvMaterial_GcStt";
             this.GvMaterial_GcStt.OptionsColumn.AllowEdit = false;
             this.GvMaterial_GcStt.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.GvMaterial_GcStt.Fixed = DevExpress.XtraGrid.Columns.FixedStyle.Left;
             this.GvMaterial_GcStt.Visible = true;
             this.GvMaterial_GcStt.VisibleIndex = 1;
             this.GvMaterial_GcStt.Width = 40;
@@ -772,6 +795,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_Lock.FieldName = "LOCK";
             this.GvMaterial_Lock.Name = "GvMaterial_Lock";
             this.GvMaterial_Lock.OptionsColumn.ShowCaption = false;
+            this.GvMaterial_Lock.Fixed = DevExpress.XtraGrid.Columns.FixedStyle.Left;
             this.GvMaterial_Lock.Visible = true;
             this.GvMaterial_Lock.VisibleIndex = 2;
             this.GvMaterial_Lock.Width = 30;
@@ -791,6 +815,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcMaterialTypeCode.FieldName = "MATERIAL_TYPE_CODE_STR";
             this.GvMaterial_GcMaterialTypeCode.Name = "GvMaterial_GcMaterialTypeCode";
             this.GvMaterial_GcMaterialTypeCode.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.GvMaterial_GcMaterialTypeCode.Fixed = DevExpress.XtraGrid.Columns.FixedStyle.Left;
             this.GvMaterial_GcMaterialTypeCode.Visible = true;
             this.GvMaterial_GcMaterialTypeCode.VisibleIndex = 3;
             this.GvMaterial_GcMaterialTypeCode.Width = 80;
@@ -801,6 +826,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcMaterialTypeName.FieldName = "MATERIAL_TYPE_NAME_STR";
             this.GvMaterial_GcMaterialTypeName.Name = "GvMaterial_GcMaterialTypeName";
             this.GvMaterial_GcMaterialTypeName.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.GvMaterial_GcMaterialTypeName.Fixed = DevExpress.XtraGrid.Columns.FixedStyle.Left;
             this.GvMaterial_GcMaterialTypeName.Visible = true;
             this.GvMaterial_GcMaterialTypeName.VisibleIndex = 4;
             this.GvMaterial_GcMaterialTypeName.Width = 117;
@@ -857,7 +883,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcImpPrice.Name = "GvMaterial_GcImpPrice";
             this.GvMaterial_GcImpPrice.OptionsColumn.AllowEdit = false;
             this.GvMaterial_GcImpPrice.Visible = true;
-            this.GvMaterial_GcImpPrice.VisibleIndex = 8;
+            this.GvMaterial_GcImpPrice.VisibleIndex = 10;
             this.GvMaterial_GcImpPrice.Width = 100;
             // 
             // GvMaterial_GcImpVatRatio
@@ -873,7 +899,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcImpVatRatio.Name = "GvMaterial_GcImpVatRatio";
             this.GvMaterial_GcImpVatRatio.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.GvMaterial_GcImpVatRatio.Visible = true;
-            this.GvMaterial_GcImpVatRatio.VisibleIndex = 9;
+            this.GvMaterial_GcImpVatRatio.VisibleIndex = 11;
             this.GvMaterial_GcImpVatRatio.Width = 50;
             // 
             // GvMaterial_GcAjustAmount
@@ -888,7 +914,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcAjustAmount.Name = "GvMaterial_GcAjustAmount";
             this.GvMaterial_GcAjustAmount.OptionsColumn.AllowEdit = true;
             this.GvMaterial_GcAjustAmount.Visible = true;
-            this.GvMaterial_GcAjustAmount.VisibleIndex = 10;
+            this.GvMaterial_GcAjustAmount.VisibleIndex = 12;
             // 
             // repositoryItemButtonEdit2
             // 
@@ -906,7 +932,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcTTThau.Name = "GvMaterial_GcTTThau";
             this.GvMaterial_GcTTThau.OptionsColumn.AllowEdit = false;
             this.GvMaterial_GcTTThau.Visible = true;
-            this.GvMaterial_GcTTThau.VisibleIndex = 11;
+            this.GvMaterial_GcTTThau.VisibleIndex = 13;
             this.GvMaterial_GcTTThau.Width = 100;
             // 
             // GvMaterial_GcSerViceUnitName
@@ -917,7 +943,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcSerViceUnitName.OptionsColumn.AllowEdit = false;
             this.GvMaterial_GcSerViceUnitName.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.GvMaterial_GcSerViceUnitName.Visible = true;
-            this.GvMaterial_GcSerViceUnitName.VisibleIndex = 12;
+            this.GvMaterial_GcSerViceUnitName.VisibleIndex = 14;
             this.GvMaterial_GcSerViceUnitName.Width = 80;
             // 
             // GvMaterial_GcBidNumber
@@ -926,6 +952,9 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcBidNumber.FieldName = "BID_NUMBER";
             this.GvMaterial_GcBidNumber.Name = "GvMaterial_GcBidNumber";
             this.GvMaterial_GcBidNumber.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcBidNumber.Visible = true;
+            this.GvMaterial_GcBidNumber.VisibleIndex = 21;
+            this.GvMaterial_GcBidNumber.Width = 180;
             // 
             // GvMaterial_GcBidNumOrder
             // 
@@ -934,7 +963,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcBidNumOrder.Name = "GvMaterial_GcBidNumOrder";
             this.GvMaterial_GcBidNumOrder.OptionsColumn.AllowEdit = false;
             this.GvMaterial_GcBidNumOrder.Visible = true;
-            this.GvMaterial_GcBidNumOrder.VisibleIndex = 13;
+            this.GvMaterial_GcBidNumOrder.VisibleIndex = 15;
             // 
             // gridColumn7
             // 
@@ -942,7 +971,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.gridColumn7.FieldName = "BID_PACKAGE_CODE";
             this.gridColumn7.Name = "gridColumn7";
             this.gridColumn7.Visible = true;
-            this.gridColumn7.VisibleIndex = 14;
+            this.gridColumn7.VisibleIndex = 16;
             // 
             // gridColumn4
             // 
@@ -952,12 +981,17 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.gridColumn4.OptionsColumn.AllowEdit = false;
             this.gridColumn4.ToolTip = "Nhóm thầu";
             this.gridColumn4.Visible = true;
-            this.gridColumn4.VisibleIndex = 15;
+            this.gridColumn4.VisibleIndex = 17;
             // 
             // GvMaterial_GcRegisterNumber
             // 
-            this.GvMaterial_GcRegisterNumber.Caption = "Số đăng ký";
+            this.GvMaterial_GcRegisterNumber.Caption = "Số lưu hành";
+            this.GvMaterial_GcRegisterNumber.FieldName = "REGISTER_NUMBER";
             this.GvMaterial_GcRegisterNumber.Name = "GvMaterial_GcRegisterNumber";
+            this.GvMaterial_GcRegisterNumber.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcRegisterNumber.Visible = true;
+            this.GvMaterial_GcRegisterNumber.VisibleIndex = 22;
+            this.GvMaterial_GcRegisterNumber.Width = 120;
             // 
             // GvMaterial_GcSupplierName
             // 
@@ -965,7 +999,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcSupplierName.FieldName = "SUPPLIER_NAME";
             this.GvMaterial_GcSupplierName.Name = "GvMaterial_GcSupplierName";
             this.GvMaterial_GcSupplierName.Visible = true;
-            this.GvMaterial_GcSupplierName.VisibleIndex = 16;
+            this.GvMaterial_GcSupplierName.VisibleIndex = 18;
             this.GvMaterial_GcSupplierName.Width = 126;
             // 
             // GvMaterial_GcManufacturerName
@@ -974,7 +1008,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcManufacturerName.FieldName = "MANUFACTURER_NAME";
             this.GvMaterial_GcManufacturerName.Name = "GvMaterial_GcManufacturerName";
             this.GvMaterial_GcManufacturerName.Visible = true;
-            this.GvMaterial_GcManufacturerName.VisibleIndex = 17;
+            this.GvMaterial_GcManufacturerName.VisibleIndex = 19;
             // 
             // GvMaterial_GcNationalName
             // 
@@ -982,7 +1016,134 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcNationalName.FieldName = "NATIONAL_NAME";
             this.GvMaterial_GcNationalName.Name = "GvMaterial_GcNationalName";
             this.GvMaterial_GcNationalName.Visible = true;
-            this.GvMaterial_GcNationalName.VisibleIndex = 18;
+            this.GvMaterial_GcNationalName.VisibleIndex = 20;
+            // 
+            // GvMaterial_GcInAmount
+            // 
+            this.GvMaterial_GcInAmount.AppearanceCell.Options.UseTextOptions = true;
+            this.GvMaterial_GcInAmount.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.GvMaterial_GcInAmount.AppearanceHeader.Options.UseTextOptions = true;
+            this.GvMaterial_GcInAmount.AppearanceHeader.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.GvMaterial_GcInAmount.Caption = "Số lượng đã mua sắm";
+            this.GvMaterial_GcInAmount.DisplayFormat.FormatString = "#,##0.00";
+            this.GvMaterial_GcInAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Custom;
+            this.GvMaterial_GcInAmount.FieldName = "IN_AMOUNT";
+            this.GvMaterial_GcInAmount.Name = "GvMaterial_GcInAmount";
+            this.GvMaterial_GcInAmount.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcInAmount.Visible = true;
+            this.GvMaterial_GcInAmount.VisibleIndex = 8;
+            this.GvMaterial_GcInAmount.Width = 110;
+            // 
+            // GvMaterial_GcRemainAmount
+            // 
+            this.GvMaterial_GcRemainAmount.AppearanceCell.Options.UseTextOptions = true;
+            this.GvMaterial_GcRemainAmount.AppearanceCell.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.GvMaterial_GcRemainAmount.AppearanceHeader.Options.UseTextOptions = true;
+            this.GvMaterial_GcRemainAmount.AppearanceHeader.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
+            this.GvMaterial_GcRemainAmount.Caption = "Số lượng còn lại có thể mua sắm";
+            this.GvMaterial_GcRemainAmount.DisplayFormat.FormatString = "#,##0.00";
+            this.GvMaterial_GcRemainAmount.DisplayFormat.FormatType = DevExpress.Utils.FormatType.Custom;
+            this.GvMaterial_GcRemainAmount.FieldName = "REMAIN_AMOUNT";
+            this.GvMaterial_GcRemainAmount.Name = "GvMaterial_GcRemainAmount";
+            this.GvMaterial_GcRemainAmount.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcRemainAmount.UnboundType = DevExpress.Data.UnboundColumnType.Decimal;
+            this.GvMaterial_GcRemainAmount.Visible = true;
+            this.GvMaterial_GcRemainAmount.VisibleIndex = 9;
+            this.GvMaterial_GcRemainAmount.Width = 150;
+            // 
+            // GvMaterial_GcBidDecisionDate
+            // 
+            this.GvMaterial_GcBidDecisionDate.Caption = "Ngày ban hành QĐ";
+            this.GvMaterial_GcBidDecisionDate.FieldName = "BID_DECISION_DATE_DISPLAY";
+            this.GvMaterial_GcBidDecisionDate.Name = "GvMaterial_GcBidDecisionDate";
+            this.GvMaterial_GcBidDecisionDate.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcBidDecisionDate.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.GvMaterial_GcBidDecisionDate.Visible = true;
+            this.GvMaterial_GcBidDecisionDate.VisibleIndex = 23;
+            this.GvMaterial_GcBidDecisionDate.Width = 110;
+            // 
+            // GvMaterial_GcWinningProductCode
+            // 
+            this.GvMaterial_GcWinningProductCode.Caption = "Mã hiệu sản phẩm trúng thầu";
+            this.GvMaterial_GcWinningProductCode.FieldName = "WINNING_PRODUCT_CODE";
+            this.GvMaterial_GcWinningProductCode.Name = "GvMaterial_GcWinningProductCode";
+            this.GvMaterial_GcWinningProductCode.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcWinningProductCode.Visible = true;
+            this.GvMaterial_GcWinningProductCode.VisibleIndex = 24;
+            this.GvMaterial_GcWinningProductCode.Width = 140;
+            // 
+            // GvMaterial_GcWinningCommercialName
+            // 
+            this.GvMaterial_GcWinningCommercialName.Caption = "Tên thương mại sản phẩm trúng thầu theo QĐ trúng thầu";
+            this.GvMaterial_GcWinningCommercialName.FieldName = "WINNING_COMMERCIAL_NAME";
+            this.GvMaterial_GcWinningCommercialName.Name = "GvMaterial_GcWinningCommercialName";
+            this.GvMaterial_GcWinningCommercialName.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcWinningCommercialName.Visible = true;
+            this.GvMaterial_GcWinningCommercialName.VisibleIndex = 25;
+            this.GvMaterial_GcWinningCommercialName.Width = 200;
+            // 
+            // GvMaterial_GcContractNumber
+            // 
+            this.GvMaterial_GcContractNumber.Caption = "Số hợp đồng";
+            this.GvMaterial_GcContractNumber.FieldName = "CONTRACT_NUMBER";
+            this.GvMaterial_GcContractNumber.Name = "GvMaterial_GcContractNumber";
+            this.GvMaterial_GcContractNumber.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcContractNumber.Visible = true;
+            this.GvMaterial_GcContractNumber.VisibleIndex = 26;
+            this.GvMaterial_GcContractNumber.Width = 120;
+            // 
+            // GvMaterial_GcContractDate
+            // 
+            this.GvMaterial_GcContractDate.Caption = "Ngày hợp đồng";
+            this.GvMaterial_GcContractDate.FieldName = "CONTRACT_DATE_DISPLAY";
+            this.GvMaterial_GcContractDate.Name = "GvMaterial_GcContractDate";
+            this.GvMaterial_GcContractDate.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcContractDate.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.GvMaterial_GcContractDate.Visible = true;
+            this.GvMaterial_GcContractDate.VisibleIndex = 27;
+            this.GvMaterial_GcContractDate.Width = 110;
+            // 
+            // GvMaterial_GcValidFromTime
+            // 
+            this.GvMaterial_GcValidFromTime.Caption = "Hiệu lực hợp đồng từ";
+            this.GvMaterial_GcValidFromTime.FieldName = "VALID_FROM_TIME_DISPLAY";
+            this.GvMaterial_GcValidFromTime.Name = "GvMaterial_GcValidFromTime";
+            this.GvMaterial_GcValidFromTime.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcValidFromTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.GvMaterial_GcValidFromTime.Visible = true;
+            this.GvMaterial_GcValidFromTime.VisibleIndex = 28;
+            this.GvMaterial_GcValidFromTime.Width = 120;
+            // 
+            // GvMaterial_GcValidToTime
+            // 
+            this.GvMaterial_GcValidToTime.Caption = "Hiệu lực hợp đồng đến";
+            this.GvMaterial_GcValidToTime.FieldName = "VALID_TO_TIME_DISPLAY";
+            this.GvMaterial_GcValidToTime.Name = "GvMaterial_GcValidToTime";
+            this.GvMaterial_GcValidToTime.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcValidToTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
+            this.GvMaterial_GcValidToTime.Visible = true;
+            this.GvMaterial_GcValidToTime.VisibleIndex = 29;
+            this.GvMaterial_GcValidToTime.Width = 120;
+            // 
+            // GvMaterial_GcTechnicalServiceCode
+            // 
+            this.GvMaterial_GcTechnicalServiceCode.Caption = "DVKT";
+            this.GvMaterial_GcTechnicalServiceCode.FieldName = "TECHNICAL_SERVICE_CODE";
+            this.GvMaterial_GcTechnicalServiceCode.Name = "GvMaterial_GcTechnicalServiceCode";
+            this.GvMaterial_GcTechnicalServiceCode.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcTechnicalServiceCode.Visible = true;
+            this.GvMaterial_GcTechnicalServiceCode.VisibleIndex = 30;
+            this.GvMaterial_GcTechnicalServiceCode.Width = 100;
+            // 
+            // GvMaterial_GcTechnicalFeature
+            // 
+            this.GvMaterial_GcTechnicalFeature.Caption = "Tính năng kỹ thuật";
+            this.GvMaterial_GcTechnicalFeature.FieldName = "TECHNICAL_FEATURE";
+            this.GvMaterial_GcTechnicalFeature.Name = "GvMaterial_GcTechnicalFeature";
+            this.GvMaterial_GcTechnicalFeature.OptionsColumn.AllowEdit = false;
+            this.GvMaterial_GcTechnicalFeature.Visible = true;
+            this.GvMaterial_GcTechnicalFeature.VisibleIndex = 31;
+            this.GvMaterial_GcTechnicalFeature.Width = 200;
             // 
             // GvMaterial_GcCreateTime
             // 
@@ -996,7 +1157,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcCreateTime.OptionsColumn.AllowEdit = false;
             this.GvMaterial_GcCreateTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.GvMaterial_GcCreateTime.Visible = true;
-            this.GvMaterial_GcCreateTime.VisibleIndex = 19;
+            this.GvMaterial_GcCreateTime.VisibleIndex = 32;
             this.GvMaterial_GcCreateTime.Width = 120;
             // 
             // GvMaterial_GcCreator
@@ -1019,7 +1180,7 @@ namespace HIS.Desktop.Plugins.BidDetail
             this.GvMaterial_GcModifyTime.OptionsColumn.AllowEdit = false;
             this.GvMaterial_GcModifyTime.UnboundType = DevExpress.Data.UnboundColumnType.Object;
             this.GvMaterial_GcModifyTime.Visible = true;
-            this.GvMaterial_GcModifyTime.VisibleIndex = 20;
+            this.GvMaterial_GcModifyTime.VisibleIndex = 33;
             this.GvMaterial_GcModifyTime.Width = 120;
             // 
             // GvMaterial_GcModifier
@@ -1509,6 +1670,17 @@ namespace HIS.Desktop.Plugins.BidDetail
         private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcSerViceUnitName;
         private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcBidNumber;
         private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcBidNumOrder;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcInAmount;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcRemainAmount;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcBidDecisionDate;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcWinningProductCode;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcWinningCommercialName;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcContractNumber;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcContractDate;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcValidFromTime;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcValidToTime;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcTechnicalServiceCode;
+        private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcTechnicalFeature;
         private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcCreateTime;
         private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcCreator;
         private DevExpress.XtraGrid.Columns.GridColumn GvMaterial_GcModifyTime;

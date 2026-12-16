@@ -193,7 +193,7 @@
     <value>Đơn vị</value>
   </data>
   <data name="FormBidDetail.GvMaterial_GcBidNumber.Caption" xml:space="preserve">
-    <value>Số thầu</value>
+    <value>Quyết định phê duyệt kết quả trúng thầu</value>
   </data>
   <data name="FormBidDetail.GvMaterial_GcBidNumOrder.Caption" xml:space="preserve">
     <value>STT thầu</value>
@@ -331,6 +331,39 @@
     <value>Nước sản xuất</value>
   </data>
   <data name="FormBidDetail.GvMaterial_GcRegisterNumber.Caption" xml:space="preserve">
-    <value>Số đăng ký</value>
+    <value>Số lưu hành</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcInAmount.Caption" xml:space="preserve">
+    <value>Số lượng đã mua sắm</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcRemainAmount.Caption" xml:space="preserve">
+    <value>Số lượng còn lại có thể mua sắm</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcBidDecisionDate.Caption" xml:space="preserve">
+    <value>Ngày ban hành QĐ</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcWinningProductCode.Caption" xml:space="preserve">
+    <value>Mã hiệu sản phẩm trúng thầu</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcWinningCommercialName.Caption" xml:space="preserve">
+    <value>Tên thương mại sản phẩm trúng thầu theo QĐ trúng thầu</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcContractNumber.Caption" xml:space="preserve">
+    <value>Số hợp đồng</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcContractDate.Caption" xml:space="preserve">
+    <value>Ngày hợp đồng</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcValidFromTime.Caption" xml:space="preserve">
+    <value>Hiệu lực hợp đồng từ</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcValidToTime.Caption" xml:space="preserve">
+    <value>Hiệu lực hợp đồng đến</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcTechnicalServiceCode.Caption" xml:space="preserve">
+    <value>DVKT</value>
+  </data>
+  <data name="FormBidDetail.GvMaterial_GcTechnicalFeature.Caption" xml:space="preserve">
+    <value>Tính năng kỹ thuật</value>
   </data>
 </root>
