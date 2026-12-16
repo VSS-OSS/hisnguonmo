@@ -102,6 +102,7 @@ Không có.
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 10/12/2026 | phuongnm | **TK-328 (BV Bạch Mai)** — Thêm ô lọc **Người tạo** (`cboCreator`, ACS_USER) cạnh ô tìm kiếm, `SetFilter` truyền `filter.CREATOR`; chọn người tạo thì tải lại lưới khi đóng danh sách, nút x xóa lọc và tải lại. Nút **Xóa** chỉ bật khi dòng đang hoạt động và `CREATOR` = tài khoản đăng nhập (`IsCreatedByCurrentUser`). csproj thêm tham chiếu ACS.EFMODEL, Inventec.UC.Login, Inventec.Token.ClientSystem. Đi cùng MR backend/emr cùng nhánh (API xóa chỉ cho người tạo). Lập tài liệu module này. |
+| 15/12/2026 | phuongnm | **TK-328 sửa lỗi test lần 1 (Lỗi 3)** — Bấm x ở ô Người tạo rồi bấm Tìm kiếm (hoặc xóa 1 dòng) thì ô tự hiện lại người tạo cũ và lưới lọc lại; xóa trắng chữ trong ô cũng không bỏ được lọc. Nguyên nhân: GridLookUpEdit đứng riêng mặc định không nhận giá trị null — khi rời ô, giá trị null bị trả về `OldEditValue`, chữ rỗng thì hiện lại chữ cũ. Sửa: `cboCreator.Properties.AllowNullInput = True`; bắt `ProcessNewValue` để chữ rỗng = bỏ lọc (null) rồi tải lại; nút x, đóng danh sách, xóa trắng cùng đi qua `ReloadWhenCreatorFilterChanged` (chỉ tải lại khi giá trị lọc khác lần tải trước). Đi cùng MR backend/emr sửa kiểm tra người tạo ở nhánh Truncate và thêm `api/EmrBusiness/DeleteList`. |
 
 ## 9. Test Cases
 
@@ -122,6 +123,10 @@ Không có.
 - [ ] Chọn một người tạo trong danh sách → đóng danh sách → lưới chỉ còn dòng của người đó.
 - [ ] Gõ loginname vào ô Người tạo → Tìm kiếm → lưới chỉ còn dòng của người đó.
 - [ ] Bấm x trên ô Người tạo → ô trống, lưới hiện lại mọi người tạo.
+- [ ] Chọn người tạo → bấm vào lưới → bấm x → bấm Tìm kiếm (Ctrl F): ô vẫn trống, lưới vẫn đủ mọi người tạo (lỗi 3 test lần 1).
+- [ ] Bấm x → xóa 1 dòng của mình → lưới tải lại vẫn đủ mọi người tạo, ô Người tạo vẫn trống.
+- [ ] Đang lọc theo người tạo → xóa trắng chữ trong ô → bấm ra ngoài (hoặc Tìm kiếm): ô trống, lưới hiện mọi người tạo.
+- [ ] Gõ loginname không có trong danh sách → rời ô: ô quay về giá trị trước (hành vi chuẩn của DevExpress).
 - [ ] Kết hợp Từ khóa + Người tạo → lọc cả hai điều kiện.
 
 Tự động: testhispro `Tests/HIS.UI.Tests/EmrBusiness/EmrBusinessTests.cs` (NVK-001..004) — PASS 4/4 trên agent CI ngày 10/12/2026 (pipeline 7060).

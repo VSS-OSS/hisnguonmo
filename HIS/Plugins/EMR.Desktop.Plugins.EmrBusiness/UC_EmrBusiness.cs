@@ -59,6 +59,8 @@ namespace EMR.Desktop.Plugins.EmrBusiness
     public partial class UC_EmrBusiness : HIS.Desktop.Utility.UserControlBase
     {
         private string currentLoginName;
+        /// <summary>Creator filter used by the last grid load (null = all creators)</summary>
+        private string loadedCreatorFilter;
         #region Declera variable
         Module moduleData;
         PagingGrid pagingGrid;
@@ -263,6 +265,46 @@ namespace EMR.Desktop.Plugins.EmrBusiness
                 columnInfos.Add(new ColumnInfo("USERNAME", "", 250, 2));
                 ControlEditorADO controlEditorADO = new ControlEditorADO("LOGINNAME", "LOGINNAME", columnInfos, false, 350);
                 ControlEditorLoader.Load(cboCreator, users, controlEditorADO);
+                // A standalone GridLookUpEdit restores OldEditValue on Validating when its value is null
+                // unless null input is allowed -> the "x" button would bring the previous creator back
+                cboCreator.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
+                cboCreator.ProcessNewValue -= cboCreator_ProcessNewValue;
+                cboCreator.ProcessNewValue += cboCreator_ProcessNewValue;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void cboCreator_ProcessNewValue(object sender, DevExpress.XtraEditors.Controls.ProcessNewValueEventArgs e)
+        {
+            try
+            {
+                // Cleared text means "no creator filter": accept null instead of letting GridLookUpEdit restore the old creator
+                if (e.DisplayValue == null || String.IsNullOrWhiteSpace(e.DisplayValue.ToString()))
+                {
+                    e.Handled = true;
+                    // Reload after validation completes; skipped if a search already used the cleared filter
+                    this.BeginInvoke(new Action(ReloadWhenCreatorFilterChanged));
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void ReloadWhenCreatorFilterChanged()
+        {
+            try
+            {
+                if (this.IsDisposed || !this.IsHandleCreated)
+                    return;
+                if (!String.Equals(GetCreatorFilter(), this.loadedCreatorFilter, StringComparison.OrdinalIgnoreCase))
+                {
+                    FillDataToGridControl();
+                }
             }
             catch (Exception ex)
             {
@@ -301,7 +343,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
                 if (e.Button.Kind == ButtonPredefines.Delete)
                 {
                     cboCreator.EditValue = null;
-                    FillDataToGridControl();
+                    ReloadWhenCreatorFilterChanged();
                 }
             }
             catch (Exception ex)
@@ -316,7 +358,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
             {
                 if (e.CloseMode == PopupCloseMode.Normal)
                 {
-                    FillDataToGridControl();
+                    ReloadWhenCreatorFilterChanged();
                 }
             }
             catch (Exception ex)
@@ -333,6 +375,7 @@ namespace EMR.Desktop.Plugins.EmrBusiness
                 filter.ORDER_FIELD = "MODIFY_TIME";
                 filter.KEY_WORD = txtSearch.Text.Trim();
                 filter.CREATOR = GetCreatorFilter();
+                this.loadedCreatorFilter = filter.CREATOR;
             }
             catch (Exception ex)
             {
