@@ -204,4 +204,7 @@
   <data name="UCTreatmentEndTypeExt.SKINNY.III" xml:space="preserve">
     <value>(Gầy độ III)</value>
   </data>
+  <data name="frmSickLeave.lblInheritSource.Text" xml:space="preserve">
+    <value>Thông tin được lấy từ đợt điều trị {0} – kết thúc ngày {1}. Vui lòng kiểm tra lại trước khi lưu.</value>
+  </data>
 </root>
