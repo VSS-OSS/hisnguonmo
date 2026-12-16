@@ -70,6 +70,10 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute.Config
         private const string CONFIG_KEY__IS_AUTO_SET_EXAM_INFO_BY_PREVIOUS_TREATMENT_IN_CASE_OF_OUT_PATIENT = "HIS.Desktop.Plugins.ExamServiceReqExecute.IsAutoSetExamInforByPreviousTreatmentInCaseOfOutPatient";
         internal static bool IsAutoSetExamInforByPreviousTreatmentInCaseOfOutPatient;
 
+        // TK-714: fill exam info (except diagnosis) from the patient's latest saved exam
+        private const string CONFIG_KEY__IS_AUTO_SET_EXAM_INFO_BY_PREVIOUS_EXAM = "HIS.Desktop.Plugins.ExamServiceReqExecute.IsAutoSetExamInforByPreviousExam";
+        internal static bool IsAutoSetExamInforByPreviousExam;
+
         private const string CONFIG_KEY__IS_ALLOW_PRINT_NO_MEDICINE = "HIS.Desktop.Plugins.ExamServiceReqExecute.IsAllowPrintNoMedicinePrescription";
         internal static bool IsAllowPrintNoMedicine;
 
@@ -257,6 +261,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute.Config
                 IsCheckPreviousPrescription = (GetValue(CONFIG_KEY__IS_CHECK_PREVIOUS_PRESCRIPTION) == GlobalVariables.CommonStringTrue);
                 IsNotRequiredFee = GetValue(CONFIG_KEY_DefaultIsNotRequireFeeForNonBhyt) == GlobalVariables.CommonStringTrue;
                 IsAutoSetExamInforByPreviousTreatmentInCaseOfOutPatient = GetValue(CONFIG_KEY__IS_AUTO_SET_EXAM_INFO_BY_PREVIOUS_TREATMENT_IN_CASE_OF_OUT_PATIENT) == GlobalVariables.CommonStringTrue;
+                IsAutoSetExamInforByPreviousExam = GetValue(CONFIG_KEY__IS_AUTO_SET_EXAM_INFO_BY_PREVIOUS_EXAM) == GlobalVariables.CommonStringTrue;
                 IsAllowPrintNoMedicine = GetValue(CONFIG_KEY__IS_ALLOW_PRINT_NO_MEDICINE) == GlobalVariables.CommonStringTrue;
                 MPS_PrintPrescription = GetValue(CONFIG_KEY__MPS_PrintPrescription);
                 IsAutoSetIcdWhenFinishInOtherExam = GetValue(AUTO_SET_ICD_WHEN_FINISH_IN_ADDITION_EXAM) == GlobalVariables.CommonStringTrue;

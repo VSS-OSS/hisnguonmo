@@ -258,4 +258,7 @@
   <data name="IcdChinhLaBenhManTinhChuaTichManTinh" xml:space="preserve">
     <value>Mã bệnh chính {0} là bệnh mãn tính nhưng hồ sơ chưa được tích "Mãn tính". Bạn có muốn tiếp tục kết thúc điều trị không?</value>
   </data>
+  <data name="Plugin_ExamServiceReqExecute__ThongTinLayTuLanKhamTruoc" xml:space="preserve">
+    <value>Thông tin được lấy từ lần khám ngày {0} – {1}. Vui lòng kiểm tra lại trước khi lưu.</value>
+  </data>
 </root>

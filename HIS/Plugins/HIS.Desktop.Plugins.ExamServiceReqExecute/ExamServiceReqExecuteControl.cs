@@ -10173,21 +10173,23 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                 chkPART_EXAM_EYE_BLIND_COLOR__MMXLC.Checked = data.PART_EXAM_EYE_BLIND_COLOR == 4;
                 chkPART_EXAM_EYE_BLIND_COLOR__MMV.Checked = data.PART_EXAM_EYE_BLIND_COLOR == 5;
                 ////mat sang toi
-                chkPartExamEyeStPlus.Checked = data.PART_EXAM_EYE_ST_MINUS == 1;
+                // TK-714: ST+ reads its own column
+                chkPartExamEyeStPlus.Checked = data.PART_EXAM_EYE_ST_PLUS == 1;
                 chkPartExamEyeStMinus.Checked = data.PART_EXAM_EYE_ST_MINUS == 1;
                 ////
                 cboPartExamEyeTension.EditValue = data.PART_EXAM_EYE_TENSION;
                 txtNhanApPhai.Text = data.PART_EXAM_EYE_TENSION_RIGHT;
                 txtNhanApTrai.Text = data.PART_EXAM_EYE_TENSION_LEFT;
-                txtThiLucKhongKinhPhai.Text = data.PART_EXAM_EYESIGHT_GLASS_RIGHT;
-                txtThiLucKhongKinhTrai.Text = data.PART_EXAM_EYESIGHT_GLASS_LEFT;
+                // TK-714: eyesight without glasses reads PART_EXAM_EYESIGHT_*, not the glasses columns
+                txtThiLucKhongKinhPhai.Text = data.PART_EXAM_EYESIGHT_RIGHT;
+                txtThiLucKhongKinhTrai.Text = data.PART_EXAM_EYESIGHT_LEFT;
                 txtKinhLoPhai.Text = data.PART_EXAM_HOLE_GLASS_RIGHT;
                 txtKinhLoTrai.Text = data.PART_EXAM_HOLE_GLASS_LEFT;
                 ////
                 chkPART_EXAM_HORIZONTAL_SIGHT__BT.Checked = data.PART_EXAM_HORIZONTAL_SIGHT == 1;
                 chkPART_EXAM_HORIZONTAL_SIGHT__HC.Checked = data.PART_EXAM_HORIZONTAL_SIGHT == 2;
                 chkPART_EXAM_VERTICAL_SIGHT__BT.Checked = data.PART_EXAM_VERTICAL_SIGHT == 1;
-                chkPART_EXAM_VERTICAL_SIGHT__HC.Checked = data.PART_EXAM_VERTICAL_SIGHT == 1;
+                chkPART_EXAM_VERTICAL_SIGHT__HC.Checked = data.PART_EXAM_VERTICAL_SIGHT == 2;
 
                 ////kinh cu mp
                 txtPartEyeGlassOldSphRight.Text = data.PART_EYE_GLASS_OLD_SPH_RIGHT;
@@ -10204,12 +10206,13 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                 txtPartEyeGlassOldKcdtLeft.Text = data.PART_EYE_GLASS_OLD_KCDT_LEFT;
                 txtPartEyeGlassOldAddLeft.Text = data.PART_EYE_GLASS_OLD_ADD_LEFT;
                 ////kinh moi mp
-                txtPartEyeGlassSphRight.Text = data.PART_EYE_GLASS_SPH_LEFT;
-                txtPartEyeGlassCylRight.Text = data.PART_EYE_GLASS_CYL_LEFT;
-                txtPartEyeGlassAxeRight.Text = data.PART_EYE_GLASS_AXE_LEFT;
+                // TK-714: right eye reads the *_RIGHT columns
+                txtPartEyeGlassSphRight.Text = data.PART_EYE_GLASS_SPH_RIGHT;
+                txtPartEyeGlassCylRight.Text = data.PART_EYE_GLASS_CYL_RIGHT;
+                txtPartEyeGlassAxeRight.Text = data.PART_EYE_GLASS_AXE_RIGHT;
                 txtPartExamEyeSightGlassRight.Text = data.PART_EXAM_EYESIGHT_GLASS_RIGHT;
-                txtPartEyeGlassKcdtRight.Text = data.PART_EYE_GLASS_KCDT_LEFT;
-                txtPartEyeGlassAddRight.Text = data.PART_EYE_GLASS_ADD_LEFT;
+                txtPartEyeGlassKcdtRight.Text = data.PART_EYE_GLASS_KCDT_RIGHT;
+                txtPartEyeGlassAddRight.Text = data.PART_EYE_GLASS_ADD_RIGHT;
                 ////kinh moi mt
                 txtPartEyeGlassSphLeft.Text = data.PART_EYE_GLASS_SPH_LEFT;
                 txtPartEyeGlassCylLeft.Text = data.PART_EYE_GLASS_CYL_LEFT;
@@ -10221,7 +10224,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                 #endregion
                 LogSystem.Debug("FillDataCopyToControl.Load thanh cong mat");
                 ///noi tiet
-                txtNoiTiet.Text = data.PART_EXAM;
+                txtNoiTiet.Text = data.PART_EXAM_OEND;
                 txtPartExamMental.Text = data.PART_EXAM_MENTAL;
                 txtPartExamNutrition.Text = data.PART_EXAM_NUTRITION;
                 txtPartExamMotion.Text = data.PART_EXAM_MOTION;
@@ -10273,7 +10276,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                     if (listDhst != null)
                     {
                         var dhst = listDhst.FirstOrDefault();
-                        dtExecuteTime.DateTime = Inventec.Common.DateTime.Convert.TimeNumberToSystemDateTime(dhst.EXECUTE_TIME ?? 0) ?? DateTime.Now;
+                        // TK-714: measuring time keeps its current value, not the copied exam's
                         if (dhst.PULSE != null) spinPulse.EditValue = dhst.PULSE;
                         if (dhst.BLOOD_PRESSURE_MAX != null) spinBloodPressureMax.EditValue = dhst.BLOOD_PRESSURE_MAX;
                         if (dhst.BLOOD_PRESSURE_MIN != null) spinBloodPressureMin.EditValue = dhst.BLOOD_PRESSURE_MIN;

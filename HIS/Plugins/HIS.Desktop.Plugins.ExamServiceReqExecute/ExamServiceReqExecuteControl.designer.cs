@@ -594,6 +594,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             this.txtPathologicalHistory = new DevExpress.XtraEditors.MemoEdit();
             this.txtPathologicalProcess = new DevExpress.XtraEditors.MemoEdit();
             this.txtSick = new DevExpress.XtraEditors.LabelControl();
+            this.lblPreviousExamSource = new DevExpress.XtraEditors.LabelControl();
             this.layoutControlGroup2 = new DevExpress.XtraLayout.LayoutControlGroup();
             this.lblCaptionPathologicalProcess = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciIcds = new DevExpress.XtraLayout.LayoutControlItem();
@@ -668,6 +669,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             this.layoutControlItem158 = new DevExpress.XtraLayout.LayoutControlItem();
             this.emptySpaceItem15 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.emptySpaceItem16 = new DevExpress.XtraLayout.EmptySpaceItem();
+            this.lciPreviousExamSource = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciStartTime = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem153 = new DevExpress.XtraLayout.LayoutControlItem();
             this.lblCaptionNgayThuCuaBenh = new DevExpress.XtraLayout.LayoutControlItem();
@@ -1195,6 +1197,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem158)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem15)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem16)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciPreviousExamSource)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciStartTime)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem153)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lblCaptionNgayThuCuaBenh)).BeginInit();
@@ -1529,6 +1532,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             this.layoutControl3.Controls.Add(this.txtPathologicalHistory);
             this.layoutControl3.Controls.Add(this.txtPathologicalProcess);
             this.layoutControl3.Controls.Add(this.txtSick);
+            this.layoutControl3.Controls.Add(this.lblPreviousExamSource);
             this.layoutControl3.Location = new System.Drawing.Point(2, 2);
             this.layoutControl3.Name = "layoutControl3";
             this.layoutControl3.OptionsCustomizationForm.DesignTimeCustomizationFormPositionAndSize = new System.Drawing.Rectangle(6, 194, 250, 350);
@@ -6969,6 +6973,17 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             this.txtSick.TabIndex = 2;
             this.txtSick.Text = " của bệnh";
             // 
+            // lblPreviousExamSource
+            // 
+            this.lblPreviousExamSource.Appearance.ForeColor = System.Drawing.Color.Maroon;
+            this.lblPreviousExamSource.AutoEllipsis = true;
+            this.lblPreviousExamSource.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            this.lblPreviousExamSource.Location = new System.Drawing.Point(816, 622);
+            this.lblPreviousExamSource.Name = "lblPreviousExamSource";
+            this.lblPreviousExamSource.Size = new System.Drawing.Size(628, 20);
+            this.lblPreviousExamSource.StyleController = this.layoutControl3;
+            this.lblPreviousExamSource.TabIndex = 3;
+            // 
             // layoutControlGroup2
             // 
             this.layoutControlGroup2.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
@@ -7007,6 +7022,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             this.layoutControlItem158,
             this.emptySpaceItem15,
             this.emptySpaceItem16,
+            this.lciPreviousExamSource,
             this.lciStartTime,
             this.layoutControlItem153,
             this.lblCaptionNgayThuCuaBenh,
@@ -7908,8 +7924,17 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             this.emptySpaceItem16.AllowHotTrack = false;
             this.emptySpaceItem16.Location = new System.Drawing.Point(804, 620);
             this.emptySpaceItem16.Name = "emptySpaceItem16";
-            this.emptySpaceItem16.Size = new System.Drawing.Size(642, 24);
+            this.emptySpaceItem16.Size = new System.Drawing.Size(10, 24);
             this.emptySpaceItem16.TextSize = new System.Drawing.Size(0, 0);
+            // 
+            // lciPreviousExamSource
+            // 
+            this.lciPreviousExamSource.Control = this.lblPreviousExamSource;
+            this.lciPreviousExamSource.Location = new System.Drawing.Point(814, 620);
+            this.lciPreviousExamSource.Name = "lciPreviousExamSource";
+            this.lciPreviousExamSource.Size = new System.Drawing.Size(632, 24);
+            this.lciPreviousExamSource.TextSize = new System.Drawing.Size(0, 0);
+            this.lciPreviousExamSource.TextVisible = false;
             // 
             // lciStartTime
             // 
@@ -8910,6 +8935,7 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem158)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem15)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem16)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciPreviousExamSource)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciStartTime)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem153)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lblCaptionNgayThuCuaBenh)).EndInit();
@@ -9518,6 +9544,8 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem158;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem15;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem16;
+        private DevExpress.XtraEditors.LabelControl lblPreviousExamSource;
+        private DevExpress.XtraLayout.LayoutControlItem lciPreviousExamSource;
         private DevExpress.XtraEditors.LabelControl lblARCPCR;
         private DevExpress.XtraLayout.LayoutControlItem lciARCPCR;
         private DevExpress.XtraEditors.DateEdit dtpStartTime;
