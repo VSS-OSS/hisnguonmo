@@ -1193,6 +1193,38 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
         decimal recieptAmountAll = 0;
         decimal invoiceAmountAll = 0;
 
+        /// <summary>
+        /// SERVICE_ID của các dòng thuốc/vật tư kinh doanh (loại thuốc/vật tư IS_BUSINESS = 1).
+        /// Gọi thẳng API (không dùng cache) để khớp backend, loại mới khai báo cũng nhận ngay.
+        /// Chỉ cần khi bật khóa MEDICINE_MATERIAL_ALWAYS_RECIEPT.
+        /// </summary>
+        private HashSet<long> GetBusinessGoodsServiceIds(List<V_HIS_SERE_SERV_5> sereServs)
+        {
+            HashSet<long> result = new HashSet<long>();
+            if (!HisConfig.MEDICINE_MATERIAL_ALWAYS_RECIEPT || sereServs == null) return result;
+
+            List<long> mediServiceIds = sereServs.Where(o => o.MEDICINE_ID.HasValue).Select(o => o.SERVICE_ID).Distinct().ToList();
+            if (mediServiceIds.Count > 0)
+            {
+                HisMedicineTypeViewFilter filter = new HisMedicineTypeViewFilter();
+                filter.SERVICE_IDs = mediServiceIds;
+                List<V_HIS_MEDICINE_TYPE> types = new BackendAdapter(new CommonParam()).Get<List<V_HIS_MEDICINE_TYPE>>("api/HisMedicineType/GetView", ApiConsumers.MosConsumer, filter, null);
+                if (types != null)
+                    result.UnionWith(types.Where(o => o.IS_BUSINESS == HisConfig.IS_TRUE).Select(o => o.SERVICE_ID));
+            }
+
+            List<long> mateServiceIds = sereServs.Where(o => o.MATERIAL_ID.HasValue).Select(o => o.SERVICE_ID).Distinct().ToList();
+            if (mateServiceIds.Count > 0)
+            {
+                HisMaterialTypeViewFilter filter = new HisMaterialTypeViewFilter();
+                filter.SERVICE_IDs = mateServiceIds;
+                List<V_HIS_MATERIAL_TYPE> types = new BackendAdapter(new CommonParam()).Get<List<V_HIS_MATERIAL_TYPE>>("api/HisMaterialType/GetView", ApiConsumers.MosConsumer, filter, null);
+                if (types != null)
+                    result.UnionWith(types.Where(o => o.IS_BUSINESS == HisConfig.IS_TRUE).Select(o => o.SERVICE_ID));
+            }
+            return result;
+        }
+
         private void LoadListSereServ()
         {
             try
@@ -1253,6 +1285,10 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                         // Two-book split strategy resolved from config MOS.HIS_TRANSACTION.BILL_TWO_BOOK.OPTION.
                         // Adding a new option = adding a calculator in MOS.LibraryBillTwoBook; this method stays unchanged.
                         IBillTwoBookCalculator billCalculator = BillCalculatorFactory.Create(HisConfig.BILL_TWO_BOOK__OPTION);
+
+                        // Thuốc/vật tư kinh doanh nhà thuốc (loại IS_BUSINESS = 1): khi bật khóa
+                        // MEDICINE_MATERIAL_ALWAYS_RECIEPT vẫn luôn vào sổ hóa đơn dịch vụ.
+                        HashSet<long> businessGoodsServiceIds = GetBusinessGoodsServiceIds(inputSereServs);
 
                         // Chỉ thu phần đồng chi trả BHYT khi hồ sơ điều trị đã kết thúc.
                         // Hồ sơ đã kết thúc: IS_PAUSE = 1.
@@ -1338,24 +1374,30 @@ namespace HIS.Desktop.Plugins.TransactionBillTwoInOne
                                 PatientTypeIdFee = HisConfig.PATIENT_TYPE_ID__IS_FEE,
                                 PatientTypeIdService = HisConfig.PATIENT_TYPE_ID__SERVICE,
                                 LstPatientType = lstPaty,
-                                IsMedicineMaterialAlwaysReciept = HisConfig.MEDICINE_MATERIAL_ALWAYS_RECIEPT
+                                IsMedicineMaterialAlwaysReciept = HisConfig.MEDICINE_MATERIAL_ALWAYS_RECIEPT,
+                                IsBusinessGoods = businessGoodsServiceIds.Contains(item.SERVICE_ID)
                             });
 
                             // Bật công tắc: chỉ còn phải thu phần chênh giữa số tiền của sổ và số đã thu trên sổ đó.
                             // Tắt công tắc: giữ hành vi cũ — dịch vụ đã có bất kỳ chứng từ nào thì bỏ hẳn khỏi cây.
                             // Dòng thuốc/vật tư đã lỡ thu ở sổ hóa đơn TRƯỚC khi bật khóa TK-162: khoản đó
                             // nay thuộc sổ biên lai, phải trừ luôn vào sổ biên lai để không đòi thu lần hai.
+                            // Ngược lại, thuốc/vật tư kinh doanh nhà thuốc (TDL_BILL_OPTION = 0) luôn vào sổ hóa đơn:
+                            // khoản đã lỡ thu ở sổ biên lai cũng trừ vào sổ hóa đơn.
                             // Công thức phải giống hệt backend (HisTransactionBillTwoBookCreate).
-                            bool goodsToReciept = HisConfig.MEDICINE_MATERIAL_ALWAYS_RECIEPT
+                            bool goods = HisConfig.MEDICINE_MATERIAL_ALWAYS_RECIEPT
                                 && (item.MEDICINE_ID.HasValue || item.MATERIAL_ID.HasValue);
+                            bool goodsToInvoice = goods && (businessGoodsServiceIds.Contains(item.SERVICE_ID) || item.TDL_BILL_OPTION == 0);
+                            bool goodsToReciept = goods && !goodsToInvoice;
                             decimal paidForReciept = goodsToReciept ? paidReciept + paidInvoice : paidReciept;
+                            decimal paidForInvoice = goodsToInvoice ? paidReciept + paidInvoice : paidInvoice;
 
                             decimal recieptRemain, invoiceRemain;
                             if (HisConfig.ALLOW_COLLECT_SHORTFALL)
                             {
                                 recieptRemain = billCalcResult.RecieptAmount - paidForReciept;
                                 if (recieptRemain < 0) recieptRemain = 0;
-                                invoiceRemain = billCalcResult.InvoiceAmount - paidInvoice;
+                                invoiceRemain = billCalcResult.InvoiceAmount - paidForInvoice;
                                 if (invoiceRemain < 0) invoiceRemain = 0;
                             }
                             else
