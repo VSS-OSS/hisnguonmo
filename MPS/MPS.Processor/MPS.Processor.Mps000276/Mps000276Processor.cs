@@ -47,6 +47,10 @@ namespace MPS.Processor.Mps000276
         private List<Mps000276ADO> _ListSereServGroupNonKsk;
         private List<ServiceNumOderAdo> _ListServiceNumOder = new List<ServiceNumOderAdo>();
         private List<TreatmentADO> _ListTreatment = new List<TreatmentADO>();
+        //Luot chi dinh theo loai y lenh tren phieu (bang ReqTypeTurnCodes)
+        private List<ReqTypeTurnCodeADO> _ListReqTypeTurnCode = new List<ReqTypeTurnCodeADO>();
+        //Dich vu khong nam tren phieu (bang OtherSereServs): chua co nghiep vu xac dinh nen de rong
+        private List<Mps000276ADO> _ListOtherSereServ = new List<Mps000276ADO>();
         //Tong so thu tu da cap theo tung phong thuc hien (key: EXECUTE_ROOM_ID)
         private Dictionary<long, long> _TotalNumOrderByRoom = null;
         //Cau hinh co san cua he thong: vien co sinh STT rieng cho cac chi dinh "uu tien" hay khong
@@ -119,6 +123,7 @@ namespace MPS.Processor.Mps000276
                 SetSingleKeyQrCode();
                 SetSingleKey();
                 this.ProcessListData();
+                this.ProcessReqTypeTurnCode();
                 Inventec.Common.FlexCellExport.ProcessSingleTag singleTag = new Inventec.Common.FlexCellExport.ProcessSingleTag();
                 Inventec.Common.FlexCellExport.ProcessBarCodeTag barCodeTag = new Inventec.Common.FlexCellExport.ProcessBarCodeTag();
                 Inventec.Common.FlexCellExport.ProcessObjectTag objectTag = new Inventec.Common.FlexCellExport.ProcessObjectTag();
@@ -151,6 +156,11 @@ namespace MPS.Processor.Mps000276
                 objectTag.AddRelationship(store, "SereServGroupNonKsks", "SereServNonKsks", "ParentServiceCode", "ParentServiceCode");
 
                 objectTag.AddObjectData(store, "ServiceNumOrder", this._ListServiceNumOder.Distinct().ToList());
+
+                //Mau in khoi dich vu theo luot chi dinh khai bao 2 bang nay o sheet <#Config>;
+                //thieu bang thi FlexCel bao loi va khong xem truoc/in duoc phieu
+                objectTag.AddObjectData(store, "ReqTypeTurnCodes", this._ListReqTypeTurnCode);
+                objectTag.AddObjectData(store, "OtherSereServs", this._ListOtherSereServ);
 
                 objectTag.AddRelationship(store, "CashierRooms", "SereServs", "CashierRoomId", "CashierRoomId");
                 objectTag.AddRelationship(store, "CashierRooms", "SereServKsks", "CashierRoomId", "CashierRoomId");
@@ -260,6 +270,81 @@ namespace MPS.Processor.Mps000276
             }
         }
 
+        /// <summary>
+        /// Gom cac y lenh tren phieu theo (loai y lenh, ma luot chi dinh) thanh bang ReqTypeTurnCodes.
+        /// Y lenh khong co ma luot van gom thanh 1 dong (ASSIGN_TURN_CODE = null) de mau van in duoc dich vu cua no.
+        /// So goi lay mau/noi lay mau lay theo y lenh dau tien (theo ID) trong luot co thong tin nay.
+        /// </summary>
+        void ProcessReqTypeTurnCode()
+        {
+            try
+            {
+                this._ListReqTypeTurnCode = new List<ReqTypeTurnCodeADO>();
+                if (rdo == null || rdo._vServiceReqs == null || rdo._vServiceReqs.Count <= 0)
+                {
+                    return;
+                }
+
+                var groups = rdo._vServiceReqs
+                    .OrderBy(o => o.ID)
+                    .GroupBy(o => new { o.SERVICE_REQ_TYPE_CODE, o.ASSIGN_TURN_CODE })
+                    .ToList();
+                foreach (var group in groups)
+                {
+                    ReqTypeTurnCodeADO ado = new ReqTypeTurnCodeADO();
+                    ado.SERVICE_REQ_TYPE_CODE = group.Key.SERVICE_REQ_TYPE_CODE;
+                    ado.ASSIGN_TURN_CODE = group.Key.ASSIGN_TURN_CODE;
+                    ado.IS_OTHER = false;
+
+                    V_HIS_SERVICE_REQ sampleReq = group.FirstOrDefault(o => o.CALL_SAMPLE_ORDER.HasValue || !String.IsNullOrWhiteSpace(o.SAMPLE_ROOM_NAME));
+                    if (sampleReq != null)
+                    {
+                        ado.CALL_SAMPLE_ORDER = sampleReq.CALL_SAMPLE_ORDER;
+                        ado.SAMPLE_ROOM_CODE = sampleReq.SAMPLE_ROOM_CODE;
+                        ado.SAMPLE_ROOM_NAME = sampleReq.SAMPLE_ROOM_NAME;
+                    }
+
+                    if (!String.IsNullOrWhiteSpace(ado.ASSIGN_TURN_CODE))
+                    {
+                        ado.BARCODE_PRINT = this.ProcessBarcode(ado.ASSIGN_TURN_CODE);
+                    }
+
+                    this._ListReqTypeTurnCode.Add(ado);
+                }
+            }
+            catch (Exception ex)
+            {
+                this._ListReqTypeTurnCode = new List<ReqTypeTurnCodeADO>();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Tao anh ma vach CODE128 (cung kich thuoc ma vach benh nhan tren phieu). Loi thi tra null, van in phieu.
+        /// </summary>
+        byte[] ProcessBarcode(string data)
+        {
+            byte[] result = null;
+            try
+            {
+                Inventec.Common.BarcodeLib.Barcode barcode = new Inventec.Common.BarcodeLib.Barcode(data);
+                barcode.Alignment = Inventec.Common.BarcodeLib.AlignmentPositions.CENTER;
+                barcode.Width = 120;
+                barcode.Height = 40;
+                barcode.RotateFlipType = RotateFlipType.Rotate180FlipXY;
+                barcode.LabelPosition = Inventec.Common.BarcodeLib.LabelPositions.BOTTOMCENTER;
+                barcode.EncodedType = Inventec.Common.BarcodeLib.TYPE.CODE128;
+                barcode.IncludeLabel = true;
+                result = Inventec.Common.FlexCellExport.Common.ConverterImageToArray(barcode.Encode(barcode.EncodedType, barcode.RawData));
+            }
+            catch (Exception ex)
+            {
+                result = null;
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return result;
+        }
+
         void ProcessListData()
         {
             try
@@ -346,6 +431,7 @@ namespace MPS.Processor.Mps000276
                         ado.SampleRoomName = sr.SAMPLE_ROOM_NAME;
                         ado.ASSIGN_TURN_CODE = sr.ASSIGN_TURN_CODE;
                         ado.Note = !string.IsNullOrWhiteSpace(ext?.INSTRUCTION_NOTE) ? ext.INSTRUCTION_NOTE : "";
+                        ado.INSTRUCTION_NOTE = ado.Note;
 
                         //Doi tuong uu tien cua y lenh chua dong nay
                         ado.IsPriority = ((sr.PRIORITY ?? 0) != 0) ? 1 : 0;
@@ -723,6 +809,9 @@ namespace MPS.Processor.Mps000276
                 AddObjectKeyIntoListkey<HIS_TREATMENT>(rdo._Treatment);
                 AddObjectKeyIntoListkey<V_HIS_PATIENT_TYPE_ALTER>(rdo._PatientTypeAlter, false);
                 AddObjectKeyIntoListkey<V_HIS_ROOM>(rdo._vHisRoom, false);
+                //Ngay sinh benh nhan (mau tinh tuoi bang FlFuncCalculateAge(<#PATIENT_DOB;>...))
+                if (rdo._Treatment != null)
+                    this.SetSingleKey(new KeyValue(Mps000276ExtendSingleKey.PATIENT_DOB, rdo._Treatment.TDL_PATIENT_DOB));
                 if (rdo._vServiceReqs != null && rdo._vServiceReqs.Count > 0)
                 {
                     this.SetSingleKey(new KeyValue(Mps000276ExtendSingleKey.REQUEST_ROOM_ADDRESS, rdo._vServiceReqs.FirstOrDefault().REQUEST_ROOM_ADDRESS));
