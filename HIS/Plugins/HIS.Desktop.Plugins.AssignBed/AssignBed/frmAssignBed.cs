@@ -942,6 +942,8 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
                         {
                             if (item.IsChecked && item.PATIENT_TYPE_ID != 0 && (item.IsExpend ?? false) == false)
                             {
+                                // TK-609: total price of group bed services follows the calculated amount
+                                decimal amount = BedAmountGroupWorker.IsGroupService(item.SERVICE_ID) ? (item.QUANTITY ?? item.AMOUNT) : item.AMOUNT;
                                 var servicePaties = HIS.Desktop.LocalStorage.BackendData.BranchDataWorker.ServicePatyWithListPatientType(item.SERVICE_ID, this.patientTypeIdAls);
                                 V_HIS_SERVICE_PATY data_ServicePrice = null;
                                 if (servicePaties != null && servicePaties.Count > 0 && this.requestRoom != null)
@@ -1010,23 +1012,23 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
                                         if (item.HEIN_LIMIT_PRICE.HasValue
                                             && item.HEIN_LIMIT_PRICE.Value > 0)
                                         {
-                                            totalPrice += item.AMOUNT * item.HEIN_LIMIT_PRICE.Value;
+                                            totalPrice += amount * item.HEIN_LIMIT_PRICE.Value;
                                         }
                                         else if (item.HEIN_LIMIT_RATIO.HasValue
                                             && item.HEIN_LIMIT_RATIO.Value > 0
                                             && data_ServicePrice != null)
                                         {
-                                            totalPrice += (item.AMOUNT * data_ServicePrice.PRICE * (1 + data_ServicePrice.VAT_RATIO) * item.HEIN_LIMIT_RATIO.Value);
+                                            totalPrice += (amount * data_ServicePrice.PRICE * (1 + data_ServicePrice.VAT_RATIO) * item.HEIN_LIMIT_RATIO.Value);
                                         }
                                         else if (data_ServicePrice != null)
                                         {
-                                            totalPrice += (item.AMOUNT * data_ServicePrice.PRICE * (1 + data_ServicePrice.VAT_RATIO));
+                                            totalPrice += (amount * data_ServicePrice.PRICE * (1 + data_ServicePrice.VAT_RATIO));
                                         }
                                     }
                                     else if (data_ServicePrice != null)
                                     {
 
-                                        totalPrice += (item.AMOUNT * data_ServicePrice.PRICE * (1 + data_ServicePrice.VAT_RATIO));
+                                        totalPrice += (amount * data_ServicePrice.PRICE * (1 + data_ServicePrice.VAT_RATIO));
                                     }
                                 }
                             }
@@ -3408,7 +3410,11 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
                                 if (qty > 0 && view != null && !this.isSyncingQuantityTimeTo)
                                 {
                                     var timeFromValue = view.GetRowCellValue(e.RowHandle, "TIME_FROM");
-                                    if (timeFromValue is DateTime timeFrom)
+                                    // TK-609: for group bed services only the first default finish time comes from the quantity,
+                                    // after that an amount typed by admin must not change the finish time
+                                    bool isGroupService = BedAmountGroupWorker.IsGroupService(sereServADO.SERVICE_ID);
+                                    bool hasTimeTo = view.GetRowCellValue(e.RowHandle, "TIME_TO") is DateTime;
+                                    if (timeFromValue is DateTime timeFrom && !(isGroupService && hasTimeTo))
                                     {
                                         int roundedQty = (int)Math.Ceiling(qty);
                                         int daysToAdd = Math.Max(0, roundedQty - 1);
@@ -3421,6 +3427,10 @@ namespace HIS.Desktop.Plugins.AssignBed.AssignBed
                                         finally
                                         {
                                             this.isSyncingQuantityTimeTo = false;
+                                        }
+                                        if (isGroupService)
+                                        {
+                                            this.RecalculateBedAmountGroup(view, e.RowHandle, sereServADO);
                                         }
                                     }
                                 }
