@@ -87,6 +87,7 @@ namespace MPS.Processor.Mps000346.PDO
         public string MEDICINE_PARENT_NAME { get; set; }
         public string STORAGE_CONDITION_CODE { get; set; }
         public string STORAGE_CONDITION_NAME { get; set; }
+        public string SCIENTIFIC_NAME { get; set; }
 
         public Mps000346ADO()
         {
