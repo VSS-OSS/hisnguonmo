@@ -80,6 +80,7 @@ Không in trực tiếp trong plugin này (in giấy nghỉ do `HIS.Desktop.Plug
 | 08/07/2026 | phuongnm | PTTK_49141 — Bổ sung cấu hình `SickLeave.RequireCccdNumber`. Khi bật (=1): caption "Số CCCD/HC" và "Ngày cấp" hiển thị màu Maroon và bắt buộc nhập (cảnh báo trên ô, chặn lưu). Mặc định (=0): giữ nguyên hành vi cũ. Chỉ sửa frontend (`frmSickLeave.cs`, `frmSickLeave__Validate.cs`). |
 | 13/07/2026 | phuongnm | PTTK_49141 (mở rộng) — Áp cùng config-gate cho **màn khám**: UC `HIS.UC.Sick` (dùng bởi `ExamServiceReqExecute` → `HIS.UC.ExamTreatmentFinish` → `frmPopUpSick`) có 2 ô CCCD/Ngày cấp riêng (`txtCccd`/`cboCccdDay`). Thêm `ApplyRequireCccdConfig()` trong `UCSick.cs` — dùng CHUNG config key. Nhóm kê đơn + kết thúc điều trị đã dùng chung `frmSickLeave` nên tự động dính. |
 | 14/07/2026 | phuongnm | PTTK_49141 (mở rộng) — Màn **"Thông tin kết thúc khác"** (Danh sách điều trị → chuột phải) = `HIS.Desktop.Plugins.PregnancyRest` / `FormPregnancyRest` (form riêng thứ 3, `txtCccdNumber`/`dteCccdDate`). Form này trước đây LUÔN bắt buộc Số CCCD (không theo config) → nay bọc theo config `RequireCccdNumber` (`ApplyRequireCccdConfig()` + gate trong `ProcessSaveNPrint`): config=0 KHÔNG bắt buộc; config=1 bắt buộc CẢ Số CCCD + Ngày cấp + nhãn Maroon. Giữ kiểm tra độ dài khi có nhập. |
+| 15/12/2026 | thongdq | TK-713 (BV Phụ sản Mê Kông) — Hộp thoại `frmSickLeave` tự điền các trường hành chính (họ tên mẹ/bố, người thân, quan hệ, nơi làm việc, CCCD/HC + ngày cấp, số thẻ BHYT, mã BHXH) từ đợt điều trị gần nhất của cùng bệnh nhân (`OUT_TIME` lớn nhất, khác hồ sơ hiện tại) đã kết thúc cùng loại "TT bổ sung"; hiện dòng báo nguồn `lblInheritSource` (khoa kết thúc + ngày ra). Không điền khi đã có dữ liệu nhập lần này hoặc hồ sơ hiện tại đã lưu đúng loại. Chỉ sửa máy trạm. "Nghỉ việc hưởng BHXH" là ID 1 (ID 3 đã gộp vào ID 1 từ 2019, `HIS_RS/0190.0_20190621/14.sql`; mã loại tùy viện, vd `XH` ở Mê Kông, `NO` ở DB test), Nghỉ dưỡng thai là ID 2. Dòng báo nguồn mặc định ẩn. |
 
 ## 9. Test Cases
 
@@ -93,3 +94,15 @@ Không in trực tiếp trong plugin này (in giấy nghỉ do `HIS.Desktop.Plug
 - [ ] Ngày cấp trống → nhấn Lưu → cảnh báo trên ô Ngày cấp, chặn lưu.
 - [ ] Cả hai đã nhập (CCCD hợp lệ 9/12 ký tự) → lưu thành công.
 - [ ] Thứ tự focus khi nhiều trường trống: Nơi làm việc → Mã BHXH → Phương pháp điều trị → Số CCCD → Ngày cấp.
+
+### TK-713 — Tự điền từ đợt trước
+- [ ] Bệnh nhân chưa có đợt nào kết thúc cùng loại → hộp thoại như cũ, không có dòng báo nguồn.
+- [ ] Đợt 1 kết thúc Nghỉ việc hưởng BHXH (ID 1), nhập đủ các ô.
+- [ ] Đợt 2 chọn cùng loại → các ô kế thừa (kể cả số thẻ BHYT) lấy từ đợt 1; dòng báo nguồn đúng khoa + ngày ra đợt 1.
+- [ ] Số chứng từ, Mã, Người cấp, Số ngày, Nghỉ từ/đến, đình chỉ thai, PP điều trị, Ghi chú không lấy từ đợt 1.
+- [ ] Đợt nguồn trống một trường kế thừa → ô đó trống.
+- [ ] Bấm Đồng ý rồi mở lại trong cùng lần kết thúc → giữ dữ liệu vừa nhập.
+- [ ] Mở lại hồ sơ đã kết thúc cùng loại rồi kết thúc lần nữa → hiện dữ liệu của chính hồ sơ, không có dòng báo nguồn.
+- [ ] Nghỉ dưỡng thai (ID 2): chỉ lấy nguồn từ hồ sơ Nghỉ dưỡng thai, không lấy hồ sơ ID 1; bệnh nhân khác cùng tên không bị lấy.
+- [ ] Đợt 1 có, đợt 2 không chọn loại này, đợt 3 chọn → lấy từ đợt 1; đợt 4 sau khi đợt 3 lưu → lấy từ đợt 3.
+- [ ] Đóng bằng X → không ghi nhận; bỏ trống PP điều trị → vẫn báo lỗi như cũ.

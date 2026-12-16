@@ -238,6 +238,8 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
                                 cboDateCCCD.DateTime = dt.Value;
                         }
                     }
+
+                    FillFromSourceTreatment();
                 }
 
                 if (type == FormEnum.TYPE.NGHI_DUONG_THAI)

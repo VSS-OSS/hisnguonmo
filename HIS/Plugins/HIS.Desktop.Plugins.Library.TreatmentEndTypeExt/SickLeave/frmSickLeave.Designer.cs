@@ -102,7 +102,8 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             this.txtEndTypeExtNote = new DevExpress.XtraEditors.MemoEdit();
             this.layoutControlGroup1 = new DevExpress.XtraLayout.LayoutControlGroup();
             this.layoutControlItem8 = new DevExpress.XtraLayout.LayoutControlItem();
-            this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
+            this.lblInheritSource = new DevExpress.XtraEditors.LabelControl();
+            this.lciInheritSource = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciMaternityLeave = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciPatientWorkPlace = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem2 = new DevExpress.XtraLayout.LayoutControlItem();
@@ -170,7 +171,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             ((System.ComponentModel.ISupportInitialize)(this.txtEndTypeExtNote.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciInheritSource)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciMaternityLeave)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciPatientWorkPlace)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).BeginInit();
@@ -224,6 +225,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             this.layoutControl1.Controls.Add(this.txtSoThe);
             this.layoutControl1.Controls.Add(this.txtPatientWorkPlace);
             this.layoutControl1.Controls.Add(this.gridControlMaternityLeave);
+            this.layoutControl1.Controls.Add(this.lblInheritSource);
             this.layoutControl1.Controls.Add(this.btnSave);
             this.layoutControl1.Controls.Add(this.txtRelativeName);
             this.layoutControl1.Controls.Add(this.dtSickLeaveToTime);
@@ -641,6 +643,17 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             this.gridColumn4.VisibleIndex = 3;
             this.gridColumn4.Width = 76;
             // 
+            // lblInheritSource
+            // 
+            this.lblInheritSource.Appearance.ForeColor = System.Drawing.Color.Blue;
+            this.lblInheritSource.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            this.lblInheritSource.AutoSizeMode = DevExpress.XtraEditors.LabelAutoSizeMode.None;
+            this.lblInheritSource.Location = new System.Drawing.Point(2, 368);
+            this.lblInheritSource.Name = "lblInheritSource";
+            this.lblInheritSource.Size = new System.Drawing.Size(501, 22);
+            this.lblInheritSource.StyleController = this.layoutControl1;
+            this.lblInheritSource.TabIndex = 99;
+            // 
             // btnSave
             // 
             this.btnSave.Location = new System.Drawing.Point(507, 368);
@@ -755,7 +768,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             this.layoutControlGroup1.GroupBordersVisible = false;
             this.layoutControlGroup1.Items.AddRange(new DevExpress.XtraLayout.BaseLayoutItem[] {
             this.layoutControlItem8,
-            this.emptySpaceItem1,
+            this.lciInheritSource,
             this.lciMaternityLeave,
             this.lciPatientWorkPlace,
             this.layoutControlItem2,
@@ -798,13 +811,15 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             this.layoutControlItem8.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem8.TextVisible = false;
             // 
-            // emptySpaceItem1
+            // lciInheritSource
             // 
-            this.emptySpaceItem1.AllowHotTrack = false;
-            this.emptySpaceItem1.Location = new System.Drawing.Point(0, 366);
-            this.emptySpaceItem1.Name = "emptySpaceItem1";
-            this.emptySpaceItem1.Size = new System.Drawing.Size(505, 26);
-            this.emptySpaceItem1.TextSize = new System.Drawing.Size(0, 0);
+            this.lciInheritSource.Control = this.lblInheritSource;
+            this.lciInheritSource.Location = new System.Drawing.Point(0, 366);
+            this.lciInheritSource.Name = "lciInheritSource";
+            this.lciInheritSource.Size = new System.Drawing.Size(505, 26);
+            this.lciInheritSource.TextSize = new System.Drawing.Size(0, 0);
+            this.lciInheritSource.TextVisible = false;
+            this.lciInheritSource.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             // 
             // lciMaternityLeave
             // 
@@ -1227,7 +1242,7 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
             ((System.ComponentModel.ISupportInitialize)(this.txtEndTypeExtNote.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlGroup1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciInheritSource)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciMaternityLeave)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciPatientWorkPlace)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem2)).EndInit();
@@ -1277,7 +1292,8 @@ namespace HIS.Desktop.Plugins.Library.TreatmentEndTypeExt.SickLeave
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem6;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem7;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem8;
-        private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem1;
+        private DevExpress.XtraEditors.LabelControl lblInheritSource;
+        private DevExpress.XtraLayout.LayoutControlItem lciInheritSource;
         private DevExpress.XtraBars.BarManager barManager1;
         private DevExpress.XtraBars.Bar bar1;
         private DevExpress.XtraBars.BarButtonItem barButtonItem1;

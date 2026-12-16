@@ -207,4 +207,7 @@
   <data name="UCTreatmentEndTypeExt.SKINNY.III" xml:space="preserve">
     <value>(Skinny III)</value>
   </data>
+  <data name="frmSickLeave.lblInheritSource.Text" xml:space="preserve">
+    <value>Information taken from the treatment at {0} – ended on {1}. Please check before saving.</value>
+  </data>
 </root>
