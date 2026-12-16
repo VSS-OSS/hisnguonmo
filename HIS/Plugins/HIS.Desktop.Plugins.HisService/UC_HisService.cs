@@ -506,6 +506,8 @@ namespace HIS.Desktop.Plugins.HisService
                 this.cboFILM_SIZE.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboFILM_SIZE.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboFILM_SIZE.ToolTip = Inventec.Common.Resource.Get.Value("UC_HisService.cboFILM_SIZE.ToolTip", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 SetCaptionBedAmountGroup();
+                // item text comes from Lang.resx, so load the combo after LanguageResource is created
+                InitComboBedAmountGroup();
                 this.cboAttachAssignPrintTypeCode.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboAttachAssignPrintTypeCode.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboChiSo.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboChiSo.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
                 this.cboOTHER_PAY_SOURCE.Properties.NullText = Inventec.Common.Resource.Get.Value("UC_HisService.cboOTHER_PAY_SOURCE.Properties.NullText", Resources.ResourceLanguageManager.LanguageResource, LanguageManager.GetCulture());
@@ -855,7 +857,6 @@ namespace HIS.Desktop.Plugins.HisService
                 InitComboPtttGroup();
                 InitComboRatioGroup();
                 InitComboFILM_SIZE();
-                InitComboBedAmountGroup();
                 InitComboTaxRateType();
                 LoadComboStatus();
                 LoadComboPatientType();
