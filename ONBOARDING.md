@@ -243,6 +243,18 @@ Schema rỗng hoặc chưa có: `LIS_RS`, `QCS_RS`, `MCH_RS`, `HTC_RS`, `TYT_RS`
 - `EMR_RS`: ký số văn bản (API EMR ở `127.168.1.12:1415`).
 - `EMR_FINAL`: dữ liệu vỏ bệnh án và các phiếu (phiếu chăm sóc, phiếu theo dõi...), đọc ghi bởi phần mềm vỏ bệnh án (`Integrate\EMR`). Trong `EMR_RS` cũng có các bảng phiếu cùng tên nhưng rỗng, dữ liệu thật nằm ở `EMR_FINAL`.
 
+### Tạo bảng, thêm cột: chạy ở cả hai nơi
+
+Hiện đang dùng song song hai môi trường DB. Khi tạo bảng hoặc thêm cột mới, chạy cùng một script (trong repo `database`) trên cả hai nơi rồi mới báo merge:
+
+| Nơi | DB | Schema |
+|---|---|---|
+| VPN | `192.168.1.201:1521/orcl` | `HIS_RS`, `EMR_FINAL`, `MCH_RS` |
+| VPN | `192.168.1.245:1521/orcl` | `ACS_RS`, `EMR_RS`, `LIS_RS`, `SAR_RS`, `SDA_RS` |
+| SSH (HKPRO) | `192.168.1.11:1521/orcl`, trên máy mình là `127.168.1.11:1521` (mở kết nối ở mục 5) | như bảng đầu mục |
+
+Chạy ở nơi nào bị lỗi thì báo trưởng nhóm để cùng xử lý, đừng để hai nơi lệch nhau.
+
 ## 7. Cấu hình thư mục chạy
 
 Thư mục chạy là `D:\linksoft\code\test\histest\x64`: đã có sẵn `HIS.exe`, thư viện trong `ReferencedAssemblies`, plugin và mẫu in, nên chạy được ngay sau khi cấu hình, chưa cần build.
