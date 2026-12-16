@@ -117,6 +117,7 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
             this.gridColumn39 = new DevExpress.XtraGrid.Columns.GridColumn();
             this.Item_Check = new DevExpress.XtraEditors.Repository.RepositoryItemCheckEdit();
             this.gridColumn40 = new DevExpress.XtraGrid.Columns.GridColumn();
+            this.gcBedAmountGroup = new DevExpress.XtraGrid.Columns.GridColumn();
             this.Btn_ErrorLine = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.Btn_Delete = new DevExpress.XtraEditors.Repository.RepositoryItemButtonEdit();
             this.layoutControlGroup1 = new DevExpress.XtraLayout.LayoutControlGroup();
@@ -268,7 +269,8 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
             this.gridColumn37,
             this.gridColumn38,
             this.gridColumn39,
-            this.gridColumn40});
+            this.gridColumn40,
+            this.gcBedAmountGroup});
             this.gridViewService.GridControl = this.gridControlService;
             this.gridViewService.Name = "gridViewService";
             this.gridViewService.OptionsCustomization.AllowFilter = false;
@@ -685,6 +687,16 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
             this.gridColumn40.Visible = true;
             this.gridColumn40.VisibleIndex = 35;
             this.gridColumn40.Width = 150;
+            // 
+            // gcBedAmountGroup
+            // 
+            this.gcBedAmountGroup.Caption = "Nhóm dv";
+            this.gcBedAmountGroup.FieldName = "BED_AMOUNT_GROUP_STR";
+            this.gcBedAmountGroup.Name = "gcBedAmountGroup";
+            this.gcBedAmountGroup.ToolTip = "Nhóm tính số lượng dịch vụ giường theo block 12 giờ (1, 2, 3), chỉ áp dụng cho dịch vụ loại Giường";
+            this.gcBedAmountGroup.Visible = true;
+            this.gcBedAmountGroup.VisibleIndex = 36;
+            this.gcBedAmountGroup.Width = 70;
             // 
             // Btn_ErrorLine
             // 
@@ -1106,5 +1118,6 @@ namespace HIS.Desktop.Plugins.HisImportService.FormLoad
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn38;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn39;
         private DevExpress.XtraGrid.Columns.GridColumn gridColumn40;
+        private DevExpress.XtraGrid.Columns.GridColumn gcBedAmountGroup;
     }
 }

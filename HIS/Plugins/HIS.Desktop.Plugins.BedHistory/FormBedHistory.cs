@@ -1439,6 +1439,10 @@ namespace HIS.Desktop.Plugins.BedHistory
                     bool isServiceReqAssigned = ado.IS_SERVICE_REQ_ASSIGNED == 1;
                     CheckErrorDataBedLog(ado);
 
+                    // TK-609: changing the time of a checked group bed service keeps it checked, so its amount is recalculated at once
+                    bool isKeepChecked = ado.IsChecked && !ado.Error && ado.finishTime.HasValue && ado.finishTime > ado.startTime
+                        && BedAmountGroupWorker.IsGroupService(ado.BED_SERVICE_TYPE_ID ?? 0);
+
                     if (e.Column.FieldName == "startTime")
                     {
                         ado.IsSave = false;
@@ -1461,6 +1465,7 @@ namespace HIS.Desktop.Plugins.BedHistory
                             }
                             ProcessSaveBedLog(ado);
                         }
+                        ado.IsChecked = isKeepChecked && ado.IsSave;
 
                         //if (dataBedADOs != null && dataBedADOs.Count > 0)
                         //{
@@ -1511,6 +1516,7 @@ namespace HIS.Desktop.Plugins.BedHistory
                             }
                             ProcessSaveBedLog(ado);
                         }
+                        ado.IsChecked = isKeepChecked && ado.IsSave;
                         if (!BreakServiceCondition)
                         {
                             RefeshDataToCboBed(0, ado, false);
@@ -4270,6 +4276,12 @@ namespace HIS.Desktop.Plugins.BedHistory
                 {
                     e.RepositoryItem = repositoryItemCboRequestUser;
                 }
+                else if (e.Column.FieldName == "AMOUNT")
+                {
+                    // TK-609: amount of group bed services is calculated, only admin may edit it
+                    if (!IsAdmin && BedAmountGroupWorker.IsGroupService(data.BED_SERVICE_TYPE_ID ?? 0))
+                        e.RepositoryItem = repositoryItemSpinEditAmountDis;
+                }
                 else if (e.Column.FieldName == "AmmoutNamGhep")
                 {
                     if (data.IsSplitDayOrResult)
@@ -4686,7 +4698,9 @@ namespace HIS.Desktop.Plugins.BedHistory
                             var req = ListServiceReqForSereServs.FirstOrDefault(o => o.ID == data.SERVICE_REQ_ID && o.BED_LOG_ID != null);
                             if (req != null)
                             {
-                                e.RepositoryItem = listCurrentBedLog.FirstOrDefault(o => o.ID == req.BED_LOG_ID).FINISH_TIME != null && data.TDL_REQUEST_DEPARTMENT_ID == this.WorkPlaceSDO.DepartmentId ? repositoryItemSpinEditAmount : repositoryItemSpinEditAmountDis;
+                                // TK-609: amount of group bed services is calculated, only admin may edit it
+                                bool isGroupLocked = !IsAdmin && BedAmountGroupWorker.IsGroupService(data.SERVICE_ID);
+                                e.RepositoryItem = !isGroupLocked && listCurrentBedLog.FirstOrDefault(o => o.ID == req.BED_LOG_ID).FINISH_TIME != null && data.TDL_REQUEST_DEPARTMENT_ID == this.WorkPlaceSDO.DepartmentId ? repositoryItemSpinEditAmount : repositoryItemSpinEditAmountDis;
                             }
 
                         }
@@ -4829,6 +4843,12 @@ namespace HIS.Desktop.Plugins.BedHistory
 
                         bedServiceType.BED_SERVICE_TYPE_NAME = _services.FirstOrDefault(p => p.ID == bed.BED_SERVICE_TYPE_ID).SERVICE_NAME;
                         bedServiceType.AMOUNT = tongSoNgayGiuong <= 0 ? 1 : tongSoNgayGiuong;
+                        // TK-609: bed services with "Nhom dv" are counted by 12-hour blocks of the bed log
+                        decimal? groupAmount = BedAmountGroupWorker.Calculate(bed.BED_SERVICE_TYPE_ID ?? 0, bed.startTime, bed.finishTime);
+                        if (groupAmount.HasValue)
+                        {
+                            bedServiceType.AMOUNT = groupAmount.Value;
+                        }
                         bedServiceType.IsExpend = false;
                         bedServiceType.IsOutKtcFee = false;
                         bedServiceType.REQUEST_LOGINNAME = this.loginName;

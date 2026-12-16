@@ -122,6 +122,7 @@ Không có chức năng in. Có chức năng xuất Excel (`listVServiceExport`)
 | 21/09/2026 | dangth2 | **Việc 3353 (PT-56272) — tick "Có thuốc, vật tư đi kèm".** Thêm mục 23 `CO_THUOC_VAT_TU_DI_KEM` vào danh sách `CauHinh` (ô Cấu hình, `UC_HisService.cs`), ánh xạ cột mới `HIS_SERVICE.IS_REQUIRE_MEDI_MATE` (lưu 1/NULL theo mẫu `IS_BLOCK_HOSPITALIZE`; mở sửa tick lại khi = 1). Cờ này được thư viện `HIS.Desktop.Plugins.Library.CheckRequireMediMate` đọc khi kết thúc thực hiện dịch vụ (ServiceExecute, SurgServiceReqExecute, ServiceExecuteGroup, TestServiceReqExcute) để cảnh báo "Dịch vụ chưa có thuốc, vật tư đi kèm". Cần `MOS.EFMODEL.dll` có property `IS_REQUIRE_MEDI_MATE` (BE 21/09/2026). |
 | 21/05/2026 | huannh | Fix bug tìm kiếm tại `LoaddataToTreeList()`: Bỏ hoàn toàn logic auto-add node cha/con khi tìm kiếm. Tìm node cha → chỉ ra cha, tìm node con → chỉ ra con. Node con "mồ côi" được set `PARENT_ID = null` để DevExpress TreeList hiển thị ở root level (flat). Đồng thời sửa luôn bug `chkLock` ("Ẩn DV bị khóa") vốn không hoạt động khi tìm kiếm (do bổ sung node tổ tiên từ cache mà không lọc IS_ACTIVE). |
 | 30/11/2026 | DANGTH | TN-101 (V+ 63007, tài liệu 3688): ô Cấu hình thêm mục 24 "Bắt buộc có máy cận lâm sàng", lưu/đọc HIS_SERVICE.IS_REQUIRE_MACHINE (chỉ 1 hoặc NULL). Cần MOS.EFMODEL có cột mới ở HIS_SERVICE và V_HIS_SERVICE. |
+| 15/12/2026 | thongdq | TK-609 (BV Phụ sản Mê Kông): thêm combo **Nhóm dv** (`cboBedAmountGroup`, trống / Nhóm 1 / 2 / 3, có nút X) lưu `HIS_SERVICE.BED_AMOUNT_GROUP`. Chỉ bật khi Loại dịch vụ = Giường, loại khác thì xóa và khóa. Code ở partial `UC_HisService___BedAmountGroup.cs`, ADO `BedAmountGroupADO`. Mẫu Xuất Excel Mps000256 thêm cột "Nhóm dv" (`<#Export.BED_AMOUNT_GROUP;>`). Cần MOS.EFMODEL có cột mới. |
 
 ## 9. Test Cases
 
@@ -148,3 +149,9 @@ Không có chức năng in. Có chức năng xuất Excel (`listVServiceExport`)
 
 - [ ] Dịch vụ có nhiều cấp cha-con → TreeList hiển thị đúng phân cấp
 - [ ] Tìm node ở cấp sâu nhất → tất cả tổ tiên hiển thị đúng cây
+
+### TK-609 — Nhóm dịch vụ giường theo block 12 giờ
+- [ ] Loại dịch vụ = Giường → combo Nhóm dv bật; chọn Nhóm 2 → Lưu → mở lại thấy Nhóm 2
+- [ ] Đổi sang loại khác Giường → combo bị xóa và khóa; lưu → BED_AMOUNT_GROUP = NULL
+- [ ] Nút X xóa giá trị Nhóm dv
+- [ ] Xuất Excel có cột Nhóm dv

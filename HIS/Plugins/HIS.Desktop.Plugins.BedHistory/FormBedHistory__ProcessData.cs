@@ -121,7 +121,9 @@ namespace HIS.Desktop.Plugins.BedHistory
                 {
                     result = new List<HisBedServiceTypeADO>();
 
-                    var lstSplitBedLogByDay = ProcessSplitBedLogByDay(bedLogCheckProcessing);
+                    // TK-609: bed services having group are never split, their amount is counted for the whole bed log
+                    var groupBedLogs = bedLogCheckProcessing.Where(o => BedAmountGroupWorker.IsGroupService(o.BED_SERVICE_TYPE_ID ?? 0)).ToList();
+                    var lstSplitBedLogByDay = ProcessSplitBedLogByDay(bedLogCheckProcessing.Except(groupBedLogs).ToList());
                     if (lstSplitBedLogByDay != null && lstSplitBedLogByDay.Count > 0)
                     {
                         var groupByDate = lstSplitBedLogByDay.GroupBy(g => new { g.startTime.Date, g.BED_SERVICE_TYPE_ID, g.SHARE_COUNT }).Select(grc => grc.ToList()).ToList();
@@ -154,6 +156,7 @@ namespace HIS.Desktop.Plugins.BedHistory
                             }
                         }
                     }
+                    this.ExecuteTotalDateTimeBed(groupBedLogs, ref result);
                 }
             }
             catch (Exception ex)
@@ -181,7 +184,10 @@ namespace HIS.Desktop.Plugins.BedHistory
                     return result;
 
                 // 1 + 2: Sắp xếp theo thời gian bắt đầu tăng dần, gom nhóm theo các chiều tách độc lập
+                // TK-609: bed services having group are never split, their amount is counted for the whole bed log
+                var groupBedLogs = bedLogCheckProcessing.Where(o => BedAmountGroupWorker.IsGroupService(o.BED_SERVICE_TYPE_ID ?? 0)).ToList();
                 var groups = bedLogCheckProcessing
+                    .Except(groupBedLogs)
                     .OrderBy(o => o.startTime)
                     .GroupBy(o => new { o.BED_SERVICE_TYPE_ID, o.BED_ID, o.SHARE_COUNT, o.PATIENT_TYPE_ID })
                     .Select(g => g.OrderBy(o => o.startTime).ToList())
@@ -218,6 +224,7 @@ namespace HIS.Desktop.Plugins.BedHistory
                         }
                     }
                 }
+                this.ExecuteTotalDateTimeBed(groupBedLogs, ref result);
             }
             catch (Exception ex)
             {

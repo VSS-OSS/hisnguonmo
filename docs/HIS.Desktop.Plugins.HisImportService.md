@@ -68,6 +68,7 @@ Không có.
 | Ngày | Người sửa | Mô tả thay đổi |
 |------|-----------|-----------------|
 | 26/11/2026 | thongdq | Việc 57984 (TK-19): sau khi import thành công gọi `MarkCacheMonitorChanged()` → `BackendDataWorker.CacheMonitorSyncExecute` cho `V_HIS_SERVICE`, `V_HIS_SERVICE_PATY`, `V_HIS_SERVICE_ROOM`, để các máy trạm khác làm mới cache. Lỗi chỉ ghi log. Tạo tài liệu module. |
+| 15/12/2026 | thongdq | TK-609: thêm cột **Nhóm dv** (`BED_AMOUNT_GROUP_STR`, cột AO file mẫu IMPORT_SERVICE.xlsx) và cột lưới `gcBedAmountGroup`. Chỉ nhận 1/2/3 với dịch vụ loại Giường, sai thì báo "Nhóm dv không hợp lệ". |
 
 ## 9. Test Cases
 
@@ -81,3 +82,7 @@ Không có.
 - [ ] Máy trạm khác đang mở HIS → dữ liệu mới import xuất hiện sau khi đồng bộ cache
 - [ ] Import thất bại (API lỗi) → KHÔNG đánh dấu cache
 - [ ] Lỗi khi đánh dấu cache → import vẫn báo thành công, LogSystem có log lỗi
+
+### TK-609 — Nhóm dịch vụ giường theo block 12 giờ
+- [ ] Import dịch vụ Giường có Nhóm dv = 1/2/3 → lưu đúng BED_AMOUNT_GROUP
+- [ ] Nhóm dv = 4, chữ, hoặc dịch vụ không phải Giường → báo lỗi dòng
