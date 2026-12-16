@@ -47,6 +47,8 @@ namespace HIS.Desktop.Plugins.ServiceReqList.ADO
         public string SERVICE_REQ_TYPE_NAME { get; set; }
         public bool DeleteCheck { get; set; }
         public bool AddInforPTTT { get; set; }
+        /// <summary>BVNTP: ten cac dong che pham chua xoa cua y lenh (tinh khi mo menu chuot phai), trong = khong hien "Xoa dong mau"</summary>
+        public string BloodLineNames { get; set; }
 
         public string SAMPLE_ROOM_CODE { get; set; }
         public string SAMPLE_ROOM_NAME { get; set; }

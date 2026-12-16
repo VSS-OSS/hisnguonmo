@@ -182,7 +182,7 @@ namespace HIS.Desktop.Plugins.AssignService.AssignService
                 }
 
                 BloodBagState state = this.GetBloodBagState(row);
-                frmBloodBagService frm = new frmBloodBagService(row.TDL_SERVICE_NAME, state.Bags, () => this.BuildDefaultBloodBagTests(row), this.currentPatientTypes);
+                frmBloodBagService frm = new frmBloodBagService(row.TDL_SERVICE_NAME, state.Bags, (bagIndex) => this.BuildDefaultBloodBagTests(row, bagIndex), this.currentPatientTypes);
                 if (frm.ShowDialog(this) == DialogResult.OK && frm.ResultBags != null)
                 {
                     state.Bags = frm.ResultBags;
@@ -212,7 +212,7 @@ namespace HIS.Desktop.Plugins.AssignService.AssignService
             }
             while (state.Bags.Count < bagCount)
             {
-                state.Bags.Add(new BloodBagADO() { Tests = this.BuildDefaultBloodBagTests(row) });
+                state.Bags.Add(new BloodBagADO() { Tests = this.BuildDefaultBloodBagTests(row, state.Bags.Count) });
             }
             while (state.Bags.Count > bagCount)
             {
@@ -222,10 +222,26 @@ namespace HIS.Desktop.Plugins.AssignService.AssignService
         }
 
         /// <summary>
-        /// Danh sach xet nghiem co the chon cho 1 tui: dich vu loai XN thuc hien duoc tai phong cua che pham
-        /// va dich vu di kem cua che pham (tick san). Doi tuong thanh toan mac dinh nhu cach xac dinh dich vu di kem.
+        /// Dong dich vu di kem co ap dung cho tui thu bagNo (dem tu 1) khong, theo o "So luong dich vu" (CONDITIONED_AMOUNT):
+        /// trong = moi tui; 1 = chi tui 1; k >= 2 = tu tui thu k tro di
         /// </summary>
-        private List<BloodBagTestADO> BuildDefaultBloodBagTests(SereServADO row)
+        private bool IsFollowForBloodBag(V_HIS_SERVICE_FOLLOW follow, int bagNo)
+        {
+            if (follow == null)
+                return false;
+            if (!follow.CONDITIONED_AMOUNT.HasValue || follow.CONDITIONED_AMOUNT.Value < 1)
+                return true;
+            if (follow.CONDITIONED_AMOUNT.Value < 2)
+                return bagNo == 1;
+            return bagNo >= follow.CONDITIONED_AMOUNT.Value;
+        }
+
+        /// <summary>
+        /// Danh sach xet nghiem co the chon cho tui thu (bagIndex + 1): dich vu loai XN thuc hien duoc tai phong cua che pham
+        /// va dich vu di kem cua che pham; tick san cac dich vu di kem ap dung cho tui do (IsFollowForBloodBag).
+        /// Doi tuong thanh toan mac dinh nhu cach xac dinh dich vu di kem.
+        /// </summary>
+        private List<BloodBagTestADO> BuildDefaultBloodBagTests(SereServADO row, int bagIndex)
         {
             List<BloodBagTestADO> result = new List<BloodBagTestADO>();
             try
@@ -257,9 +273,10 @@ namespace HIS.Desktop.Plugins.AssignService.AssignService
                         && !this.IsBloodProductService(o.ID))
                     .ToList();
 
+                int bagNo = bagIndex + 1;
                 foreach (V_HIS_SERVICE service in services)
                 {
-                    V_HIS_SERVICE_FOLLOW follow = follows.FirstOrDefault(o => o.FOLLOW_ID == service.ID);
+                    V_HIS_SERVICE_FOLLOW follow = follows.FirstOrDefault(o => o.FOLLOW_ID == service.ID && this.IsFollowForBloodBag(o, bagNo));
                     List<long> allowIds = candidatePatientTypeIds.Where(pt => BranchDataWorker.HasServicePatyWithListPatientType(service.ID, new List<long>() { pt })).ToList();
                     BloodBagTestADO test = new BloodBagTestADO();
                     test.ServiceId = service.ID;
