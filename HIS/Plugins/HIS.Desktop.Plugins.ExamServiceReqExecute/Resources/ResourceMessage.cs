@@ -617,5 +617,22 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute.Resources
                 return "Lưu Ghi chú KCB thất bại";
             }
         }
+
+        /// <summary>Thông tin được lấy từ lần khám ngày {0} – {1}. Vui lòng kiểm tra lại trước khi lưu.</summary>
+        internal static string ThongTinLayTuLanKhamTruoc
+        {
+            get
+            {
+                try
+                {
+                    return Inventec.Common.Resource.Get.Value("Plugin_ExamServiceReqExecute__ThongTinLayTuLanKhamTruoc", languageMessage, Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                }
+                return "Thông tin được lấy từ lần khám ngày {0} – {1}. Vui lòng kiểm tra lại trước khi lưu.";
+            }
+        }
     }
 }

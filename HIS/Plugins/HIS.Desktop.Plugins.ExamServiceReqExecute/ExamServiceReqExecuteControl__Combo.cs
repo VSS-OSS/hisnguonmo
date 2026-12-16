@@ -94,6 +94,9 @@ namespace HIS.Desktop.Plugins.ExamServiceReqExecute
                 columnInfos.Add(new ColumnInfo("PATIENT_CASE_NAME", "", 250, 2));
                 ControlEditorADO controlEditorADO = new ControlEditorADO("PATIENT_CASE_NAME", "ID", columnInfos, false, 250);
                 ControlEditorLoader.Load(cboPatientCase, datas, controlEditorADO);
+                // TK-714: patient case of the source exam
+                if (this.previousExamSource != null)
+                    cboPatientCase.EditValue = this.previousExamSource.PATIENT_CASE_ID;
 
             }
             catch (Exception ex)
