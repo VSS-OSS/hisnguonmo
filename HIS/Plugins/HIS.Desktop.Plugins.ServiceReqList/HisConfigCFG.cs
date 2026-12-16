@@ -58,6 +58,9 @@ namespace HIS.Desktop.Plugins.ServiceReqList
         private const string CONFIG_KEY__AllowDeleteBySameRequestDepartment = "MOS.HIS_SERVICE_REQ.ALLOW_DELETE_BY_SAME_REQUEST_DEPARTMENT";
         // "1" = co ket noi he thong benh an dien tu (EMR)
         private const string CONFIG_KEY__HasConnectionEmr = "MOS.HAS_CONNECTION_EMR";
+        // BVNTP: ten dang nhap tai khoan kho mau ngoai (Minh Tam), nhieu tai khoan cach nhau dau phay.
+        // Co gia tri = hien menu chuot phai "Xoa dong mau" cho y lenh xet nghiem con dong che pham. Trong = nhu cu.
+        private const string CONFIG_KEY__BloodBagExternalStockLoginname = "MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME";
 
 
         internal static bool IsShowPresAmount;
@@ -85,6 +88,8 @@ namespace HIS.Desktop.Plugins.ServiceReqList
         internal static bool IsAllowDeleteBySameRequestDepartment;
         /// <summary>Co ket noi EMR (MOS.HAS_CONNECTION_EMR = 1)</summary>
         internal static bool HasConnectionEmr;
+        /// <summary>BVNTP: co cau hinh tai khoan kho mau ngoai (MOS.HIS_SERVICE_REQ.BLOOD_BAG_EXTERNAL_STOCK_LOGINNAME co gia tri)</summary>
+        internal static bool IsBloodBagExternalStock;
 
         internal static void LoadConfig()
         {
@@ -108,6 +113,9 @@ namespace HIS.Desktop.Plugins.ServiceReqList
                 AmountFormatString = GetAmountFormatString();
                 IsAllowDeleteBySameRequestDepartment = GetValue(CONFIG_KEY__AllowDeleteBySameRequestDepartment) == GlobalVariables.CommonStringTrue;
                 HasConnectionEmr = GetValue(CONFIG_KEY__HasConnectionEmr) == GlobalVariables.CommonStringTrue;
+                string bloodBagStockLoginnames = GetValue(CONFIG_KEY__BloodBagExternalStockLoginname);
+                IsBloodBagExternalStock = !String.IsNullOrWhiteSpace(bloodBagStockLoginnames)
+                    && bloodBagStockLoginnames.Split(',').Any(o => !String.IsNullOrWhiteSpace(o));
             }
             catch (Exception ex)
             {

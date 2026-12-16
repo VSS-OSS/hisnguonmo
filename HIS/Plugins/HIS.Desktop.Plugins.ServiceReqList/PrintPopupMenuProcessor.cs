@@ -88,7 +88,8 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             TaoPhieuYeuCauSuDungKhangSinh,
             HuyLayMau,
             ChuyenThanhDonTam,
-            InVatTuTSD
+            InVatTuTSD,
+            XoaDongMau
 
         }
 
@@ -154,6 +155,15 @@ namespace HIS.Desktop.Plugins.ServiceReqList
                     itemDelete.Tag = ModuleType.Delete;
                     itemDelete.ItemClick += new ItemClickEventHandler(PrintMouseClick);
                     menu.AddItems(new BarItem[] { itemDelete });
+                }
+
+                //BVNTP: xoa dong che pham khoi y lenh tui sau khi kho mau hoan tra/huy (may chu kiem tra trang thai kho, nguoi dung, thanh toan)
+                if (!String.IsNullOrEmpty(ado.BloodLineNames))
+                {
+                    BarButtonItem itemXoaDongMau = new BarButtonItem(barManager, "Xóa dòng máu", 2);
+                    itemXoaDongMau.Tag = ModuleType.XoaDongMau;
+                    itemXoaDongMau.ItemClick += new ItemClickEventHandler(PrintMouseClick);
+                    menu.AddItems(new BarItem[] { itemXoaDongMau });
                 }
 
                 BarButtonItem itemPrint = new BarButtonItem(barManager, Inventec.Common.Resource.Get.Value("ServiceReq.RightMenu.Print", Resources.ResourceLanguageManager.LanguagefrmServiceReqList, LanguageManager.GetCulture()), 3);

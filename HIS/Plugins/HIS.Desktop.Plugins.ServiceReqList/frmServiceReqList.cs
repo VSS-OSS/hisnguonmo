@@ -2400,6 +2400,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
                         {
                             row.DeleteCheck = CheckLoginAdmin.IsAdmin(this.loginName) || (this.currentRoom != null && row.REQUEST_DEPARTMENT_ID == this.currentRoom.DEPARTMENT_ID && row.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH)
                                 || IsDeleteAllowedBySameDepartment(row);//Viec 55703
+                            row.BloodLineNames = this.GetBloodLineNamesForMenu(row);//BVNTP: menu "Xoa dong mau"
                             row.AddInforPTTT = row.SERVICE_REQ_STT_ID != IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT
                                 && (this.currentRoom != null
                                 && row.EXECUTE_DEPARTMENT_ID == this.currentRoom.DEPARTMENT_ID
@@ -5654,6 +5655,9 @@ namespace HIS.Desktop.Plugins.ServiceReqList
                             break;
                         case PrintPopupMenuProcessor.ModuleType.InVatTuTSD:
                             Btn_InVatTuTSD();
+                            break;
+                        case PrintPopupMenuProcessor.ModuleType.XoaDongMau:
+                            Btn_XoaDongMau_ButtonClick();
                             break;
                         default:
                             break;
