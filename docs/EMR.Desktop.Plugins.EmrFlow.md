@@ -163,6 +163,7 @@ Không có.
 | 29/01/2026 | Hieu | Việc 34971: sửa chức năng Thứ tự ký — cho sửa Số thứ tự ở chế độ Sửa (bỏ khóa `spNumOder.ReadOnly`, kiểm trùng Số thứ tự cả khi Sửa), thêm cột Khóa trên lưới |
 | 10/12/2026 | phuongnm | **TK-328 (BV Bạch Mai)** — Thêm ô lọc **Người tạo** (`cboCreator`, ACS_USER) cạnh ô tìm kiếm, `filter.CREATOR` trong lọc lưới; chọn người tạo thì tải lại lưới khi đóng danh sách, nút x xóa lọc và tải lại. Nút **Xóa** chỉ bật khi dòng đang hoạt động và `CREATOR` = tài khoản đăng nhập. csproj thêm tham chiếu ACS.EFMODEL, Inventec.UC.Login, Inventec.Token.ClientSystem. Đi cùng MR backend/emr cùng nhánh (API xóa chỉ cho người tạo). Lập tài liệu module này. |
 | 11/12/2026 | tungpd | Việc 34483: không sửa plugin; sửa ở backend và thư viện ký (nhánh `feature/34483-thu-tu-ky-xoa-va-vi-tri-ky`). (1) `backend/emr`: Xóa thứ tự ký đã được dùng (đã gán người ký hoặc đã có văn bản ký theo nó) thì xóa mềm `IS_DELETE = 1`, `IS_ACTIVE = 0` thay vì báo lỗi; danh sách mặc định ẩn bản ghi đã xóa. (2) `frontend/common` thư viện ký: số thứ tự người ký khi tạo văn bản theo nghiệp vụ lấy đúng Số thứ tự đã thiết lập, không đánh lại 1, 2, 3 — người thứ tự 3 ký vào `$3` (trước đây nhảy vào `$2`). Bổ sung tài liệu (gộp với bản TK-328 khi đưa vào release). |
+| 15/12/2026 | phuongnm | **TK-328 sửa lỗi test lần 1** — Ô Người tạo cùng mẫu code với Nghiệp vụ ký nên có cùng lỗi tiềm ẩn: sau khi ô đã giữ giá trị và rời ô một lần (vd bấm vào lưới), bấm x rồi rời ô thì GridLookUpEdit trả lại người tạo cũ (`OldEditValue`); xóa trắng chữ cũng không bỏ được lọc. Sửa giống Nghiệp vụ ký: `AllowNullInput = True`, `ProcessNewValue` cho chữ rỗng = bỏ lọc, gom tải lại vào `ReloadWhenCreatorFilterChanged`. Backend: kiểm tra người tạo chuyển sang `EmrFlowTruncateBehaviorId/ListId` (nhánh `api/EmrFlow/Delete`, `DeleteList` thực sự gọi), đặt trước nhánh xóa mềm của việc 34483. |
 
 ## 9. Test Cases
 
@@ -176,6 +177,8 @@ Không có.
 
 - [ ] Mở từ Nghiệp vụ ký → chọn Người tạo → lưới chỉ còn bước ký của nghiệp vụ đó do người đó tạo.
 - [ ] Bấm x trên ô Người tạo → hiện lại mọi người tạo.
+- [ ] Chọn người tạo → bấm vào lưới → bấm x → bấm Tìm kiếm (Ctrl F): ô vẫn trống, lưới vẫn đủ mọi người tạo.
+- [ ] Đang lọc theo người tạo → xóa trắng chữ trong ô → bấm ra ngoài (hoặc Tìm kiếm): ô trống, lưới hiện mọi người tạo.
 
 ### Việc 34483 - Ký đúng vị trí theo Số thứ tự
 
