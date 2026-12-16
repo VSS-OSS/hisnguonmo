@@ -47,8 +47,30 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
         private List<long> machineOriginIds_MM;
 
         /// <summary>
+        /// Ten CA danh sach may dang chon (ngan cach "; "), de CboMachine_v45072_CustomDisplayText_MultiMachine
+        /// hien len o nhap. Tinh san trong DisplayCurrentMachines_MM, khong tra cuu lai moi lan editor ve.
+        /// </summary>
+        private string currentMachineNames_MM = "";
+
+        /// <summary>
+        /// Phim cuoi cung nguoi dung bam khi popup dang mo (Enter/Esc), de biet popup dong vi dau:
+        /// CloseMode = Cancel ca khi bam Esc lan khi bam nut mui ten dong popup.
+        /// </summary>
+        private Keys popupCloseKey_MM = Keys.None;
+
+        /// <summary>
+        /// May dang chon tren danh sach luc bam Enter (xem GetPopupPickedMachineId_MM).
+        /// </summary>
+        private long? popupPickedMachineId_MM;
+
+        /// <summary>
+        /// Dang dong popup do click chuot vao cot ma/ten may (MouseDown), khong phai do ban phim.
+        /// </summary>
+        private bool isClosingByMouse_MM;
+
+        /// <summary>
         /// Dang co it nhat 1 may duoc tich hay khong.
-        /// Dung thay cho cboMachine.EditValue != null: khi tich tu 2 may tro len EditValue co chu y de null.
+        /// Dung thay cho cboMachine.EditValue != null: EditValue chi mang may dau tien.
         /// </summary>
         private bool HasCheckedMachine_MM()
         {
@@ -80,25 +102,51 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
         }
 
         /// <summary>
-        /// Bam Esc: tra danh sach may ve dung trang thai truoc khi mo popup.
+        /// Xu ly khi popup chon may dong:
+        /// - Bam Esc: tra danh sach may ve dung trang thai truoc khi mo popup.
+        /// - Dong cach khac (bam nut mui ten, click ra ngoai, Enter...): GIU cac may da tich.
+        ///   Bam nut mui ten cung ra CloseMode = Cancel nen phai dua vao phim Esc, khong dua vao CloseMode.
+        /// - Go tim roi Enter ma chua tich gi: chon dung may dang chon tren danh sach
+        ///   (lay o luc bam Enter, khong lay EditValue).
         /// </summary>
         private void CboMachine_v45072_Closed_MultiMachine(object sender, DevExpress.XtraEditors.Controls.ClosedEventArgs e)
         {
             try
             {
-                if (e.CloseMode == DevExpress.XtraEditors.PopupCloseMode.Cancel)
+                Keys closeKey = this.popupCloseKey_MM;
+                long? pickedMachineId = this.popupPickedMachineId_MM;
+                this.popupCloseKey_MM = Keys.None;
+                this.popupPickedMachineId_MM = null;
+
+                if (e.CloseMode == DevExpress.XtraEditors.PopupCloseMode.Cancel && closeKey == Keys.Escape)
                 {
                     if (this.machineOriginIds_MM == null) return;
 
                     this.currentMachineIds_MM = new List<long>(this.machineOriginIds_MM);
                     this.machineOriginIds_MM = null;
                     DisplayCurrentMachines_MM();
+                    return;
                 }
-                else
+
+                if (e.CloseMode == DevExpress.XtraEditors.PopupCloseMode.Normal
+                    && closeKey == Keys.Enter
+                    && !this.isClosingByMouse_MM
+                    && pickedMachineId.HasValue
+                    && this.machineOriginIds_MM != null
+                    && this.machineOriginIds_MM.SequenceEqual(this.currentMachineIds_MM))
                 {
-                    //dong popup binh thuong => bo anh chup, khong Esc lan sau lai hoan tac nham
-                    this.machineOriginIds_MM = null;
+                    if (!this.currentMachineIds_MM.Contains(pickedMachineId.Value)
+                        && GetMachineById_MM(pickedMachineId.Value) != null)
+                    {
+                        this.currentMachineIds_MM = new List<long> { pickedMachineId.Value };
+                    }
                 }
+
+                //dong popup binh thuong => bo anh chup, khong Esc lan sau lai hoan tac nham
+                this.machineOriginIds_MM = null;
+
+                //dua EditValue ve may dau tien (DevExpress vua gan theo dong dang chon tren danh sach)
+                DisplayCurrentMachines_MM();
             }
             catch (Exception ex)
             {
@@ -245,6 +293,10 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
 
         /// <summary>
         /// Hien thi cac may dang chon len o nhap.
+        /// EditValue = may DAU TIEN (de editor co gia tri ma ve text); ten CA danh sach may
+        /// do CboMachine_v45072_CustomDisplayText_MultiMachine tra ve.
+        /// KHONG doi Properties (NullText...) o day: ham nay chay ca khi popup dang mo (vua tich may),
+        /// ma doi Properties luc do thi DevExpress dong popup ngay => tich 1 may la popup tat.
         /// </summary>
         private void DisplayCurrentMachines_MM()
         {
@@ -253,32 +305,94 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
                 if (cboMachine_v45072 == null) return;
 
                 List<string> names = new List<string>();
+                long? firstMachineId = null;
                 foreach (long machineId in this.currentMachineIds_MM)
                 {
                     var machine = GetMachineById_MM(machineId);
                     if (machine == null) continue;
+                    if (!firstMachineId.HasValue) firstMachineId = machine.ID;
                     names.Add(machine.MACHINE_NAME ?? "");
                 }
+                this.currentMachineNames_MM = String.Join("; ", names);
 
-                //EditValue chi mang duoc 1 gia tri nen khi tich tu 2 may tro len phai hien ten
-                //ca danh sach qua NullText
-                if (this.currentMachineIds_MM.Count > 1)
+                //Gan null roi moi gan may dau tien: neu may dau tien khong doi ma gan thang thi khong sinh
+                //EditValueChanged, editor khong tinh lai text => o nhap khong hien ten may vua tich them.
+                cboMachine_v45072.EditValue = null;
+                if (firstMachineId.HasValue) cboMachine_v45072.EditValue = firstMachineId.Value;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// O nhap hien ten CA danh sach may dang chon. EditValue chi mang duoc may dau tien,
+        /// nen de DevExpress tu tra ten theo EditValue thi chi ra ten 1 may.
+        /// </summary>
+        private void CboMachine_v45072_CustomDisplayText_MultiMachine(object sender, DevExpress.XtraEditors.Controls.CustomDisplayTextEventArgs e)
+        {
+            try
+            {
+                if (this.currentMachineIds_MM == null || this.currentMachineIds_MM.Count == 0) return;
+                if (String.IsNullOrEmpty(this.currentMachineNames_MM)) return;
+
+                e.DisplayText = this.currentMachineNames_MM;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// Ghi lai phim Enter/Esc bam khi popup dang mo. Su kien nay chay TRUOC khi popup dong.
+        /// </summary>
+        private void CboMachine_v45072_KeyDown_MultiMachine(object sender, KeyEventArgs e)
+        {
+            try
+            {
+                if (cboMachine_v45072 == null || !cboMachine_v45072.IsPopupOpen) return;
+                if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Escape)
                 {
-                    cboMachine_v45072.Properties.NullText = String.Join("; ", names);
-                    cboMachine_v45072.EditValue = null;
-                }
-                else
-                {
-                    cboMachine_v45072.Properties.NullText = "";
-                    cboMachine_v45072.EditValue = this.currentMachineIds_MM.Count == 1
-                        ? (object)this.currentMachineIds_MM[0]
-                        : null;
+                    this.popupCloseKey_MM = e.KeyCode;
+                    this.popupPickedMachineId_MM = e.KeyCode == Keys.Enter ? GetPopupPickedMachineId_MM() : null;
                 }
             }
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Warn(ex);
             }
+        }
+
+        /// <summary>
+        /// May nguoi dung dang chon tren danh sach luc bam Enter: dong dang focus, hoac dong duy nhat
+        /// con lai sau khi go tim (go tim xong DevExpress chua focus dong nao). Khong doc EditValue:
+        /// khi dong popup DevExpress van tra ve may cu neu chua focus dong nao.
+        /// </summary>
+        private long? GetPopupPickedMachineId_MM()
+        {
+            try
+            {
+                GridView view = cboMachine_v45072 != null ? cboMachine_v45072.Properties.View as GridView : null;
+                if (view == null) return null;
+
+                HIS_MACHINE machine = null;
+                if (view.IsDataRow(view.FocusedRowHandle))
+                {
+                    machine = view.GetRow(view.FocusedRowHandle) as HIS_MACHINE;
+                }
+                if (machine == null && view.RowCount == 1 && view.IsDataRow(0))
+                {
+                    machine = view.GetRow(0) as HIS_MACHINE;
+                }
+                return machine != null && machine.ID > 0 ? (long?)machine.ID : null;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return null;
         }
 
         /// <summary>
@@ -297,6 +411,8 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
 
                 List<long> machineIds = new List<long>(this.currentMachineIds_MM);
                 this.machineOriginIds_MM = new List<long>(machineIds);//anh chup de Esc con tra lai duoc
+                this.popupCloseKey_MM = Keys.None;
+                this.popupPickedMachineId_MM = null;
 
                 this.isRestoreCheckedMachine_MM = true;
                 try
@@ -351,11 +467,16 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
                 }
 
                 //giu may an dung vi tri cu de khong dao thu tu nguoi dung da chon
-                this.currentMachineIds_MM = this.currentMachineIds_MM
+                List<long> newCurrentIds = this.currentMachineIds_MM
                     .Where(o => hiddenIds.Contains(o))
                     .Concat(newIds.Where(o => !hiddenIds.Contains(o)))
                     .ToList();
 
+                //DevExpress cung ban SelectionChanged khi loc lai danh sach luc go tim (danh sach may khong doi):
+                //bo qua de khong ghi lai o nhap, xoa mat chu nguoi dung dang go
+                if (newCurrentIds.SequenceEqual(this.currentMachineIds_MM)) return;
+
+                this.currentMachineIds_MM = newCurrentIds;
                 DisplayCurrentMachines_MM();
             }
             catch (Exception ex)
@@ -365,11 +486,13 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
         }
 
         /// <summary>
-        /// Giu nguyen thao tac cu: click vao 1 dong may la chon may do va dong popup.
-        /// Khi bat MultiSelect, DevExpress khong tu dong popup khi click dong nua nen phai tu dong o day;
-        /// rieng click vao cot checkbox thi GIU popup de con tich tiep may khac.
+        /// Xu ly click tren danh sach may ngay o MouseDown va bao DevExpress la da xu ly (Handled):
+        /// de DevExpress tu xu ly thi o MouseUp GridLookUpEdit dong popup khi click vao BAT KY dong nao,
+        /// ke ca o tich.
+        /// - Click o tich: tich/bo tich may do, GIU popup de chon tiep may khac.
+        /// - Click cot ma/ten may: giu thao tac cu, chon dung may do (khi dang tich toi da 1 may) va dong popup.
         /// </summary>
-        private void MachineView_v45072_MouseUp_MultiMachine(object sender, MouseEventArgs e)
+        private void MachineView_v45072_MouseDown_MultiMachine(object sender, MouseEventArgs e)
         {
             try
             {
@@ -381,8 +504,18 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
                 GridHitInfo hitInfo = view.CalcHitInfo(e.Location);
                 if (hitInfo == null || !hitInfo.InRowCell || !view.IsDataRow(hitInfo.RowHandle)) return;
                 if (hitInfo.Column == null) return;
+
+                DevExpress.Utils.DXMouseEventArgs.GetMouseArgs(e).Handled = true;
+
                 if (hitInfo.Column.Name == CHECKBOX_SELECTOR_COLUMN_NAME_MM
-                    || hitInfo.Column.FieldName == CHECKBOX_SELECTOR_COLUMN_NAME_MM) return;//dang tich nhieu may, giu popup
+                    || hitInfo.Column.FieldName == CHECKBOX_SELECTOR_COLUMN_NAME_MM)
+                {
+                    if (view.IsRowSelected(hitInfo.RowHandle))
+                        view.UnselectRow(hitInfo.RowHandle);
+                    else
+                        view.SelectRow(hitInfo.RowHandle);
+                    return;//dang tich nhieu may, giu popup
+                }
 
                 //dang tich tu 2 may tro len thi chi dong popup, khong duoc pha lua chon cua nguoi dung
                 int[] selected = view.GetSelectedRows();
@@ -394,7 +527,18 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
                     view.EndSelection();
                 }
 
-                if (cboMachine_v45072 != null) cboMachine_v45072.ClosePopup();
+                if (cboMachine_v45072 != null)
+                {
+                    this.isClosingByMouse_MM = true;
+                    try
+                    {
+                        cboMachine_v45072.ClosePopup();
+                    }
+                    finally
+                    {
+                        this.isClosingByMouse_MM = false;
+                    }
+                }
             }
             catch (Exception ex)
             {
@@ -426,10 +570,6 @@ namespace HIS.Desktop.Plugins.SurgServiceReqExecute2
             try
             {
                 this.currentMachineIds_MM = new List<long>();
-                if (cboMachine_v45072 != null)
-                {
-                    cboMachine_v45072.Properties.NullText = "";
-                }
                 DisplayCurrentMachines_MM();
             }
             catch (Exception ex)

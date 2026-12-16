@@ -114,6 +114,103 @@ namespace HIS.Desktop.Plugins.ConnectionTest
             }
         }
 
+        private GridColumn colTubeCodes;
+
+        private GridColumn colRequestDepartmentName;
+
+        private GridColumn colRequestUsername;
+
+        // Lưới y lệnh: thêm cột Mã ống (trái cột Barcode), Khoa chỉ định, Bác sĩ chỉ định (sau Phòng chỉ định).
+        // Chỉ khi bật key mã ống theo loại mẫu. Gọi lại được nhiều lần (sau mỗi lần restore layout): chỉ thêm cột 1 lần, luôn gán lại caption.
+        private void InitTubeSampleGridColumns()
+        {
+            try
+            {
+                if (!LisConfigCFG.IsTubeBarcodeBySampleType)
+                {
+                    return;
+                }
+                bool isNew;
+                colTubeCodes = GetOrAddSampleGridColumn("colTubeCodes", "TUBE_CODES", 120, out isNew);
+                if (isNew)
+                {
+                    colTubeCodes.VisibleIndex = ((gridColumnBarCode.VisibleIndex >= 0) ? gridColumnBarCode.VisibleIndex : gridViewSample.VisibleColumns.Count);
+                }
+                colRequestDepartmentName = GetOrAddSampleGridColumn("colRequestDepartmentName", "REQUEST_DEPARTMENT_NAME", 120, out isNew);
+                if (isNew)
+                {
+                    colRequestDepartmentName.VisibleIndex = ((gridColumn15.VisibleIndex >= 0) ? (gridColumn15.VisibleIndex + 1) : gridViewSample.VisibleColumns.Count);
+                }
+                colRequestUsername = GetOrAddSampleGridColumn("colRequestUsername", "REQUEST_USERNAME", 120, out isNew);
+                if (isNew)
+                {
+                    colRequestUsername.VisibleIndex = ((colRequestDepartmentName.VisibleIndex >= 0) ? (colRequestDepartmentName.VisibleIndex + 1) : gridViewSample.VisibleColumns.Count);
+                }
+                colTubeCodes.Caption = GetLangValue("UC_ConnectionTest.colTubeCodes.Caption", "Mã ống");
+                colTubeCodes.ToolTip = GetLangValue("UC_ConnectionTest.colTubeCodes.ToolTip", "Mã các ống của y lệnh (ống chính trước, rồi các ống phụ)");
+                colRequestDepartmentName.Caption = GetLangValue("UC_ConnectionTest.colRequestDepartmentName.Caption", "Khoa chỉ định");
+                colRequestUsername.Caption = GetLangValue("UC_ConnectionTest.colRequestUsername.Caption", "Bác sĩ chỉ định");
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Warn(ex);
+            }
+        }
+
+        // Tìm cột theo Name/FieldName trước (tránh nhân đôi khi layout đã lưu có cột này), chưa có mới thêm
+        private GridColumn GetOrAddSampleGridColumn(string name, string fieldName, int width, out bool isNew)
+        {
+            GridColumn gridColumn = gridViewSample.Columns.ColumnByName(name) ?? gridViewSample.Columns.ColumnByFieldName(fieldName);
+            isNew = gridColumn == null;
+            if (isNew)
+            {
+                gridColumn = new GridColumn();
+                gridColumn.Name = name;
+                gridColumn.FieldName = fieldName;
+                gridColumn.Width = width;
+                gridColumn.OptionsColumn.AllowEdit = false;
+                gridColumn.OptionsColumn.ReadOnly = true;
+                gridViewSample.Columns.Add(gridColumn);
+            }
+            return gridColumn;
+        }
+
+        // Gán TUBE_CODES cho các y lệnh của trang: 1 lần GetTubes (lô 100). Lỗi API thì để trống, không chặn tải lưới
+        private void FillTubeCodes(List<LisSampleADO> samples)
+        {
+            try
+            {
+                if (!LisConfigCFG.IsTubeBarcodeBySampleType || samples == null || samples.Count == 0)
+                {
+                    return;
+                }
+                List<long> sampleIds = (from o in samples
+                    where o != null && o.ID > 0
+                    select o.ID).Distinct().ToList();
+                Dictionary<long, List<TubeResultADO>> tubesBySampleIds = GetTubesBySampleIds(sampleIds);
+                if (tubesBySampleIds == null || tubesBySampleIds.Count == 0)
+                {
+                    return;
+                }
+                foreach (LisSampleADO sample in samples)
+                {
+                    if (sample == null || !tubesBySampleIds.TryGetValue(sample.ID, out var value) || value == null)
+                    {
+                        continue;
+                    }
+                    List<string> codes = (from o in value
+                        where o != null && !string.IsNullOrWhiteSpace(o.Barcode)
+                        orderby o.IsMain descending
+                        select o.Barcode.Trim()).Distinct().ToList();
+                    sample.TUBE_CODES = ((codes.Count > 0) ? string.Join(", ", codes) : null);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Warn(ex);
+            }
+        }
+
         private List<TestLisResultADO> ApplyTubeSampleTypeOrder(List<TestLisResultADO> list)
         {
             try

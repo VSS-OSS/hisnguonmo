@@ -28,6 +28,9 @@ namespace HIS.Desktop.Plugins.ConnectionTest.ADO
     {
         public bool IsCheck { get; set; }
 
+        // Mã ống của y lệnh (ống chính trước, rồi ống phụ), nối ", ". Chỉ gán khi bật key mã ống theo loại mẫu
+        public string TUBE_CODES { get; set; }
+
         public LisSampleADO(V_LIS_SAMPLE data)
         {
             if (data != null)

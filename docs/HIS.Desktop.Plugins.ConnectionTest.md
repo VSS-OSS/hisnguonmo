@@ -47,6 +47,13 @@ Cột `colMachineResult` ("KQ từ máy", tooltip "Kết quả từ máy xét ng
   - **≠ 1**: để trống (giữ nguyên hành vi hiện tại — chỉ có giá trị nếu người dùng duyệt KQ).
 - Logic: `FillMachineResultValueFromLisMachine(List<TestLisResultADO>)` gọi trong `LoadDataToGridTestResult2()` trước khi bind treeList.
 
+### Bỏ chọn "Máy trả KQ" (TKT-195 / V+ 64054)
+Ô "Máy trả KQ" của dòng dịch vụ có thêm nút **X** (tooltip "Bỏ chọn máy trả kết quả").
+- Bấm X → gọi `api/LisSampleService/UpdateMachine` với `MachineId = null` → LIS gán thẳng giá trị, `LIS_SAMPLE_SERVICE.MACHINE_ID` thành trống; thành công mới xóa ô (lỗi thì ô giữ máy đang lưu).
+- Các chỉ số con (`LIS_RESULT.MACHINE_ID`) theo dòng dịch vụ ở lần **Lưu** kế tiếp (dòng cha `MACHINE_ID` ≠ `MACHINE_ID_OLD`), giống khi đổi sang máy khác.
+- Mở lại vẫn trống khi nghiệp vụ không bắt buộc máy. Bật tùy chọn "Cảnh báo"/"Chặn" (bắt buộc nhập máy) thì `ProcessAutoSelectMachine` vẫn tự điền khi dịch vụ chỉ gán đúng 1 máy — hành vi cũ, giữ nguyên.
+- Code: `UC_ConnectionTest___BoChonMay.cs` (`InitClearMachineButton`, gọi sau `SetCaptionByLanguageKey` trong Load). Luồng chọn máy (`GridLookUpEdit__Machine_EditValueChanged`) không đổi.
+
 ### In tem qua máy CG300 (Method 2 — trao đổi file)
 Chi tiết phân tích/thiết kế: `docs/B_KyThuat_ConnectionTest_InBarcodeCG300.md`.
 - Chỉ áp dụng cho máy trạm khai báo config `CONFIG_KEY__HIS_DESKTOP__PLUGINS__CONNECTIONTEST__CG300_FOLDER` (thư mục `ALL` mà phần mềm CG đọc). Checkbox **"In tem CG300"** (tạo bằng code, cạnh ô tìm kiếm) **chỉ hiện khi kết nối được**: thư mục tồn tại + ghi được + tiến trình CG đang chạy (nếu khai báo `..._CG300_PROCESS_NAME`). Kiểm tra lúc load, khi bấm Tìm và trước mỗi lần ghi file.
@@ -206,6 +213,8 @@ Luồng in tổng hợp: `RichEditorStore.RunPrintTemplate("Mps000517", Delegate
 | 27/10/2026 | vuongnd | Tài liệu: bổ sung bảng kiểm tra khi không thấy nút / nút mờ, cách đọc log chẩn đoán, lưu ý triển khai (CONFIG_CODE tạm, gói backend `2.98.0x64_DuyetKQTheoDichVu`, kiểm tra API 405/404, backend chưa commit SVN) — mục 2; A_NghiepVu mục 4.1/8, B_KyThuat mục 5.9/7. |
 | 20/11/2026 | ngoquanghung | **Việc 60640 (BV HAGL)**: đang lọc "Nhóm XN" thì cây dịch vụ / chỉ số chỉ hiện dịch vụ thuộc nhóm đã tích (trước đây lọc được lưới mẫu nhưng cây vẫn hiện mọi dịch vụ của mẫu). `UC_ConnectionTest___NhomXN.cs`: thêm `IsServiceGroupFilterActive()`, `GetServiceGroupKey()` (bảng mã dịch vụ → nhóm cha dựng một lần), `FilterLisResultByServiceGroup()`, `ReloadTestResultByFocusedSample()`; `cboServiceGroup_EditValueChanged` nạp lại cây sau khi lọc lưới. `LoadDataToGridTestResult2()` gắn danh sách đã lọc vào cây và đánh lại STT; `lstLisResultADOs` giữ nguyên đủ dịch vụ. Không sửa giao diện, backend, DB. |
 | 20/11/2026 | tungpd | **Việc 60276 (BV ĐK tỉnh Điện Biên) — mã ống theo loại mẫu.** Bật bằng khóa LIS `LIS.LIS_SAMPLE.TAKE_SAMPLE.IS_TUBE_BARCODE_BY_SAMPLE_TYPE` = 1. Cây kết quả thêm cột "Loại mẫu" và sắp dòng theo loại mẫu của dịch vụ; In barcode / In gộp barcode in theo từng ống (`api/LisSample/GetTubes`), mẫu có ống thì mở form Thông tin mẫu; menu chuột phải "In lại tem theo ống"; lấy kết quả máy gồm cả barcode các ống. Code lấy nguyên từ bản dịch ngược DLL Inventec (git histest `fef44cc90`), không có source trên git cũ. Files: `UC_ConnectionTest___Tube.cs` (MỚI), `TubeSampleTypeOrderProcessor.cs` (MỚI), `ADO/TubeGetInputADO.cs`, `ADO/TubeResultADO.cs` (MỚI), `UC_ConnectionTest.cs`, `UC_ConnectionTest_PlusPrint.cs`, `PopupMenuProcessor.cs`, `ADO/TestLisResultADO.cs`, `Config/LisConfigCFG.cs`. Cần LIS backend có API `LisSample/GetTubes`. |
+| 08/12/2026 | dangth | **TKT-195 / V+ 64054 (BV Nguyễn Thị Thập) — bỏ chọn được "Máy trả KQ"**: trước đây ô chỉ có nút xổ, `GridLookUpEdit__Machine_EditValueChanged` bỏ qua giá trị trống nên chọn nhầm máy không xóa được. Thêm nút X (thêm lúc chạy, không sửa Designer) gọi `api/LisSampleService/UpdateMachine` với `MachineId = null` (LIS backend đã nhận null, không sửa BE). Partial mới `UC_ConnectionTest___BoChonMay.cs`, 1 dòng gọi trong Load, khóa tooltip vi/en/my `UC_ConnectionTest.GridLookUpEdit__Machine.BtnClear.ToolTip`. |
+| 12/12/2026 | tungpd | **Việc 60276 (BV ĐK tỉnh Điện Biên) — cột mã ống trên lưới y lệnh.** Khi bật khóa LIS `LIS.LIS_SAMPLE.TAKE_SAMPLE.IS_TUBE_BARCODE_BY_SAMPLE_TYPE` = 1, lưới y lệnh thêm 3 cột chỉ đọc: "Mã ống" (bên trái cột Barcode; ống chính trước, rồi ống phụ, nối bằng ", "), "Khoa chỉ định" và "Bác sĩ chỉ định" (sau cột Phòng chỉ định). Mã ống lấy bằng 1 lần gọi `api/LisSample/GetTubes` cho cả trang (lô 100); lỗi API thì để trống, không chặn tải lưới. Cột thêm lúc chạy (không sửa Designer), gán lại caption sau mỗi lần khôi phục bố cục, không nhân đôi khi bố cục đã lưu có cột. Tắt khóa: lưới như cũ. Files: `UC_ConnectionTest___Tube.cs` (`InitTubeSampleGridColumns`, `FillTubeCodes`), `UC_ConnectionTest.cs`, `ADO/LisSampleADO.cs` (`TUBE_CODES`). |
 
 ## 9. Test Cases
 
@@ -251,3 +260,12 @@ Luồng in tổng hợp: `RichEditorStore.RunPrintTemplate("Mps000517", Delegate
 - [ ] Mẫu Đã trả KQ → "Hủy duyệt KQ" mờ.
 - [ ] In Mps000096 / Mps000517 → `SERVICE_APPROVER_STR` theo người duyệt từng dịch vụ; mẫu cũ dùng người duyệt cấp mẫu; template cũ in bình thường.
 - [ ] Duyệt KQ cấp mẫu (cột lưới mẫu / theo lô) hoạt động như cũ.
+
+### Bỏ chọn "Máy trả KQ" (TKT-195)
+- [ ] Dòng dịch vụ đã có máy → bấm X ở ô "Máy trả KQ" → báo xử lý thành công, ô trống.
+- [ ] Đóng/mở lại màn hình (tắt "Cảnh báo" và "Chặn") → ô vẫn trống.
+- [ ] Mẫu đã có kết quả chỉ số mang máy → bấm X rồi Lưu → mở lại vẫn trống; các chỉ số không còn máy.
+- [ ] Ô đang trống → bấm X không gọi API, không báo gì.
+- [ ] Mất kết nối LIS khi bấm X → báo lỗi, ô giữ máy cũ.
+- [ ] Hồi quy: chọn máy khác từ danh sách vẫn lưu ngay và cảnh báo vượt số dịch vụ/ngày như cũ; menu "Chọn máy KQ" như cũ.
+- [ ] Bật "Chặn" (bắt buộc nhập máy) → bỏ chọn rồi Lưu → bị chặn như quy định hiện hành.

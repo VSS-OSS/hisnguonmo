@@ -132,6 +132,8 @@ namespace LIS.Desktop.Plugins.SampleInfo
                 this.InitComboMediOrgCode();
                 this.SetControlValue();
                 InitTubeMode();
+                // Key mã ống bật: thêm dòng Mã ống dưới Barcode
+                InitTubeCodesRow();
                 InitControlState();
                 this.InitDateTime();
                 timer1.Start();

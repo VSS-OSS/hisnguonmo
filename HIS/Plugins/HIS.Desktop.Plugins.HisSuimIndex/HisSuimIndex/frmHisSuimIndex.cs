@@ -955,7 +955,7 @@ namespace HIS.Desktop.Plugins.HisSuimIndex
             {
                 ValidationSingleControl(txtSuimIndexCode);
                 ValidationSingleControl(txtSuimIndexName);
-                ValidationMaxlength(txtSuimIndexCode, 20);
+                ValidationMaxlength(txtSuimIndexCode, 255);
                 ValidationMaxlength(txtSuimIndexName, 1000);
 
                 //ValidationSingleControl(lkSuimServiceTypeId);

@@ -86,6 +86,17 @@ if (!isSaved || !isMediMateAllowed) return;
 - Bị chặn thì dữ liệu kíp mổ / thời gian vừa nhập vẫn được lưu (lưu với `IsFinished = false`); y lệnh chỉ chưa chuyển sang Hoàn thành, người dùng không mất dữ liệu. Nếu lần lưu bị hủy vì kiểm tra khác (kíp, vô cảm, trùng máy...) thì không lưu, như cũ.
 - Lưu từng dịch vụ (không tick lưu nhóm) vẫn kiểm cả y lệnh, nên hộp chặn có thể nêu dịch vụ khác của cùng y lệnh. Chấp nhận, vì kết thúc là kết thúc cả y lệnh.
 
+### Chặn xử lý dịch vụ đã đổi (TN-161)
+
+Sau khi bấm **Đổi DV**, dịch vụ cũ có `IS_NO_EXECUTE` (lưới gạch ngang). Dịch vụ đó chỉ được **xem lại**. Chỉ sửa FE, backend không đổi.
+
+- `SetEnableControl()` (`SurgServiceReqExecuteControl___Load.cs`): đầu hàm gọi `RestoreControlForNoExecuteService()`, cuối hàm gọi `LockControlForNoExecuteService()` (file `SurgServiceReqExecuteControl___LockNoExecute.cs`). Khi khóa, trạng thái cũ của từng ô/nút được lưu lại, và chọn sang dịch vụ còn hiệu lực thì trả đúng trạng thái đó, không đè lên các nhánh quyền sẵn có (y lệnh hoàn thành, CheckPermissonOption...).
+- Bị khóa: các ô ICD, phân loại, phương pháp, vô cảm, máy, nhóm máu, tình trạng, thời gian, khoa, mẫu kíp/mẫu PTTT, lưu nhóm, cách thức, kết luận, ghi chú; kíp mổ (`ucEkip.SetEnableControl(true)` + `IsReadOnlyGridViewEkipUser`); các nút Lưu, Kết thúc, In, Đổi DV, Dự trù máu, Kê đơn, YHCT, Tủ trực, Phát sinh, Khác, Chọn PP, Sao chép, Ảnh, Lưu mẫu.
+- Không khóa: **Thông tin bổ sung** (`frmInputDetail`) vẫn mở được nhưng ở chế độ chỉ xem (`IsViewOnly`: ô ReadOnly, nút Lưu/Xóa tắt, lưới không sửa). Chuyển khoa, Kết thúc điều trị giữ nguyên (thuộc điều trị, không thuộc dịch vụ).
+- Chặn dự phòng (phím tắt, gọi trong code): đầu `btnSaveClick`, `finishClick`, `printClick` gọi `CheckAndWarnNoExecuteService()` → thông báo *"Dịch vụ đã bị hủy, không được phép nhập, sửa, lưu hoặc kết thúc. Chỉ được xem lại thông tin."* (key `Plugin_SurgServiceReqExecute__DichVuDaHuyChiDuocXemLai`).
+- **Lưu nhóm** và tải ảnh nhóm bỏ qua dịch vụ đã đổi, nên lưu dịch vụ mới không ghi đè sang dịch vụ cũ. Vòng kiểm tra hợp lệ và sao chép thông tin giữ nguyên.
+- Backend (`HisServiceReqSurgProcess`) hiện **không** từ chối lệnh lưu vào dịch vụ `IS_NO_EXECUTE`; chặn ở backend chưa làm.
+
 ## 3. EFMODEL Sử Dụng
 
 | Entity | Loại | Mục đích |
@@ -235,6 +246,8 @@ Template KHÔNG nằm trong git — lưu ở cấu hình print type backend, cac
 | 22/09/2026 | dangth2 | **Việc 3353 (PT-56272) — đổi mức xử lý từ CẢNH BÁO sang CHẶN** (chốt anh Cảnh 22/09/2026; áp dụng cả 3 nhóm CLS + PTTT + Xét nghiệm, tổng 5 màn). Ở màn Thực hiện PTTT vị trí chèn trong `finishClick()` giữ nguyên (sau `btnSaveClick(true)` + `CheckLessTime`, trước `if (valid)` — `SurgServiceReqExecuteControl.cs:1625-1631`), nhưng thư viện `CheckRequireMediMateManager` đổi hành vi: hộp thông báo **chỉ có nút OK** (bỏ Yes/No, bỏ khái niệm "nút mặc định"), câu mới *"Không kết thúc được. Dịch vụ chưa có thuốc, vật tư đi kèm:\n{0}\nVui lòng kê thuốc, vật tư đi kèm cho các dịch vụ trên rồi kết thúc lại."*; `ConfirmFinish` **luôn trả `false`** khi còn dịch vụ thiếu → `finishClick()` `return`, KHÔNG gọi `api/HisServiceReq/Finish`. Đường thoát duy nhất là kê bổ sung thuốc/vật tư đi kèm rồi kết thúc lại (hoặc bỏ tick cờ cho dịch vụ trong danh mục). **Fail-open giữ nguyên**: lỗi API / mất mạng / Backend cũ chưa có cột → không chặn, ghi `LogSystem.Warn`. Điểm chặn vẫn nằm sau `btnSaveClick(true)` nên dữ liệu kíp/thời gian đã được lưu trước khi bị chặn. Phần API cho hệ thống PACS **đã bỏ khỏi phạm vi** (PACS tự làm bên họ). Commit `31aa33102` (cảnh báo → chặn), `359ff8013` (bổ sung màn thứ 5 `TestServiceExecute`), DLL test `052c55c03`. |
 | 25/09/2026 | dangth2 | **Việc 3353 / 57799 — vá đường lọt ô "KT:" (`chkKetThuc`, mặc định tick).** Tester báo "chưa được"; rà lại thấy (1) bấm **Lưu / Ctrl+S / Chỉ định trong kíp / DV phát sinh** khi ô KT tick sẽ gửi `IsFinished = true` qua `api/HisServiceReq/SurgUpdate(List)` → backend hoàn thành y lệnh ngay, không qua kiểm tra; (2) nút **Kết thúc** gọi `btnSaveClick(true)` TRƯỚC khi kiểm tra nên y lệnh đã hoàn thành rồi hộp chặn mới hiện. Sửa: trong `btnSaveClick` chỉ đặt `IsFinished = true` khi `IsMediMateFinishAllowed()` cho qua; bị chặn thì vẫn lưu dữ liệu PTTT, không kết thúc, không đóng tab (`chkClose`). `finishClick()` kiểm tra TRƯỚC `btnSaveClick(true)` và truyền kết quả qua field `mediMateFinishAllowed` để hộp chặn chỉ hiện 1 lần; bị chặn thì lưu rồi `return`. Helper `GetSereServsToCheckMediMate()` (cả y lệnh nếu có `sereServbyServiceReqs`, không thì dịch vụ đang xử lý). Build trên nền Develop `adfecba4e` (có sửa của phuongnm `f06336268`). DLL test: HISTEST `a13c6cb21`. |
 | 30/11/2026 | DANGTH | TN-101 (V+ 63007, tài liệu 3688): khi Lưu kèm kết thúc, truyền máy đang tích (currentMachineIds_MultiMachine) cho thư viện kiểm "Bắt buộc có máy cận lâm sàng". |
+| 10/12/2026 | phuongnm | **Việc 56720 — sửa chọn nhiều Máy thực hiện** (`___MultiMachine.cs`, `SurgServiceReqExecuteControl.cs`, designer): mở danh sách, tích 1 máy thì danh sách tự đóng (phải bấm lại ô Máy mới hiện); chọn xong ô không hiện tên máy, phải đặt chuột vào ô mã rồi Enter mới lên tên. Nguyên nhân: (1) đổi `Properties` (NullText, hiện/ẩn nút xóa) lúc danh sách đang mở làm DevExpress đóng danh sách; (2) `GridView` ở chế độ lookup tự đóng danh sách khi nhả chuột trên một dòng, kể cả ô tích; (3) ô đang có con trỏ không hiện `NullText` nên không thấy tên máy. Sửa: bấm chuột xử lý ở `MouseDown` (đánh dấu `Handled`): bấm ô tích thì tích/bỏ tích và giữ danh sách mở, bấm vào tên máy thì chọn đúng máy đó và đóng; tên các máy đã chọn hiện qua `CustomDisplayText`, `EditValue` mang máy đầu tiên; không đổi `Properties` lúc danh sách đang mở; Esc thì trả lại danh sách máy trước khi mở; gõ lọc rồi Enter thì chọn máy đang trỏ hoặc máy duy nhất còn lại; bấm mũi tên hoặc bấm ra ngoài thì giữ các máy đã tích. Ô mã máy (`txtMachineCode`) cập nhật ngay sau mỗi lần tích, không cần Enter. Nút xóa xóa cả danh sách máy và ô mã. |
+| 10/12/2026 | khainq | **TN-161** — chặn xử lý dịch vụ đã đổi (`IS_NO_EXECUTE`): chọn dòng gạch ngang thì khóa ô nhập, kíp mổ, các nút Lưu/Kết thúc/In/Đổi DV/Kê đơn...; Thông tin bổ sung mở ở chế độ chỉ xem; lưu nhóm bỏ qua dịch vụ đã đổi; chặn dự phòng ở `btnSaveClick`/`finishClick`/`printClick`. Chỉ FE. |
 
 ## 9. Test Cases
 
@@ -297,3 +310,21 @@ Template KHÔNG nằm trong git — lưu ở cấu hình print type backend, cac
 - [ ] Dịch vụ tick cờ nhưng tick "Không thực hiện" trong y lệnh → không bị chặn vì dịch vụ đó.
 - [ ] Ngắt mạng / Backend cũ chưa có cột `IS_REQUIRE_MEDI_MATE` → **KHÔNG chặn**, kết thúc bình thường, log có `LogSystem.Warn` (fail-open).
 - [ ] Hộp thông báo **không còn** nút Yes/No — không có đường xác nhận để kết thúc khi còn thiếu; muốn kết thúc mà không kê thì phải bỏ tick cờ trong danh mục dịch vụ.
+
+### Chọn nhiều Máy thực hiện (56720)
+- [ ] Mở danh sách Máy, tích 1 máy → danh sách vẫn mở, ô Máy hiện tên máy, ô mã hiện mã máy ngay.
+- [ ] Tích thêm máy thứ 2 → danh sách vẫn mở, ô Máy hiện tên cả 2 máy (cách nhau "; "), ô mã hiện cả 2 mã.
+- [ ] Bấm mũi tên hoặc bấm ra ngoài → danh sách đóng, giữ các máy đã tích.
+- [ ] Mở lại, tích thêm 1 máy rồi Esc → trở về danh sách máy trước khi mở.
+- [ ] Gõ một phần tên máy để lọc, Enter → chọn đúng máy đó (thay danh sách đang chọn).
+- [ ] Bấm vào tên máy (không bấm ô tích) → chỉ chọn máy đó và đóng danh sách.
+- [ ] Bấm nút xóa → ô Máy và ô mã trống, nút xóa ẩn; Lưu → không gửi máy.
+- [ ] Lưu khi đã chọn 2 máy → mở lại y lệnh vẫn hiện đủ 2 máy.
+
+### Chặn xử lý dịch vụ đã đổi (TN-161)
+- [x] Y lệnh có dịch vụ đã đổi (gạch ngang) → chọn dòng đó → dữ liệu vẫn hiển thị; Lưu, Kết thúc, In, Khác, Đổi DV, Kê đơn... mờ; kíp mổ không thêm/xóa được.
+- [x] Dòng đã đổi: gõ vào Cách thức, Kết luận → không vào.
+- [x] Dòng đã đổi: Thông tin bổ sung mở được, các ô chỉ xem, nút Lưu/Xóa/Làm lại mờ.
+- [x] Chọn lại dòng còn hiệu lực → mọi ô/nút trở về trạng thái như trước khi chọn dòng đã đổi; nhập, lưu bình thường.
+- [ ] Tick Lưu nhóm, lưu dịch vụ mới → dữ liệu dịch vụ đã đổi KHÔNG bị ghi đè.
+- [ ] Y lệnh đã hoàn thành / tài khoản không có quyền sửa → chọn qua lại giữa dòng đã đổi và dòng còn hiệu lực không làm mở khóa sai.

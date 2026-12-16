@@ -32,6 +32,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             this.btnChooseFile = new DevExpress.XtraEditors.SimpleButton();
             this.btnImport = new DevExpress.XtraEditors.SimpleButton();
             this.btnPushPortal = new DevExpress.XtraEditors.SimpleButton();
+            this.btnPrintSign = new DevExpress.XtraEditors.SimpleButton();
             this.chkSign = new DevExpress.XtraEditors.CheckEdit();
             this.gridControlData = new DevExpress.XtraGrid.GridControl();
             this.gridViewData = new DevExpress.XtraGrid.Views.Grid.GridView();
@@ -71,6 +72,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             this.layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem6 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem7 = new DevExpress.XtraLayout.LayoutControlItem();
+            this.layoutControlItem8 = new DevExpress.XtraLayout.LayoutControlItem();
             this.saveFileDialog = new System.Windows.Forms.SaveFileDialog();
             this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.barManager1 = new DevExpress.XtraBars.BarManager();
@@ -102,6 +104,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem6)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem7)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.barManager1)).BeginInit();
             this.SuspendLayout();
@@ -113,6 +116,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             this.layoutControl1.Controls.Add(this.btnChooseFile);
             this.layoutControl1.Controls.Add(this.btnImport);
             this.layoutControl1.Controls.Add(this.btnPushPortal);
+            this.layoutControl1.Controls.Add(this.btnPrintSign);
             this.layoutControl1.Controls.Add(this.chkSign);
             this.layoutControl1.Controls.Add(this.gridControlData);
             this.layoutControl1.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -171,6 +175,17 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             this.btnPushPortal.TabIndex = 6;
             this.btnPushPortal.Text = "Đẩy cổng";
             this.btnPushPortal.Click += new System.EventHandler(this.btnPushPortal_Click);
+            //
+            // btnPrintSign
+            //
+            this.btnPrintSign.Location = new System.Drawing.Point(712, 2);
+            this.btnPrintSign.Name = "btnPrintSign";
+            this.btnPrintSign.Size = new System.Drawing.Size(120, 22);
+            this.btnPrintSign.StyleController = this.layoutControl1;
+            this.btnPrintSign.TabIndex = 7;
+            this.btnPrintSign.Text = "Xem";
+            this.btnPrintSign.ToolTip = "Xem trước Bảng kê chi tiết điều chỉnh (Mẫu số 09/BH) từ dữ liệu đã Import để in, ký / tạo văn bản EMR";
+            this.btnPrintSign.Click += new System.EventHandler(this.btnPrintSign_Click);
             //
             // chkSign
             //
@@ -521,6 +536,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             this.layoutControlItem4,
             this.layoutControlItem7,
             this.layoutControlItem5,
+            this.layoutControlItem8,
             this.emptySpaceItem1});
             this.layoutControlGroup1.Location = new System.Drawing.Point(0, 0);
             this.layoutControlGroup1.Name = "Root";
@@ -608,12 +624,24 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             this.layoutControlItem7.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem7.TextVisible = false;
             //
+            // layoutControlItem8
+            //
+            this.layoutControlItem8.Control = this.btnPrintSign;
+            this.layoutControlItem8.Location = new System.Drawing.Point(710, 0);
+            this.layoutControlItem8.MaxSize = new System.Drawing.Size(124, 26);
+            this.layoutControlItem8.MinSize = new System.Drawing.Size(124, 26);
+            this.layoutControlItem8.Name = "layoutControlItem8";
+            this.layoutControlItem8.Size = new System.Drawing.Size(124, 26);
+            this.layoutControlItem8.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            this.layoutControlItem8.TextSize = new System.Drawing.Size(0, 0);
+            this.layoutControlItem8.TextVisible = false;
+            //
             // emptySpaceItem1
             //
             this.emptySpaceItem1.AllowHotTrack = false;
-            this.emptySpaceItem1.Location = new System.Drawing.Point(710, 0);
+            this.emptySpaceItem1.Location = new System.Drawing.Point(834, 0);
             this.emptySpaceItem1.Name = "emptySpaceItem1";
-            this.emptySpaceItem1.Size = new System.Drawing.Size(738, 26);
+            this.emptySpaceItem1.Size = new System.Drawing.Size(366, 26);
             this.emptySpaceItem1.TextSize = new System.Drawing.Size(0, 0);
             //
             // barManager1
@@ -710,6 +738,7 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem6)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem7)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.barManager1)).EndInit();
             this.ResumeLayout(false);
@@ -765,6 +794,8 @@ namespace HIS.Desktop.Plugins.HisImportXmlAdjust
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem6;
         private DevExpress.XtraEditors.SimpleButton btnPushPortal;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem7;
+        private DevExpress.XtraEditors.SimpleButton btnPrintSign;
+        private DevExpress.XtraLayout.LayoutControlItem layoutControlItem8;
         private System.Windows.Forms.SaveFileDialog saveFileDialog;
         private DevExpress.XtraBars.BarManager barManager1;
         private DevExpress.XtraBars.Bar bar1;
