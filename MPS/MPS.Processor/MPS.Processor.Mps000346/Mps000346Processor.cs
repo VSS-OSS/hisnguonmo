@@ -268,6 +268,7 @@ namespace MPS.Processor.Mps000346
                                     adoMediGr.MEDICINE_PARENT_NAME = _dataMedi.PARENT_NAME;
                                     adoMediGr.STORAGE_CONDITION_CODE = _dataMedi.STORAGE_CONDITION_CODE;
                                     adoMediGr.STORAGE_CONDITION_NAME = _dataMedi.STORAGE_CONDITION_NAME;
+                                    adoMediGr.SCIENTIFIC_NAME = _dataMedi.SCIENTIFIC_NAME;
                                 }
 
                                 var medicines = rdo._Medicines.Where(p => mediGr.Select(x => x.MEDICINE_ID).ToList().Contains(p.ID)).ToList();
@@ -326,6 +327,7 @@ namespace MPS.Processor.Mps000346
                                 ado.MEDICINE_PARENT_NAME = data.PARENT_NAME;
                                 ado.STORAGE_CONDITION_NAME = data.STORAGE_CONDITION_NAME;
                                 ado.STORAGE_CONDITION_CODE = data.STORAGE_CONDITION_CODE;
+                                ado.SCIENTIFIC_NAME = data.SCIENTIFIC_NAME;
 
                             }
 
