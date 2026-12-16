@@ -1,4 +1,4 @@
-namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
+﻿namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
 {
     partial class UCKhaiBaoLuuTruList
     {
@@ -132,7 +132,7 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             this.gridView.OptionsView.ShowGroupPanel = false;
             this.gridView.OptionsView.ShowIndicator = true;
             this.gridView.RowCellStyle += new DevExpress.XtraGrid.Views.Grid.RowCellStyleEventHandler(this.gridView_RowCellStyle);
-            this.gridView.ShowingEditor += new System.ComponentModel.CancelEventHandler(this.gridView_ShowingEditor);
+            this.gridView.RowCellClick += new DevExpress.XtraGrid.Views.Grid.RowCellClickEventHandler(this.gridView_RowCellClick);
             //
             // colIsCheck
             //
@@ -140,6 +140,7 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             this.colIsCheck.ColumnEdit = this.repCheck;
             this.colIsCheck.FieldName = "IsCheck";
             this.colIsCheck.Name = "colIsCheck";
+            this.colIsCheck.OptionsColumn.AllowEdit = false;
             this.colIsCheck.OptionsColumn.AllowSort = DevExpress.Utils.DefaultBoolean.False;
             this.colIsCheck.ToolTip = "Chọn hồ sơ chưa gửi hoặc gửi lỗi để gửi khai báo";
             this.colIsCheck.Visible = true;
@@ -157,6 +158,7 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             this.colTreatmentLink.ColumnEdit = this.repLink;
             this.colTreatmentLink.FieldName = "TreatmentLink";
             this.colTreatmentLink.Name = "colTreatmentLink";
+            this.colTreatmentLink.OptionsColumn.AllowEdit = false;
             this.colTreatmentLink.ToolTip = "Mở màn sửa thông tin bệnh nhân của hồ sơ để bổ sung thông tin còn thiếu";
             this.colTreatmentLink.Visible = true;
             this.colTreatmentLink.VisibleIndex = 1;

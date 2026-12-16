@@ -157,15 +157,21 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             }
         }
 
-        private void gridView_ShowingEditor(object sender, System.ComponentModel.CancelEventArgs e)
+        /// <summary>Bấm ô tích thì đảo chọn; hồ sơ đã khai báo thành công không cho chọn.</summary>
+        private void gridView_RowCellClick(object sender, RowCellClickEventArgs e)
         {
             try
             {
-                if (gridView.FocusedColumn == colIsCheck)
+                KbttTreatmentADO row = gridView.GetRow(e.RowHandle) as KbttTreatmentADO;
+                if (row == null) return;
+                if (e.Column == colTreatmentLink)
                 {
-                    KbttTreatmentADO row = gridView.GetFocusedRow() as KbttTreatmentADO;
-                    if (row == null || !row.CanCheck) e.Cancel = true;
+                    OpenPatientUpdate(row);
+                    return;
                 }
+                if (e.Column != colIsCheck || !row.CanCheck) return;
+                row.IsCheck = !row.IsCheck;
+                gridView.RefreshRow(e.RowHandle);
             }
             catch (Exception ex)
             {
@@ -192,10 +198,14 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
         /// <summary>Cột "Hồ sơ điều trị": mở màn "Sửa thông tin bệnh nhân" (giống màn Hồ sơ điều trị) để bổ sung thông tin còn thiếu.</summary>
         private void repLink_OpenLink(object sender, DevExpress.XtraEditors.Controls.OpenLinkEventArgs e)
         {
+            e.Handled = true;
+            OpenPatientUpdate(gridView.GetFocusedRow() as KbttTreatmentADO);
+        }
+
+        private void OpenPatientUpdate(KbttTreatmentADO row)
+        {
             try
             {
-                e.Handled = true;
-                KbttTreatmentADO row = gridView.GetFocusedRow() as KbttTreatmentADO;
                 if (row == null) return;
                 Inventec.Desktop.Common.Modules.Module moduleData = GlobalVariables.currentModuleRaws.FirstOrDefault(o => o.ModuleLink == "HIS.Desktop.Plugins.PatientUpdate");
                 if (moduleData == null || !moduleData.IsPlugin || moduleData.ExtensionInfo == null)

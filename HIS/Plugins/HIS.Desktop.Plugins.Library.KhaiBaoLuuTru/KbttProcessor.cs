@@ -174,19 +174,25 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
             error = null;
             List<string> missing = new List<string>();
             List<string> invalid = new List<string>();
-            bool isVietnamese = KbttCatalogMap.IsVietnamese(patient.NATIONAL_CODE);
+            // Thông tin BN lấy theo hồ sơ điều trị (TDL_PATIENT_*), trường nào trống mới lấy từ HIS_PATIENT
+            string nationalCode = Pick(treatment.TDL_PATIENT_NATIONAL_CODE, patient.NATIONAL_CODE);
+            bool isVietnamese = KbttCatalogMap.IsVietnamese(nationalCode);
 
-            string hoTen = !string.IsNullOrWhiteSpace(patient.VIR_PATIENT_NAME) ? patient.VIR_PATIENT_NAME.Trim()
-                : ((patient.LAST_NAME ?? "") + " " + (patient.FIRST_NAME ?? "")).Trim();
+            string hoTen = Pick(treatment.TDL_PATIENT_NAME, patient.VIR_PATIENT_NAME, (patient.LAST_NAME ?? "") + " " + (patient.FIRST_NAME ?? ""));
             if (string.IsNullOrEmpty(hoTen)) missing.Add("Họ tên");
 
+            long genderId = treatment.TDL_PATIENT_GENDER_ID > 0 ? treatment.TDL_PATIENT_GENDER_ID : patient.GENDER_ID;
             string gioiTinh = null;
-            if (patient.GENDER_ID == IMSys.DbConfig.HIS_RS.HIS_GENDER.ID__MALE) gioiTinh = "M";
-            else if (patient.GENDER_ID == IMSys.DbConfig.HIS_RS.HIS_GENDER.ID__FEMALE) gioiTinh = "F";
+            if (genderId == IMSys.DbConfig.HIS_RS.HIS_GENDER.ID__MALE) gioiTinh = "M";
+            else if (genderId == IMSys.DbConfig.HIS_RS.HIS_GENDER.ID__FEMALE) gioiTinh = "F";
             else invalid.Add("Giới tính phải là Nam hoặc Nữ");
 
-            DateTime? dob = ToDateTime(patient.DOB);
-            bool onlyYear = patient.IS_HAS_NOT_DAY_DOB == 1;
+            bool dobFromTreatment = treatment.TDL_PATIENT_DOB > 0;
+            DateTime? dob = ToDateTime(dobFromTreatment ? treatment.TDL_PATIENT_DOB : patient.DOB);
+            bool onlyYear = (dobFromTreatment ? treatment.TDL_PATIENT_IS_HAS_NOT_DAY_DOB : patient.IS_HAS_NOT_DAY_DOB) == 1;
+            string cccd = Pick(treatment.TDL_PATIENT_CCCD_NUMBER, patient.CCCD_NUMBER);
+            string cmnd = Pick(treatment.TDL_PATIENT_CMND_NUMBER, patient.CMND_NUMBER);
+            string passport = Pick(treatment.TDL_PATIENT_PASSPORT_NUMBER, patient.PASSPORT_NUMBER);
             if (!dob.HasValue) missing.Add("Ngày sinh");
             string ngaySinh = dob.HasValue ? (onlyYear ? dob.Value.Year.ToString("0000") + "-01-01" : dob.Value.ToString("yyyy-MM-dd")) : null;
 
@@ -205,9 +211,9 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
             {
                 long loaiGiayTo = 0;
                 string soGiayTo = null;
-                if (!string.IsNullOrWhiteSpace(patient.CCCD_NUMBER)) { loaiGiayTo = GIAY_TO__CCCD; soGiayTo = patient.CCCD_NUMBER.Trim(); }
-                else if (!string.IsNullOrWhiteSpace(patient.CMND_NUMBER)) { loaiGiayTo = GIAY_TO__CMND; soGiayTo = patient.CMND_NUMBER.Trim(); }
-                else if (!string.IsNullOrWhiteSpace(patient.PASSPORT_NUMBER)) { loaiGiayTo = GIAY_TO__HO_CHIEU; soGiayTo = patient.PASSPORT_NUMBER.Trim(); }
+                if (!string.IsNullOrEmpty(cccd)) { loaiGiayTo = GIAY_TO__CCCD; soGiayTo = cccd; }
+                else if (!string.IsNullOrEmpty(cmnd)) { loaiGiayTo = GIAY_TO__CMND; soGiayTo = cmnd; }
+                else if (!string.IsNullOrEmpty(passport)) { loaiGiayTo = GIAY_TO__HO_CHIEU; soGiayTo = passport; }
                 else missing.Add("Số giấy tờ (CCCD/CMND/hộ chiếu)");
 
                 if (missing.Count > 0 || invalid.Count > 0)
@@ -218,16 +224,19 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
 
                 r["hoTen"] = hoTen;
                 r["gioiTinh"] = gioiTinh;
-                string phone = !string.IsNullOrWhiteSpace(patient.MOBILE) ? patient.MOBILE.Trim() : (patient.PHONE ?? "").Trim();
+                string phone = Pick(treatment.TDL_PATIENT_MOBILE, treatment.TDL_PATIENT_PHONE, patient.MOBILE, patient.PHONE);
                 if (!string.IsNullOrEmpty(phone)) r["soDienThoai"] = phone;
                 r["ngayThangNamSinhStr"] = ngaySinh;
                 r["ghiChu"] = "";
 
                 // Địa chỉ thường trú: đối chiếu được cả tỉnh + xã thì gửi mã + địa chỉ chi tiết,
                 // chỉ được tỉnh thì gửi mã tỉnh + địa chỉ đầy đủ, không được thì chỉ gửi địa chỉ đầy đủ. Không chặn vì địa chỉ.
-                string fullAddress = !string.IsNullOrWhiteSpace(patient.VIR_ADDRESS) ? patient.VIR_ADDRESS.Trim() : (patient.ADDRESS ?? "").Trim();
-                string maTT = KbttCatalogMap.GetProvince(patient.PROVINCE_CODE);
-                string maPX = KbttCatalogMap.GetCommune(maTT, patient.COMMUNE_CODE);
+                // Bộ địa chỉ lấy trọn từ một nguồn để tỉnh/xã khớp nhau: hồ sơ có mã tỉnh thì theo hồ sơ
+                // (TDL_PATIENT_ADDRESS là địa chỉ đầy đủ), không thì theo HIS_PATIENT (ADDRESS là số nhà/đường).
+                bool addrFromTreatment = !string.IsNullOrWhiteSpace(treatment.TDL_PATIENT_PROVINCE_CODE);
+                string fullAddress = addrFromTreatment ? Pick(treatment.TDL_PATIENT_ADDRESS) : Pick(patient.VIR_ADDRESS, patient.ADDRESS);
+                string maTT = KbttCatalogMap.GetProvince(addrFromTreatment ? treatment.TDL_PATIENT_PROVINCE_CODE : patient.PROVINCE_CODE);
+                string maPX = KbttCatalogMap.GetCommune(maTT, addrFromTreatment ? treatment.TDL_PATIENT_COMMUNE_CODE : patient.COMMUNE_CODE);
                 r["noiCuTru"] = NOI_CU_TRU__THUONG_TRU;
                 string diaChi = fullAddress;
                 if (!string.IsNullOrEmpty(maTT))
@@ -236,7 +245,7 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
                     if (!string.IsNullOrEmpty(maPX))
                     {
                         r["maPX"] = maPX;
-                        if (!string.IsNullOrWhiteSpace(patient.ADDRESS)) diaChi = patient.ADDRESS.Trim();
+                        if (!addrFromTreatment && !string.IsNullOrWhiteSpace(patient.ADDRESS)) diaChi = patient.ADDRESS.Trim();
                     }
                 }
                 if (!string.IsNullOrEmpty(diaChi)) r["diaChi"] = diaChi;
@@ -251,9 +260,9 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
             }
             else
             {
-                string quocTich = KbttCatalogMap.GetNational(patient.NATIONAL_CODE);
-                if (string.IsNullOrEmpty(quocTich)) invalid.Add("Quốc tịch \"" + patient.NATIONAL_CODE + "\" chưa đối chiếu được sang danh mục Bộ Công an");
-                if (string.IsNullOrWhiteSpace(patient.PASSPORT_NUMBER)) missing.Add("Số hộ chiếu");
+                string quocTich = KbttCatalogMap.GetNational(nationalCode);
+                if (string.IsNullOrEmpty(quocTich)) invalid.Add("Quốc tịch \"" + nationalCode + "\" chưa đối chiếu được sang danh mục Bộ Công an");
+                if (string.IsNullOrEmpty(passport)) missing.Add("Số hộ chiếu");
 
                 if (missing.Count > 0 || invalid.Count > 0)
                 {
@@ -263,7 +272,7 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
 
                 r["hoTen"] = hoTen;
                 r["quocTich"] = quocTich;
-                r["soHoChieu"] = patient.PASSPORT_NUMBER.Trim();
+                r["soHoChieu"] = passport;
                 r["gioiTinh"] = gioiTinh;
                 r["loaiNgayThangNamSinh"] = onlyYear ? "Y" : "D";
                 r["ngayThangNamSinhStr"] = ngaySinh;
@@ -275,6 +284,16 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
                 path = KbttApiClient.PATH_FOREIGN;
             }
             return r;
+        }
+
+        /// <summary>Giá trị khác rỗng đầu tiên (đã cắt khoảng trắng), không có thì null.</summary>
+        private static string Pick(params string[] values)
+        {
+            foreach (string v in values)
+            {
+                if (!string.IsNullOrWhiteSpace(v)) return v.Trim();
+            }
+            return null;
         }
 
         private static string BuildError(List<string> missing, List<string> invalid)
