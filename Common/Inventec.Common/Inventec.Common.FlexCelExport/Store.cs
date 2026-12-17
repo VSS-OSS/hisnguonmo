@@ -411,6 +411,7 @@ namespace Inventec.Common.FlexCellExport
                     }
                     LoadPaperSizes(xls);
                     xls.Save(SavePath);
+                    RemoveInvalidWorkbookNodes(SavePath);
                     Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => SavePath), SavePath));
                     using (FileStream checkStream = System.IO.File.OpenRead(SavePath))
                     {
@@ -494,6 +495,7 @@ namespace Inventec.Common.FlexCellExport
                     }
                     LoadPaperSizes(xls);
                     xls.Save(SavePath);
+                    RemoveInvalidWorkbookNodes(SavePath);
                     Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => SavePath), SavePath));
                     using (FileStream checkStream = System.IO.File.OpenRead(SavePath))
                     {
@@ -723,6 +725,7 @@ namespace Inventec.Common.FlexCellExport
                     }
                     LoadPaperSizes(xls);
                     xls.Save(result);
+                    RemoveInvalidWorkbookNodes(result);
                 }
                 else
                 {
@@ -1101,6 +1104,69 @@ namespace Inventec.Common.FlexCellExport
 
             //excelToPdfConverter.ConvertExcelStreamToStream(pdfStream, result);
             //Inventec.Common.Logging.LogSystem.Debug("OutStreamPDFByGemBox.2.3");
+        }
+
+        // Excel refuses files whose xl/workbook.xml keeps <xr:revisionPtr .../> copied from a template saved by a newer Excel
+        private void RemoveInvalidWorkbookNodes(string path)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) return;
+                using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Update))
+                {
+                    CleanWorkbookEntry(zip);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error("RemoveInvalidWorkbookNodes that bai." + LogUtil.TraceData(LogUtil.GetMemberName(() => path), path), ex);
+            }
+        }
+
+        private void RemoveInvalidWorkbookNodes(MemoryStream stream)
+        {
+            try
+            {
+                if (stream == null || stream.Length == 0) return;
+                stream.Position = 0;
+                using (System.IO.Compression.ZipArchive zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Update, true))
+                {
+                    CleanWorkbookEntry(zip);
+                }
+                stream.Position = 0;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error("RemoveInvalidWorkbookNodes(stream) that bai.", ex);
+            }
+        }
+
+        private void CleanWorkbookEntry(System.IO.Compression.ZipArchive zip)
+        {
+            try
+            {
+                System.IO.Compression.ZipArchiveEntry entry = zip.GetEntry("xl/workbook.xml");
+                if (entry == null) return;
+                string xml;
+                using (StreamReader reader = new StreamReader(entry.Open(), Encoding.UTF8))
+                {
+                    xml = reader.ReadToEnd();
+                }
+                string cleaned = System.Text.RegularExpressions.Regex.Replace(xml, "<xr:revisionPtr\\b[^>]*/>", "");
+                if (cleaned == xml) return;
+                byte[] preamble = new UTF8Encoding(true).GetPreamble();
+                byte[] bytes = Encoding.UTF8.GetBytes(cleaned);
+                using (Stream stream = entry.Open())
+                {
+                    stream.SetLength(0);
+                    stream.Write(preamble, 0, preamble.Length);
+                    stream.Write(bytes, 0, bytes.Length);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Error("CleanWorkbookEntry that bai.", ex);
+            }
         }
     }
 }
