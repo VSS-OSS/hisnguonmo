@@ -46,8 +46,10 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
             lblSummary.Padding = new Padding(8, 8, 8, 8);
             lblSummary.AutoSizeMode = LabelAutoSizeMode.None;
             lblSummary.Height = 32;
+            int notSent = this.results.Count(o => o.IsNotSent);
             lblSummary.Text = string.Format("Đã gửi: {0}    Thành công: {1}    Lỗi: {2}",
-                this.results.Count, this.results.Count(o => o.IsSuccess), this.results.Count(o => !o.IsSuccess));
+                this.results.Count - notSent, this.results.Count(o => o.IsSuccess), this.results.Count(o => !o.IsSuccess && !o.IsNotSent))
+                + (notSent > 0 ? "    Chưa gửi: " + notSent : "");
 
             gridControl = new GridControl();
             gridView = new GridView(gridControl);
@@ -105,7 +107,7 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
                 if (e.Column.FieldName != "StatusText") return;
                 KbttResultADO row = gridView.GetRow(e.RowHandle) as KbttResultADO;
                 if (row == null) return;
-                e.Appearance.ForeColor = row.IsSuccess ? Color.Green : Color.Red;
+                e.Appearance.ForeColor = row.IsSuccess ? Color.Green : (row.IsNotSent ? Color.DarkOrange : Color.Red);
             }
             catch (Exception ex)
             {

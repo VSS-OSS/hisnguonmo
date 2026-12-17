@@ -55,6 +55,7 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
                     lblInfo.Text = "Viện chưa khai báo tài khoản cơ sở lưu trú (cấu hình HIS.KBTT.CONNECTION_INFO) nên chưa gửi được khai báo.";
                 }
                 LoadData();
+                txtTreatmentCode.Focus();
             }
             catch (Exception ex)
             {
@@ -77,6 +78,9 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
                     HisTreatmentBedRoomView1Filter filter = new HisTreatmentBedRoomView1Filter();
                     filter.DEPARTMENT_ID = departmentId.Value;
                     filter.IS_IN_ROOM = true;
+                    // Chỉ BN vào buồng từ 0h hôm qua: BN vào điều trị hôm qua/hôm nay chắc chắn vào buồng từ hôm qua trở đi,
+                    // nên không phải tải cả BN nằm lâu trong khoa (khoa đông vài trăm BN vẫn nhanh)
+                    filter.ADD_TIME_FROM = long.Parse(DateTime.Today.AddDays(-1).ToString("yyyyMMdd") + "000000");
                     List<V_HIS_TREATMENT_BED_ROOM_1> inRooms = new BackendAdapter(param).Get<List<V_HIS_TREATMENT_BED_ROOM_1>>("api/HisTreatmentBedRoom/GetView1", ApiConsumers.MosConsumer, filter, param);
 
                     // 1 hồ sơ 1 dòng: đang có mặt nhiều buồng thì lấy buồng vào sau cùng; chỉ diện điều trị nội trú
@@ -85,7 +89,7 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
                         .GroupBy(o => o.TREATMENT_ID)
                         .Select(g => g.OrderByDescending(o => o.ADD_TIME).First())
                         .ToList();
-                    Dictionary<long, HIS_TREATMENT> dicTreatment = KbttProcessor.GetTreatments(latest.Select(o => o.TREATMENT_ID).ToList()).ToDictionary(o => o.ID);
+                    Dictionary<long, HIS_TREATMENT> dicTreatment = KbttProcessor.GetTreatmentsForList(latest.Select(o => o.TREATMENT_ID).ToList()).ToDictionary(o => o.ID);
 
                     foreach (V_HIS_TREATMENT_BED_ROOM_1 br in latest)
                     {
@@ -114,8 +118,7 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
                     }
                 }
                 this.rows = this.rows.OrderBy(o => o.KbttResult == 1 ? 1 : 0).ThenBy(o => o.BedRoomName).ThenBy(o => o.PatientName).ToList();
-                gridControl.DataSource = null;
-                gridControl.DataSource = this.rows;
+                FillGrid();
                 WaitingManager.Hide();
             }
             catch (Exception ex)
@@ -125,9 +128,68 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             }
         }
 
-        private void btnRefresh_Click(object sender, EventArgs e)
+        /// <summary>
+        /// Đổ lưới theo ô Mã điều trị (lọc trên danh sách đã tải). Mã chỉ gồm số mà chưa đủ 12 ký tự thì bù 0 phía trước như các màn khác.
+        /// Hồ sơ bị lọc khuất thì bỏ tích để không gửi nhầm hồ sơ người dùng không nhìn thấy.
+        /// </summary>
+        private void FillGrid()
         {
-            LoadData();
+            string code = (txtTreatmentCode.Text ?? "").Trim();
+            long number;
+            if (code.Length > 0 && code.Length < 12 && long.TryParse(code, out number))
+            {
+                code = string.Format("{0:000000000000}", number);
+                txtTreatmentCode.Text = code;
+            }
+            List<KbttTreatmentADO> data = string.IsNullOrEmpty(code)
+                ? this.rows
+                : this.rows.Where(o => string.Equals(o.TreatmentCode, code, StringComparison.OrdinalIgnoreCase)).ToList();
+            foreach (KbttTreatmentADO hidden in this.rows.Except(data))
+                hidden.IsCheck = false;
+            gridControl.DataSource = null;
+            gridControl.DataSource = data;
+            lblCount.Text = "Tổng số: " + data.Count;
+        }
+
+        /// <summary>Cột STT đánh số theo thứ tự dòng đang hiện.</summary>
+        private void gridView_CustomUnboundColumnData(object sender, DevExpress.XtraGrid.Views.Base.CustomColumnDataEventArgs e)
+        {
+            if (e.IsGetData && e.Column == colStt)
+                e.Value = e.ListSourceRowIndex + 1;
+        }
+
+        /// <summary>Làm lại: xóa ô tìm kiếm và tải lại danh sách.</summary>
+        private void btnReset_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                txtTreatmentCode.Text = "";
+                LoadData();
+                txtTreatmentCode.Focus();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        private void btnSearch_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                FillGrid();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        private void txtTreatmentCode_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.Handled = true;
+            btnSearch_Click(null, null);
         }
 
         private void btnSend_Click(object sender, EventArgs e)
@@ -143,10 +205,8 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
                     XtraMessageBox.Show("Chưa chọn hồ sơ nào. Tích các hồ sơ chưa gửi hoặc gửi lỗi để gửi khai báo.", "Thông báo");
                     return;
                 }
-                WaitingManager.Show();
                 List<KbttInputADO> inputs = selected.Select(o => new KbttInputADO(o.TreatmentId, o.BedRoomName)).ToList();
-                List<KbttResultADO> results = KbttProcessor.Send(inputs);
-                WaitingManager.Hide();
+                List<KbttResultADO> results = KbttProcessor.SendWithProgress(this.ParentForm, inputs);
                 KbttProcessor.ShowResult(this.ParentForm, results);
                 LoadData();
             }
@@ -157,14 +217,14 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             }
         }
 
-        /// <summary>Bấm ô tích thì đảo chọn; hồ sơ đã khai báo thành công không cho chọn.</summary>
+        /// <summary>Bấm ô tích thì đảo chọn (hồ sơ đã khai báo thành công không cho chọn); bấm con mắt thì mở màn Sửa thông tin bệnh nhân.</summary>
         private void gridView_RowCellClick(object sender, RowCellClickEventArgs e)
         {
             try
             {
                 KbttTreatmentADO row = gridView.GetRow(e.RowHandle) as KbttTreatmentADO;
                 if (row == null) return;
-                if (e.Column == colTreatmentLink)
+                if (e.Column == colPatientUpdate)
                 {
                     OpenPatientUpdate(row);
                     return;
@@ -195,13 +255,7 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             }
         }
 
-        /// <summary>Cột "Hồ sơ điều trị": mở màn "Sửa thông tin bệnh nhân" (giống màn Hồ sơ điều trị) để bổ sung thông tin còn thiếu.</summary>
-        private void repLink_OpenLink(object sender, DevExpress.XtraEditors.Controls.OpenLinkEventArgs e)
-        {
-            e.Handled = true;
-            OpenPatientUpdate(gridView.GetFocusedRow() as KbttTreatmentADO);
-        }
-
+        /// <summary>Cột con mắt: mở màn "Sửa thông tin bệnh nhân" (giống màn Hồ sơ điều trị) để bổ sung thông tin còn thiếu.</summary>
         private void OpenPatientUpdate(KbttTreatmentADO row)
         {
             try
@@ -235,6 +289,16 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList
             if (keyData == (Keys.Control | Keys.S))
             {
                 btnSend_Click(null, null);
+                return true;
+            }
+            if (keyData == (Keys.Control | Keys.F))
+            {
+                btnSearch_Click(null, null);
+                return true;
+            }
+            if (keyData == (Keys.Control | Keys.R))
+            {
+                btnReset_Click(null, null);
                 return true;
             }
             if (keyData == Keys.F5)

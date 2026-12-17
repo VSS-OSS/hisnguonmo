@@ -23,6 +23,9 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
     {
         internal bool Success { get; set; }
         internal string Message { get; set; }
+
+        /// <summary>Không kết nối được cổng (từ chối kết nối, quá thời gian chờ, lỗi mạng) — khác lỗi nghiệp vụ Bộ trả về.</summary>
+        internal bool IsConnectionError { get; set; }
     }
 
     /// <summary>
@@ -41,8 +44,11 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
         // Thông tin client công khai trong tài liệu tích hợp của Bộ (không phải tài khoản của viện)
         private const string BASIC_TOKEN = "QVBJX0NTTFQ6aTJuVnhCZEdGcjdqMTNkT3FJ";
         private const string BASIC_REFRESH = "QVBJX0MwNjp4aGhtUWE2eVZJbGZDRHA=";
-        private const int HTTP_TIMEOUT_MS = 60000;
+        // Cổng chậm/treo thì mỗi lần gọi chờ tối đa 20 giây (màn Chuyển vào buồng chờ sau khi lưu, màn danh sách gửi song song)
+        private const int HTTP_TIMEOUT_MS = 20000;
         private const int TOKEN_SAFETY_SECONDS = 60;
+        // Số kết nối đồng thời tới cổng (mặc định .NET chỉ cho 2 kết nối/địa chỉ)
+        internal const int MAX_CONNECTIONS = 5;
 
         private class TokenInfo
         {
@@ -54,9 +60,14 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
         // Token dùng chung trong phiên làm việc, theo địa chỉ + tài khoản
         private static readonly Dictionary<string, TokenInfo> tokenCache = new Dictionary<string, TokenInfo>();
         private static readonly object tokenLock = new object();
+        // Nhiều luồng gửi cùng lúc thì chỉ 1 luồng đăng nhập, các luồng khác chờ dùng chung token
+        private static readonly object loginLock = new object();
 
         private readonly KbttConfig config;
-        private string lastAuthMessage;
+        // Lượt gửi này (1 đối tượng client) đã đăng nhập thất bại chưa (đọc/ghi trong loginLock)
+        private bool loginFailed;
+        private string lastLoginError;
+        private bool lastLoginConnectionError;
 
         static KbttApiClient()
         {
@@ -69,14 +80,16 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
             this.config = config;
         }
 
-        /// <summary>Gửi 1 bản khai báo (mảng 1 phần tử) để trạng thái ghi đúng theo từng hồ sơ.</summary>
+        /// <summary>Gửi 1 bản khai báo (mảng 1 phần tử) để trạng thái ghi đúng theo từng hồ sơ. Gọi được từ nhiều luồng cùng lúc.</summary>
         internal KbttSendResult Send(string path, object record)
         {
             try
             {
-                string token = GetToken(false);
+                string authError;
+                bool authConnectionError;
+                string token = GetToken(false, null, out authError, out authConnectionError);
                 if (string.IsNullOrEmpty(token))
-                    return Fail(this.lastAuthMessage ?? "Không đăng nhập được hệ thống khai báo lưu trú Bộ Công an.");
+                    return Fail(authError ?? "Không đăng nhập được hệ thống khai báo lưu trú Bộ Công an.", authConnectionError);
 
                 string json = JsonConvert.SerializeObject(new List<object> { record });
                 byte[] body = new UTF8Encoding(false).GetBytes(json);
@@ -88,14 +101,14 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
                 string resp = HttpSend(url, "POST", body, "application/json; charset=UTF-8", "Bearer " + token, out status, out error);
                 if (status == 401)
                 {
-                    token = GetToken(true);
+                    token = GetToken(true, token, out authError, out authConnectionError);
                     if (string.IsNullOrEmpty(token))
-                        return Fail(this.lastAuthMessage ?? "Không đăng nhập lại được hệ thống khai báo lưu trú Bộ Công an.");
+                        return Fail(authError ?? "Không đăng nhập lại được hệ thống khai báo lưu trú Bộ Công an.", authConnectionError);
                     resp = HttpSend(url, "POST", body, "application/json; charset=UTF-8", "Bearer " + token, out status, out error);
                 }
                 Inventec.Common.Logging.LogSystem.Info("KBTT SEND RESP: status=" + status + "; body=" + Truncate(resp));
                 if (status == 0)
-                    return Fail("Không kết nối được hệ thống khai báo lưu trú Bộ Công an (" + this.config.BaseUrl + "): " + error);
+                    return Fail("Hệ thống khai báo lưu trú Bộ Công an (" + this.config.BaseUrl + ") " + error, true);
 
                 JObject jo = ParseJson(resp);
                 string code = jo != null ? (string)jo["code"] : null;
@@ -122,35 +135,75 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
             return s.Trim().TrimEnd(',', ';').Trim();
         }
 
-        private string GetToken(bool forceNew)
+        /// <param name="forceNew">Bị 401: lấy token mới thay cho <paramref name="rejectedToken"/>.</param>
+        /// <param name="rejectedToken">Token vừa bị từ chối; luồng khác đã đổi token rồi thì dùng luôn token mới, không đăng nhập lại.</param>
+        private string GetToken(bool forceNew, string rejectedToken, out string authError, out bool authConnectionError)
         {
+            authError = null;
+            authConnectionError = false;
             string cacheKey = this.config.BaseUrl + "|" + this.config.Username;
-            TokenInfo cached = null;
+            TokenInfo cached = ReadCache(cacheKey);
+            if (IsUsable(cached, forceNew, rejectedToken))
+                return cached.AccessToken;
+
+            lock (loginLock)
+            {
+                // Luồng khác vừa đăng nhập xong trong lúc chờ khóa
+                cached = ReadCache(cacheKey);
+                if (IsUsable(cached, forceNew, rejectedToken))
+                    return cached.AccessToken;
+
+                // Lượt gửi này đã đăng nhập thất bại: dùng luôn lỗi đó, không đăng nhập lại
+                // (cổng chết thì mỗi lần thử mất vài giây; sai tài khoản thì thử lại vẫn sai)
+                if (this.loginFailed)
+                {
+                    authError = this.lastLoginError;
+                    authConnectionError = this.lastLoginConnectionError;
+                    return null;
+                }
+
+                // Hết hạn: thử làm mới bằng RefreshToken trước, không được thì đăng nhập lại
+                TokenInfo info = null;
+                if (cached != null && !string.IsNullOrEmpty(cached.RefreshToken))
+                    info = Refresh(cached.RefreshToken);
+                if (info == null)
+                    info = Login(out authError, out authConnectionError);
+                if (info == null)
+                {
+                    this.loginFailed = true;
+                    this.lastLoginError = authError;
+                    this.lastLoginConnectionError = authConnectionError;
+                }
+
+                lock (tokenLock)
+                {
+                    if (info != null) tokenCache[cacheKey] = info;
+                    else tokenCache.Remove(cacheKey);
+                }
+                return info != null ? info.AccessToken : null;
+            }
+        }
+
+        private static TokenInfo ReadCache(string cacheKey)
+        {
+            TokenInfo cached;
             lock (tokenLock)
             {
                 tokenCache.TryGetValue(cacheKey, out cached);
             }
-            if (!forceNew && cached != null && DateTime.Now < cached.ExpireAt)
-                return cached.AccessToken;
-
-            // Hết hạn: thử làm mới bằng RefreshToken trước, không được thì đăng nhập lại
-            TokenInfo info = null;
-            if (cached != null && !string.IsNullOrEmpty(cached.RefreshToken))
-                info = Refresh(cached.RefreshToken);
-            if (info == null)
-                info = Login();
-
-            lock (tokenLock)
-            {
-                if (info != null) tokenCache[cacheKey] = info;
-                else tokenCache.Remove(cacheKey);
-            }
-            return info != null ? info.AccessToken : null;
+            return cached;
         }
 
-        private TokenInfo Login()
+        private static bool IsUsable(TokenInfo cached, bool forceNew, string rejectedToken)
         {
-            this.lastAuthMessage = null;
+            if (cached == null || DateTime.Now >= cached.ExpireAt) return false;
+            return !forceNew || cached.AccessToken != rejectedToken;
+        }
+
+        private TokenInfo Login(out string authError, out bool authConnectionError)
+        {
+            authError = null;
+            authConnectionError = false;
             try
             {
                 string form = "username=" + Uri.EscapeDataString(this.config.Username)
@@ -163,7 +216,8 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
                 string resp = HttpSend(url, "POST", Encoding.UTF8.GetBytes(form), "application/x-www-form-urlencoded", "Basic " + BASIC_TOKEN, out status, out error);
                 if (status == 0)
                 {
-                    this.lastAuthMessage = "Không kết nối được hệ thống khai báo lưu trú Bộ Công an (" + this.config.BaseUrl + "): " + error;
+                    authError = "Hệ thống khai báo lưu trú Bộ Công an (" + this.config.BaseUrl + ") " + error;
+                    authConnectionError = true;
                     return null;
                 }
                 TokenInfo info = ReadToken(resp);
@@ -172,7 +226,7 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
                     JObject jo = ParseJson(resp);
                     string message = jo != null ? (string)jo["message"] : Truncate(resp);
                     Inventec.Common.Logging.LogSystem.Warn("KBTT LOGIN FAIL: status=" + status + "; " + Truncate(resp));
-                    this.lastAuthMessage = "Đăng nhập hệ thống khai báo lưu trú Bộ Công an thất bại (HTTP " + status + ")"
+                    authError = "Đăng nhập hệ thống khai báo lưu trú Bộ Công an thất bại (HTTP " + status + ")"
                         + (string.IsNullOrWhiteSpace(message) ? "" : ": " + message)
                         + ". Kiểm tra tài khoản cơ sở lưu trú trong cấu hình " + KbttConfig.CONNECTION_INFO_KEY + ".";
                     return null;
@@ -183,7 +237,7 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
-                this.lastAuthMessage = "Đăng nhập hệ thống khai báo lưu trú Bộ Công an lỗi: " + ex.Message;
+                authError = "Đăng nhập hệ thống khai báo lưu trú Bộ Công an lỗi: " + ex.Message;
                 return null;
             }
         }
@@ -242,6 +296,8 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
             request.ContentType = contentType;
             request.Timeout = HTTP_TIMEOUT_MS;
             request.ReadWriteTimeout = HTTP_TIMEOUT_MS;
+            if (request.ServicePoint.ConnectionLimit < MAX_CONNECTIONS)
+                request.ServicePoint.ConnectionLimit = MAX_CONNECTIONS;
             if (!string.IsNullOrEmpty(authorization))
                 request.Headers.Add("Authorization", authorization);
             try
@@ -261,7 +317,12 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
                 if (errResponse == null)
                 {
                     Inventec.Common.Logging.LogSystem.Error("KBTT: khong ket noi duoc " + url + " - " + wex.Message, wex);
-                    error = wex.Message;
+                    if (wex.Status == WebExceptionStatus.Timeout)
+                        error = "không phản hồi sau " + (HTTP_TIMEOUT_MS / 1000) + " giây";
+                    else if (wex.Status == WebExceptionStatus.ConnectFailure || wex.Status == WebExceptionStatus.NameResolutionFailure)
+                        error = "không kết nối được máy chủ";
+                    else
+                        error = "lỗi kết nối: " + wex.Message;
                     return null;
                 }
                 using (errResponse)
@@ -292,9 +353,9 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.Api
             catch { return null; }
         }
 
-        private static KbttSendResult Fail(string message)
+        private static KbttSendResult Fail(string message, bool isConnectionError = false)
         {
-            return new KbttSendResult { Success = false, Message = message };
+            return new KbttSendResult { Success = false, Message = message, IsConnectionError = isConnectionError };
         }
 
         private static string Truncate(string s)

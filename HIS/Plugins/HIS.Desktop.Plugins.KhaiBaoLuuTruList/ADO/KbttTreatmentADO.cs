@@ -45,10 +45,5 @@ namespace HIS.Desktop.Plugins.KhaiBaoLuuTruList.ADO
                 return "Chưa gửi";
             }
         }
-
-        public string TreatmentLink
-        {
-            get { return "Sửa thông tin"; }
-        }
     }
 }

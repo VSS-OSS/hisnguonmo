@@ -88,6 +88,9 @@
     <Compile Include="Form\frmKbttResult.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Form\frmKbttProgress.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="KbttProcessor.cs" />
     <Compile Include="Map\KbttCatalogMap.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

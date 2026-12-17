@@ -20,9 +20,12 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru.ADO
         public bool IsSuccess { get; set; }
         public string Message { get; set; }
 
+        /// <summary>Không gửi vì đã dừng giữa chừng (cổng Bộ Công an không kết nối được): không ghi trạng thái vào hồ sơ, để gửi lại sau.</summary>
+        public bool IsNotSent { get; set; }
+
         public string StatusText
         {
-            get { return IsSuccess ? "Thành công" : "Lỗi"; }
+            get { return IsSuccess ? "Thành công" : (IsNotSent ? "Chưa gửi" : "Lỗi"); }
         }
     }
 }

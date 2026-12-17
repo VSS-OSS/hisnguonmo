@@ -21,6 +21,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
@@ -87,6 +88,16 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
         /// </summary>
         public static List<KbttResultADO> Send(List<KbttInputADO> inputs)
         {
+            return Send(inputs, null);
+        }
+
+        /// <summary>
+        /// Như <see cref="Send(List{KbttInputADO})"/>, báo tiến trình (số hồ sơ đã xử lý, tổng số) qua <paramref name="progress"/> — gọi từ luồng gửi, không phải luồng giao diện.
+        /// Gửi song song tối đa <see cref="KbttApiClient.MAX_CONNECTIONS"/> hồ sơ; cổng lỗi kết nối <see cref="MAX_CONNECTION_FAILS"/> lần liên tiếp thì dừng,
+        /// hồ sơ chưa gửi đánh dấu "Chưa gửi" và không ghi trạng thái vào hồ sơ để gửi lại sau.
+        /// </summary>
+        public static List<KbttResultADO> Send(List<KbttInputADO> inputs, Action<int, int> progress)
+        {
             List<KbttResultADO> results = new List<KbttResultADO>();
             if (inputs == null || inputs.Count == 0) return results;
             try
@@ -98,6 +109,7 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
                 Dictionary<long, HIS_PATIENT> dicPatient = LoadPatients(patientIds).ToDictionary(o => o.ID);
                 KbttCatalogMap.EnsureLoaded();
                 KbttApiClient client = (config != null) ? new KbttApiClient(config) : null;
+                List<SendJob> jobs = new List<SendJob>();
 
                 foreach (KbttInputADO input in inputs.GroupBy(o => o.TreatmentId).Select(g => g.Last()))
                 {
@@ -135,11 +147,10 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
                         result.Message = error;
                         continue;
                     }
-                    KbttSendResult sent = client.Send(path, record);
-                    result.IsSuccess = sent.Success;
-                    result.Message = sent.Success ? "Khai báo thành công." : sent.Message;
+                    jobs.Add(new SendJob { Result = result, Path = path, Record = record });
                 }
 
+                SendJobs(client, jobs, results.Count, progress);
                 SaveResults(results);
             }
             catch (Exception ex)
@@ -149,6 +160,136 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
                     r.Message = "Lỗi khai báo lưu trú: " + ex.Message;
             }
             return results;
+        }
+
+        /// <summary>Cổng Bộ Công an lỗi kết nối (từ chối, quá thời gian chờ) liên tiếp bấy nhiêu hồ sơ thì dừng gửi các hồ sơ còn lại.</summary>
+        public const int MAX_CONNECTION_FAILS = 3;
+
+        private class SendJob
+        {
+            internal KbttResultADO Result;
+            internal string Path;
+            internal object Record;
+        }
+
+        /// <summary>
+        /// Gửi các bản khai báo đã dựng, song song tối đa <see cref="KbttApiClient.MAX_CONNECTIONS"/> hồ sơ.
+        /// Hồ sơ bị dừng (chưa gọi API) đánh dấu IsNotSent. Tiến trình tính cả hồ sơ bị chặn trước khi gửi (thiếu thông tin).
+        /// </summary>
+        private static void SendJobs(KbttApiClient client, List<SendJob> jobs, int total, Action<int, int> progress)
+        {
+            object sync = new object();
+            int done = total - jobs.Count;
+            int connectionFailStreak = 0;
+            bool stopped = false;
+            int inFlight = 0;
+            int next = -1;
+            ReportProgress(progress, done, total);
+
+            ThreadStart worker = () =>
+            {
+                while (true)
+                {
+                    int index = Interlocked.Increment(ref next);
+                    if (index >= jobs.Count) return;
+                    SendJob job = jobs[index];
+                    lock (sync)
+                    {
+                        if (stopped)
+                        {
+                            MarkNotSent(job.Result);
+                            done++;
+                            ReportProgress(progress, done, total);
+                            continue;
+                        }
+                        inFlight++;
+                    }
+
+                    KbttSendResult sent = client.Send(job.Path, job.Record);
+                    lock (sync)
+                    {
+                        inFlight--;
+                        job.Result.IsSuccess = sent.Success;
+                        job.Result.Message = sent.Success ? "Khai báo thành công." : sent.Message;
+                        connectionFailStreak = sent.IsConnectionError ? connectionFailStreak + 1 : 0;
+                        if (connectionFailStreak >= MAX_CONNECTION_FAILS && !stopped)
+                        {
+                            stopped = true;
+                            Inventec.Common.Logging.LogSystem.Warn("KBTT: " + MAX_CONNECTION_FAILS + " ho so lien tiep khong ket noi duoc cong Bo Cong an, dung gui cac ho so con lai");
+                        }
+                        done++;
+                        ReportProgress(progress, done, total);
+                        Monitor.PulseAll(sync);
+
+                        // Vừa lỗi kết nối: chờ các hồ sơ đang gửi dở về hết rồi mới lấy hồ sơ mới.
+                        // Cổng treo thì các hồ sơ đang dở cũng hết giờ gần như cùng lúc → đủ số lỗi để dừng,
+                        // không mở thêm yêu cầu mới phải chờ thêm 1 lượt hết giờ nữa.
+                        while (sent.IsConnectionError && inFlight > 0 && !stopped)
+                            Monitor.Wait(sync);
+                    }
+                }
+            };
+
+            int threadCount = Math.Min(KbttApiClient.MAX_CONNECTIONS, jobs.Count);
+            List<Thread> threads = new List<Thread>();
+            for (int i = 0; i < threadCount; i++)
+            {
+                Thread t = new Thread(worker);
+                t.IsBackground = true;
+                t.Start();
+                threads.Add(t);
+            }
+            foreach (Thread t in threads)
+                t.Join();
+        }
+
+        private static void MarkNotSent(KbttResultADO result)
+        {
+            result.IsSuccess = false;
+            result.IsNotSent = true;
+            result.Message = "Chưa gửi: không kết nối được hệ thống khai báo lưu trú Bộ Công an nên đã dừng gửi. Gửi lại sau ở Danh sách khai báo lưu trú.";
+        }
+
+        private static void ReportProgress(Action<int, int> progress, int done, int total)
+        {
+            if (progress == null) return;
+            try { progress(done, total); }
+            catch (Exception ex) { Inventec.Common.Logging.LogSystem.Warn(ex); }
+        }
+
+        /// <summary>
+        /// Gửi trên luồng nền, hiện hộp tiến trình "Đang gửi x/y" (giao diện không bị treo), xong trả kết quả.
+        /// Dùng cho gửi nhiều hồ sơ; gửi 1 hồ sơ thì gọi <see cref="Send(List{KbttInputADO})"/>.
+        /// </summary>
+        public static List<KbttResultADO> SendWithProgress(IWin32Window owner, List<KbttInputADO> inputs)
+        {
+            List<KbttResultADO> results = null;
+            using (frmKbttProgress frm = new frmKbttProgress())
+            {
+                frm.Shown += (s, e) =>
+                {
+                    Thread t = new Thread(() =>
+                    {
+                        try
+                        {
+                            results = Send(inputs, (done, total) => frm.SetProgress(done, total));
+                        }
+                        catch (Exception ex)
+                        {
+                            Inventec.Common.Logging.LogSystem.Error(ex);
+                        }
+                        finally
+                        {
+                            frm.Finish();
+                        }
+                    });
+                    t.IsBackground = true;
+                    t.Start();
+                };
+                if (owner != null) frm.ShowDialog(owner);
+                else frm.ShowDialog();
+            }
+            return results ?? new List<KbttResultADO>();
         }
 
         /// <summary>Bảng kết quả gửi (thành công/lỗi từng hồ sơ).</summary>
@@ -306,7 +447,7 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
 
         private static void SaveResults(List<KbttResultADO> results)
         {
-            List<KbttResultADO> toSave = results.Where(o => o.TreatmentId > 0 && !string.IsNullOrEmpty(o.TreatmentCode)).ToList();
+            List<KbttResultADO> toSave = results.Where(o => o.TreatmentId > 0 && !string.IsNullOrEmpty(o.TreatmentCode) && !o.IsNotSent).ToList();
             for (int i = 0; i < toSave.Count; i += 200)
             {
                 List<KbttResultADO> batch = toSave.Skip(i).Take(200).ToList();
@@ -339,6 +480,29 @@ namespace HIS.Desktop.Plugins.Library.KhaiBaoLuuTru
         public static List<HIS_TREATMENT> GetTreatments(List<long> ids)
         {
             return LoadTreatments(ids ?? new List<long>());
+        }
+
+        // Cột hồ sơ cần cho Danh sách khai báo lưu trú (tải nhẹ hơn nhiều so với cả bản ghi HIS_TREATMENT)
+        private static readonly List<string> LIST_COLUMNS = new List<string> {
+            "ID", "PATIENT_ID", "TREATMENT_CODE", "TDL_PATIENT_CODE", "TDL_PATIENT_NAME", "TDL_PATIENT_DOB", "TDL_PATIENT_IS_HAS_NOT_DAY_DOB",
+            "TDL_PATIENT_GENDER_NAME", "TDL_TREATMENT_TYPE_ID", "IN_TIME", "CLINICAL_IN_TIME",
+            "KBTT_RESULT", "KBTT_TIME", "KBTT_USERNAME", "KBTT_DESC" };
+
+        /// <summary>Hồ sơ cho màn danh sách: chỉ lấy các cột cần hiển thị (api/HisTreatment/GetDynamic), chia lô 100 ID.</summary>
+        public static List<HIS_TREATMENT> GetTreatmentsForList(List<long> ids)
+        {
+            List<HIS_TREATMENT> result = new List<HIS_TREATMENT>();
+            if (ids == null) return result;
+            for (int i = 0; i < ids.Count; i += 100)
+            {
+                CommonParam param = new CommonParam();
+                HisTreatmentFilter filter = new HisTreatmentFilter();
+                filter.IDs = ids.Skip(i).Take(100).ToList();
+                filter.ColumnParams = LIST_COLUMNS;
+                List<HIS_TREATMENT> batch = new BackendAdapter(param).Get<List<HIS_TREATMENT>>("api/HisTreatment/GetDynamic", ApiConsumers.MosConsumer, filter, param);
+                if (batch != null) result.AddRange(batch);
+            }
+            return result;
         }
 
         private static List<HIS_TREATMENT> LoadTreatments(List<long> ids)
