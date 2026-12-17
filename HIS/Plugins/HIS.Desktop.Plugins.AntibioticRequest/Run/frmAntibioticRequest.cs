@@ -140,6 +140,7 @@ namespace HIS.Desktop.Plugins.AntibioticRequest.Run
                 FillIcdToGrid();
                 LoadDafaultGrid();
                 SetValidMaxLengthControl();
+                SetValidRequiredControl();
                 FillDataControl();
                 WaitingManager.Hide();
             }
@@ -305,8 +306,9 @@ namespace HIS.Desktop.Plugins.AntibioticRequest.Run
                     }
                     else
                     {
-                        lblDepartmentRequest.Text = BackendDataWorker.Get<HIS_DEPARTMENT>().First(p => p.ID == BackendDataWorker.Get<HIS_ROOM>().First(o => o.ID == moduleData.RoomId).DEPARTMENT_ID).DEPARTMENT_NAME;
+                        // TKT-1147: set the default request time before the department lookup, so a lookup failure no longer leaves it empty
                         dteTimeRequest.DateTime = DateTime.Now;
+                        lblDepartmentRequest.Text = BackendDataWorker.Get<HIS_DEPARTMENT>().First(p => p.ID == BackendDataWorker.Get<HIS_ROOM>().First(o => o.ID == moduleData.RoomId).DEPARTMENT_ID).DEPARTMENT_NAME;
                         lblPatientCode.Text = this.currentAntibioticRequest.PatientCode;
                         lblPatientName.Text = this.currentAntibioticRequest.PatientName;
                         if (this.currentAntibioticRequest.IsHasNotDayDob)
