@@ -122,6 +122,7 @@ Mỗi mã in có nhiều file mẫu trên SAR (`SAR.Desktop.Plugins.SarPrintType
 |------|-----------|-----------------|
 | (việc 56271) | — | Thêm "Duyệt và ký": duyệt xong in + ký số tờ điều trị Mps000062. |
 | 02/10/2026 | nampp | **Việc 57944**: thêm cấu hình HIS_CONFIG `HIS.Desktop.Plugins.ApprovalExamSpecialist.ApproveAndSignOption` (enum `EnumApproveAndSignOption`, đọc qua `Key.HisConfigCFG.ApproveAndSignOption`) chọn phiếu ký khi "Duyệt và ký": 1 tờ điều trị (mặc định), 2 phiếu kết quả Mps000500, 3 cả hai. `btnPrint_Click` → `PrintExamResult(isSign)`; tooltip nút theo cấu hình; audit `LogActionSuccess("frmApprovalExamSpecialist", "ApproveAndSign.Mps000500", ...)`. Script `docs/SQL_57944_ApprovalExamSpecialist_ApproveAndSignOption.sql`. |
+| 17/12/2026 | khainq | **TKT-1047 (TTYT Yên Bình) Tờ điều trị tách dòng theo cách dùng** — In tờ điều trị Mps000062: danh sách thuốc gom sẵn nay gom thêm theo **cách dùng `HTU_TEXT`** (bỏ khoảng trắng đầu/cuối), không còn cộng dồn 2 dòng cùng thuốc khác cách dùng (key `HIS.Desktop.Plugins.AssignPrescription.IsSplitMedicineByHtu` = 1). Key tắt thì bản in như cũ. File: `Run/frmApprovalExamSpecialist_PrintToDieuTri.cs`. Sửa cùng `MPS.Processor.Mps000062`. |
 
 ## 9. Test Cases
 

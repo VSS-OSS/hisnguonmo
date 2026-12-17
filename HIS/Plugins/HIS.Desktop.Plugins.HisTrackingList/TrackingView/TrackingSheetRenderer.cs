@@ -142,7 +142,7 @@ namespace HIS.Desktop.Plugins.HisTrackingList.TrackingView
 
                 result.ExpMestMedicines = trackingData.ExpMestMedicines ?? new List<HIS_EXP_MEST_MEDICINE>();
                 result.DicExpMestMedicines = new Dictionary<long, List<HIS_EXP_MEST_MEDICINE>>();
-                var medicineGroups = result.ExpMestMedicines.Where(p => p.IS_NOT_PRES != 1).GroupBy(p => new { p.TDL_MEDICINE_TYPE_ID, p.EXP_MEST_ID, p.TUTORIAL }).Select(p => p.ToList()).ToList();
+                var medicineGroups = result.ExpMestMedicines.Where(p => p.IS_NOT_PRES != 1).GroupBy(p => new { p.TDL_MEDICINE_TYPE_ID, p.EXP_MEST_ID, p.TUTORIAL, HTU_TEXT = String.IsNullOrWhiteSpace(p.HTU_TEXT) ? "" : p.HTU_TEXT.Trim() }).Select(p => p.ToList()).ToList();// TKT-1047: keep lines with different usage (HTU_TEXT) separate
                 foreach (var item in medicineGroups)
                 {
                     HIS_EXP_MEST_MEDICINE ado = new HIS_EXP_MEST_MEDICINE();

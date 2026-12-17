@@ -1830,7 +1830,10 @@ namespace MPS.Processor.Mps000062
                         }
 
 
-                        var _expMestMetyReqGroups = _expMestMedicines.GroupBy(p => new { p.TDL_MEDICINE_TYPE_ID, p.TUTORIAL }).Select(p => p.ToList()).ToList();
+                        // TKT-1047: also group by HTU_TEXT so lines of the same medicine with different usage
+                        // (kept separate by key HIS.Desktop.Plugins.AssignPrescription.IsSplitMedicineByHtu)
+                        // are not merged into one line that sums the amount and keeps only the first usage.
+                        var _expMestMetyReqGroups = _expMestMedicines.GroupBy(p => new { p.TDL_MEDICINE_TYPE_ID, p.TUTORIAL, HTU_TEXT = String.IsNullOrWhiteSpace(p.HTU_TEXT) ? "" : p.HTU_TEXT.Trim() }).Select(p => p.ToList()).ToList();
                         this.sum_medi_mate += _expMestMetyReqGroups.Count();
 
                         int d = 0;
@@ -2126,7 +2129,9 @@ namespace MPS.Processor.Mps000062
 
                     if (rdo._WorkPlaceSDO != null && rdo._WorkPlaceSDO.IsShowMedicineLine)
                     {
-                        var medicineGroups = __ExpMestMetyReqADO_V2s.GroupBy(o => new { o.MEDICINE_LINE_ID, o.TDL_MEDICINE_TYPE_ID });//Sua lai gom theo dong thuoc và laoi thuoc de xem so ngay y lenh
+                        //Sua lai gom theo dong thuoc và laoi thuoc de xem so ngay y lenh
+                        //TKT-1047: also group by HTU_TEXT so lines with different usage are not merged
+                        var medicineGroups = __ExpMestMetyReqADO_V2s.GroupBy(o => new { o.MEDICINE_LINE_ID, o.TDL_MEDICINE_TYPE_ID, HTU_TEXT = String.IsNullOrWhiteSpace(o.HTU_TEXT) ? "" : o.HTU_TEXT.Trim() });
                         foreach (var g in medicineGroups)
                         {
                             ExpMestMetyReqADO adoV2 = new ExpMestMetyReqADO();
