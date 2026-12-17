@@ -56,6 +56,27 @@ namespace HIS.Desktop.Plugins.AntibioticRequest.Run
 				LogSystem.Warn(ex);
 			}
 		}
+		/// <summary>
+		/// TKT-1147: the request time is required. An empty value used to be saved as REQUEST_TIME = 0,
+		/// which hid the request from the pharmacy approval list (it filters by REQUEST_TIME).
+		/// </summary>
+		private void SetValidRequiredControl()
+		{
+			try
+			{
+				layoutControlItem4.AppearanceItemCaption.ForeColor = Color.Maroon;
+				Inventec.Desktop.Common.Controls.ValidationRule.ControlEditValidationRule validRule = new Inventec.Desktop.Common.Controls.ValidationRule.ControlEditValidationRule();
+				validRule.editor = dteTimeRequest;
+				validRule.ErrorText = HIS.Desktop.LibraryMessage.MessageUtil.GetMessage(HIS.Desktop.LibraryMessage.Message.Enum.TruongDuLieuBatBuoc);
+				validRule.ErrorType = DevExpress.XtraEditors.DXErrorProvider.ErrorType.Warning;
+				dxValidationProvider1.SetValidationRule(dteTimeRequest, validRule);
+			}
+			catch (Exception ex)
+			{
+				LogSystem.Warn(ex);
+			}
+		}
+
 		private void ValidMaxlengthControl(BaseEdit txtEdit, int? maxLength)
 		{
 			try
