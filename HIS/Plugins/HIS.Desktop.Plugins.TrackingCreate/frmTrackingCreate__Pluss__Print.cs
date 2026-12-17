@@ -756,7 +756,7 @@ namespace HIS.Desktop.Plugins.TrackingCreate
                 this._ExpMestMedicines = new BackendAdapter(param).Get<List<HIS_EXP_MEST_MEDICINE>>("api/HisExpMestMedicine/Get", ApiConsumers.MosConsumer, filter, param);
                 if (this._ExpMestMedicines != null && this._ExpMestMedicines.Count > 0)
                 {
-                    var dataGroups = this._ExpMestMedicines.Where(p => p.IS_NOT_PRES != 1).GroupBy(p => new { p.TDL_MEDICINE_TYPE_ID, p.EXP_MEST_ID, p.TUTORIAL }).Select(p => p.ToList()).ToList();
+                    var dataGroups = this._ExpMestMedicines.Where(p => p.IS_NOT_PRES != 1).GroupBy(p => new { p.TDL_MEDICINE_TYPE_ID, p.EXP_MEST_ID, p.TUTORIAL, HTU_TEXT = String.IsNullOrWhiteSpace(p.HTU_TEXT) ? "" : p.HTU_TEXT.Trim() }).Select(p => p.ToList()).ToList();// TKT-1047: keep lines with different usage (HTU_TEXT) separate
                     foreach (var item in dataGroups)
                     {
                         HIS_EXP_MEST_MEDICINE ado = new HIS_EXP_MEST_MEDICINE();
