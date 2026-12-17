@@ -4609,31 +4609,34 @@ namespace HIS.Desktop.Plugins.MedicineTypeCreate.MedicineTypeCreate
                     UpdateData(medicineTypeSdo);
                     resultData = new BackendAdapter(param).Post<MOS.EFMODEL.DataModels.HIS_MEDICINE_TYPE>(HisRequestUri.HIS_MEDICINE_TYPE_UPDATE_SDO, ApiConsumers.MosConsumer, medicineTypeSdo, param);
 
-                    HisDepaPatientTypeFilter filter = new HisDepaPatientTypeFilter();
-                    filter.SERVICE_ID = resultData.SERVICE_ID;
-                    var oldDepaPatientTypes = new BackendAdapter(param).Get<List<HIS_DEPA_PATIENT_TYPE>>("api/HisDepaPatientType/Get", ApiConsumers.MosConsumer, filter, param);
-                    if (oldDepaPatientTypes != null && oldDepaPatientTypes.Count > 0 && this.isClickPick == true)
+                    if (resultData != null)
                     {
-                        var deleteResult = new BackendAdapter(param).Post<bool>("api/HisDepaPatientType/DeleteList", ApiConsumers.MosConsumer, oldDepaPatientTypes.Select(p => p.ID).ToList(), param);
-                        if (!deleteResult)
+                        HisDepaPatientTypeFilter filter = new HisDepaPatientTypeFilter();
+                        filter.SERVICE_ID = resultData.SERVICE_ID;
+                        var oldDepaPatientTypes = new BackendAdapter(param).Get<List<HIS_DEPA_PATIENT_TYPE>>("api/HisDepaPatientType/Get", ApiConsumers.MosConsumer, filter, param);
+                        if (oldDepaPatientTypes != null && oldDepaPatientTypes.Count > 0 && this.isClickPick == true)
                         {
-                            success = false;
+                            var deleteResult = new BackendAdapter(param).Post<bool>("api/HisDepaPatientType/DeleteList", ApiConsumers.MosConsumer, oldDepaPatientTypes.Select(p => p.ID).ToList(), param);
+                            if (!deleteResult)
+                            {
+                                success = false;
+                            }
                         }
+                        if (this.depaPatientTypes != null && this.depaPatientTypes.Count > 0)
+                        {
+                            foreach (var item in this.depaPatientTypes)
+                            {
+                                item.SERVICE_ID = resultData.SERVICE_ID;
+                            }
+                            var createResult = new BackendAdapter(param).Post<List<HIS_DEPA_PATIENT_TYPE>>("api/HisDepaPatientType/CreateList", ApiConsumers.MosConsumer, this.depaPatientTypes, param);
+                            if (createResult == null)
+                            {
+                                success = false;
+                            }
+                        }
+                        BackendDataWorker.Reset<HIS_MATERIAL_TYPE>();
+                        BackendDataWorker.Reset<HIS_DEPA_PATIENT_TYPE>();
                     }
-                    if (this.depaPatientTypes != null && this.depaPatientTypes.Count > 0)
-                    {
-                        foreach (var item in this.depaPatientTypes)
-                        {
-                            item.SERVICE_ID = resultData.SERVICE_ID;
-                        }
-                        var createResult = new BackendAdapter(param).Post<List<HIS_DEPA_PATIENT_TYPE>>("api/HisDepaPatientType/CreateList", ApiConsumers.MosConsumer, this.depaPatientTypes, param);
-                        if (createResult == null)
-                        {
-                            success = false;
-                        }
-                    }
-                    BackendDataWorker.Reset<HIS_MATERIAL_TYPE>();
-                    BackendDataWorker.Reset<HIS_DEPA_PATIENT_TYPE>();
 
                 }
 
