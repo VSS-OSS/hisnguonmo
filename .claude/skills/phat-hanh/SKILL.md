@@ -9,7 +9,7 @@ argument-hint: <không bắt buộc, VD: "chỉ build lại MOS" hoặc "áp d�
 
 Yêu cầu: $ARGUMENTS
 
-Quy trình đầy đủ ở `ONBOARDING.md`, mục **14. Phát hành và cài đặt ở viện**. Script: `D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1`. Nguồn từng phần ở `phat-hanh.json` cạnh script.
+Quy trình đầy đủ ở hướng dẫn nội bộ `D:\linksoft\code\onboarding\README.md` (repo `linksoft/onboarding`), mục **14. Phát hành và cài đặt ở viện**. Script: `D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1`. Nguồn từng phần ở `phat-hanh.json` cạnh script.
 
 Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải build từ commit có trên nhánh `release` và truy được về commit đó. Script lấy mọi mã nguồn từ `release` và ghi mã commit vào gói, lời commit SVN.
 
@@ -17,7 +17,7 @@ Theo quy trình VSS-QT-DEV-01 (Điều 4.5), bản giao cho viện phải build 
 
 ## Trước khi chạy
 
-1. Kiểm máy đủ điều kiện, ghi theo mục 14.1 của `ONBOARDING.md`:
+1. Kiểm máy đủ điều kiện, ghi theo mục 14.1 của hướng dẫn nội bộ:
    - đã clone `tools/his-setup`, `frontend/hisnguonmo`, `frontend/common`, `frontend/lib`, `database`, `test/histest` và các repo backend trong `phat-hanh.json`;
    - có `svn.exe`;
    - tài khoản SVN đọc, ghi được `Release/HIS`;
@@ -39,7 +39,7 @@ Lâu (build DESKTOP khoảng 1 giờ), chạy nền. Khi xong, đọc `tools\his
 - `build\<API>.log`: API nào build lỗi thì giữ bản cũ trong gói. Báo người dùng API đó và dòng lỗi chính.
 - `build\thu-vien\<thư viện>.log`, `thu-vien-thieu-ma.csv`: thư viện của mình không dựng được từ mã, hoặc mã trên `release` thiếu so với DLL đang dùng. Báo người dùng để đưa mã đúng vào `release`.
 - Nhóm DESKTOP báo `MSBuild loi truoc khi build project`: MSBuild dừng trước khi build. Chạy lại đúng dòng MSBuild trong `build.ps1` bằng Windows PowerShell 5.1 để xem lỗi, không kết luận là lỗi mã.
-- `build\DESKTOP.log`, `build\DESKTOP-project-loi.txt`: project DESKTOP build lỗi. Báo số project lỗi, nhất là project mới lỗi so với danh sách ở mục 12 của `ONBOARDING.md`.
+- `build\DESKTOP.log`, `build\DESKTOP-project-loi.txt`: project DESKTOP build lỗi. Báo số project lỗi, nhất là project mới lỗi so với danh sách ở mục 12 của hướng dẫn nội bộ.
 
 Trình bày cho người dùng bảng commit cần duyệt, **nhóm theo người commit**, kèm lý do tệp không dựng được từ `release` (mã chưa vào `release`, project lỗi biên dịch, DLL đối tác). Đề xuất bỏ (K) mọi tệp mà mã của mình chưa vào `release`; chỉ DLL đối tác, NuGet, nhà cung cấp khác mới có thể lấy (C).
 
@@ -58,7 +58,7 @@ Báo số tệp thêm, sửa, xóa trong gói (`svn status`) và các API giữ 
 
 ## Bước 3: commit, tạo phiên bản và đánh nhãn
 
-Soạn changelog của lần phát hành (mục 10 của `ONBOARDING.md`, mẫu Changelog) từ các merge request đã vào `release` kể từ nhãn phiên bản trước, trình bày cho người dùng duyệt, rồi ghi vào một tệp văn bản, mỗi dòng một dòng changelog.
+Soạn changelog của lần phát hành (mục 10 của hướng dẫn nội bộ, mẫu Changelog) từ các merge request đã vào `release` kể từ nhãn phiên bản trước, trình bày cho người dùng duyệt, rồi ghi vào một tệp văn bản, mỗi dòng một dòng changelog.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File D:\linksoft\code\tools\his-setup\phat-hanh\phat-hanh.ps1 -Buoc xong -TinhNang <tệp tính năng>
