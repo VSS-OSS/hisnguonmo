@@ -56,6 +56,11 @@ namespace HIS.Desktop.Plugins.AnticipateCreateV2
                 treeListPivot.OptionsView.EnableAppearanceEvenRow = true;
                 treeListPivot.OptionsView.ShowAutoFilterRow = true;   // vCong 52461 — dòng lọc theo từng cột (đồng bộ Grid dự trù)
                 treeListPivot.OptionsMenu.EnableColumnMenu = true;
+                // TN-444 — chon nhieu dong tren cay: Ctrl + bam them/bo tung dong, Shift + bam chon mot dai dong.
+                // RowSelect de giu thao tac nhap trong 2 cot SL du tru/Ghi chu nhu cu.
+                treeListPivot.OptionsSelection.MultiSelect = true;
+                treeListPivot.OptionsSelection.MultiSelectMode = DevExpress.XtraTreeList.TreeListMultiSelectMode.RowSelect;
+                treeListPivot.OptionsSelection.EnableAppearanceFocusedRow = true;
                 treeListPivot.CustomUnboundColumnData += pivotTree_CustomUnboundColumnData;
                 treeListPivot.DoubleClick += pivotTree_DoubleClick;
                 treeListPivot.NodeCellStyle += pivotTree_NodeCellStyle;
@@ -145,6 +150,9 @@ namespace HIS.Desktop.Plugins.AnticipateCreateV2
         {
             try
             {
+                // TN-444 — dong dang duoc chon phai giu mau boi den cua TreeList, khong de mau "da nhap" de len
+                if (e.Node != null && e.Node.Selected) return;
+
                 var medi = treeListPivot.GetDataRecordByNode(e.Node) as HisMedicineInStockSDO;
                 var mate = medi == null ? treeListPivot.GetDataRecordByNode(e.Node) as HisMaterialInStockSDO : null;
                 if (medi == null && mate == null) return;

@@ -62,6 +62,8 @@ namespace HIS.Desktop.Plugins.AnticipateCreateV2
         internal DevExpress.XtraEditors.SimpleButton btnSaveAntc;
         internal DevExpress.XtraEditors.SimpleButton btnImportAntc;
         internal DevExpress.XtraEditors.SimpleButton btnNewAntc;
+        // TN-444 — xuất Excel danh mục trên cây theo đúng điều kiện đang lọc.
+        internal DevExpress.XtraEditors.SimpleButton btnExportExcelAntc;
         // Phiếu dự trù vừa lưu (dùng cho In).
         internal HIS_ANTICIPATE anticipatePrint = null;
 
@@ -746,8 +748,11 @@ namespace HIS.Desktop.Plugins.AnticipateCreateV2
                             BidId = m.BID_ID,
                             BidName = m.BID_NAME,
                             Amount = m.AMOUNT,
-                            ImpPrice = m.IMP_PRICE
+                            ImpPrice = m.IMP_PRICE,
+                            Note = m.NOTE
                         });
+                        // TN-444: dua so luong, ghi chu da luu len cay de mo sua thay ngay
+                        KeepSavedLineOnTree(true, m.MEDICINE_TYPE_ID, m.AMOUNT, m.NOTE, m.BID_ID, m.SUPPLIER_ID, m.IMP_PRICE);
                     }
                 }
 
@@ -771,8 +776,11 @@ namespace HIS.Desktop.Plugins.AnticipateCreateV2
                             BidId = m.BID_ID,
                             BidName = m.BID_NAME,
                             Amount = m.AMOUNT,
-                            ImpPrice = m.IMP_PRICE
+                            ImpPrice = m.IMP_PRICE,
+                            Note = m.NOTE
                         });
+                        // TN-444: dua so luong, ghi chu da luu len cay de mo sua thay ngay
+                        KeepSavedLineOnTree(false, m.MATERIAL_TYPE_ID, m.AMOUNT, m.NOTE, m.BID_ID, m.SUPPLIER_ID, m.IMP_PRICE);
                     }
                 }
 
@@ -805,6 +813,37 @@ namespace HIS.Desktop.Plugins.AnticipateCreateV2
             catch (Exception ex)
             {
                 Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// TN-444 — Khi mở phiếu đã lưu để sửa: đưa số lượng, ghi chú, gói thầu, nhà cung cấp và giá của từng
+        /// dòng phiếu vào các từ điển nhập của cây, để cột "SL dự trù"/"Ghi chú" trên cây hiện sẵn giá trị đã lưu.
+        /// Giữ đúng ngữ cảnh thầu/NCC của dòng cũ nên lần "Bổ sung" sau khớp đúng dòng cũ, không sinh dòng trùng.
+        /// </summary>
+        private void KeepSavedLineOnTree(bool isMedicine, long typeId, decimal amount, string note,
+            long? bidId, long? supplierId, decimal? impPrice)
+        {
+            try
+            {
+                var dicQty = isMedicine ? dicMediAnticipateQty : dicMateAnticipateQty;
+                var dicNote = isMedicine ? dicMediAnticipateNote : dicMateAnticipateNote;
+                var dicBid = isMedicine ? dicMediAnticipateBidId : dicMateAnticipateBidId;
+                var dicSup = isMedicine ? dicMediAnticipateSupplierId : dicMateAnticipateSupplierId;
+                var dicPrice = isMedicine ? dicMediAnticipatePrice : dicMateAnticipatePrice;
+
+                // Phieu co the co nhieu dong cung loai (khac goi thau/NCC): cong don SL de cay hien dung tong da du tru
+                decimal? current;
+                dicQty[typeId] = (dicQty.TryGetValue(typeId, out current) && current.HasValue)
+                    ? current.Value + amount : amount;
+                if (!string.IsNullOrEmpty(note)) dicNote[typeId] = note;
+                dicBid[typeId] = bidId;
+                dicSup[typeId] = supplierId;
+                dicPrice[typeId] = impPrice ?? 0;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
             }
         }
 
