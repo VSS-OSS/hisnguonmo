@@ -1,6 +1,15 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!-- HkproRA: newest prebuilt DLL set (histest\x64\ReferencedAssemblies). Pass /p:HkproRA=... -->
 
+  <!-- 0. licenses.licx: DevExpress 15.2 does not need it at run time. The .licenses resource the license compiler builds from it
+       differs on every build, so a DLL rebuilt from unchanged source never matched the package copy. Projects keep the file
+       (Visual Studio adds it back when a form is opened), it just does not go into the DLL. -->
+  <Target Name="HkproNoLicx" BeforeTargets="SplitResourcesByCulture">
+    <ItemGroup>
+      <EmbeddedResource Remove="@(EmbeddedResource)" Condition="'%(Extension)' == '.licx'" />
+    </ItemGroup>
+  </Target>
+
   <!-- 1. ProjectReference to a .csproj that is not in the repo: fall back to the prebuilt DLL. -->
   <Target Name="HkproFixMissingProjectRefs" BeforeTargets="AssignProjectConfiguration">
     <ItemGroup>
