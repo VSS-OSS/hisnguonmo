@@ -81,6 +81,7 @@ namespace HIS.UC.ServiceRoom
                     this.changeServiceProcessPrimaryPatientType = ado.ChangeServiceProcessPrimaryPatientType;
                     this.changeDisablePrimaryPatientType = ado.ChangeDisablePrimaryPatientType;
                     this.changeRoomNotEmergency = ado.ChangeRoomNotEmergency;
+                    this.changeExamRoom = ado.ChangeExamRoom;
                     this.isFocusCombo = ado.IsFocusCombo;
                     this.GetIntructionTime = ado.GetIntructionTime;
                     this.dicNumOrderBlock = new Dictionary<long, Desktop.ADO.ResultChooseNumOrderBlockADO>();

@@ -74,6 +74,7 @@ namespace HIS.UC.ServiceRoom
         public DelegateFocusNextUserControl dlgFocusNextUserControlSurcharge;
         Action registerPatientWithRightRouteBHYT;
         Action changeRoomNotEmergency;
+        Action changeExamRoom;
         Action<long> changeServiceProcessPrimaryPatientType;
         Action<bool> changeDisablePrimaryPatientType;
         DelegateGetIntructionTime GetIntructionTime;

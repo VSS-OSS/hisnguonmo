@@ -343,6 +343,7 @@ namespace HIS.Desktop.Plugins.RegisterV2.Run2
                 this.ucPlusInfo1.SetDelegateWorkPlaceUCPlusInfo(this.SetDelegateSetWorkPlace);
                 this.ucOtherServiceReqInfo1.SetDelegateEmergence(this.SetEmergenceForRoom);
                 this.ucOtherServiceReqInfo1.InitFieldFromAsync();
+                this.ReloadAllowTreatmentTypes();
                 this.ucRelativeInfo1.InitFieldFromAsync();
                 this.ucPatientRaw1.FocusUserControl();
             }
