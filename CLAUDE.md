@@ -22,16 +22,16 @@
 - `test/histest/x64/` — Thư mục chạy `HIS.exe` (ReferencedAssemblies, Plugins, cấu hình)
 - `report/mrs/` — Báo cáo MRS; `backend/<hệ>/` — mã nguồn API (mos, acs, emr, sda, sar, fss, mch...)
 
-### Môi trường HKPRO — ĐỌC `ONBOARDING.md` TRƯỚC
+### Môi trường HKPRO — ĐỌC HƯỚNG DẪN NỘI BỘ TRƯỚC
 
-File `ONBOARDING.md` (gốc repo) có đủ thông tin để chạy, build, kết nối và xem log:
+Hướng dẫn nội bộ nằm ở repo riêng `linksoft/onboarding` (private, có tài khoản và địa chỉ hệ thống), lấy về `D:\linksoft\code\onboarding\README.md`. Không chép nội dung của repo đó vào repo này. Hướng dẫn có đủ thông tin để chạy, build, kết nối và xem log:
 
 | Cần | Xem mục |
 |---|---|
 | Máy DB/APP, tài khoản SSH, Remote Desktop, `sys` | 4 |
-| Mở kết nối tới HKPRO: `build\ssh-hkpro.cmd` (bắt buộc trước khi chạy HIS, vào DB hay gọi API); DB ở `127.168.1.11:1521`, API ở `127.168.1.12` | 5 |
+| Mở kết nối tới HKPRO: `onboarding\ssh-hkpro.cmd` (bắt buộc trước khi chạy HIS, vào DB hay gọi API) | 5 |
 | Kết nối DB (SID `orcl`, schema `HIS_RS`, `ACS_RS`, `SDA_RS`, `SAR_RS`, `EMR_RS`), lệnh `sqlplus` | 4, 6 |
-| Ghi cấu hình địa chỉ API: `build\tao-config.ps1` | 7 |
+| Ghi cấu hình địa chỉ API: `onboarding\tao-config.ps1` | 7 |
 | Build: `build\build.ps1` (cả bộ hoặc `-Stage His -Project <tên project>`) | 9 |
 | Nhánh: rẽ `feature/...` từ `release` (hotfix rẽ từ nhãn bản viện đang chạy), merge request vào `release` kèm mã việc; không push thẳng `release`, không merge. Chỉ hai trưởng nhóm merge, không dùng approve. Bản giao viện chỉ build từ `release`. Không dùng `develop` cho các repo đã có `release` | 10 |
 | Project đang build lỗi và lý do | 12 |
