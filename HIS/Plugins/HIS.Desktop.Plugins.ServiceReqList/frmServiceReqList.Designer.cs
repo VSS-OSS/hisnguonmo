@@ -1634,9 +1634,9 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             //
             // btnResendIntegration
             //
-            this.btnResendIntegration.Location = new System.Drawing.Point(292, 556);
+            this.btnResendIntegration.Location = new System.Drawing.Point(342, 556);
             this.btnResendIntegration.Name = "btnResendIntegration";
-            this.btnResendIntegration.Size = new System.Drawing.Size(166, 22);
+            this.btnResendIntegration.Size = new System.Drawing.Size(116, 22);
             this.btnResendIntegration.StyleController = this.layoutControl1;
             this.btnResendIntegration.TabIndex = 28;
             this.btnResendIntegration.Text = "Gửi lại chỉ định";
@@ -2069,7 +2069,7 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             // 
             this.ucPaging1.Location = new System.Drawing.Point(2, 556);
             this.ucPaging1.Name = "ucPaging1";
-            this.ucPaging1.Size = new System.Drawing.Size(456, 24);
+            this.ucPaging1.Size = new System.Drawing.Size(336, 24);
             this.ucPaging1.TabIndex = 9;
             // 
             // gridControlServiceReq
@@ -2797,9 +2797,9 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             this.lciServiceReqPaging.Control = this.ucPaging1;
             this.lciServiceReqPaging.Location = new System.Drawing.Point(0, 554);
             this.lciServiceReqPaging.MaxSize = new System.Drawing.Size(0, 28);
-            this.lciServiceReqPaging.MinSize = new System.Drawing.Size(104, 28);
+            this.lciServiceReqPaging.MinSize = new System.Drawing.Size(340, 28);
             this.lciServiceReqPaging.Name = "lciServiceReqPaging";
-            this.lciServiceReqPaging.Size = new System.Drawing.Size(290, 28);
+            this.lciServiceReqPaging.Size = new System.Drawing.Size(340, 28);
             this.lciServiceReqPaging.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciServiceReqPaging.TextSize = new System.Drawing.Size(0, 0);
             this.lciServiceReqPaging.TextVisible = false;
@@ -2817,8 +2817,11 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             // 
             this.layoutControlItem9.Control = this.btnPrintTotal;
             this.layoutControlItem9.Location = new System.Drawing.Point(687, 554);
+            this.layoutControlItem9.MaxSize = new System.Drawing.Size(0, 28);
+            this.layoutControlItem9.MinSize = new System.Drawing.Size(107, 28);
             this.layoutControlItem9.Name = "layoutControlItem9";
             this.layoutControlItem9.Size = new System.Drawing.Size(107, 28);
+            this.layoutControlItem9.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.layoutControlItem9.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem9.TextVisible = false;
             // 
@@ -2826,8 +2829,11 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             // 
             this.layoutControlItem10.Control = this.btnPrintMedicine;
             this.layoutControlItem10.Location = new System.Drawing.Point(597, 554);
+            this.layoutControlItem10.MaxSize = new System.Drawing.Size(0, 28);
+            this.layoutControlItem10.MinSize = new System.Drawing.Size(90, 28);
             this.layoutControlItem10.Name = "layoutControlItem10";
             this.layoutControlItem10.Size = new System.Drawing.Size(90, 28);
+            this.layoutControlItem10.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.layoutControlItem10.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem10.TextVisible = false;
             // 
@@ -2835,8 +2841,11 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             // 
             this.layoutControlItem13.Control = this.btnDropDownPrint;
             this.layoutControlItem13.Location = new System.Drawing.Point(498, 554);
+            this.layoutControlItem13.MaxSize = new System.Drawing.Size(0, 28);
+            this.layoutControlItem13.MinSize = new System.Drawing.Size(99, 28);
             this.layoutControlItem13.Name = "layoutControlItem13";
             this.layoutControlItem13.Size = new System.Drawing.Size(99, 28);
+            this.layoutControlItem13.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.layoutControlItem13.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem13.TextVisible = false;
             // 
@@ -2844,8 +2853,11 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             // 
             this.layoutControlItem12.Control = this.btnPrintTemBarcode;
             this.layoutControlItem12.Location = new System.Drawing.Point(794, 554);
+            this.layoutControlItem12.MaxSize = new System.Drawing.Size(0, 28);
+            this.layoutControlItem12.MinSize = new System.Drawing.Size(69, 28);
             this.layoutControlItem12.Name = "layoutControlItem12";
             this.layoutControlItem12.Size = new System.Drawing.Size(69, 28);
+            this.layoutControlItem12.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.layoutControlItem12.TextSize = new System.Drawing.Size(0, 0);
             this.layoutControlItem12.TextVisible = false;
             // 
@@ -2905,9 +2917,12 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             // lciResendIntegration
             //
             this.lciResendIntegration.Control = this.btnResendIntegration;
-            this.lciResendIntegration.Location = new System.Drawing.Point(290, 554);
+            this.lciResendIntegration.Location = new System.Drawing.Point(340, 554);
+            this.lciResendIntegration.MaxSize = new System.Drawing.Size(0, 28);
+            this.lciResendIntegration.MinSize = new System.Drawing.Size(110, 28);
             this.lciResendIntegration.Name = "lciResendIntegration";
-            this.lciResendIntegration.Size = new System.Drawing.Size(170, 28);
+            this.lciResendIntegration.Size = new System.Drawing.Size(120, 28);
+            this.lciResendIntegration.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciResendIntegration.TextSize = new System.Drawing.Size(0, 0);
             this.lciResendIntegration.TextVisible = false;
             //
@@ -3024,8 +3039,11 @@ namespace HIS.Desktop.Plugins.ServiceReqList
             // 
             this.s.Control = this.btnConfig;
             this.s.Location = new System.Drawing.Point(460, 554);
+            this.s.MaxSize = new System.Drawing.Size(0, 28);
+            this.s.MinSize = new System.Drawing.Size(38, 28);
             this.s.Name = "s";
             this.s.Size = new System.Drawing.Size(38, 28);
+            this.s.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.s.TextSize = new System.Drawing.Size(0, 0);
             this.s.TextVisible = false;
             // 
