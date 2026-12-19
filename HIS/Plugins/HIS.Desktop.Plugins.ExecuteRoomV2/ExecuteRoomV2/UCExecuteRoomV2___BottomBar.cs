@@ -123,14 +123,29 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             foreach (LayoutControlItem item in unused) item.HideToCustomization();
         }
 
-        /// <summary>"den ngay" and "Co KQ" show by condition: out of the filter table while hidden, back when shown.</summary>
+        /// <summary>
+        /// "den ngay", "Co KQ" and the boxes of the collapsible filter show by condition: out of the filter table while hidden,
+        /// back when shown.
+        /// </summary>
         private void SyncConditionalFilterItems()
         {
-            foreach (LayoutControlItem item in new LayoutControlItem[] { lciDtTimeTo, lciChkIsResult })
+            List<LayoutControlItem> items = new List<LayoutControlItem>() { lciDtTimeTo, lciChkIsResult };
+            items.AddRange(GetCollapsibleFilterItems());
+            // in one update: outside it each item taken out of the table made the whole layout calculate again
+            // (collapsing the filter took 2.5 s for its 11 boxes)
+            layoutControl1.BeginUpdate();
+            try
             {
-                bool hidden = item.Visibility == LayoutVisibility.Never;
-                if (hidden && !item.IsHidden) item.HideToCustomization();
-                else if (!hidden && item.IsHidden) item.RestoreFromCustomization(lcgFilter);
+                foreach (LayoutControlItem item in items)
+                {
+                    bool hidden = item.Visibility == LayoutVisibility.Never;
+                    if (hidden && !item.IsHidden) item.HideToCustomization();
+                    else if (!hidden && item.IsHidden) item.RestoreFromCustomization(lcgFilter);
+                }
+            }
+            finally
+            {
+                layoutControl1.EndUpdate();
             }
         }
 
@@ -216,7 +231,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 {
                     layoutControl1.EndUpdate();
                 }
-                layoutControl1.HardUpdate();
+                HardUpdateLayout();
             }
             catch (Exception ex)
             {

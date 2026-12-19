@@ -24,11 +24,15 @@ using MOS.Filter;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 {
     /// <summary>
     /// Right panels: patient information and additional requests of the focused row.
+    /// The detail is loaded without blocking the screen: the calls run at the same time, their result is shown only
+    /// when the focused row has not changed since (rowDetailVersion); the caches keep the task of each call, so a row
+    /// shown again does not call the server again and a call already running is not sent twice.
     /// </summary>
     public partial class UCExecuteRoomV2
     {
@@ -36,7 +40,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         private const int ROW_DETAIL_DELAY_MS = 300;
 
         private System.Windows.Forms.Timer timerRowDetail = null;
-        private Dictionary<long, V_HIS_TREATMENT_4> treatmentCache = new Dictionary<long, V_HIS_TREATMENT_4>();
+        /// <summary>Number of the focused row change: a detail loaded for an older number is not shown.</summary>
+        private int rowDetailVersion = 0;
+        private Dictionary<long, Task<V_HIS_TREATMENT_4>> treatmentCache = new Dictionary<long, Task<V_HIS_TREATMENT_4>>();
 
         private void ClearRowDetailCache()
         {
@@ -51,15 +57,50 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
+        /// <summary>Automatic reload: the cache of the treatments and requests still in the list is kept, the rest is dropped.</summary>
+        private void KeepRowDetailCacheOf(List<SereServRowADO> rows)
+        {
+            try
+            {
+                HashSet<long> treatmentIds = new HashSet<long>((rows ?? new List<SereServRowADO>()).Where(o => o.TDL_TREATMENT_ID.HasValue).Select(o => o.TDL_TREATMENT_ID.Value));
+                HashSet<long> serviceReqIds = new HashSet<long>((rows ?? new List<SereServRowADO>()).Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value));
+                foreach (long id in treatmentCache.Keys.Where(o => !treatmentIds.Contains(o)).ToList())
+                {
+                    treatmentCache.Remove(id);
+                }
+                KeepAdditionCacheOf(treatmentIds, serviceReqIds);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Key of a row (a request without service has ID 0), to find it again after a reload.</summary>
+        private static string GetRowKey(SereServRowADO row)
+        {
+            if (row == null) return null;
+            return row.IsServiceReqOnly ? ("R" + (row.SERVICE_REQ_ID ?? 0)) : ("S" + row.ID);
+        }
+
+        private bool IsCurrentRowDetail(int version)
+        {
+            return version == rowDetailVersion && !this.IsDisposed;
+        }
+
         /// <summary>
-        /// Show at once what the row itself has, then load the rest (treatment, additional requests) after a short delay.
+        /// Show at once what the row itself has (and the treatment when already loaded), then load the rest
+        /// (treatment, additional requests) after a short delay.
         /// </summary>
         private void RequestLoadRowDetail()
         {
             try
             {
+                rowDetailVersion++;
                 SereServRowADO row = GetFocusedRow();
                 FillPatientInfoFromRow(row);
+                Task<V_HIS_TREATMENT_4> cached = GetCachedTreatment(row);
+                if (cached != null && cached.Status == TaskStatus.RanToCompletion) ApplyTreatmentInfo(cached.Result);
                 if (timerRowDetail == null)
                 {
                     timerRowDetail = new System.Windows.Forms.Timer();
@@ -75,14 +116,17 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
+        /// <summary>Treatment, additional requests and documents of the focused row, loaded at the same time without waiting.</summary>
         private void timerRowDetail_Tick(object sender, EventArgs e)
         {
             try
             {
                 timerRowDetail.Stop();
+                if (this.IsDisposed) return;
                 SereServRowADO row = GetFocusedRow();
-                FillTreatmentInfo(row);
-                FillAddition(row, false);
+                int version = rowDetailVersion;
+                FillTreatmentInfoAsync(row, version);
+                ShowAdditionAsync(row, false, version);
                 LoadEmrDocumentOfRow(row);
             }
             catch (Exception ex)
@@ -152,26 +196,76 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             return String.Join(separator, parts.Where(o => !String.IsNullOrWhiteSpace(o)));
         }
 
+        /// <summary>Call of the treatment of the row in the cache (running or finished), null when none.</summary>
+        private Task<V_HIS_TREATMENT_4> GetCachedTreatment(SereServRowADO row)
+        {
+            try
+            {
+                if (row == null || !row.TDL_TREATMENT_ID.HasValue) return null;
+                Task<V_HIS_TREATMENT_4> task;
+                return treatmentCache.TryGetValue(row.TDL_TREATMENT_ID.Value, out task) ? task : null;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return null;
+            }
+        }
+
         /// <summary>
-        /// api/HisTreatment/GetView4: admission department, card expiry.
+        /// api/HisTreatment/GetView4: admission department, card expiry. Shown when the row is still the focused one.
         /// </summary>
-        private void FillTreatmentInfo(SereServRowADO row)
+        private async void FillTreatmentInfoAsync(SereServRowADO row, int version)
         {
             try
             {
                 if (row == null || !row.TDL_TREATMENT_ID.HasValue) return;
                 long treatmentId = row.TDL_TREATMENT_ID.Value;
-                V_HIS_TREATMENT_4 treatment;
-                if (!treatmentCache.TryGetValue(treatmentId, out treatment))
+                Task<V_HIS_TREATMENT_4> task = GetCachedTreatment(row);
+                if (task == null || task.IsFaulted || task.IsCanceled)
                 {
-                    CommonParam param = new CommonParam();
-                    HisTreatmentView4Filter filter = new HisTreatmentView4Filter();
-                    filter.ID = treatmentId;
-                    List<V_HIS_TREATMENT_4> data = new BackendAdapter(param).Get<List<V_HIS_TREATMENT_4>>(
-                        ExecuteRoomV2UriStore.HIS_TREATMENT_GET_VIEW4, ApiConsumers.MosConsumer, filter, param);
-                    treatment = (data != null) ? data.FirstOrDefault() : null;
-                    treatmentCache[treatmentId] = treatment;
+                    task = LoadTreatmentAsync(treatmentId);
+                    treatmentCache[treatmentId] = task;
                 }
+                V_HIS_TREATMENT_4 treatment = await task;
+                // a call that found nothing (or failed) is asked again next time
+                if (treatment == null)
+                {
+                    Task<V_HIS_TREATMENT_4> current;
+                    if (treatmentCache.TryGetValue(treatmentId, out current) && current == task) treatmentCache.Remove(treatmentId);
+                }
+                if (!IsCurrentRowDetail(version)) return;
+                ApplyTreatmentInfo(treatment);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>api/HisTreatment/GetView4 by ID, on a worker thread.</summary>
+        private static async Task<V_HIS_TREATMENT_4> LoadTreatmentAsync(long treatmentId)
+        {
+            try
+            {
+                CommonParam param = new CommonParam();
+                HisTreatmentView4Filter filter = new HisTreatmentView4Filter();
+                filter.ID = treatmentId;
+                List<V_HIS_TREATMENT_4> data = await new BackendAdapter(param).GetAsync<List<V_HIS_TREATMENT_4>>(
+                    ExecuteRoomV2UriStore.HIS_TREATMENT_GET_VIEW4, ApiConsumers.MosConsumer, filter, param).ConfigureAwait(false);
+                return (data != null) ? data.FirstOrDefault() : null;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                return null;
+            }
+        }
+
+        private void ApplyTreatmentInfo(V_HIS_TREATMENT_4 treatment)
+        {
+            try
+            {
                 if (treatment == null) return;
                 lblInfoInDepartment.Text = treatment.HOPITALIZE_DEPARTMENT_NAME;
                 if (isExamRoom) lblInfoTransferInMediOrg.Text = treatment.MEDI_ORG_NAME;

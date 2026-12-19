@@ -764,4 +764,28 @@
   <data name="AdditionChip.ToolTip" xml:space="preserve">
     <value>{0} requests finished</value>
   </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Collapse" xml:space="preserve">
+    <value>Collapse</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Collapse.ToolTip" xml:space="preserve">
+    <value>Hide the extra filters, keep time, patient and keyword</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Expand" xml:space="preserve">
+    <value>Expand</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Expand.ToolTip" xml:space="preserve">
+    <value>Show all filters. Number in brackets: hidden filters that still hold a value</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Mode.Auto" xml:space="preserve">
+    <value>Collapse automatically on a short screen</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Mode.Collapsed" xml:space="preserve">
+    <value>Always collapsed</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Mode.Expanded" xml:space="preserve">
+    <value>Always expanded</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.ModeHint" xml:space="preserve">
+    <value>Mode: {0}. Right-click to change it</value>
+  </data>
 </root>

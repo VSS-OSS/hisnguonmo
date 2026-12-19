@@ -350,7 +350,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 }
 
                 string loginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                HIS_EMPLOYEE employee = BackendDataWorker.Get<HIS_EMPLOYEE>().FirstOrDefault(o => o.LOGINNAME == loginName);
+                HIS_EMPLOYEE employee = GetLoginEmployee();
                 if (employee != null && (employee.IS_ADMIN == PopupMenuCFG.FLAG__TRUE || employee.ALLOW_UNFINISH_UNSTART_SEREREQ == PopupMenuCFG.FLAG__TRUE))
                 {
                     return true;

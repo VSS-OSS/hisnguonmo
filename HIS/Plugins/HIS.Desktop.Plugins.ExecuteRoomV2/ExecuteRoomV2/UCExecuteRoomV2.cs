@@ -62,12 +62,14 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         public UCExecuteRoomV2()
         {
             InitializeComponent();
+            ShowLoadingCover();
         }
 
         public UCExecuteRoomV2(Inventec.Desktop.Common.Modules.Module currentModule)
             : base(currentModule)
         {
             InitializeComponent();
+            ShowLoadingCover();
             try
             {
                 this.currentModule = currentModule;
@@ -85,57 +87,164 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 isLoadingControl = true;
+                StartLoadTiming();
                 if (room == null && currentModule != null)
                 {
                     room = BackendDataWorker.Get<V_HIS_ROOM>().FirstOrDefault(o => o.ID == currentModule.RoomId);
                 }
                 Inventec.Common.Logging.LogSystem.Info("UCExecuteRoomV2: working room ID = " + GetRoomId()
                     + ", name = " + (room != null ? room.ROOM_NAME : ""));
+                MarkLoadTiming("Room");
 
                 HIS.Desktop.Plugins.ExecuteRoomV2.Base.ResourceLangManager.InitResourceLanguageManager();
-                SetCaptionByLanguageKey();
-                ApplyLayoutSizing();
-                EnsureStatusChips();
-                InitGridScrollBar();
-                FitPagingItem();
-                // "Tim" never keeps the focus: no focused frame of the skin around it after a click (Ctrl+F calls the search itself)
-                btnSearch.AllowFocus = false;
+                ShowLoadingWait();
+                // the layout is built in three updates (BeginLayoutBatch .. EndLayoutBatch): inside each one the steps change the
+                // layout without calculating it, the filter table, the panel sizes and the HardUpdate run once at its end.
+                // InitBottomBar, InitPatientCards and InitFilterToggle stay between the updates: they read the layout calculated
+                // by the step before them (inside an update the filter and the right column came out 1 pixel different)
+                BeginLayoutBatch();
+                try
+                {
+                    SetCaptionByLanguageKey();
+                    MarkLoadTiming("Language");
+                    ApplyLayoutSizing();
+                    EnsureStatusChips();
+                    InitGridScrollBar();
+                    FitPagingItem();
+                    // "Tim" never keeps the focus: no focused frame of the skin around it after a click (Ctrl+F calls the search itself)
+                    btnSearch.AllowFocus = false;
+                }
+                finally
+                {
+                    EndLayoutBatch();
+                }
                 InitBottomBar();
                 InitPatientCards();
                 layoutControl1.SizeChanged += lcgPatientInfo_SizeChanged;
                 gridControlSereServ.SizeChanged += gridControlSereServ_SizeChanged;
-                InitGridButtonImages();
-                SetGridColumnOrder();
-                LoadComboTimeType();
-                LoadComboStatus();
-                LoadComboDepartment();
-                LoadComboRoom();
-                LoadComboPatientType();
-                LoadComboServiceType();
-                LoadComboMachine();
-                LoadComboGender();
-                LoadRequestFilterCombos();
-                LoadSecretaryCombo();
-                SetDefaultValueControl();
-                InitAutoReload();
-                InitDepositReqButton();
-                InitAddServiceButton();
-                InitExamInfo();
-                InitControlState();
-                // tab row of the bottom right panel (all, documents) before the first row is focused
-                FillAddition(null, false);
-                InitSecretaryControlState();
-                InitCallPatientControl();
+                MarkLoadTiming("Layout");
+
+                BeginLayoutBatch();
+                try
+                {
+                    InitGridButtonImages();
+                    SetGridColumnOrder();
+                    LoadComboTimeType();
+                    LoadComboStatus();
+                    LoadComboDepartment();
+                    LoadComboRoom();
+                    LoadComboPatientType();
+                    LoadComboServiceType();
+                    LoadComboMachine();
+                    LoadComboGender();
+                    MarkLoadTiming("Combos");
+                    LoadRequestFilterCombos();
+                    MarkLoadTiming("RequestFilterCombos");
+                    LoadSecretaryCombo();
+                    MarkLoadTiming("SecretaryCombo");
+                    SetDefaultValueControl();
+                    MarkLoadTiming("DefaultValues");
+                    InitAutoReload();
+                    InitDepositReqButton();
+                    InitAddServiceButton();
+                    InitExamInfo();
+                    MarkLoadTiming("Buttons");
+                    InitControlState();
+                    MarkLoadTiming("ControlState");
+                }
+                finally
+                {
+                    EndLayoutBatch();
+                }
+                InitFilterToggle();
+                MarkLoadTiming("FilterToggle");
+
+                BeginLayoutBatch();
+                try
+                {
+                    // tab row of the bottom right panel (all, documents) before the first row is focused
+                    FillAddition(null, false);
+                    MarkLoadTiming("Addition");
+                    InitSecretaryControlState();
+                    MarkLoadTiming("SecretaryState");
+                    InitCallPatientControl();
+                    MarkLoadTiming("CallPatient");
+                }
+                finally
+                {
+                    EndLayoutBatch();
+                }
+                MarkLoadTiming("LayoutEnd");
                 isLoadingControl = false;
 
                 FillDataToGridControl();
+                MarkLoadTiming("Grid");
                 LoadServiceReqCount();
+                MarkLoadTiming("ServiceReqCount");
                 LoadSereServCount();
+                MarkLoadTiming("SereServCount");
                 LoadDefaultScreenSaver();
+                MarkLoadTiming("ScreenSaver");
+                WriteLoadTiming();
+                HideLoadingCoverWhenSettled();
+                // once the screen is shown: the users of the secretary combo are loaded without blocking it
+                if (this.IsHandleCreated) this.BeginInvoke(new Action(StartLoadSecretaryUsers));
             }
             catch (Exception ex)
             {
                 isLoadingControl = false;
+                WriteLoadTiming();
+                HideLoadingCover();
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Time of each step of the Load, written in one line of the log (WriteLoadTiming).</summary>
+        private System.Diagnostics.Stopwatch loadTimingWatch = null;
+        private System.Text.StringBuilder loadTimingSteps = null;
+        private long loadTimingLast = 0;
+
+        private void StartLoadTiming()
+        {
+            try
+            {
+                loadTimingWatch = System.Diagnostics.Stopwatch.StartNew();
+                loadTimingSteps = new System.Text.StringBuilder();
+                loadTimingLast = 0;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void MarkLoadTiming(string step)
+        {
+            try
+            {
+                if (loadTimingWatch == null) return;
+                long now = loadTimingWatch.ElapsedMilliseconds;
+                loadTimingSteps.Append(step).Append("=").Append(now - loadTimingLast).Append("; ");
+                loadTimingLast = now;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void WriteLoadTiming()
+        {
+            try
+            {
+                if (loadTimingWatch == null) return;
+                loadTimingWatch.Stop();
+                Inventec.Common.Logging.LogSystem.Info("UCExecuteRoomV2.Load timing: " + loadTimingSteps.ToString()
+                    + "total=" + loadTimingWatch.ElapsedMilliseconds);
+                loadTimingWatch = null;
+            }
+            catch (Exception ex)
+            {
                 Inventec.Common.Logging.LogSystem.Warn(ex);
             }
         }
@@ -391,7 +500,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             {
                 ApplyTimeMask();
                 if (isLoadingControl) return;
-                FillDataToGridControl();
+                RequestServerFilterLoad();
             }
             catch (Exception ex)
             {
@@ -411,7 +520,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 isLoadingControl = true;
                 dtTimeFrom.DateTime = (GetTimeType() == TimeType.Month) ? current.AddMonths(step) : current.AddDays(step);
                 isLoadingControl = old;
-                FillDataToGridControl();
+                RequestServerFilterLoad();
             }
             catch (Exception ex)
             {
@@ -444,6 +553,57 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 if (isLoadingControl) return;
+                RequestServerFilterLoad();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Delay after a change of a server filter: changes made one after another (date typed, arrows, several combos) load once.</summary>
+        private const int SERVER_FILTER_DELAY_MS = 300;
+        private Timer timerServerFilter = null;
+
+        /// <summary>Load the list once the server filters have not changed for a short time; a new change starts the wait again.</summary>
+        private void RequestServerFilterLoad()
+        {
+            try
+            {
+                if (timerServerFilter == null)
+                {
+                    timerServerFilter = new Timer();
+                    timerServerFilter.Interval = SERVER_FILTER_DELAY_MS;
+                    timerServerFilter.Tick += timerServerFilter_Tick;
+                }
+                timerServerFilter.Stop();
+                timerServerFilter.Start();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>A load started otherwise (search, refresh, action) takes the place of the waiting one.</summary>
+        private void StopServerFilterTimer()
+        {
+            try
+            {
+                if (timerServerFilter != null) timerServerFilter.Stop();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void timerServerFilter_Tick(object sender, EventArgs e)
+        {
+            try
+            {
+                timerServerFilter.Stop();
+                if (this.IsDisposed) return;
                 FillDataToGridControl();
             }
             catch (Exception ex)

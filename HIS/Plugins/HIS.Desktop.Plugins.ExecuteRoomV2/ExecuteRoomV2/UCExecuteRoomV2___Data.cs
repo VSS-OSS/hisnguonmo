@@ -17,7 +17,6 @@
  */
 using HIS.Desktop.ApiConsumer;
 using HIS.Desktop.Controls.Session;
-using HIS.Desktop.LocalStorage.BackendData;
 using HIS.Desktop.Plugins.ExecuteRoomV2.ADO;
 using Inventec.Common.Adapter;
 using Inventec.Core;
@@ -27,6 +26,7 @@ using MOS.Filter;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 {
@@ -37,12 +37,19 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
     /// (UCExecuteRoom___Load.cs, FillDataToGridServiceReq). Every service of these requests is one row
     /// (api/HisSereServ/GetViewGpbl); a request without executable service is one row of its own.
     /// The list is kept on the client; counting, client filters and paging run on it (UCExecuteRoomV2___Filter.cs).
+    /// The filters are read on the UI thread (BuildListQuery), the calls run on a worker thread (LoadListDataAsync)
+    /// and read no control; the joins after GetViewGpbl run at the same time.
     /// </summary>
     public partial class UCExecuteRoomV2
     {
         /// <summary>Maximum number of IDs sent in one request.</summary>
         private const int MAX_ID_PER_REQUEST = 500;
         private const int PATIENT_CODE_LENGTH = 10;
+
+        /// <summary>Number of the last load of the list: the result of an older load (automatic reload) is dropped.</summary>
+        private int listLoadVersion = 0;
+        /// <summary>True while a load of the list runs.</summary>
+        private bool isListLoading = false;
 
         /// <summary>Patient box parsed once per load.</summary>
         private class PatientKeySearch
@@ -55,57 +62,232 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             internal HashSet<long> BedServiceReqIds = new HashSet<long>();
         }
 
+        /// <summary>Server filters, client values and lookups of one load, read on the UI thread before the calls.</summary>
+        private class ListQuery
+        {
+            internal PatientKeySearch Key = new PatientKeySearch();
+            /// <summary>Requests of the room by bed (patient box holding text), else null.</summary>
+            internal HisServiceReqLViewFilter BedFilter;
+            internal HisServiceReqLViewFilter ServiceReqFilter;
+            /// <summary>GetViewGpbl with the time (without the time for an exact patient code), without the keyword.</summary>
+            internal HisSereServViewGpblFilter ViewFilter;
+            /// <summary>GetViewGpbl without the time: services loaded by ID.</summary>
+            internal HisSereServViewGpblFilter IdFilter;
+            internal string Keyword;
+            internal long? ServiceTypeId;
+            internal long? DepartmentId;
+            internal long? RequestRoomId;
+            internal long? PatientTypeId;
+            internal bool IsMovingByUseTime;
+            internal bool IsEmergencyClassifyEnabled;
+            internal long PatientTypeIdKsk;
+            internal long PatientTypeIdBhyt;
+            internal string StatusWait;
+            internal string StatusDoing;
+            internal string StatusDone;
+            internal string StatusWaitChild;
+            internal string StatusHaveResultChild;
+            internal ScreenLookups Lookups;
+        }
+
+        private class ListLoadResult
+        {
+            internal List<SereServRowADO> Rows = new List<SereServRowADO>();
+            internal Dictionary<long, L_HIS_SERVICE_REQ> ServiceReqs = new Dictionary<long, L_HIS_SERVICE_REQ>();
+            internal CommonParam Param = new CommonParam();
+        }
+
         /// <summary>
         /// Load the list by the server filters, then apply the client filters and show the first page.
-        /// Every action that changes data calls this to refresh the screen.
+        /// Every action that changes data calls this to refresh the screen. The waiting form is shown and the screen waits
+        /// for the load as before; the calls themselves run on a worker thread, the joins at the same time.
         /// </summary>
         private void FillDataToGridControl()
         {
             CommonParam param = new CommonParam();
+            int version = ++listLoadVersion;
+            isListLoading = true;
+            // while the screen opens, the waiting window is the Load's (UCExecuteRoomV2___LoadingCover)
+            bool ownWait = !IsLoadingCovered;
             try
             {
-                WaitingManager.Show();
-                ClearServiceReqCache();
-                ClearRowDetailCache();
-                PatientKeySearch key = ParsePatientKey(param);
-                Dictionary<long, L_HIS_SERVICE_REQ> serviceReqs = LoadServiceReqs(key, param);
-                List<SereServRowADO> rows = new List<SereServRowADO>();
-                if (serviceReqs.Count > 0)
-                {
-                    List<V_HIS_SERE_SERV_GPBL> views = LoadViews(key, param);
-                    rows.AddRange(views.Where(o => o.SERVICE_REQ_ID.HasValue && serviceReqs.ContainsKey(o.SERVICE_REQ_ID.Value)).Select(o => new SereServRowADO(o)));
-                    rows.AddRange(LoadRowsOfUncoveredServiceReqs(serviceReqs, rows, key, param));
-                }
-                if (rows.Count > 0)
-                {
-                    JoinServiceReq(rows, serviceReqs);
-                    JoinSecretary(rows, param);
-                    JoinPrice(rows, param);
-                    JoinExt(rows, param);
-                    Dictionary<long, System.Drawing.Color> emergencyColors = LoadEmergencyClassifyColors(rows, param);
-                    ComputeDisplay(rows, emergencyColors);
-                }
-                this.listAll = rows;
-                WaitingManager.Hide();
+                StopServerFilterTimer();
+                if (ownWait) WaitingManager.Show();
+                ListQuery query = BuildListQuery();
+                // Task.Run: the calls do not come back to the UI thread, so waiting for them here cannot block them
+                ListLoadResult result = Task.Run(() => LoadListDataAsync(query)).Result;
+                param = result.Param;
+                SetLoadedList(result, false);
+                if (ownWait) WaitingManager.Hide();
                 SessionManager.ProcessTokenLost(param);
             }
             catch (Exception ex)
             {
-                WaitingManager.Hide();
+                if (ownWait) WaitingManager.Hide();
                 this.listAll = new List<SereServRowADO>();
                 Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            finally
+            {
+                if (version == listLoadVersion) isListLoading = false;
             }
             ApplyLocalFilter();
             CreateThreadCallPatientRefresh();
             RestartAutoReload();
         }
 
+        /// <summary>
+        /// Rows of a finished load become the list. A load asked by the user clears the caches of the right panels;
+        /// the automatic reload keeps the cache of the rows still in the list.
+        /// </summary>
+        private void SetLoadedList(ListLoadResult result, bool keepRowDetailCache)
+        {
+            try
+            {
+                ClearServiceReqCache();
+                foreach (KeyValuePair<long, L_HIS_SERVICE_REQ> item in result.ServiceReqs)
+                {
+                    serviceReqCache[item.Key] = item.Value;
+                }
+                if (keepRowDetailCache) KeepRowDetailCacheOf(result.Rows);
+                else ClearRowDetailCache();
+                this.listAll = result.Rows ?? new List<SereServRowADO>();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Filters and values of one load, read from the controls (UI thread). The patient box is parsed here:
+        /// a number is written back padded to 10 digits.
+        /// </summary>
+        private ListQuery BuildListQuery()
+        {
+            ListQuery query = new ListQuery();
+            try
+            {
+                query.Lookups = GetScreenLookups();
+                query.Key = ParsePatientKey();
+                if (!String.IsNullOrEmpty(query.Key.Text))
+                {
+                    query.BedFilter = new HisServiceReqLViewFilter();
+                    query.BedFilter.EXECUTE_ROOM_ID = GetRoomId();
+                    query.BedFilter.BED_CODE__BED_NAME = query.Key.Text;
+                    SetServiceReqTimeFilter(query.BedFilter);
+                }
+
+                query.ServiceReqFilter = BuildServiceReqFilter();
+                if (!String.IsNullOrEmpty(query.Key.Code))
+                {
+                    query.ServiceReqFilter.TDL_PATIENT_CODE = query.Key.Code;
+                }
+                else
+                {
+                    SetServiceReqTimeFilter(query.ServiceReqFilter);
+                }
+
+                query.Keyword = (txtSearchKey.Text ?? "").Trim();
+                query.ViewFilter = BuildFilter(String.IsNullOrEmpty(query.Key.Code));
+                query.IdFilter = BuildFilter(false);
+                query.ServiceTypeId = GetComboValue(cboServiceType);
+                query.DepartmentId = GetComboValue(cboDepartment);
+                query.RequestRoomId = GetComboValue(cboRoom);
+                query.PatientTypeId = GetComboValue(cboPatientType);
+                query.IsMovingByUseTime = HisConfigCFG.IsMovingToExecuteRoomByUseTime;
+                query.IsEmergencyClassifyEnabled = HisConfigCFG.IsEmergencyClassifyEnabled;
+                query.PatientTypeIdKsk = HisConfigCFG.PatientTypeId__KSK;
+                query.PatientTypeIdBhyt = HisConfigCFG.PatientTypeId__BHYT;
+                query.StatusWait = GetLang("Status.Wait");
+                query.StatusDoing = GetLang("Status.Doing");
+                query.StatusDone = GetLang("Status.Done");
+                query.StatusWaitChild = FormatLang("Status.WaitChild", query.StatusDoing);
+                query.StatusHaveResultChild = FormatLang("Status.HaveResultChild", query.StatusDoing);
+                if (String.IsNullOrEmpty(query.StatusWaitChild)) query.StatusWaitChild = query.StatusDoing;
+                if (String.IsNullOrEmpty(query.StatusHaveResultChild)) query.StatusHaveResultChild = query.StatusDoing;
+                RememberLoadedFilterText();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return query;
+        }
+
+        /// <summary>
+        /// The calls of one load, on a worker thread: requests (and beds), services, uncovered requests,
+        /// then the secretary, price, extension and emergency colour joins at the same time.
+        /// </summary>
+        private async Task<ListLoadResult> LoadListDataAsync(ListQuery query)
+        {
+            ListLoadResult result = new ListLoadResult();
+            try
+            {
+                System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                if (query.BedFilter != null)
+                {
+                    List<L_HIS_SERVICE_REQ> beds = await GetListAsync<L_HIS_SERVICE_REQ>(ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_LVIEW, query.BedFilter, result.Param).ConfigureAwait(false);
+                    foreach (L_HIS_SERVICE_REQ item in beds)
+                    {
+                        query.Key.BedServiceReqIds.Add(item.ID);
+                    }
+                }
+                result.ServiceReqs = await LoadServiceReqsAsync(query, result.Param).ConfigureAwait(false);
+                List<SereServRowADO> rows = new List<SereServRowADO>();
+                if (result.ServiceReqs.Count > 0)
+                {
+                    List<V_HIS_SERE_SERV_GPBL> views = await LoadViewsAsync(query, result.Param).ConfigureAwait(false);
+                    rows.AddRange(views.Where(o => o.SERVICE_REQ_ID.HasValue && result.ServiceReqs.ContainsKey(o.SERVICE_REQ_ID.Value)).Select(o => new SereServRowADO(o)));
+                    rows.AddRange(await LoadRowsOfUncoveredServiceReqsAsync(result.ServiceReqs, rows, query, result.Param).ConfigureAwait(false));
+                }
+                long listMs = watch.ElapsedMilliseconds;
+                if (rows.Count > 0)
+                {
+                    JoinServiceReq(rows, result.ServiceReqs);
+                    // each join writes its own fields of the rows
+                    Task secretary = JoinSecretaryAsync(rows, result.Param);
+                    Task price = JoinPriceAsync(rows, result.Param);
+                    Task ext = JoinExtAsync(rows, query, result.Param);
+                    Task<Dictionary<long, System.Drawing.Color>> emergency = LoadEmergencyClassifyColorsAsync(rows, query, result.Param);
+                    await Task.WhenAll(secretary, price, ext, emergency).ConfigureAwait(false);
+                    ComputeDisplay(rows, emergency.Result, query);
+                }
+                result.Rows = rows;
+                Inventec.Common.Logging.LogSystem.Info("UCExecuteRoomV2: list loaded, " + rows.Count + " rows, list " + listMs + " ms, total " + watch.ElapsedMilliseconds + " ms");
+            }
+            catch (Exception ex)
+            {
+                result.Rows = new List<SereServRowADO>();
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            return result;
+        }
+
+        /// <summary>One call of the MOS api with its own param (calls run at the same time), merged into the param of the load.</summary>
+        private static async Task<List<T>> GetListAsync<T>(string uri, object filter, CommonParam target)
+        {
+            CommonParam param = new CommonParam();
+            List<T> data = null;
+            try
+            {
+                data = await new BackendAdapter(param).GetAsync<List<T>>(uri, ApiConsumers.MosConsumer, filter, param).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+            MergeParam(target, param);
+            return data ?? new List<T>();
+        }
+
         #region Patient box
         /// <summary>
         /// The patient box accepts a patient code (digits), a patient name or a bed code.
-        /// A number is an exact patient code (padded to 10 digits); any other text is a name or a bed.
+        /// A number is an exact patient code (padded to 10 digits); any other text is a name or a bed
+        /// (the requests by bed are loaded with the list).
         /// </summary>
-        private PatientKeySearch ParsePatientKey(CommonParam param)
+        private PatientKeySearch ParsePatientKey()
         {
             PatientKeySearch result = new PatientKeySearch();
             try
@@ -121,36 +303,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     return result;
                 }
                 result.Text = patientKey;
-                result.BedServiceReqIds = GetServiceReqIdsByBed(patientKey, param);
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Error(ex);
-            }
-            return result;
-        }
-
-        /// <summary>
-        /// Requests of the room whose patient lies in a bed matching the text, in the time of the filter.
-        /// </summary>
-        private HashSet<long> GetServiceReqIdsByBed(string bedKey, CommonParam param)
-        {
-            HashSet<long> result = new HashSet<long>();
-            try
-            {
-                HisServiceReqLViewFilter filter = new HisServiceReqLViewFilter();
-                filter.EXECUTE_ROOM_ID = GetRoomId();
-                filter.BED_CODE__BED_NAME = bedKey;
-                SetServiceReqTimeFilter(filter);
-                List<L_HIS_SERVICE_REQ> data = new BackendAdapter(param).Get<List<L_HIS_SERVICE_REQ>>(
-                    ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_LVIEW, ApiConsumers.MosConsumer, filter, param);
-                if (data != null)
-                {
-                    foreach (L_HIS_SERVICE_REQ item in data)
-                    {
-                        result.Add(item.ID);
-                    }
-                }
             }
             catch (Exception ex)
             {
@@ -166,30 +318,17 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// not "no execute", health examination approved, surgery approved when the configuration requires it,
         /// and the request filters of this screen. Searching an exact patient code ignores the time, like the old screen.
         /// </summary>
-        private Dictionary<long, L_HIS_SERVICE_REQ> LoadServiceReqs(PatientKeySearch key, CommonParam param)
+        private async Task<Dictionary<long, L_HIS_SERVICE_REQ>> LoadServiceReqsAsync(ListQuery query, CommonParam param)
         {
             Dictionary<long, L_HIS_SERVICE_REQ> result = new Dictionary<long, L_HIS_SERVICE_REQ>();
             try
             {
-                HisServiceReqLViewFilter filter = BuildServiceReqFilter();
-                if (!String.IsNullOrEmpty(key.Code))
-                {
-                    filter.TDL_PATIENT_CODE = key.Code;
-                }
-                else
-                {
-                    SetServiceReqTimeFilter(filter);
-                }
+                HisServiceReqLViewFilter filter = query.ServiceReqFilter;
                 Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => filter), filter));
-                List<L_HIS_SERVICE_REQ> data = new BackendAdapter(param).Get<List<L_HIS_SERVICE_REQ>>(
-                    ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_LVIEW, ApiConsumers.MosConsumer, filter, param);
-                if (data != null)
+                List<L_HIS_SERVICE_REQ> data = await GetListAsync<L_HIS_SERVICE_REQ>(ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_LVIEW, filter, param).ConfigureAwait(false);
+                foreach (L_HIS_SERVICE_REQ item in data)
                 {
-                    foreach (L_HIS_SERVICE_REQ item in data)
-                    {
-                        result[item.ID] = item;
-                        serviceReqCache[item.ID] = item;
-                    }
+                    result[item.ID] = item;
                 }
             }
             catch (Exception ex)
@@ -348,32 +487,31 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             return filter;
         }
 
-        private List<V_HIS_SERE_SERV_GPBL> GetViews(HisSereServViewGpblFilter filter, CommonParam param)
+        private async Task<List<V_HIS_SERE_SERV_GPBL>> GetViewsAsync(HisSereServViewGpblFilter filter, CommonParam param)
         {
             Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => filter), filter));
-            List<V_HIS_SERE_SERV_GPBL> data = new BackendAdapter(param).Get<List<V_HIS_SERE_SERV_GPBL>>(
-                ExecuteRoomV2UriStore.HIS_SERE_SERV_GET_VIEW_GPBL, ApiConsumers.MosConsumer, filter, param);
-            return data ?? new List<V_HIS_SERE_SERV_GPBL>();
+            return await GetListAsync<V_HIS_SERE_SERV_GPBL>(ExecuteRoomV2UriStore.HIS_SERE_SERV_GET_VIEW_GPBL, filter, param).ConfigureAwait(false);
         }
 
         /// <summary>
         /// Load the view rows. An exact patient code is searched without time (like the old screen);
         /// a text is searched as a name (KEY_WORD) and as a bed (requests found by BED_CODE__BED_NAME).
         /// </summary>
-        private List<V_HIS_SERE_SERV_GPBL> LoadViews(PatientKeySearch key, CommonParam param)
+        private async Task<List<V_HIS_SERE_SERV_GPBL>> LoadViewsAsync(ListQuery query, CommonParam param)
         {
-            string keyword = (txtSearchKey.Text ?? "").Trim();
-            HisSereServViewGpblFilter filter = BuildFilter(String.IsNullOrEmpty(key.Code));
+            PatientKeySearch key = query.Key;
+            string keyword = query.Keyword;
+            HisSereServViewGpblFilter filter = query.ViewFilter;
             if (!String.IsNullOrEmpty(keyword)) filter.KEY_WORD = keyword;
 
             if (!String.IsNullOrEmpty(key.Code))
             {
                 filter.TDL_PATIENT_CODE__EXACT = key.Code;
-                return GetViews(filter, param);
+                return await GetViewsAsync(filter, param).ConfigureAwait(false);
             }
             if (String.IsNullOrEmpty(key.Text))
             {
-                return GetViews(filter, param);
+                return await GetViewsAsync(filter, param).ConfigureAwait(false);
             }
 
             // name: KEY_WORD on the server; when the keyword box is also used, the name is filtered on the client
@@ -381,20 +519,20 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             if (String.IsNullOrEmpty(keyword))
             {
                 filter.KEY_WORD = key.Text;
-                byName = GetViews(filter, param);
+                byName = await GetViewsAsync(filter, param).ConfigureAwait(false);
                 filter.KEY_WORD = null;
             }
             else
             {
                 string lower = key.Text.ToLower();
-                byName = GetViews(filter, param).Where(o => (o.TDL_PATIENT_NAME ?? "").ToLower().Contains(lower)).ToList();
+                byName = (await GetViewsAsync(filter, param).ConfigureAwait(false)).Where(o => (o.TDL_PATIENT_NAME ?? "").ToLower().Contains(lower)).ToList();
             }
 
             if (key.BedServiceReqIds.Count == 0)
             {
                 return byName;
             }
-            List<V_HIS_SERE_SERV_GPBL> all = GetViews(filter, param);
+            List<V_HIS_SERE_SERV_GPBL> all = await GetViewsAsync(filter, param).ConfigureAwait(false);
             HashSet<long> nameIds = new HashSet<long>(byName.Select(o => o.ID));
             List<V_HIS_SERE_SERV_GPBL> result = new List<V_HIS_SERE_SERV_GPBL>(byName);
             result.AddRange(all.Where(o => o.SERVICE_REQ_ID.HasValue && key.BedServiceReqIds.Contains(o.SERVICE_REQ_ID.Value) && !nameIds.Contains(o.ID)));
@@ -409,46 +547,45 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         ///   one row stands for the request, like a row of the old screen.
         /// The patient box, the keyword and the request filters are applied on the request fields.
         /// </summary>
-        private List<SereServRowADO> LoadRowsOfUncoveredServiceReqs(Dictionary<long, L_HIS_SERVICE_REQ> serviceReqs, List<SereServRowADO> rows, PatientKeySearch key, CommonParam param)
+        private async Task<List<SereServRowADO>> LoadRowsOfUncoveredServiceReqsAsync(Dictionary<long, L_HIS_SERVICE_REQ> serviceReqs, List<SereServRowADO> rows, ListQuery query, CommonParam param)
         {
             List<SereServRowADO> result = new List<SereServRowADO>();
             try
             {
-                long? serviceTypeId = GetComboValue(cboServiceType);
-                bool isByUseTime = HisConfigCFG.IsMovingToExecuteRoomByUseTime && String.IsNullOrEmpty(key.Code);
+                long? serviceTypeId = query.ServiceTypeId;
+                bool isByUseTime = query.IsMovingByUseTime && String.IsNullOrEmpty(query.Key.Code);
                 // without reserved requests, a request with services and no row is out of the service filters
                 if (serviceTypeId.HasValue && !isByUseTime) return result;
 
                 HashSet<long> covered = new HashSet<long>(rows.Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value));
-                List<L_HIS_SERVICE_REQ> candidates = serviceReqs.Values.Where(o => !covered.Contains(o.ID) && IsMatchRequestFilters(o, key)).ToList();
+                List<L_HIS_SERVICE_REQ> candidates = serviceReqs.Values.Where(o => !covered.Contains(o.ID) && IsMatchRequestFilters(o, query)).ToList();
                 if (candidates.Count == 0) return result;
 
-                Dictionary<long, List<long>> sereServIdsByReq = GetExecutableSereServIds(candidates.Select(o => o.ID), param);
+                Dictionary<long, List<long>> sereServIdsByReq = await GetExecutableSereServIdsAsync(candidates.Select(o => o.ID), param).ConfigureAwait(false);
 
                 if (isByUseTime)
                 {
                     List<long> sereServIds = sereServIdsByReq.Values.SelectMany(o => o).ToList();
-                    HisSereServViewGpblFilter filter = BuildFilter(false);
+                    HisSereServViewGpblFilter filter = query.IdFilter;
                     foreach (List<long> ids in SplitIds(sereServIds))
                     {
                         filter.IDs = ids;
-                        result.AddRange(GetViews(filter, param).Select(o => new SereServRowADO(o)));
+                        result.AddRange((await GetViewsAsync(filter, param).ConfigureAwait(false)).Select(o => new SereServRowADO(o)));
                     }
                 }
 
                 if (!serviceTypeId.HasValue)
                 {
-                    Dictionary<long, string> departmentNames = BackendDataWorker.Get<HIS_DEPARTMENT>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First().DEPARTMENT_NAME);
-                    Dictionary<long, string> roomNames = BackendDataWorker.Get<V_HIS_ROOM>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First().ROOM_NAME);
-                    Dictionary<long, string> patientTypeNames = BackendDataWorker.Get<HIS_PATIENT_TYPE>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First().PATIENT_TYPE_NAME);
                     foreach (L_HIS_SERVICE_REQ req in candidates)
                     {
                         if (sereServIdsByReq.ContainsKey(req.ID)) continue;
-                        string departmentName, roomName, patientTypeName = null;
-                        departmentNames.TryGetValue(req.REQUEST_DEPARTMENT_ID, out departmentName);
-                        roomNames.TryGetValue(req.REQUEST_ROOM_ID, out roomName);
-                        if (req.TDL_PATIENT_TYPE_ID.HasValue) patientTypeNames.TryGetValue(req.TDL_PATIENT_TYPE_ID.Value, out patientTypeName);
-                        result.Add(new SereServRowADO(req, departmentName, roomName, patientTypeName));
+                        HIS_DEPARTMENT department;
+                        V_HIS_ROOM room;
+                        string patientTypeName = null;
+                        query.Lookups.Departments.TryGetValue(req.REQUEST_DEPARTMENT_ID, out department);
+                        query.Lookups.Rooms.TryGetValue(req.REQUEST_ROOM_ID, out room);
+                        if (req.TDL_PATIENT_TYPE_ID.HasValue) query.Lookups.PatientTypeNames.TryGetValue(req.TDL_PATIENT_TYPE_ID.Value, out patientTypeName);
+                        result.Add(new SereServRowADO(req, department != null ? department.DEPARTMENT_NAME : null, room != null ? room.ROOM_NAME : null, patientTypeName));
                     }
                 }
             }
@@ -462,33 +599,31 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// <summary>
         /// Patient box, keyword, requesting department / room and patient type checked on the request fields.
         /// </summary>
-        private bool IsMatchRequestFilters(L_HIS_SERVICE_REQ req, PatientKeySearch key)
+        private bool IsMatchRequestFilters(L_HIS_SERVICE_REQ req, ListQuery query)
         {
+            PatientKeySearch key = query.Key;
             if (!String.IsNullOrEmpty(key.Code) && req.TDL_PATIENT_CODE != key.Code) return false;
             if (!String.IsNullOrEmpty(key.Text)
                 && !(req.TDL_PATIENT_NAME ?? "").ToLower().Contains(key.Text.ToLower())
                 && !key.BedServiceReqIds.Contains(req.ID)) return false;
 
-            string keyword = (txtSearchKey.Text ?? "").Trim().ToLower();
+            string keyword = (query.Keyword ?? "").ToLower();
             if (!String.IsNullOrEmpty(keyword)
                 && !(req.SERVICE_REQ_CODE ?? "").ToLower().Contains(keyword)
                 && !(req.TDL_TREATMENT_CODE ?? "").ToLower().Contains(keyword)
                 && !(req.TDL_PATIENT_CODE ?? "").ToLower().Contains(keyword)
                 && !(req.TDL_PATIENT_NAME ?? "").ToLower().Contains(keyword)) return false;
 
-            long? departmentId = GetComboValue(cboDepartment);
-            if (departmentId.HasValue && req.REQUEST_DEPARTMENT_ID != departmentId.Value) return false;
-            long? requestRoomId = GetComboValue(cboRoom);
-            if (requestRoomId.HasValue && req.REQUEST_ROOM_ID != requestRoomId.Value) return false;
-            long? patientTypeId = GetComboValue(cboPatientType);
-            if (patientTypeId.HasValue && req.TDL_PATIENT_TYPE_ID != patientTypeId.Value) return false;
+            if (query.DepartmentId.HasValue && req.REQUEST_DEPARTMENT_ID != query.DepartmentId.Value) return false;
+            if (query.RequestRoomId.HasValue && req.REQUEST_ROOM_ID != query.RequestRoomId.Value) return false;
+            if (query.PatientTypeId.HasValue && req.TDL_PATIENT_TYPE_ID != query.PatientTypeId.Value) return false;
             return true;
         }
 
         /// <summary>
         /// api/HisSereServ/Get by SERVICE_REQ_IDs: executable services (not deleted, not "no execute") of each request.
         /// </summary>
-        private Dictionary<long, List<long>> GetExecutableSereServIds(IEnumerable<long> serviceReqIds, CommonParam param)
+        private async Task<Dictionary<long, List<long>>> GetExecutableSereServIdsAsync(IEnumerable<long> serviceReqIds, CommonParam param)
         {
             Dictionary<long, List<long>> result = new Dictionary<long, List<long>>();
             foreach (List<long> ids in SplitIds(serviceReqIds))
@@ -496,9 +631,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 HisSereServFilter filter = new HisSereServFilter();
                 filter.SERVICE_REQ_IDs = ids;
                 filter.HAS_EXECUTE = true;
-                List<HIS_SERE_SERV> data = new BackendAdapter(param).Get<List<HIS_SERE_SERV>>(
-                    ExecuteRoomV2UriStore.HIS_SERE_SERV_GET, ApiConsumers.MosConsumer, filter, param);
-                if (data == null) continue;
+                List<HIS_SERE_SERV> data = await GetListAsync<HIS_SERE_SERV>(ExecuteRoomV2UriStore.HIS_SERE_SERV_GET, filter, param).ConfigureAwait(false);
                 foreach (HIS_SERE_SERV item in data)
                 {
                     if (!item.SERVICE_REQ_ID.HasValue || item.IS_DELETE == IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE) continue;
@@ -520,7 +653,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// <summary>
         /// Split a list of IDs into batches of MAX_ID_PER_REQUEST.
         /// </summary>
-        private List<List<long>> SplitIds(IEnumerable<long> ids)
+        private static List<List<long>> SplitIds(IEnumerable<long> ids)
         {
             List<List<long>> result = new List<List<long>>();
             List<long> distinct = ids.Distinct().ToList();
@@ -532,7 +665,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         /// <summary>
-        /// Request of every row (already loaded by LoadServiceReqs): order number, call count, current status, sort fields.
+        /// Request of every row (already loaded by LoadServiceReqsAsync): order number, call count, current status, sort fields.
         /// </summary>
         private void JoinServiceReq(List<SereServRowADO> rows, Dictionary<long, L_HIS_SERVICE_REQ> serviceReqs)
         {
@@ -556,95 +689,110 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// <summary>
         /// api/HisServiceReq/Get: secretary of the request (the L view does not have these two fields).
         /// </summary>
-        private void JoinSecretary(List<SereServRowADO> rows, CommonParam param)
+        private async Task JoinSecretaryAsync(List<SereServRowADO> rows, CommonParam param)
         {
-            Dictionary<long, HIS_SERVICE_REQ> dic = new Dictionary<long, HIS_SERVICE_REQ>();
-            foreach (List<long> ids in SplitIds(rows.Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value)))
+            try
             {
-                HisServiceReqFilter filter = new HisServiceReqFilter();
-                filter.IDs = ids;
-                List<HIS_SERVICE_REQ> data = new BackendAdapter(param).Get<List<HIS_SERVICE_REQ>>(
-                    ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET, ApiConsumers.MosConsumer, filter, param);
-                if (data == null) continue;
-                foreach (HIS_SERVICE_REQ item in data)
+                Dictionary<long, HIS_SERVICE_REQ> dic = new Dictionary<long, HIS_SERVICE_REQ>();
+                foreach (List<long> ids in SplitIds(rows.Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value)))
                 {
-                    dic[item.ID] = item;
+                    HisServiceReqFilter filter = new HisServiceReqFilter();
+                    filter.IDs = ids;
+                    List<HIS_SERVICE_REQ> data = await GetListAsync<HIS_SERVICE_REQ>(ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET, filter, param).ConfigureAwait(false);
+                    foreach (HIS_SERVICE_REQ item in data)
+                    {
+                        dic[item.ID] = item;
+                    }
+                }
+                foreach (SereServRowADO row in rows)
+                {
+                    HIS_SERVICE_REQ sr;
+                    if (!row.SERVICE_REQ_ID.HasValue || !dic.TryGetValue(row.SERVICE_REQ_ID.Value, out sr)) continue;
+                    row.SECRETARY_LOGINNAME = sr.SECRETARY_LOGINNAME;
+                    row.SECRETARY_USERNAME = sr.SECRETARY_USERNAME;
                 }
             }
-            foreach (SereServRowADO row in rows)
+            catch (Exception ex)
             {
-                HIS_SERVICE_REQ sr;
-                if (!row.SERVICE_REQ_ID.HasValue || !dic.TryGetValue(row.SERVICE_REQ_ID.Value, out sr)) continue;
-                row.SECRETARY_LOGINNAME = sr.SECRETARY_LOGINNAME;
-                row.SECRETARY_USERNAME = sr.SECRETARY_USERNAME;
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
 
         /// <summary>
         /// api/HisSereServ/Get: price of the service.
         /// </summary>
-        private void JoinPrice(List<SereServRowADO> rows, CommonParam param)
+        private async Task JoinPriceAsync(List<SereServRowADO> rows, CommonParam param)
         {
-            Dictionary<long, decimal?> dic = new Dictionary<long, decimal?>();
-            foreach (List<long> ids in SplitIds(rows.Where(o => !o.IsServiceReqOnly).Select(o => o.ID)))
+            try
             {
-                HisSereServFilter filter = new HisSereServFilter();
-                filter.IDs = ids;
-                List<HIS_SERE_SERV> data = new BackendAdapter(param).Get<List<HIS_SERE_SERV>>(
-                    ExecuteRoomV2UriStore.HIS_SERE_SERV_GET, ApiConsumers.MosConsumer, filter, param);
-                if (data == null) continue;
-                foreach (HIS_SERE_SERV item in data)
+                Dictionary<long, decimal?> dic = new Dictionary<long, decimal?>();
+                foreach (List<long> ids in SplitIds(rows.Where(o => !o.IsServiceReqOnly).Select(o => o.ID)))
                 {
-                    dic[item.ID] = item.VIR_PRICE;
+                    HisSereServFilter filter = new HisSereServFilter();
+                    filter.IDs = ids;
+                    List<HIS_SERE_SERV> data = await GetListAsync<HIS_SERE_SERV>(ExecuteRoomV2UriStore.HIS_SERE_SERV_GET, filter, param).ConfigureAwait(false);
+                    foreach (HIS_SERE_SERV item in data)
+                    {
+                        dic[item.ID] = item.VIR_PRICE;
+                    }
+                }
+                foreach (SereServRowADO row in rows)
+                {
+                    decimal? price;
+                    if (!row.IsServiceReqOnly && dic.TryGetValue(row.ID, out price)) row.VIR_PRICE = price;
                 }
             }
-            foreach (SereServRowADO row in rows)
+            catch (Exception ex)
             {
-                decimal? price;
-                if (!row.IsServiceReqOnly && dic.TryGetValue(row.ID, out price)) row.VIR_PRICE = price;
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
 
         /// <summary>
         /// api/HisSereServExt/Get: requester note, machines and the "processed" mark of the service.
         /// </summary>
-        private void JoinExt(List<SereServRowADO> rows, CommonParam param)
+        private async Task JoinExtAsync(List<SereServRowADO> rows, ListQuery query, CommonParam param)
         {
-            Dictionary<long, HIS_SERE_SERV_EXT> dic = new Dictionary<long, HIS_SERE_SERV_EXT>();
-            foreach (List<long> ids in SplitIds(rows.Where(o => !o.IsServiceReqOnly).Select(o => o.ID)))
+            try
             {
-                HisSereServExtFilter filter = new HisSereServExtFilter();
-                filter.SERE_SERV_IDs = ids;
-                List<HIS_SERE_SERV_EXT> data = new BackendAdapter(param).Get<List<HIS_SERE_SERV_EXT>>(
-                    ExecuteRoomV2UriStore.HIS_SERE_SERV_EXT_GET, ApiConsumers.MosConsumer, filter, param);
-                if (data == null) continue;
-                foreach (HIS_SERE_SERV_EXT item in data)
+                Dictionary<long, HIS_SERE_SERV_EXT> dic = new Dictionary<long, HIS_SERE_SERV_EXT>();
+                foreach (List<long> ids in SplitIds(rows.Where(o => !o.IsServiceReqOnly).Select(o => o.ID)))
                 {
-                    dic[item.SERE_SERV_ID] = item;
+                    HisSereServExtFilter filter = new HisSereServExtFilter();
+                    filter.SERE_SERV_IDs = ids;
+                    List<HIS_SERE_SERV_EXT> data = await GetListAsync<HIS_SERE_SERV_EXT>(ExecuteRoomV2UriStore.HIS_SERE_SERV_EXT_GET, filter, param).ConfigureAwait(false);
+                    foreach (HIS_SERE_SERV_EXT item in data)
+                    {
+                        dic[item.SERE_SERV_ID] = item;
+                    }
+                }
+                Dictionary<long, string> machineNames = query.Lookups.MachineNames;
+                foreach (SereServRowADO row in rows)
+                {
+                    HIS_SERE_SERV_EXT ext;
+                    if (row.IsServiceReqOnly || !dic.TryGetValue(row.ID, out ext)) continue;
+                    row.INSTRUCTION_NOTE = ext.INSTRUCTION_NOTE;
+                    row.IsProcessed = !String.IsNullOrWhiteSpace(ext.NOTE) || !String.IsNullOrWhiteSpace(ext.CONCLUDE) || ext.BEGIN_TIME != null;
+                    row.MachineIds = ParseMachineIds(ext);
+                    List<string> names = new List<string>();
+                    foreach (long machineId in row.MachineIds)
+                    {
+                        string name;
+                        if (machineNames.TryGetValue(machineId, out name)) names.Add(name);
+                    }
+                    row.MACHINE_NAME = String.Join(", ", names);
                 }
             }
-            Dictionary<long, string> machineNames = BackendDataWorker.Get<HIS_MACHINE>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First().MACHINE_NAME);
-            foreach (SereServRowADO row in rows)
+            catch (Exception ex)
             {
-                HIS_SERE_SERV_EXT ext;
-                if (row.IsServiceReqOnly || !dic.TryGetValue(row.ID, out ext)) continue;
-                row.INSTRUCTION_NOTE = ext.INSTRUCTION_NOTE;
-                row.IsProcessed = !String.IsNullOrWhiteSpace(ext.NOTE) || !String.IsNullOrWhiteSpace(ext.CONCLUDE) || ext.BEGIN_TIME != null;
-                row.MachineIds = ParseMachineIds(ext);
-                List<string> names = new List<string>();
-                foreach (long machineId in row.MachineIds)
-                {
-                    string name;
-                    if (machineNames.TryGetValue(machineId, out name)) names.Add(name);
-                }
-                row.MACHINE_NAME = String.Join(", ", names);
+                Inventec.Common.Logging.LogSystem.Error(ex);
             }
         }
 
         /// <summary>
         /// Machines of a service: MACHINE_IDS (comma separated) when it has a value, else MACHINE_ID.
         /// </summary>
-        private List<long> ParseMachineIds(HIS_SERE_SERV_EXT ext)
+        private static List<long> ParseMachineIds(HIS_SERE_SERV_EXT ext)
         {
             List<long> result = new List<long>();
             if (!String.IsNullOrWhiteSpace(ext.MACHINE_IDS))
@@ -667,20 +815,18 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// (EMERGENCY_CLASSIFY_ID_1 set, EMERGENCY_CLASSIFY_ID_2 empty), from HIS_PATIENT_CLASSIFY.DISPLAY_COLOR.
         /// Copied from UCExecuteRoom.cs (LoadEmergencyClassifyColorDict).
         /// </summary>
-        private Dictionary<long, System.Drawing.Color> LoadEmergencyClassifyColors(List<SereServRowADO> rows, CommonParam param)
+        private async Task<Dictionary<long, System.Drawing.Color>> LoadEmergencyClassifyColorsAsync(List<SereServRowADO> rows, ListQuery query, CommonParam param)
         {
             Dictionary<long, System.Drawing.Color> result = new Dictionary<long, System.Drawing.Color>();
             try
             {
-                if (!HisConfigCFG.IsEmergencyClassifyEnabled) return result;
-                Dictionary<long, HIS_PATIENT_CLASSIFY> classifies = BackendDataWorker.Get<HIS_PATIENT_CLASSIFY>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
+                if (!query.IsEmergencyClassifyEnabled) return result;
+                Dictionary<long, HIS_PATIENT_CLASSIFY> classifies = query.Lookups.Classifies;
                 foreach (List<long> ids in SplitIds(rows.Where(o => o.TDL_TREATMENT_ID.HasValue).Select(o => o.TDL_TREATMENT_ID.Value)))
                 {
                     HisTreatmentFilter filter = new HisTreatmentFilter();
                     filter.IDs = ids;
-                    List<HIS_TREATMENT> data = new BackendAdapter(param).Get<List<HIS_TREATMENT>>(
-                        ExecuteRoomV2UriStore.HIS_TREATMENT_GET, ApiConsumers.MosConsumer, filter, param);
-                    if (data == null) continue;
+                    List<HIS_TREATMENT> data = await GetListAsync<HIS_TREATMENT>(ExecuteRoomV2UriStore.HIS_TREATMENT_GET, filter, param).ConfigureAwait(false);
                     foreach (HIS_TREATMENT treatment in data)
                     {
                         if (!treatment.EMERGENCY_CLASSIFY_ID_1.HasValue || treatment.EMERGENCY_CLASSIFY_ID_2.HasValue) continue;
@@ -701,7 +847,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// <summary>
         /// "r,g,b" to a colour, each value clamped to 0-255. Null when the text is empty or not valid.
         /// </summary>
-        private System.Drawing.Color? ParseColor(string rgb)
+        private static System.Drawing.Color? ParseColor(string rgb)
         {
             try
             {
@@ -724,6 +870,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
         #endregion
 
+
         #region Display
         /// <summary>
         /// True when the result of each service is entered on its own: the request opens the result screen
@@ -740,42 +887,37 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         /// <summary>
-        /// Status of a row:
-        /// Wait when its request is not processed; Done when its request is finished;
-        /// while the request is being processed, a service whose result is entered on its own is Done
-        /// once it has the "processed" mark, every other row is Doing.
+        /// Status of a row, from its request only: Wait when the request is not processed, Doing while it is processed,
+        /// Done once it is finished ("Ket thuc"). A service whose result was saved but whose request is not finished
+        /// stays Doing (HAGL: the row moved to "Xong" before "Ket thuc" was pressed).
         /// </summary>
         private RowStatus GetRowStatus(SereServRowADO row, bool isResultBySereServ)
         {
             if (row.REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__HT) return RowStatus.Done;
-            if (row.REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL)
-            {
-                return (isResultBySereServ && !row.IsServiceReqOnly && row.IsProcessed) ? RowStatus.Done : RowStatus.Doing;
-            }
+            if (row.REQ_STT_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_STT.ID__DXL) return RowStatus.Doing;
             return RowStatus.Wait;
         }
 
         /// <summary>
-        /// Pre-compute the display texts and colours of the rows before binding.
+        /// Pre-compute the display texts and colours of the rows before binding (worker thread: texts, configuration
+        /// and lookups come from the query).
         /// </summary>
-        private void ComputeDisplay(List<SereServRowADO> rows, Dictionary<long, System.Drawing.Color> emergencyColors)
+        private void ComputeDisplay(List<SereServRowADO> rows, Dictionary<long, System.Drawing.Color> emergencyColors, ListQuery query)
         {
-            string wait = GetLang("Status.Wait");
-            string doing = GetLang("Status.Doing");
-            string done = GetLang("Status.Done");
-            string waitChild = FormatLang("Status.WaitChild", doing);
-            string haveResultChild = FormatLang("Status.HaveResultChild", doing);
-            if (String.IsNullOrEmpty(waitChild)) waitChild = doing;
-            if (String.IsNullOrEmpty(haveResultChild)) haveResultChild = doing;
-            Dictionary<long, string> moduleLinks = BackendDataWorker.Get<HIS_EXE_SERVICE_MODULE>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First().MODULE_LINK);
-            Dictionary<long, HIS_PATIENT_CLASSIFY> classifies = BackendDataWorker.Get<HIS_PATIENT_CLASSIFY>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
-            long patientTypeIdKsk = HisConfigCFG.PatientTypeId__KSK;
-            long patientTypeIdBhyt = HisConfigCFG.PatientTypeId__BHYT;
-            Dictionary<long, string> unitNames = BackendDataWorker.Get<V_HIS_SERVICE>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First().SERVICE_UNIT_NAME);
+            string wait = query.StatusWait;
+            string doing = query.StatusDoing;
+            string done = query.StatusDone;
+            string waitChild = query.StatusWaitChild;
+            string haveResultChild = query.StatusHaveResultChild;
+            Dictionary<long, string> moduleLinks = query.Lookups.ModuleLinks;
+            Dictionary<long, HIS_PATIENT_CLASSIFY> classifies = query.Lookups.Classifies;
+            long patientTypeIdKsk = query.PatientTypeIdKsk;
+            long patientTypeIdBhyt = query.PatientTypeIdBhyt;
+            Dictionary<long, V_HIS_SERVICE> services = query.Lookups.Services;
             foreach (SereServRowADO row in rows)
             {
-                string unitName;
-                row.SERVICE_UNIT_NAME = (!row.IsServiceReqOnly && unitNames.TryGetValue(row.SERVICE_ID, out unitName)) ? unitName : null;
+                V_HIS_SERVICE service;
+                row.SERVICE_UNIT_NAME = (!row.IsServiceReqOnly && services.TryGetValue(row.SERVICE_ID, out service) && service != null) ? service.SERVICE_UNIT_NAME : null;
                 row.PATIENT_TAG = (int)(patientTypeIdBhyt > 0 && row.PATIENT_TYPE_ID == patientTypeIdBhyt ? PatientTag.Bhyt
                     : (patientTypeIdKsk > 0 && row.PATIENT_TYPE_ID == patientTypeIdKsk ? PatientTag.Ksk : PatientTag.Other));
                 L_HIS_SERVICE_REQ sr = row.ServiceReq;

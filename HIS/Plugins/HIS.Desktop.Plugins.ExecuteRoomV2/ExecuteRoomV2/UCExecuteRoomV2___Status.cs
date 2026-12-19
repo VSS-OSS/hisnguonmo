@@ -242,6 +242,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         private long serviceReqCount = 0;
         /// <summary>Employee of the logged-in account, null when the account is not an employee.</summary>
         private HIS_EMPLOYEE employee = null;
+        /// <summary>Employee record of the logged-in account read once by GetLoginEmployee().</summary>
+        private HIS_EMPLOYEE loginEmployee = null;
+        private bool isLoginEmployeeLoaded = false;
         /// <summary>Working desk, only used when RequestLimitWarningOption = 2.</summary>
         private HIS_DESK desk = null;
 
@@ -359,19 +362,45 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
+        /// <summary>
+        /// Employee of the logged-in account: from the HIS_EMPLOYEE cache when it is already loaded,
+        /// else api/HisEmployee/Get filtered by LOGINNAME (not the whole table). Read once per screen.
+        /// </summary>
+        private HIS_EMPLOYEE GetLoginEmployee()
+        {
+            try
+            {
+                if (isLoginEmployeeLoaded) return loginEmployee;
+                string loginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
+                if (BackendDataWorker.IsExistsKey<HIS_EMPLOYEE>())
+                {
+                    loginEmployee = BackendDataWorker.Get<HIS_EMPLOYEE>().FirstOrDefault(o => o.LOGINNAME == loginName);
+                    isLoginEmployeeLoaded = true;
+                }
+                else
+                {
+                    HisEmployeeFilter employeeFilter = new HisEmployeeFilter();
+                    employeeFilter.LOGINNAME__EXACT = loginName;
+                    List<HIS_EMPLOYEE> employees = new BackendAdapter(new CommonParam()).Get<List<HIS_EMPLOYEE>>(HIS_EMPLOYEE_GET, ApiConsumers.MosConsumer, employeeFilter, null);
+                    loginEmployee = employees != null ? employees.FirstOrDefault(o => o.LOGINNAME == loginName) : null;
+                    // a failed call (null) is asked again next time
+                    isLoginEmployeeLoaded = (employees != null);
+                }
+                return loginEmployee;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+                return null;
+            }
+        }
+
         private void LoadServiceReqCountOfEmployee()
         {
             try
             {
                 string loginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                List<HIS_EMPLOYEE> employees = BackendDataWorker.Get<HIS_EMPLOYEE>();
-                if (employees == null)
-                {
-                    Inventec.Common.Logging.LogSystem.Error("LoadServiceReqCountOfEmployee: HIS_EMPLOYEE list is null");
-                    return;
-                }
-
-                this.employee = employees.FirstOrDefault(o => o.LOGINNAME == loginName);
+                this.employee = GetLoginEmployee();
                 if (this.employee == null || this.employee.ID <= 0)
                 {
                     Inventec.Common.Logging.LogSystem.Debug("LoadServiceReqCountOfEmployee: the account is not an employee");

@@ -54,6 +54,9 @@
     <Reference Include="EMR.SDO">
       <HintPath>..\..\..\..\LIB\EMR\EMR.SDO.dll</HintPath>
     </Reference>
+    <Reference Include="ACS.Filter">
+      <HintPath>..\..\..\..\LIB\ACS\ACS.Filter.dll</HintPath>
+    </Reference>
     <Reference Include="ACS.EFMODEL">
       <HintPath>..\..\..\..\LIB\ACS\ACS.EFMODEL.dll</HintPath>
     </Reference>
@@ -395,6 +398,15 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___Status.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___LoadingCover.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___FilterToggle.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___Lookups.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___GridScroll.cs">
