@@ -84,7 +84,7 @@
 | UC | Panel | Mục đích |
 |----|-------|----------|
 | HIS.UC.TreeSereServ7 | panelControlTreeSere7 | Cây dịch vụ Grid 3 (chế độ đơn giản) |
-| UCPanelControlTreeSere7 (nội bộ plugin) | panelControlTreeSere7 | Grid 3 dạng tab chi tiết: Tất cả / CLS / Thuốc, vật tư, máu / Khác / Khám bệnh / Tờ điều trị (tab cuối dựng runtime trong `UCPanelControlTreeSere7___Tracking.cs`) |
+| UCPanelControlTreeSere7 (nội bộ plugin) | panelControlTreeSere7 | Grid 3 dạng tab chi tiết: Tất cả / CLS / Thuốc, vật tư, máu / Khác / Khám bệnh / Tờ điều trị (tab cuối dựng runtime trong `UCPanelControlTreeSere7___Tracking.cs`, nhúng khung xem tờ điều trị của HisTrackingList) |
 | Inventec.UC.Paging | ucPaging1 | Phân trang Grid 1 |
 
 ## 5. API Endpoints
@@ -97,7 +97,7 @@
 | Yêu cầu DV (thường + gộp) | HisRequestUriStore.HIS_SERVICE_REQ_GET | MosConsumer | HisServiceReqFilter (TREATMENT_ID / **TREATMENT_IDs**) |
 | Chi tiết DV (Grid 3) | api/HisSereServ/GetDHisSereServ2 | MosConsumer | DHisSereServ2Filter (TREATMENT_ID + INTRUCTION_DATE) |
 | Khám chính (tab Khám bệnh) | api/HisServiceReq/Get | MosConsumer | HisServiceReqFilter (TREATMENT_ID + IS_MAIN_EXAM) |
-| Tờ điều trị (tab Tờ điều trị) | HisRequestUriStore.HIS_TRACKING_GET | MosConsumer | HisTrackingFilter (TREATMENT_ID, ORDER TRACKING_TIME ASC) |
+| Tờ điều trị (tab Tờ điều trị) | Không gọi trực tiếp: khung xem của HisTrackingList tự gọi `HisTracking/GetView`, `EmrDocument/GetView`, `EmrDocument/DownloadFile`... | — | TREATMENT_ID |
 
 > Chế độ gộp **không thêm API mới** — tái dùng toàn bộ endpoint hiện có.
 
@@ -115,6 +115,7 @@
 | EnterKskInfomantion | Nút KSK |
 | AggrHospitalFees | Nút viện phí |
 | AssignServiceEdit | Sửa yêu cầu |
+| HisTrackingList (chế độ chỉ xem, nhúng) | Tab Tờ điều trị: `listArgs = { treatmentId, true, module }` → `UcTrackingListView`, giống tab "DS tờ điều trị" của TrackingCreate. Tài khoản không có chức năng HisTrackingList thì tab báo chưa phân quyền |
 
 ## 7. Print
 Không có chức năng in trong plugin.
@@ -125,6 +126,7 @@ Không có chức năng in trong plugin.
 |------|-----------|-----------------|
 | 05/06/2026 | tuanln | Thêm chế độ "Gộp kết quả KCB theo nhóm dịch vụ" (config `HIS.TREATMENT_HISTORY.MERGE_BY_SERVICE_TYPE`): CheckEdit + popup chọn đợt (Năm→Đợt tri-state), Grid 2 dựng 2 root song song (Root A 4 cấp, Root B 2 cấp), Grid 3 lazy-load theo node lá. Thêm `frmTreatmentHistory__Plus__Merge.cs`, `ADO/ServiceReqMergeNodeADO.cs`, `ADO/TreatmentPeriodADO.cs`, `HisConfigCFG.IsMergeByServiceTypeEnabled`, đa ngôn ngữ vi/en. Không đụng Designer, không phá luồng khi config TẮT. |
 | 19/11/2026 | (việc BVNTP – Lịch sử khám/điều trị) | Tab chi tiết: chọn đợt ở Grid 1 là nạp ngay tab **Khám bệnh** (trước phải bấm ngày ở Grid 2 mới có), xóa tab dịch vụ của đợt trước, bỏ ngày đã chọn của đợt trước. Thêm tab **Tờ điều trị** (diễn tiến nội trú từ `HIS_TRACKING`, nạp lười; không hiện 4 cột audit theo yêu cầu) — `UCPanelControlTreeSere7___Tracking.cs`, `ADO/TrackingADO.cs`, `UCPanelControlTreeSere7.SetTreatment`. Sửa lọc "Trong khoa" khi chưa chọn ngày (lỗi ngầm, Grid 3 trống). Đa ngôn ngữ vi/en. Không đụng Designer. |
+| 19/12/2026 | (việc BVNTP – Lịch sử khám/điều trị, thêm theo yêu cầu) | Tab **Tờ điều trị** đổi từ lưới (Thời gian / Khoa / Chẩn đoán / Diễn biến...) sang khung xem dạng bản in: nhúng module HisTrackingList ở chế độ chỉ xem như tab "DS tờ điều trị" của TrackingCreate. Hiện mọi tờ của đợt, mới nhất ở trên; tờ đã có văn bản ký trên EMR hiện bản PDF đã ký, tờ chưa ký dựng bản in Mps000062. Dựng lười khi mở tab, dựng lại khi đổi đợt; cùng đợt thì giữ nguyên (vị trí cuộn, zoom). Sửa `UCPanelControlTreeSere7___Tracking.cs`. Đa ngôn ngữ vi/en. Không đụng Designer. |
 
 ## 9. Test Cases
 
