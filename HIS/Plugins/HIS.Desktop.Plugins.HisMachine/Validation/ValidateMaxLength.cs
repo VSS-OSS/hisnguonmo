@@ -30,13 +30,19 @@ namespace HIS.Desktop.Plugins.HisMachine.Validation
     {
         internal DevExpress.XtraEditors.BaseControl textEdit;
         internal int maxLength;
+        /// <summary>
+        /// true: dem so ky tu (cot DB khai bao CHAR); false: dem byte UTF-8 nhu cu (cot DB khai bao BYTE)
+        /// </summary>
+        internal bool isCountByChar;
         public override bool Validate(Control control, object value)
         {
             bool valid = false;
             try
             {
                 if (textEdit == null) return valid;
-                if (!String.IsNullOrEmpty(textEdit.Text.Trim()) && Inventec.Common.String.CountVi.Count(textEdit.Text.Trim()) > maxLength)
+                string text = textEdit.Text.Trim();
+                int? length = isCountByChar ? text.Length : Inventec.Common.String.CountVi.Count(text);
+                if (!String.IsNullOrEmpty(text) && length > maxLength)
                 {
                     this.ErrorText = "Vượt quá ký tự cho phép. " + maxLength + " ký tự";
                     this.ErrorType = ErrorType.Warning;
