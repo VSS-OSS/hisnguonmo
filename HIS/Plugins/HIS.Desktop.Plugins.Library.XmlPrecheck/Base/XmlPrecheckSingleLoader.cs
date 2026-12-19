@@ -45,6 +45,9 @@ namespace HIS.Desktop.Plugins.Library.XmlPrecheck.Base
     {
         internal const string KEY_QD130_CONNECTION_INFO = "HIS.QD_130_BYT.CONNECTION_INFO";
         internal const string KEY_QD130_XML1_MA_KHOA_OPTION = "HIS.QD_130_BYT.XML1.MA_KHOA_OPTION";
+        /// <summary>1 = XML thong tuyen luc ket thuc dieu tri chi lay dich vu doi tuong thanh toan BHYT (cung khoa voi MOS, TKT-949)</summary>
+        internal const string KEY_XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE = "MOS.HIS_TREATMENT.XML_COLLINEAR.ONLY_BHYT_PATIENT_TYPE";
+        internal const string KEY_PATIENT_TYPE_CODE_BHYT = "MOS.HIS_PATIENT_TYPE.PATIENT_TYPE_CODE.BHYT";
 
         /// <summary>Ho so vua nap - ban moi nhat tu may chu, khong phai ban dang mo tren man hinh</summary>
         internal V_HIS_TREATMENT_12 Treatment { get; private set; }
@@ -75,8 +78,12 @@ namespace HIS.Desktop.Plugins.Library.XmlPrecheck.Base
                     return null;
                 }
 
+                //Cung khoa voi MOS (Xml130CollinearInputBuilder): bat thi chi kiem dich vu doi tuong thanh toan BHYT (TKT-949)
+                long? onlyPatientTypeId = this.GetOnlyBhytPatientTypeId();
+
                 HisSereServView2Filter sereServFilter = new HisSereServView2Filter();
                 sereServFilter.TREATMENT_IDs = ids;
+                sereServFilter.PATIENT_TYPE_ID = onlyPatientTypeId;
                 List<V_HIS_SERE_SERV_2> sereServs = Get<V_HIS_SERE_SERV_2>(HisRequestUriStore.HIS_SERE_SERV_GETVIEW_2, sereServFilter)
                     ?? new List<V_HIS_SERE_SERV_2>();
 
@@ -86,6 +93,7 @@ namespace HIS.Desktop.Plugins.Library.XmlPrecheck.Base
                     .Where(o => o.AMOUNT > 0
                         && o.IS_EXPEND != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE
                         && o.TDL_TREATMENT_ID.HasValue && o.TDL_TREATMENT_ID.Value == treatmentId
+                        && (!onlyPatientTypeId.HasValue || o.PATIENT_TYPE_ID == onlyPatientTypeId.Value)
                         && ((o.IS_NO_EXECUTE != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE && o.PRICE > 0)
                             || o.IS_NO_EXECUTE == IMSys.DbConfig.HIS_RS.COMMON.IS_DELETE__TRUE))
                     .ToList();
@@ -96,7 +104,7 @@ namespace HIS.Desktop.Plugins.Library.XmlPrecheck.Base
                 int notExpend = sereServs.Count(o => o != null && o.TDL_TREATMENT_ID == treatmentId && o.AMOUNT > 0
                     && o.IS_EXPEND != IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE);
                 LogSystem.Info("XmlPrecheck - Ho so " + treatmentId + ": API tra " + sereServs.Count + " dong dich vu, thuoc ho so "
-                    + ofRecord + ", so luong > 0: " + withAmount + ", khong phai hao phi: " + notExpend + ", du dieu kien dung tep: " + usable.Count + ".");
+                    + ofRecord + ", so luong > 0: " + withAmount + ", khong phai hao phi: " + notExpend + (onlyPatientTypeId.HasValue ? ", chi doi tuong thanh toan BHYT" : "") + ", du dieu kien dung tep: " + usable.Count + ".");
 
                 if (usable.Count == 0)
                 {
@@ -384,6 +392,34 @@ namespace HIS.Desktop.Plugins.Library.XmlPrecheck.Base
         {
             List<T> list;
             return dic != null && dic.TryGetValue(key, out list) ? list : null;
+        }
+
+        /// <summary>
+        /// MOS.HIS_TREATMENT.XML_COLLINEAR.ONLY_BHYT_PATIENT_TYPE = 1: ID doi tuong thanh toan BHYT de loc dong dich vu;
+        /// khac 1 (hoac khong tim duoc doi tuong BHYT): null = khong loc, nhu truoc.
+        /// </summary>
+        private long? GetOnlyBhytPatientTypeId()
+        {
+            try
+            {
+                if (HisConfigs.Get<string>(KEY_XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE) != "1")
+                    return null;
+
+                string bhytCode = HisConfigs.Get<string>(KEY_PATIENT_TYPE_CODE_BHYT);
+                HIS_PATIENT_TYPE bhyt = String.IsNullOrWhiteSpace(bhytCode) ? null
+                    : BackendDataWorker.Get<HIS_PATIENT_TYPE>().FirstOrDefault(o => o.PATIENT_TYPE_CODE == bhytCode);
+                if (bhyt == null)
+                {
+                    LogSystem.Warn("XmlPrecheck - Bat " + KEY_XML_COLLINEAR_ONLY_BHYT_PATIENT_TYPE + " nhung khong tim duoc doi tuong BHYT theo ma \"" + bhytCode + "\"; khong loc doi tuong thanh toan.");
+                    return null;
+                }
+                return bhyt.ID;
+            }
+            catch (Exception ex)
+            {
+                LogSystem.Warn(ex);
+                return null;
+            }
         }
 
         private static List<T> Get<T>(string uri, object filter)
