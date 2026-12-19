@@ -259,7 +259,9 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                 InputADO ado = BuildInputAdoForXml(ctx, treatment, out sendXml12);
                 if (ado == null)
                 {
-                    notSent["XML1-XML15"] = KdlRow(sel, "XML1-XML15", KdlLaoCaiResultADO.STATUS__SKIPPED, "Hồ sơ không có dòng dịch vụ nên không sinh được bảng XML1-XML15 (trừ XML8)");
+                    KdlLaoCaiResultADO noService = KdlRow(sel, "XML1-XML15", KdlLaoCaiResultADO.STATUS__SKIPPED, "Hồ sơ không có dòng dịch vụ nên không sinh được bảng XML1-XML15 (trừ XML8)");
+                    noService.NotApplicable = true;
+                    notSent["XML1-XML15"] = noService;
                 }
                 else
                 {
@@ -396,8 +398,10 @@ namespace HIS.Desktop.Plugins.ExportXmlQD130
                 His.Bhyt.ExportXml.XML130.XML8.QD130.XML.XML8Data xml8 = new His.Bhyt.ExportXml.XML130.XML8.CreateXmlMain(input8).RunXml8Ado();
                 if (xml8 == null)
                 {
-                    return KdlRow(sel, KdlLaoCaiWorker.DATA_TYPE, KdlLaoCaiResultADO.STATUS__SKIPPED,
+                    KdlLaoCaiResultADO notXml8 = KdlRow(sel, KdlLaoCaiWorker.DATA_TYPE, KdlLaoCaiResultADO.STATUS__SKIPPED,
                         "Không thuộc diện dữ liệu tóm tắt hồ sơ bệnh án (XML8): chỉ áp dụng điều trị nội trú, nội trú ban ngày, ngoại trú (không gồm bệnh mạn tính)");
+                    notXml8.NotApplicable = true;
+                    return notXml8;
                 }
 
                 KdlLaoCaiPushResult push = await worker.PushAsync(facility, xml8, treatment.MODIFY_TIME, treatment.TREATMENT_CODE);
