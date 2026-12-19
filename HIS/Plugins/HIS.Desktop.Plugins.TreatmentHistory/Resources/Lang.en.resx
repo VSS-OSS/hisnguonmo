@@ -306,4 +306,10 @@
   <data name="UCPanelControlTreeSere7.Tracking.NoData" xml:space="preserve">
     <value>This treatment has no treatment sheets.</value>
   </data>
+  <data name="UCPanelControlTreeSere7.Tracking.NoPermission" xml:space="preserve">
+    <value>Your account has no permission for the function Treatment sheet list</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.Tracking.CannotOpen" xml:space="preserve">
+    <value>Cannot open the treatment sheet list</value>
+  </data>
 </root>

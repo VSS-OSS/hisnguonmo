@@ -315,4 +315,10 @@
   <data name="UCPanelControlTreeSere7.Tracking.NoData" xml:space="preserve">
     <value>Đợt điều trị không có tờ điều trị.</value>
   </data>
+  <data name="UCPanelControlTreeSere7.Tracking.NoPermission" xml:space="preserve">
+    <value>Tài khoản chưa được phân quyền chức năng Danh sách tờ điều trị</value>
+  </data>
+  <data name="UCPanelControlTreeSere7.Tracking.CannotOpen" xml:space="preserve">
+    <value>Không mở được danh sách tờ điều trị</value>
+  </data>
 </root>
