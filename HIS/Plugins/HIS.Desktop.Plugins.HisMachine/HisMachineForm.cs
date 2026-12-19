@@ -338,12 +338,15 @@ namespace HIS.Desktop.Plugins.HisMachine
                 ValidationSingleControl(txtName, 200);
                 ValidationSingleControl(txtCode, 100);
 
-                ValidationMaxLength(txtSymbol, 500);
+                // Do dai theo Mau 06/DM Phu luc II Thong tu 12/2026/TT-BTC: KY_HIEU 1024, SO_LUU_HANH 20;
+                // MA_MAY (ghep tu serial) khong gioi han, serial nhieu may ghi cach nhau ';' (CV 3055/BHXH-TTKS)
+                ValidationMaxLength(txtSymbol, 1024, true);
                 ValidationMaxLength(txtManufacturerName, 500);
                 ValidationMaxLength(txtNationalName, 500);
                 ValidationMaxLength(txtManufacturedYear, 4);
                 ValidationMaxLength(txtUsedYear, 4);
-                ValidationMaxLength(txtCirculationNumber, 200);
+                ValidationMaxLength(txtCirculationNumber, 20, true);
+                ValidationMaxLength(txtSeri, 500, true);
 
 
             }
@@ -368,13 +371,14 @@ namespace HIS.Desktop.Plugins.HisMachine
                 Inventec.Common.Logging.LogSystem.Warn(ex);
             }
         }
-        private void ValidationMaxLength(BaseControl control, int maxLength)
+        private void ValidationMaxLength(BaseControl control, int maxLength, bool isCountByChar = false)
         {
             try
             {
                 ValidateMaxLength validRule = new ValidateMaxLength();
                 validRule.textEdit = control;
                 validRule.maxLength = maxLength;
+                validRule.isCountByChar = isCountByChar;
                 validRule.ErrorType = ErrorType.Warning;
                 dxValidationProvider1.SetValidationRule(control, validRule);
             }
