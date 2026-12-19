@@ -46,8 +46,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// <summary>Width of the card view when the screen has no room to spare (the width of the panel with the label lines).</summary>
         private int patientCardsBaseWidth = 0;
         private bool isFittingPanel = false;
-        /// <summary>Columns of filter boxes the list column keeps at least when the panel takes the room the grid does not use.</summary>
-        private const int FILTER_COLUMNS_WITH_WIDE_PANEL = 1;
         /// <summary>The patient panel takes at most this share of the right column; the rest goes to the tabs below.</summary>
         private const double PATIENT_PANEL_MAX_SHARE = 0.65;
         private const int PATIENT_PANEL_MIN_HEIGHT = 80;
@@ -106,12 +104,18 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
         /// <summary>
         /// The list column is as wide as the grid needs (its visible columns, check box column, scroll bar), never narrower
-        /// than a filter of FILTER_COLUMNS_WITH_WIDE_PANEL box columns; the room left goes to the patient panel.
+        /// than a filter of one box column or the compact filter; the room left goes to the patient panel.
         /// Without room to spare the panel keeps its base width and the grid scrolls.
         /// </summary>
         private void FitPanelToGrid()
         {
             if (lciPatientCards == null || isFittingPanel) return;
+            // the Load builds the layout in one update: the widths are read once at the end (EndLayoutBatch)
+            if (isLayoutBatch)
+            {
+                isPanelFitDeferred = true;
+                return;
+            }
             isFittingPanel = true;
             try
             {
@@ -121,8 +125,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 int gridNeeded = columns + GridScrollRoom + 4;
                 int listWidth = GetListColumnWidth();
                 int listNeeded = gridNeeded + Math.Max(0, listWidth - GridOuterWidth);
-                int filterFloor = Math.Max(filterTimeTypeWidth + filterDateFromMin, filterFirstBoxMin) + filterButtonOuter
-                    + FILTER_COLUMNS_WITH_WIDE_PANEL * Math.Max(filterOtherMin, 1) + lcgFilter.Padding.Left + lcgFilter.Padding.Right + FILTER_TABLE_SLACK;
+                int total = listWidth + lcgPatientInfo.Width;
+                // the list column is as wide as the grid needs whatever the filter state: the filter fits in it (one box column at
+                // least, more when the grid is wide), so collapsing or expanding the filter never moves the patient panel
+                int filterFloor = Math.Max(GetFilterTableWidth(1), GetSingleRowFilterMinWidth(total));
                 // the row of status cards is in the list column too
                 int cardsWidth = 8;
                 foreach (LayoutControlItem card in new LayoutControlItem[] { lciBtnCardNotFinished, lciBtnCardAll, lciBtnCardWait, lciBtnCardDoing, lciBtnCardDone, lciBtnCardMissCall })
@@ -133,11 +139,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 if (statusChipBar != null) cardsWidth = Math.Max(cardsWidth, statusChipBar.SingleLineWidth + 8);
                 // the row under the list (page info, paging, "Xuat Excel") too: the paging scrolls when it gets less
                 cardsWidth = Math.Max(cardsWidth, PagingRowWidth);
-                List<LayoutControlItem> filterBoxes = new List<LayoutControlItem>();
-                foreach (LayoutControlItem box in GetFilterOtherItems()) if (box.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) filterBoxes.Add(box);
-                if (IsSingleRowFilter(filterBoxes)) filterFloor = GetSingleRowFilterMinWidth();
                 listNeeded = Math.Max(listNeeded, Math.Max(filterFloor, cardsWidth));
-                int total = listWidth + lcgPatientInfo.Width;
                 int width = Math.Max(patientCardsBaseWidth, total - listNeeded - PATIENT_PANEL_PADDING);
                 // a panel 1-2 pixels wider is not worth a new layout (the last column fills it); a narrower one always is:
                 // else the grid would miss those pixels and scroll sideways
@@ -175,6 +177,17 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
+        /// <summary>
+        /// Width of the list column for a filter table of columns box columns: first column (time / patient box), the boxes,
+        /// the button column and the paddings of the group (the same sums as ArrangeFilterTable).
+        /// </summary>
+        private int GetFilterTableWidth(int columns)
+        {
+            bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            int first = Math.Max(filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0), filterFirstBoxMin);
+            return first + GetFilterButtonsWidth() + columns * Math.Max(filterOtherMin, 1) + lcgFilter.Padding.Left + lcgFilter.Padding.Right + FILTER_TABLE_SLACK;
+        }
+
         private void patientCardView_NaturalHeightChanged(object sender, EventArgs e)
         {
             FitPatientPanelHeight();
@@ -189,6 +202,12 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 if (lciPatientCards == null || patientCardView == null) return;
+                // the Load builds the layout in one update: the heights are read once at the end (EndLayoutBatch)
+                if (isLayoutBatch)
+                {
+                    isPanelHeightFitDeferred = true;
+                    return;
+                }
                 // the right column from the top of the panel to the bottom of the shown items under the chips: tabRightBottom
                 // is hidden (FillRightBottomPages), its height is stale
                 int bottom = lcgPatientInfo.Y + lcgPatientInfo.Height + lciTabAdditionType.Height;

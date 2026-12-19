@@ -198,20 +198,49 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             SyncGridScrollBar();
         }
 
-        /// <summary>After each paint the rows shown are known (their heights differ): the bar takes the count and the top row.</summary>
+        /// <summary>
+        /// After a paint the rows shown are known (their heights differ): the bar takes the count and the top row, only when
+        /// the row count, the top row or the area of the rows changed since the last time (or a page was loaded).
+        /// </summary>
         private void gridControlSereServ_PaintScroll(object sender, PaintEventArgs e)
         {
-            SyncGridScrollBar();
-            // the paging writes its page labels after the page is loaded: its smallest size is read again once the
-            // grid shows the page, out of the paint (FitPagingItem changes the layout only when the size changed)
-            if (!isPagingFitPending && this.IsHandleCreated)
+            try
             {
-                isPagingFitPending = true;
-                this.BeginInvoke(new Action(() => { isPagingFitPending = false; FitPagingItem(); }));
+                GridViewInfo viewInfo = gridViewSereServ.GetViewInfo() as GridViewInfo;
+                Rectangle rows = viewInfo != null ? viewInfo.ViewRects.Rows : Rectangle.Empty;
+                string state = gridViewSereServ.RowCount + "|" + gridViewSereServ.TopRowIndex + "|" + rows.Top + "|" + rows.Height;
+                if (state != gridScrollState)
+                {
+                    gridScrollState = state;
+                    SyncGridScrollBar();
+                }
+                // the paging writes its page labels after the page is loaded: its smallest size is read again once the
+                // grid shows the page, out of the paint (FitPagingItem changes the layout only when the size changed)
+                if (isPagingFitRequested && !isPagingFitPending && this.IsHandleCreated)
+                {
+                    isPagingFitRequested = false;
+                    isPagingFitPending = true;
+                    this.BeginInvoke(new Action(() => { isPagingFitPending = false; FitPagingItem(); }));
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
             }
         }
 
         private bool isPagingFitPending = false;
+        /// <summary>Set by LoadPage: the paging is fitted once after the page is shown.</summary>
+        private bool isPagingFitRequested = false;
+        /// <summary>Row count, top row and area of the rows when the bar was last synchronized.</summary>
+        private string gridScrollState = null;
+
+        /// <summary>A page was bound: the bar and the paging are fitted again at the next paint.</summary>
+        private void RequestGridScrollRefit()
+        {
+            gridScrollState = null;
+            isPagingFitRequested = true;
+        }
 
         /// <summary>Bar values from the grid: rows 0..RowCount-1, one page is the rows fully shown, the value is the top row.</summary>
         private void SyncGridScrollBar()

@@ -41,6 +41,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         private bool isColumnScaled = false;
         /// <summary>Caption width of the filter items: one width for the first column, one for the other boxes.</summary>
         private Dictionary<LayoutControlItem, int> filterCaptionWidth = null;
+        /// <summary>Caption width shared by the boxes of the filter table.</summary>
+        private int filterCaptionCommon = 0;
         private int filterRowHeight, filterTimeTypeWidth, filterDateToWidth, filterDateFromMin, filterButtonOuter;
         /// <summary>Smallest width of a filter box with its caption: the box shows "Chua ket thuc" and its buttons.</summary>
         private int filterOtherMin;
@@ -57,8 +59,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         private int filterRowCount = 0;
         /// <summary>Room kept free in the filter row, so rounding in the table never makes it wider than the list column.</summary>
         private const int FILTER_TABLE_SLACK = 8;
-        /// <summary>Share of the first column (time / patient box) in the filter area.</summary>
-        private const double FILTER_FIRST_COLUMN_SHARE = 0.3;
         /// <summary>Smallest width of a filter box (without its caption).</summary>
         private const int FILTER_MIN_EDITOR = 40;
 
@@ -107,6 +107,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 int filterCaption = 0;
                 foreach (LayoutControlItem item in captioned) filterCaption = Math.Max(filterCaption, Measure(item.Text, font).Width + 4);
                 foreach (LayoutControlItem item in captioned) filterCaptionWidth[item] = filterCaption;
+                filterCaptionCommon = filterCaption;
                 // in the compact filter the keyword sits right after the time: its caption as wide as its text
                 filterCaptionWidth.Remove(lciTxtSearchKey);
                 // the "Lam moi" button is hidden: the button column is as wide as "Tim"
@@ -356,10 +357,18 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
         private void ArrangeFilterTable()
         {
+            // the Load builds the layout in one update: the table is arranged once at the end (EndLayoutBatch)
+            if (isLayoutBatch)
+            {
+                isFilterArrangeDeferred = true;
+                return;
+            }
+            isFilterArrangeDeferred = false;
             try
             {
                 isAligningFilter = true;
                 SyncConditionalFilterItems();
+                LayoutTrace("Sync");
                 // room inside the filter group: list column width minus the paddings of the group and of its cells
                 int available = GetListColumnWidth() - lcgFilter.Padding.Left - lcgFilter.Padding.Right - FILTER_TABLE_SLACK;
                 if (available <= 0) return;
@@ -367,23 +376,31 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 int dateTo = isRange ? filterDateToWidth : 0;
                 int firstMin = Math.Max(filterTimeTypeWidth + filterDateFromMin + dateTo, filterFirstBoxMin);
                 int otherMin = Math.Max(filterOtherMin, 1);
-                int columns = (available - firstMin - filterButtonOuter) / otherMin;
+                List<LayoutControlItem> buttons = GetFilterButtonItems();
+                int buttonsWidth = GetFilterButtonsWidth();
+                int columns = (available - firstMin - buttonsWidth) / otherMin;
                 columns = Math.Max(1, Math.Min(FILTER_MAX_COLUMNS, columns));
-                // the first column takes its share of the width, but never the room of a box
-                int first = Math.Max(firstMin, Math.Min((int)(available * FILTER_FIRST_COLUMN_SHARE), available - filterButtonOuter - columns * otherMin));
+                // the first column is as wide as the time row: the boxes under it end where the date ends (HAGL)
+                int first = firstMin;
 
                 // only the boxes shown take a cell: a hidden box leaves no hole
                 List<LayoutControlItem> others = GetFilterOtherItems().Where(o => o.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never).ToList();
                 if (IsSingleRowFilter(others))
                 {
-                    ArrangeSingleRowFilter(others, isRange, dateTo);
+                    ArrangeSingleRowFilter(others, isRange, dateTo, available);
                     return;
+                }
+                // in the table the keyword caption is as wide as the others (the compact filter made it as wide as its text)
+                if (filterCaptionCommon > 0)
+                {
+                    lciTxtSearchKey.TextAlignMode = TextAlignModeItem.CustomSize;
+                    lciTxtSearchKey.TextSize = new Size(filterCaptionCommon, lciTxtSearchKey.TextSize.Height);
                 }
                 int rows = GetFilterRowCount(others.Count, columns);
 
                 // the box columns are percent columns: they share the width of the group whatever it becomes, so the table
                 // never holds the list column at an old width; only the number of columns depends on the width
-                string signature = columns + "|" + first + "|" + isRange + "|" + filterRowHeight + "|" + others.Count;
+                string signature = columns + "|" + first + "|" + isRange + "|" + filterRowHeight + "|" + others.Count + "|" + rows + "|" + buttons.Count;
                 if (signature == filterTableSignature) return;
                 filterTableSignature = signature;
 
@@ -400,7 +417,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     {
                         table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Percent, 100.0 / columns));
                     }
-                    table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, filterButtonOuter));
+                    foreach (LayoutControlItem button in buttons)
+                    {
+                        table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, button.MinSize.Width));
+                    }
                     for (int r = 0; r < rows; r++)
                     {
                         DevExpress.XtraLayout.RowDefinition row = new DevExpress.XtraLayout.RowDefinition();
@@ -409,17 +429,16 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                         table.RowDefinitions.Add(row);
                     }
 
-                    int buttonColumn = 3 + columns;
+                    SetKeywordMinWidth(false);
+                    int parked = ParkFilterItems(table);
                     SetCell(lciCboTimeType, 0, 0, 1);
                     SetCell(lciDtTimeFrom, 0, 1, 1);
                     SetCell(lciDtTimeTo, 0, 2, 1);
                     SetCell(lciTxtPatientKey, 1, 0, 3);
                     SetCell(lciCboService, 2, 0, 3);
-                    PlaceFilterBoxes(others, columns, rows);
-                    SetCell(lciBtnSearch, 0, buttonColumn, 1);
-                    // "Lam moi" is hidden: "Co KQ" takes its row
-                    SetCell(lciBtnRefresh, 2, buttonColumn, 1);
-                    SetCell(lciChkIsResult, 1, buttonColumn, 1);
+                    PlaceFilterBoxes(others, columns, rows, buttons.Count);
+                    PlaceFilterButtons(buttons, 3 + columns, rows - 1);
+                    UnparkFilterItems(table, parked);
                 }
                 finally
                 {
@@ -429,7 +448,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 if (rows != filterRowCount)
                 {
                     filterRowCount = rows;
-                    layoutControl1.HardUpdate();
+                    HardUpdateLayout();
                 }            }
             catch (Exception ex)
             {
@@ -443,6 +462,36 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         /// <summary>
+        /// The buttons side by side at the end of the last row of the table, after its last box (HAGL: a column of buttons
+        /// beside every row took the room of the boxes).
+        /// </summary>
+        private void PlaceFilterButtons(List<LayoutControlItem> buttons, int firstColumn, int row)
+        {
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                SetCell(buttons[i], row, firstColumn + i, 1);
+            }
+        }
+
+        /// <summary>Items at the end of the last row of the table: "Co KQ" and "Lam moi" when shown, "Tim", "Thu gon".</summary>
+        private List<LayoutControlItem> GetFilterButtonItems()
+        {
+            List<LayoutControlItem> buttons = new List<LayoutControlItem>();
+            if (lciChkIsResult.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) buttons.Add(lciChkIsResult);
+            buttons.Add(lciBtnSearch);
+            if (lciBtnRefresh.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) buttons.Add(lciBtnRefresh);
+            if (lciBtnFilterToggle != null) buttons.Add(lciBtnFilterToggle);
+            return buttons;
+        }
+
+        private int GetFilterButtonsWidth()
+        {
+            int width = 0;
+            foreach (LayoutControlItem button in GetFilterButtonItems()) width += button.MinSize.Width;
+            return width;
+        }
+
+        /// <summary>
         /// Without the service box and with at most one other box (the keyword), the filter is one row:
         /// time, patient box, keyword, search button (and "Co KQ").
         /// </summary>
@@ -452,16 +501,67 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         /// <summary>
-        /// Smallest width of the compact filter: row 1 time type, date (and date to), keyword, search button, "Co KQ";
-        /// row 2 the patient box on the whole width.
+        /// Smallest width of the compact filter (with the paddings of the group). On one line: row 1 time type, date
+        /// (and date to), keyword, "Co KQ", search and toggle buttons; row 2 the patient box. When that line and the smallest
+        /// patient panel do not fit in total (width of the list column and of the panel), the keyword goes to
+        /// row 2 beside the patient box ("Co KQ" stays on row 1) (GetCompactWrappedWidth). total 0: always the width on one line.
         /// </summary>
-        private int GetSingleRowFilterMinWidth()
+        private int GetSingleRowFilterMinWidth(int total)
+        {
+            int extra = lcgFilter.Padding.Left + lcgFilter.Padding.Right + FILTER_TABLE_SLACK;
+            int oneLine = GetCompactOneLineWidth() + extra;
+            if (total <= 0 || oneLine + patientCardsBaseWidth + PATIENT_PANEL_PADDING <= total) return oneLine;
+            return GetCompactWrappedWidth() + extra;
+        }
+
+        /// <summary>Inner width of the compact filter with the keyword on the row of the time.</summary>
+        private int GetCompactOneLineWidth()
+        {
+            int first = GetCompactTimeWidth() + Math.Max(filterOtherMin, 1);
+            if (lciChkIsResult.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) first += lciChkIsResult.MinSize.Width;
+            return Math.Max(first, lciTxtPatientKey.MinSize.Width);
+        }
+
+        /// <summary>Inner width of the compact filter with the keyword on the row of the patient box.</summary>
+        private int GetCompactWrappedWidth()
+        {
+            // the patient box under the time columns, the keyword under the room left
+            bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            int patient = Math.Max(lciTxtPatientKey.MinSize.Width, filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0));
+            int second = patient + GetCompactKeywordMinWidth();
+            // "Co KQ" stays on row 1, before the buttons
+            int first = GetCompactTimeWidth();
+            if (lciChkIsResult.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) first += lciChkIsResult.MinSize.Width;
+            return Math.Max(first, second);
+        }
+
+        /// <summary>Time type, date (and date to), search and toggle buttons.</summary>
+        private int GetCompactTimeWidth()
         {
             bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            int first = filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0) + Math.Max(filterOtherMin, 1) + filterButtonOuter;
-            if (lciChkIsResult.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never) first += lciChkIsResult.MinSize.Width;
-            int result = Math.Max(first, lciTxtPatientKey.MinSize.Width);
-            return result + lcgFilter.Padding.Left + lcgFilter.Padding.Right + FILTER_TABLE_SLACK;
+            int width = filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0) + filterButtonOuter;
+            if (lciBtnFilterToggle != null) width += filterButtonOuter;
+            return width;
+        }
+
+        /// <summary>Keyword beside the patient box: its caption as wide as its text and a box of at least FILTER_MIN_EDITOR.</summary>
+        private int GetCompactKeywordMinWidth()
+        {
+            int caption = Measure(lciTxtSearchKey.Text ?? "", DevExpress.Utils.AppearanceObject.DefaultFont).Width + 4;
+            return caption + lciTxtSearchKey.TextToControlDistance + lciTxtSearchKey.Padding.Left + lciTxtSearchKey.Padding.Right + FILTER_MIN_EDITOR;
+        }
+
+        /// <summary>Smallest width of the keyword box as sized by ApplyLayoutSizing, kept while the wrapped compact filter lowers it.</summary>
+        private Size keywordMinSize = Size.Empty;
+
+        /// <summary>Keyword with its smallest width: wrapped compact filter (true) or the width of the other boxes (false).</summary>
+        private void SetKeywordMinWidth(bool wrapped)
+        {
+            if (keywordMinSize.IsEmpty) keywordMinSize = lciTxtSearchKey.MinSize;
+            int width = wrapped ? GetCompactKeywordMinWidth() : keywordMinSize.Width;
+            if (lciTxtSearchKey.MinSize.Width == width) return;
+            lciTxtSearchKey.SizeConstraintsType = SizeConstraintsType.Custom;
+            lciTxtSearchKey.MinSize = new Size(width, lciTxtSearchKey.MinSize.Height);
         }
 
         /// <summary>Sizes of the filter items before they were made small while hidden.</summary>
@@ -502,31 +602,42 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
         /// <summary>
         /// Compact filter, narrow enough for a list column as wide as the grid: row 1 time type, date from, date to (range),
-        /// keyword, search button, "Co KQ" when shown; row 2 the patient box on the whole width.
+        /// keyword, "Co KQ" when shown, search and toggle buttons; row 2 the patient box on the whole width.
+        /// When the list column is narrower than that row 1, the keyword goes to row 2 beside the patient box, "Co KQ" stays.
         /// </summary>
-        private void ArrangeSingleRowFilter(List<LayoutControlItem> others, bool isRange, int dateTo)
+        private void ArrangeSingleRowFilter(List<LayoutControlItem> others, bool isRange, int dateTo, int available)
         {
             bool isResult = lciChkIsResult.Visibility != DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
             int rows = others.Count > 0 ? 2 : 1;
-            string signature = "compact|" + isRange + "|" + isResult + "|" + filterRowHeight + "|" + others.Count;
+            bool hasToggle = lciBtnFilterToggle != null;
+            bool wrapped = others.Count > 0 && available < GetCompactOneLineWidth();
+            string signature = "compact|" + isRange + "|" + isResult + "|" + filterRowHeight + "|" + others.Count + "|" + hasToggle + "|" + wrapped;
             if (signature == filterTableSignature) return;
             filterTableSignature = signature;
             layoutControl1.BeginUpdate();
             try
             {
                 KeepHiddenFilterItemsSmall();
+                SetKeywordMinWidth(wrapped);
                 DevExpress.XtraLayout.OptionsTableLayoutGroup table = lcgFilter.OptionsTableLayoutGroup;
                 table.ColumnDefinitions.Clear();
                 table.RowDefinitions.Clear();
                 table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, filterTimeTypeWidth));
-                table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, filterDateFromMin));
+                // wrapped: the patient box lies under the time columns, they are at least as wide as it
+                int dateFrom = wrapped ? Math.Max(filterDateFromMin, lciTxtPatientKey.MinSize.Width - filterTimeTypeWidth - dateTo) : filterDateFromMin;
+                table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, dateFrom));
                 // a column of width 0 still takes room in the table: the date to and "Co KQ" columns exist only when shown
                 if (isRange) table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, dateTo));
+                // wrapped: the patient box under the time columns, the keyword in the column that takes the rest
+                // (one percent column only: a table with two shares is as wide as the smallest box needs for its share)
                 int keywordColumn = table.ColumnDefinitions.Count;
                 table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Percent, 100));
                 if (isResult) table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, lciChkIsResult.MinSize.Width));
                 int searchColumn = table.ColumnDefinitions.Count;
                 table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, filterButtonOuter));
+                int toggleColumn = table.ColumnDefinitions.Count;
+                if (hasToggle) table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, filterButtonOuter));
+                int columnCount = table.ColumnDefinitions.Count;
                 for (int r = 0; r < rows; r++)
                 {
                     DevExpress.XtraLayout.RowDefinition row = new DevExpress.XtraLayout.RowDefinition();
@@ -534,27 +645,39 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     row.Height = filterRowHeight;
                     table.RowDefinitions.Add(row);
                 }
+                int parked = ParkFilterItems(table);
                 SetCell(lciCboTimeType, 0, 0, 1);
                 SetCell(lciDtTimeFrom, 0, 1, 1);
                 if (isRange) SetCell(lciDtTimeTo, 0, 2, 1);
                 if (others.Count > 0)
                 {
-                    // the keyword caption as wide as its text, right after the time; its box fills the row
+                    // the keyword caption as wide as its text, right after the time (or the patient box); its box fills the cell
                     others[0].TextAlignMode = TextAlignModeItem.CustomSize;
                     others[0].TextSize = new Size(Measure(others[0].Text ?? "", DevExpress.Utils.AppearanceObject.DefaultFont).Width + 4, others[0].TextSize.Height);
                     // no maximum width (the Designer has one): the box fills the cell
                     others[0].SizeConstraintsType = SizeConstraintsType.Custom;
                     others[0].MaxSize = new Size(0, others[0].MinSize.Height);
-                    SetCell(others[0], 0, keywordColumn, 1);
-                    SetCell(lciTxtPatientKey, 1, 0, searchColumn + 1);
+                    if (wrapped)
+                    {
+                        SetCell(lciTxtPatientKey, 1, 0, keywordColumn);
+                        // the keyword goes to the right edge, under "Co KQ" and the buttons
+                        SetCell(others[0], 1, keywordColumn, columnCount - keywordColumn);
+                    }
+                    else
+                    {
+                        SetCell(others[0], 0, keywordColumn, 1);
+                        SetCell(lciTxtPatientKey, 1, 0, columnCount);
+                    }
                 }
                 else
                 {
                     SetCell(lciTxtPatientKey, 0, keywordColumn, 1);
                 }
-                // "Co KQ" then the search button at the right edge
+                // "Co KQ" right of the keyword (wrapped: right of the empty cell of the keyword), the buttons at the right edge of row 1
                 if (isResult) SetCell(lciChkIsResult, 0, keywordColumn + 1, 1);
                 SetCell(lciBtnSearch, 0, searchColumn, 1);
+                if (hasToggle) SetCell(lciBtnFilterToggle, 0, toggleColumn, 1);
+                UnparkFilterItems(table, parked);
             }
             finally
             {
@@ -563,7 +686,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             if (filterRowCount != rows)
             {
                 filterRowCount = rows;
-                layoutControl1.HardUpdate();
+                HardUpdateLayout();
             }
         }
 
@@ -587,9 +710,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
         /// <summary>
         /// Boxes in reading order, row by row: in the rows below the service box the first column comes first.
-        /// The last box stretches to the end of its row, so the table has no empty cell.
+        /// The last box of a row stretches over the button columns (the buttons are in the last row only); the last box of all
+        /// stretches to the buttons, so the table has no empty cell.
         /// </summary>
-        private void PlaceFilterBoxes(List<LayoutControlItem> boxes, int columns, int rows)
+        private void PlaceFilterBoxes(List<LayoutControlItem> boxes, int columns, int rows, int buttonCount)
         {
             int lastColumn = 3 + columns;
             List<int[]> cells = new List<int[]>();
@@ -603,7 +727,39 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 int[] cell = cells[i];
                 int span = cell[2];
                 if (i == boxes.Count - 1) span = lastColumn - cell[1];
+                else if (cell[1] == lastColumn - 1 && cell[0] < rows - 1) span = 1 + buttonCount;
                 SetCell(boxes[i], cell[0], cell[1], span);
+            }
+        }
+
+        /// <summary>
+        /// Moves every item of the filter table to a row of its own below the table. The table moves an item whose new cell
+        /// is still taken by another item not yet placed (the column count changed): placing from free cells avoids it.
+        /// Returns the number of rows added.
+        /// </summary>
+        private int ParkFilterItems(DevExpress.XtraLayout.OptionsTableLayoutGroup table)
+        {
+            int first = table.RowDefinitions.Count;
+            int count = 0;
+            foreach (BaseLayoutItem item in lcgFilter.Items)
+            {
+                if (item.IsHidden) continue;
+                DevExpress.XtraLayout.RowDefinition row = new DevExpress.XtraLayout.RowDefinition();
+                row.SizeType = System.Windows.Forms.SizeType.Absolute;
+                row.Height = 0;
+                table.RowDefinitions.Add(row);
+                SetCell(item, first + count, 0, 1);
+                count++;
+            }
+            return count;
+        }
+
+        /// <summary>Removes the rows ParkFilterItems added, once every item has its cell.</summary>
+        private void UnparkFilterItems(DevExpress.XtraLayout.OptionsTableLayoutGroup table, int count)
+        {
+            for (int i = 0; i < count && table.RowDefinitions.Count > 0; i++)
+            {
+                table.RowDefinitions.RemoveAt(table.RowDefinitions.Count - 1);
             }
         }
 
@@ -622,14 +778,117 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             item.OptionsTableLayoutItem.ColumnSpan = columnSpan;
         }
 
-        /// <summary>Splitter moved or screen resized: arrange the filter again when the list column width changed.</summary>
+        /// <summary>True while the Load builds the layout (BeginLayoutBatch .. EndLayoutBatch), inside one update of the layout.</summary>
+        private bool isLayoutBatch = false;
+        /// <summary>Asked during the batch, done once by EndLayoutBatch.</summary>
+        private bool isFilterArrangeDeferred = false;
+        private bool isHardUpdateDeferred = false;
+        private bool isPanelFitDeferred = false;
+        private bool isPanelHeightFitDeferred = false;
+
+        /// <summary>
+        /// Start of a group of steps of the Load: one BeginUpdate around the steps (DevExpress counts the nested
+        /// BeginUpdate/EndUpdate of each step), the filter table, the panel width and height and the HardUpdate wait for EndLayoutBatch.
+        /// </summary>
+        private void BeginLayoutBatch()
+        {
+            try
+            {
+                if (isLayoutBatch) return;
+                isLayoutBatch = true;
+                layoutControl1.BeginUpdate();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// End of the layout built by the Load: the layout is calculated once, then the steps asked during the batch run once,
+        /// in the order of the Load: panel width (it arranges the filter for the list width to come), filter table, HardUpdate, panel height.
+        /// </summary>
+        private void EndLayoutBatch()
+        {
+            try
+            {
+                if (!isLayoutBatch) return;
+                isLayoutBatch = false;
+                layoutControl1.EndUpdate();
+                LayoutTrace("EndUpdate");
+                if (isPanelFitDeferred)
+                {
+                    isPanelFitDeferred = false;
+                    FitPanelToGrid();
+                    LayoutTrace("FitPanel");
+                }
+                if (isFilterArrangeDeferred)
+                {
+                    filterTableSignature = null;
+                    ArrangeFilterTable();
+                    LayoutTrace("Arrange");
+                }
+                if (isHardUpdateDeferred)
+                {
+                    HardUpdateLayout();
+                    LayoutTrace("HardUpdate");
+                }
+                if (isPanelHeightFitDeferred)
+                {
+                    isPanelHeightFitDeferred = false;
+                    FitPatientPanelHeight();
+                    LayoutTrace("PanelHeight");
+                }
+            }
+            catch (Exception ex)
+            {
+                isLayoutBatch = false;
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Steps of a filter toggle and their times (null when not measuring).</summary>
+        private System.Text.StringBuilder layoutTrace = null;
+        private System.Diagnostics.Stopwatch layoutTraceWatch = null;
+
+        private void LayoutTrace(string step)
+        {
+            if (layoutTrace == null) return;
+            layoutTrace.Append(step).Append('=').Append(layoutTraceWatch.ElapsedMilliseconds).Append("; ");
+            layoutTraceWatch.Restart();
+        }
+
+        /// <summary>Whole layout calculated again; during the batch of the Load only once, at its end.</summary>
+        private void HardUpdateLayout()
+        {
+            try
+            {
+                if (isLayoutBatch)
+                {
+                    isHardUpdateDeferred = true;
+                    return;
+                }
+                isHardUpdateDeferred = false;
+                layoutControl1.HardUpdate();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// Splitter moved or screen resized: arrange the filter again when the list column width changed, and check the
+        /// automatic collapse of the filter when the width or the height of the screen changed.
+        /// </summary>
         private void gridControlSereServ_SizeChanged(object sender, EventArgs e)
         {
             try
             {
                 StretchLastColumn();
                 int width = GetListColumnWidth();
-                if (width == lastListColumnWidth || isFilterArrangePending || !IsHandleCreated) return;
+                int height = layoutControl1.ClientSize.Height;
+                if ((width == lastListColumnWidth && height == lastLayoutHeight) || isFilterArrangePending || !IsHandleCreated) return;
                 // arrange after the layout has finished its own resize: changing the table inside the resize event
                 // leaves the controls at their old places
                 isFilterArrangePending = true;
@@ -643,6 +902,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
         /// <summary>List column width the filter was last arranged for.</summary>
         private int lastListColumnWidth = -1;
+        /// <summary>Height of the layout the automatic collapse was last checked for.</summary>
+        private int lastLayoutHeight = -1;
         /// <summary>An arrangement is already posted: resize events in between do not post another one.</summary>
         private bool isFilterArrangePending = false;
 
@@ -653,9 +914,15 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 isFilterArrangePending = false;
                 if (IsDisposed) return;
                 int width = GetListColumnWidth();
-                if (width == lastListColumnWidth) return;
-                lastListColumnWidth = width;
-                AlignFilterColumns();
+                int height = layoutControl1.ClientSize.Height;
+                if (width == lastListColumnWidth && height == lastLayoutHeight) return;
+                if (width != lastListColumnWidth)
+                {
+                    lastListColumnWidth = width;
+                    AlignFilterColumns();
+                }
+                lastLayoutHeight = height;
+                CheckAutoCollapse();
             }
             catch (Exception ex)
             {

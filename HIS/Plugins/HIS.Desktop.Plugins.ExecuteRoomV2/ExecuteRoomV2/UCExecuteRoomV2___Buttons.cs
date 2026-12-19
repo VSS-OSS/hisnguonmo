@@ -151,7 +151,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 }
 
                 string loginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                HIS_EMPLOYEE cachedEmployee = BackendDataWorker.Get<HIS_EMPLOYEE>().FirstOrDefault(o => o.LOGINNAME == loginName);
+                HIS_EMPLOYEE cachedEmployee = GetLoginEmployee();
                 if (cachedEmployee != null && (cachedEmployee.IS_ADMIN == 1 || cachedEmployee.ALLOW_UNFINISH_UNSTART_SEREREQ == 1))
                 {
                     return true;
@@ -461,6 +461,40 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 }
 
                 btnProcess.Text = caption;
+                FitProcessButton();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private bool processButtonFitted = false;
+
+        /// <summary>
+        /// The process button is as wide as its longer caption ("Huy ket thuc (Ctrl X)" in bold): the 97 pixels of the Designer
+        /// cut it to "y ket thuc (Ctrl". Measured once, so the button does not change width between rows.
+        /// </summary>
+        private void FitProcessButton()
+        {
+            try
+            {
+                if (processButtonFitted || Base.ResourceLangManager.LanguageUCExecuteRoom == null) return;
+                System.Drawing.Font font = btnProcess.Appearance.Font ?? btnProcess.Font;
+                int width = lciBtnProcess.MinSize.Width;
+                foreach (string key in new string[] { LANG_KEY__BTN_EXECUTE, LANG_KEY__BTN_EXECUTE_FINISHED })
+                {
+                    string text = Inventec.Common.Resource.Get.Value(key, Base.ResourceLangManager.LanguageUCExecuteRoom,
+                        Inventec.Desktop.Common.LanguageManager.LanguageManager.GetCulture());
+                    if (String.IsNullOrWhiteSpace(text)) continue;
+                    int need = System.Windows.Forms.TextRenderer.MeasureText(text, font).Width + 24;
+                    if (need > width) width = need;
+                }
+                processButtonFitted = true;
+                if (width == lciBtnProcess.MinSize.Width) return;
+                lciBtnProcess.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+                lciBtnProcess.MaxSize = new System.Drawing.Size(width, lciBtnProcess.MaxSize.Height);
+                lciBtnProcess.MinSize = new System.Drawing.Size(width, lciBtnProcess.MinSize.Height);
             }
             catch (Exception ex)
             {
