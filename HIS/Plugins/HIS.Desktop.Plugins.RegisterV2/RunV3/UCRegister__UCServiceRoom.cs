@@ -54,7 +54,55 @@ namespace HIS.Desktop.Plugins.RegisterV2.Run2
                     serviceRoomInitADO.ChangeRoomNotEmergency = ProcessChangeRoomNotEmergency;
                 }
                 serviceRoomInitADO.dlgGetIntructionTime = GetIntructionTime;
+                serviceRoomInitADO.ChangeExamRoom = this.ReloadAllowTreatmentTypes;
                 this.ucServiceRoomInfo1.InitForm(serviceRoomInitADO);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// TN-377: when MOS.HIS_DEPARTMENT.CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER = 1, limit the "Dien DT" combo to
+        /// ALLOW_TREATMENT_TYPE_IDS of the receiving department, found the same way as the server:
+        /// department of the reception room, or of the first exam room when
+        /// MOS.IS_AUTO_DETECT_RECEIVING_DEPARTMENT_BY_FIRST_EXAM_EXECUTE_ROOM = 1.
+        /// A department with an empty list is not limited.
+        /// </summary>
+        private void ReloadAllowTreatmentTypes()
+        {
+            try
+            {
+                if (!HIS.Desktop.Plugins.RegisterV2.Config.HisConfigCFG.IsCheckAllowTreatmentTypeOnRegister())
+                    return;
+
+                List<V_HIS_ROOM> rooms = BackendDataWorker.Get<V_HIS_ROOM>();
+                V_HIS_ROOM receptionRoom = rooms != null ? rooms.FirstOrDefault(o => o.ID == this.currentModule.RoomId) : null;
+                long departmentId = receptionRoom != null ? receptionRoom.DEPARTMENT_ID : 0;
+
+                if (HIS.Desktop.Plugins.RegisterV2.Config.HisConfigCFG.IsAutoDetectReceivingDepartmentByFirstExamRoom())
+                {
+                    List<ServiceReqDetailSDO> details = this.ucServiceRoomInfo1.GetDetail();
+                    if (details != null && details.Count > 0 && details[0].RoomId.HasValue)
+                    {
+                        V_HIS_ROOM firstExamRoom = rooms != null ? rooms.FirstOrDefault(o => o.ID == details[0].RoomId.Value) : null;
+                        if (firstExamRoom != null)
+                            departmentId = firstExamRoom.DEPARTMENT_ID;
+                    }
+                }
+
+                List<long> allowIds = null;
+                HIS_DEPARTMENT department = BackendDataWorker.Get<HIS_DEPARTMENT>().FirstOrDefault(o => o.ID == departmentId);
+                if (department != null && !String.IsNullOrWhiteSpace(department.ALLOW_TREATMENT_TYPE_IDS))
+                {
+                    allowIds = department.ALLOW_TREATMENT_TYPE_IDS.Split(',')
+                        .Select(o => Inventec.Common.TypeConvert.Parse.ToInt64(o.Trim()))
+                        .Where(o => o > 0).Distinct().ToList();
+                }
+
+                Inventec.Common.Logging.LogSystem.Debug("ReloadAllowTreatmentTypes" + Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => departmentId), departmentId) + Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => allowIds), allowIds));
+                this.ucOtherServiceReqInfo1.SetAllowTreatmentTypeIds(allowIds);
             }
             catch (Exception ex)
             {

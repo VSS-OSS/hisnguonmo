@@ -419,6 +419,12 @@ namespace HIS.UC.ServiceRoom
                     }
                 }
                 this.SetDataSourceCboExamService();
+
+                //TN-377: let the caller reload what depends on the exam room (treatment types of the department)
+                if (this.changeExamRoom != null)
+                {
+                    this.changeExamRoom();
+                }
             }
             catch (Exception ex)
             {

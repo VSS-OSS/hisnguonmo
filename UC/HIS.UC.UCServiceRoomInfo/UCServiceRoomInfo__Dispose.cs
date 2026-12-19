@@ -41,6 +41,7 @@ namespace HIS.UC.UCServiceRoomInfo
                 timer = null;
                 _RoomID = 0;
                 changeRoomNotEmergency = null;
+                changeExamRoom = null;
                 registerPatientWithRightRouteBHYT = null;
                 dlgGetPatientTypeId = null;
                 dlgFocusNextUserControl = null;

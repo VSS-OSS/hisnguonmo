@@ -61,6 +61,7 @@ namespace HIS.UC.UCServiceRoomInfo
         dlgGetPatientTypeId dlgGetPatientTypeId;
         Action registerPatientWithRightRouteBHYT;
         Action changeRoomNotEmergency;
+        Action changeExamRoom;
         long _RoomID = 0;
         System.Windows.Forms.Timer timer;
         DelegateGetIntructionTime dlgGetIntructionTime;
@@ -168,6 +169,7 @@ namespace HIS.UC.UCServiceRoomInfo
                 this.dlgFocusNextUserControlSurcharge = serviceRoomInitADO.DelegateFocusNextUserControlSurcharge;
                 this.registerPatientWithRightRouteBHYT = serviceRoomInitADO.RegisterPatientWithRightRouteBHYT;
                 this.changeRoomNotEmergency = serviceRoomInitADO.ChangeRoomNotEmergency;
+                this.changeExamRoom = serviceRoomInitADO.ChangeExamRoom;
                 this.isFocusCombo = serviceRoomInitADO.IsFocusCombo;
                 this.dlgGetIntructionTime = serviceRoomInitADO.dlgGetIntructionTime;
                 this.InitExamServiceRoom(true, null);
@@ -588,6 +590,7 @@ namespace HIS.UC.UCServiceRoomInfo
                 roomExamServiceData.ChangeServiceProcessPrimaryPatientType = this.ProcessPrimaryPatientTypeChangeService;
                 roomExamServiceData.ChangeDisablePrimaryPatientType = this.ProcessDisablePatientTypeChangeService;
                 roomExamServiceData.GetIntructionTime = this.dlgGetIntructionTime;
+                roomExamServiceData.ChangeExamRoom = this.changeExamRoom;
                 roomExamServiceData._isEmergencies = this.isEmergency;
                 roomExamServiceData._treatmentTypeId = this.preExamId;
                 roomExamServiceData._intructionTimeSelected = this.intructionTimeSelected;

@@ -33,6 +33,10 @@ namespace HIS.UC.UCServiceRoomInfo.ADO
         public DelegateFocusNextUserControl DelegateFocusNextUserControlSurcharge { get; set; }
         public Action RegisterPatientWithRightRouteBHYT { get; set; }
         public Action ChangeRoomNotEmergency { get; set; }
+        /// <summary>
+        /// TN-377: called after the user changes an exam room
+        /// </summary>
+        public Action ChangeExamRoom { get; set; }
         public long RoomId { get; set; }
         public bool IsFocusCombo { get; set; }
         public DelegateGetIntructionTime dlgGetIntructionTime { get; set; }

@@ -351,7 +351,8 @@ namespace HIS.UC.UCOtherServiceReqInfo
                     {
                         MOS.EFMODEL.DataModels.HIS_TREATMENT_TYPE treatmentType = null;
                         treatmentType = BackendDataWorker.Get<MOS.EFMODEL.DataModels.HIS_TREATMENT_TYPE>().FirstOrDefault(o => o.ID == dataServiceReqInfoADO.TreatmentType_ID);
-                        if (treatmentType != null)
+                        //TN-377: only set a treatment type the department allows (in the combo list)
+                        if (treatmentType != null && this.IsAllowTreatmentType(treatmentType.ID))
                             this.cboTreatmentType.EditValue = treatmentType.ID;
                     }
                     else
@@ -572,7 +573,8 @@ namespace HIS.UC.UCOtherServiceReqInfo
             {
                 this.patientSdo = null;
                 this.dtIntructionTime.EditValue = DateTime.Now;
-                this.cboTreatmentType.EditValue = IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM;
+                //TN-377: "Kham" only when the department allows it, otherwise leave the combo empty
+                this.cboTreatmentType.EditValue = this.IsAllowTreatmentType(IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM) ? IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM : 0;
                 this.cboEmergencyTime.EditValue = null;
                 this.cboOweType.EditValue = null;
                 this.chkIsChronic.Checked = false;

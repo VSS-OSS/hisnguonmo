@@ -92,6 +92,8 @@ namespace HIS.Desktop.Plugins.RegisterV2.Run2
                 // - ucServiceRoomInfo1.RefreshUserControl(): tao lai dong phu thu, doc dung PATIENTTYPE_ID qua dlgGetPatientTypeId.
                 InitExamServiceRoom();
                 this.ucServiceRoomInfo1.RefreshUserControl();
+                //TN-377: exam rooms are cleared -> reload the treatment types of the receiving department
+                this.ReloadAllowTreatmentTypes();
                 // Clear o phu thu + reset context auto-set OT ve dung trang thai "mo lan dau".
                 // RefreshUserControl() goi ProcessCheckOT() -> co the tu set OT tu state cu (gio y lenh
                 // ngoai gio cua BN truoc). Goi sau cung de o phu thu trong, OT chi ap lai khi user chon DV.
