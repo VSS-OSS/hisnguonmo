@@ -65,6 +65,8 @@ namespace HIS.Desktop.Plugins.RegisterV2.Config
         private const string CONFIG_KEY__PatientAdvance = "HIS.Desktop.Plugins.RegisterV2.PatientAdvance";
         private const string CONFIG_KEY__IsAutoChronicPatient = "HIS.Desktop.Plugins.RegisterV2.IsAutoChronicPatient";
         private const string CONFIG_KEY__IsClearLiveAreaWhenCheckHeinCardOldTreatment = "HIS.Desktop.Plugins.RegisterV2.IsClearLiveAreaWhenCheckHeinCardOldTreatment";
+        private const string CONFIG_KEY__CheckAllowTreatmentTypeOnRegister = "MOS.HIS_DEPARTMENT.CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER";
+        private const string CONFIG_KEY__IsAutoDetectReceivingDepartmentByFirstExamRoom = "MOS.IS_AUTO_DETECT_RECEIVING_DEPARTMENT_BY_FIRST_EXAM_EXECUTE_ROOM";
         const string valueString__true = "1";
         const int valueInt__true = 1;
 
@@ -301,6 +303,24 @@ namespace HIS.Desktop.Plugins.RegisterV2.Config
         internal static bool IsClearLiveAreaWhenCheckHeinCardOldTreatment()
         {
             return GetValue(CONFIG_KEY__IsClearLiveAreaWhenCheckHeinCardOldTreatment) == valueString__true;
+        }
+
+        /// <summary>
+        /// TN-377: MOS.HIS_DEPARTMENT.CHECK_ALLOW_TREATMENT_TYPE_ON_REGISTER = 1: the "Dien DT" combo only shows
+        /// the treatment types in ALLOW_TREATMENT_TYPE_IDS of the receiving department. Other value: off.
+        /// </summary>
+        internal static bool IsCheckAllowTreatmentTypeOnRegister()
+        {
+            return GetValue(CONFIG_KEY__CheckAllowTreatmentTypeOnRegister) == valueString__true;
+        }
+
+        /// <summary>
+        /// TN-377: MOS.IS_AUTO_DETECT_RECEIVING_DEPARTMENT_BY_FIRST_EXAM_EXECUTE_ROOM = 1: the receiving department
+        /// is the department of the first exam room (same as the server).
+        /// </summary>
+        internal static bool IsAutoDetectReceivingDepartmentByFirstExamRoom()
+        {
+            return GetValue(CONFIG_KEY__IsAutoDetectReceivingDepartmentByFirstExamRoom) == valueString__true;
         }
 
         private static string GetValue(string key)

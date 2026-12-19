@@ -91,6 +91,7 @@ namespace HIS.UC.ServiceRoom
                 GetIntructionTime = null;
                 changeServiceProcessPrimaryPatientType = null;
                 changeRoomNotEmergency = null;
+                changeExamRoom = null;
                 registerPatientWithRightRouteBHYT = null;
                 dlgFocusNextUserControl = null;
                 dlgFocusNextUserControlSurcharge = null;

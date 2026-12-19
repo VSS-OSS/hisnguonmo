@@ -56,6 +56,10 @@ namespace HIS.UC.ServiceRoom.ADO
         public TemplateDesign TemplateDesign { get; set; }
         public Action RegisterPatientWithRightRouteBHYT { get; set; }
         public Action ChangeRoomNotEmergency { get; set; }
+        /// <summary>
+        /// TN-377: called after the user changes the exam room of this row
+        /// </summary>
+        public Action ChangeExamRoom { get; set; }
         public Action<long> ChangeServiceProcessPrimaryPatientType { get; set; }
         public DelegateGetIntructionTime GetIntructionTime { get; set; }
         public MOS.SDO.HisPatientSDO patientSDO { get; set; }

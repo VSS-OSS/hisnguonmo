@@ -66,6 +66,11 @@ namespace HIS.UC.UCOtherServiceReqInfo
 
         Action<bool> dlgGetEmergence;
 
+        //TN-377: treatment types allowed at reception (before filtering by department) and the allowed ids
+        //passed by the caller; null = no department filter (old behaviour)
+        List<MOS.EFMODEL.DataModels.HIS_TREATMENT_TYPE> treatmentTypeReceptions;
+        List<long> allowTreatmentTypeIds;
+
 
         internal HIS_TREATMENT _HisTreatment = null;
         HIS_PATIENT_TYPE workingPatientType;
@@ -688,6 +693,10 @@ namespace HIS.UC.UCOtherServiceReqInfo
                 {
                     dataTreatmentTypes = dataTreatmentTypes.Where(p => p.IS_ACTIVE == 1 && p.IS_ALLOW_RECEPTION == 1).ToList();
                 }
+
+                //TN-377: keep the full list, then keep only the types allowed by the department (if any)
+                this.treatmentTypeReceptions = dataTreatmentTypes;
+                dataTreatmentTypes = this.FilterAllowTreatmentTypes(dataTreatmentTypes);
 
                 this.InitComboCommon(this.cboTreatmentType, dataTreatmentTypes, "ID", "TREATMENT_TYPE_NAME", 70, "TREATMENT_TYPE_CODE", 30);
 
@@ -1573,7 +1582,63 @@ namespace HIS.UC.UCOtherServiceReqInfo
         public void ReceiveTreatmentTypeId(string treatmentTypeId)
         {
             this.treatmentTypeId = treatmentTypeId;
+            //TN-377: do not set a treatment type the department does not allow
+            if (!this.IsAllowTreatmentType(long.Parse(this.treatmentTypeId)))
+                return;
             cboTreatmentType.EditValue = long.Parse(this.treatmentTypeId);
+        }
+
+        /// <summary>
+        /// TN-377: limit the "Dien DT" combo to the given treatment type ids (allowed by the receiving department).
+        /// null = no limit (old behaviour). If the selected type is no longer in the list, select "Kham" when
+        /// it is in the list, otherwise leave the combo empty.
+        /// </summary>
+        public void SetAllowTreatmentTypeIds(List<long> allowIds)
+        {
+            try
+            {
+                this.allowTreatmentTypeIds = allowIds;
+                //Combo not loaded yet: LoadTreatmentTypes applies the filter when it runs
+                if (this.treatmentTypeReceptions == null)
+                    return;
+
+                List<MOS.EFMODEL.DataModels.HIS_TREATMENT_TYPE> dataTreatmentTypes = this.FilterAllowTreatmentTypes(this.treatmentTypeReceptions);
+                long currentId = this.cboTreatmentType.EditValue != null ? Inventec.Common.TypeConvert.Parse.ToInt64(this.cboTreatmentType.EditValue.ToString()) : 0;
+                this.InitComboCommon(this.cboTreatmentType, dataTreatmentTypes, "ID", "TREATMENT_TYPE_NAME", 70, "TREATMENT_TYPE_CODE", 30);
+                if (dataTreatmentTypes == null || !dataTreatmentTypes.Exists(p => p.ID == currentId))
+                {
+                    this.cboTreatmentType.EditValue = dataTreatmentTypes != null && dataTreatmentTypes.Exists(p => p.ID == IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM) ? IMSys.DbConfig.HIS_RS.HIS_TREATMENT_TYPE.ID__KHAM : 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>
+        /// TN-377: true when the treatment type is in the combo list (always true when no limit is set)
+        /// </summary>
+        public bool IsAllowTreatmentType(long treatmentTypeId)
+        {
+            return this.allowTreatmentTypeIds == null || this.allowTreatmentTypeIds.Contains(treatmentTypeId);
+        }
+
+        private List<MOS.EFMODEL.DataModels.HIS_TREATMENT_TYPE> FilterAllowTreatmentTypes(List<MOS.EFMODEL.DataModels.HIS_TREATMENT_TYPE> data)
+        {
+            List<MOS.EFMODEL.DataModels.HIS_TREATMENT_TYPE> result = data;
+            try
+            {
+                if (data != null && this.allowTreatmentTypeIds != null)
+                {
+                    result = data.Where(p => this.allowTreatmentTypeIds.Contains(p.ID)).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+            return result;
         }
         private void cboTreatmentType_EditValueChanged(object sender, EventArgs e)
         {
