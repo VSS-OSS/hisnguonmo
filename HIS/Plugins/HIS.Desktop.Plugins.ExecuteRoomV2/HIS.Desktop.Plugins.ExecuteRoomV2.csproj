@@ -400,6 +400,9 @@
     <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___Status.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___TimeTypeLabel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="ExecuteRoomV2\UCExecuteRoomV2___LoadingCover.cs">
       <SubType>UserControl</SubType>
     </Compile>

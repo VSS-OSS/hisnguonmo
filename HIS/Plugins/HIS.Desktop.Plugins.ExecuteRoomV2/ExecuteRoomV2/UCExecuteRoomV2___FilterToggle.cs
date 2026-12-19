@@ -223,7 +223,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             int listWidth = Math.Max(GetListColumnWidth(), GetFilterTableWidth(1));
             bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             int available = listWidth - lcgFilter.Padding.Left - lcgFilter.Padding.Right - FILTER_TABLE_SLACK;
-            int firstMin = Math.Max(filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0), filterFirstBoxMin);
+            int firstMin = Math.Max(GetTimeRowWidth(), filterFirstBoxMin);
             int columns = (available - firstMin - GetFilterButtonsWidth()) / Math.Max(filterOtherMin, 1);
             columns = Math.Max(1, Math.Min(FILTER_MAX_COLUMNS, columns));
             HashSet<LayoutControlItem> collapsible = new HashSet<LayoutControlItem>(GetCollapsibleFilterItems());
