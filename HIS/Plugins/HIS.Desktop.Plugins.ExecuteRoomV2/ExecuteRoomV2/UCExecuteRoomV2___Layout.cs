@@ -107,6 +107,11 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 int filterCaption = 0;
                 foreach (LayoutControlItem item in captioned) filterCaption = Math.Max(filterCaption, Measure(item.Text, font).Width + 4);
                 foreach (LayoutControlItem item in captioned) filterCaptionWidth[item] = filterCaption;
+                // the time type is chosen from the caption "Khoang ngay ▾" in place of "Thoi gian:" (UCExecuteRoomV2___TimeTypeLabel.cs):
+                // the caption column is wide enough for it, so the date box lines up with the boxes under it
+                InitTimeTypeLabel();
+                filterCaption = Math.Max(filterCaption, GetTimeTypeLabelWidth(font) - lciTxtPatientKey.TextToControlDistance);
+                foreach (LayoutControlItem item in captioned) filterCaptionWidth[item] = filterCaption;
                 filterCaptionCommon = filterCaption;
                 // in the compact filter the keyword sits right after the time: its caption as wide as its text
                 filterCaptionWidth.Remove(lciTxtSearchKey);
@@ -167,6 +172,10 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                         else if (control is CheckEdit)
                         {
                             SetSize(item, captionWidth + Measure(((CheckEdit)control).Properties.Caption, font).Width + 24, -1, rowHeight);
+                        }
+                        else if (control == lblTimeType)
+                        {
+                            SetSize(item, filterCaption + lciTxtPatientKey.TextToControlDistance, -1, rowHeight);
                         }
                         else if (control is LabelControl)
                         {
@@ -374,7 +383,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 if (available <= 0) return;
                 bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
                 int dateTo = isRange ? filterDateToWidth : 0;
-                int firstMin = Math.Max(filterTimeTypeWidth + filterDateFromMin + dateTo, filterFirstBoxMin);
+                SyncDateFromMinSize();
+                int firstMin = Math.Max(GetTimeRowWidth(), filterFirstBoxMin);
                 int otherMin = Math.Max(filterOtherMin, 1);
                 List<LayoutControlItem> buttons = GetFilterButtonItems();
                 int buttonsWidth = GetFilterButtonsWidth();
@@ -410,9 +420,14 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     DevExpress.XtraLayout.OptionsTableLayoutGroup table = lcgFilter.OptionsTableLayoutGroup;
                     table.ColumnDefinitions.Clear();
                     table.RowDefinitions.Clear();
+                    // date range: the date-to box keeps its width (it does not stretch), the date box takes the rest
+                    int dateToColumn = isRange ? filterDateToWidth : 0;
                     table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, filterTimeTypeWidth));
-                    table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, first - filterTimeTypeWidth - dateTo));
-                    table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, dateTo));
+                    table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, first - filterTimeTypeWidth - dateToColumn));
+                    // a column of width 0 still takes room once an item was in it (HAGL: back from the date range, the boxes
+                    // under the time row were 10 pixels wider than it): the date-to column exists only for a range
+                    if (isRange) table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, dateToColumn));
+                    int lead = isRange ? 3 : 2;
                     for (int c = 0; c < columns; c++)
                     {
                         table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Percent, 100.0 / columns));
@@ -433,11 +448,11 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     int parked = ParkFilterItems(table);
                     SetCell(lciCboTimeType, 0, 0, 1);
                     SetCell(lciDtTimeFrom, 0, 1, 1);
-                    SetCell(lciDtTimeTo, 0, 2, 1);
-                    SetCell(lciTxtPatientKey, 1, 0, 3);
-                    SetCell(lciCboService, 2, 0, 3);
-                    PlaceFilterBoxes(others, columns, rows, buttons.Count);
-                    PlaceFilterButtons(buttons, 3 + columns, rows - 1);
+                    if (isRange) SetCell(lciDtTimeTo, 0, 2, 1);
+                    SetCell(lciTxtPatientKey, 1, 0, lead);
+                    SetCell(lciCboService, 2, 0, lead);
+                    PlaceFilterBoxes(others, lead, columns, rows, buttons.Count);
+                    PlaceFilterButtons(buttons, lead + columns, rows - 1);
                     UnparkFilterItems(table, parked);
                 }
                 finally
@@ -459,6 +474,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             {
                 isAligningFilter = false;
             }
+            AlignTimeTypeLabelToBoxes();
         }
 
         /// <summary>
@@ -527,7 +543,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         {
             // the patient box under the time columns, the keyword under the room left
             bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            int patient = Math.Max(lciTxtPatientKey.MinSize.Width, filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0));
+            int patient = Math.Max(lciTxtPatientKey.MinSize.Width, GetCompactTimeRowWidth());
             int second = patient + GetCompactKeywordMinWidth();
             // "Co KQ" stays on row 1, before the buttons
             int first = GetCompactTimeWidth();
@@ -535,11 +551,48 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             return Math.Max(first, second);
         }
 
+        /// <summary>
+        /// Smallest width of the date box: with its arrows (date, month), or as the date-to box for a date range
+        /// (the arrows are hidden): the two date boxes of a range take about the room of one date box with arrows (HAGL:
+        /// the range made the time row, the first column of the filter and the list column wider).
+        /// </summary>
+        private int GetDateFromMin()
+        {
+            bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            return isRange ? Math.Min(filterDateFromMin, filterDateToWidth) : filterDateFromMin;
+        }
+
+        /// <summary>
+        /// Width of the time row: as wide as a date range (time type and two date boxes) whatever the type, so that the first
+        /// column of the filter keeps its width when the type changes and ends where the time row ends (HAGL); for a date or
+        /// a month the date box fills it.
+        /// </summary>
+        /// <summary>Time row of the compact filter: time type, date and date to (range) at their smallest widths.</summary>
+        private int GetCompactTimeRowWidth()
+        {
+            bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
+            return filterTimeTypeWidth + GetDateFromMin() + (isRange ? filterDateToWidth : 0);
+        }
+
+        private int GetTimeRowWidth()
+        {
+            int range = filterTimeTypeWidth + Math.Min(filterDateFromMin, filterDateToWidth) + filterDateToWidth;
+            return Math.Max(range, filterTimeTypeWidth + filterDateFromMin);
+        }
+
+        /// <summary>The date box may get as narrow as GetDateFromMin (ApplyLayoutSizing gives it the width with arrows).</summary>
+        private void SyncDateFromMinSize()
+        {
+            int width = GetDateFromMin();
+            if (lciDtTimeFrom.MinSize.Width == width) return;
+            lciDtTimeFrom.SizeConstraintsType = SizeConstraintsType.Custom;
+            lciDtTimeFrom.MinSize = new Size(width, lciDtTimeFrom.MinSize.Height);
+        }
+
         /// <summary>Time type, date (and date to), search and toggle buttons.</summary>
         private int GetCompactTimeWidth()
         {
-            bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            int width = filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0) + filterButtonOuter;
+            int width = GetCompactTimeRowWidth() + filterButtonOuter;
             if (lciBtnFilterToggle != null) width += filterButtonOuter;
             return width;
         }
@@ -624,7 +677,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 table.RowDefinitions.Clear();
                 table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, filterTimeTypeWidth));
                 // wrapped: the patient box lies under the time columns, they are at least as wide as it
-                int dateFrom = wrapped ? Math.Max(filterDateFromMin, lciTxtPatientKey.MinSize.Width - filterTimeTypeWidth - dateTo) : filterDateFromMin;
+                SyncDateFromMinSize();
+                int dateFrom = wrapped ? Math.Max(GetDateFromMin(), lciTxtPatientKey.MinSize.Width - filterTimeTypeWidth - dateTo) : GetDateFromMin();
                 table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, dateFrom));
                 // a column of width 0 still takes room in the table: the date to and "Co KQ" columns exist only when shown
                 if (isRange) table.ColumnDefinitions.Add(NewColumn(System.Windows.Forms.SizeType.Absolute, dateTo));
@@ -713,14 +767,14 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// The last box of a row stretches over the button columns (the buttons are in the last row only); the last box of all
         /// stretches to the buttons, so the table has no empty cell.
         /// </summary>
-        private void PlaceFilterBoxes(List<LayoutControlItem> boxes, int columns, int rows, int buttonCount)
+        private void PlaceFilterBoxes(List<LayoutControlItem> boxes, int lead, int columns, int rows, int buttonCount)
         {
-            int lastColumn = 3 + columns;
+            int lastColumn = lead + columns;
             List<int[]> cells = new List<int[]>();
             for (int r = 0; r < rows; r++)
             {
-                if (r >= FilterFirstColumnRows) cells.Add(new int[] { r, 0, 3 });
-                for (int c = 0; c < columns; c++) cells.Add(new int[] { r, 3 + c, 1 });
+                if (r >= FilterFirstColumnRows) cells.Add(new int[] { r, 0, lead });
+                for (int c = 0; c < columns; c++) cells.Add(new int[] { r, lead + c, 1 });
             }
             for (int i = 0; i < boxes.Count && i < cells.Count; i++)
             {
