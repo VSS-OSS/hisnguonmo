@@ -487,6 +487,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 }
                 lciDtTimeTo.Visibility = isRange ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
                 AlignFilterColumns();
+                // the time row changes the smallest width of the list column: the patient panel follows, both ways
+                FitPanelToGrid();
             }
             catch (Exception ex)
             {
@@ -499,6 +501,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 ApplyTimeMask();
+                UpdateTimeTypeLabel();
                 if (isLoadingControl) return;
                 RequestServerFilterLoad();
             }

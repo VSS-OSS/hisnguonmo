@@ -183,8 +183,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// </summary>
         private int GetFilterTableWidth(int columns)
         {
-            bool isRange = lciDtTimeTo.Visibility == DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
-            int first = Math.Max(filterTimeTypeWidth + filterDateFromMin + (isRange ? filterDateToWidth : 0), filterFirstBoxMin);
+            int first = Math.Max(GetTimeRowWidth(), filterFirstBoxMin);
             return first + GetFilterButtonsWidth() + columns * Math.Max(filterOtherMin, 1) + lcgFilter.Padding.Left + lcgFilter.Padding.Right + FILTER_TABLE_SLACK;
         }
 
