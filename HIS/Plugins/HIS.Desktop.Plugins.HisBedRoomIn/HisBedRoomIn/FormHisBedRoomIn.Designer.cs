@@ -87,7 +87,8 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
             this.layoutControlItem10 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem4 = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem8 = new DevExpress.XtraLayout.LayoutControlItem();
-            this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
+            this.chkKbtt = new DevExpress.XtraEditors.CheckEdit();
+            this.lciKbtt = new DevExpress.XtraLayout.LayoutControlItem();
             this.layoutControlItem5 = new DevExpress.XtraLayout.LayoutControlItem();
             this.barDockControlTop = new DevExpress.XtraBars.BarDockControl();
             this.barDockControlBottom = new DevExpress.XtraBars.BarDockControl();
@@ -133,7 +134,8 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem10)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem4)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkKbtt.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciKbtt)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dxErrorProvider1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dxValidationProvider1)).BeginInit();
@@ -149,6 +151,7 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
             this.layoutControl1.Controls.Add(this.CboPrimaryPatientType);
             this.layoutControl1.Controls.Add(this.CboPatientType);
             this.layoutControl1.Controls.Add(this.CboBedService);
+            this.layoutControl1.Controls.Add(this.chkKbtt);
             this.layoutControl1.Controls.Add(this.chkAutoOutBed);
             this.layoutControl1.Controls.Add(this.btnSave);
             this.layoutControl1.Controls.Add(this.cboDepartment);
@@ -398,7 +401,17 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
             this.chkAutoOutBed.StyleController = this.layoutControl1;
             this.chkAutoOutBed.TabIndex = 14;
             this.chkAutoOutBed.KeyDown += new System.Windows.Forms.KeyEventHandler(this.chkAutoOutBed_KeyDown);
-            // 
+            //
+            // chkKbtt
+            //
+            this.chkKbtt.Location = new System.Drawing.Point(339, 194);
+            this.chkKbtt.Name = "chkKbtt";
+            this.chkKbtt.Properties.Caption = "Khai báo lưu trú";
+            this.chkKbtt.Size = new System.Drawing.Size(256, 19);
+            this.chkKbtt.StyleController = this.layoutControl1;
+            this.chkKbtt.TabIndex = 20;
+            this.chkKbtt.ToolTip = "Lưu xong sẽ gửi thông báo lưu trú của bệnh nhân lên hệ thống Bộ Công an";
+            //
             // btnSave
             // 
             this.btnSave.Location = new System.Drawing.Point(436, 244);
@@ -484,7 +497,7 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
             this.layoutControlItem10,
             this.layoutControlItem4,
             this.layoutControlItem8,
-            this.emptySpaceItem1,
+            this.lciKbtt,
             this.layoutControlItem5});
             this.layoutControlGroup1.Location = new System.Drawing.Point(0, 0);
             this.layoutControlGroup1.Name = "layoutControlGroup1";
@@ -667,13 +680,14 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
             this.layoutControlItem8.TextSize = new System.Drawing.Size(90, 20);
             this.layoutControlItem8.TextToControlDistance = 5;
             // 
-            // emptySpaceItem1
-            // 
-            this.emptySpaceItem1.AllowHotTrack = false;
-            this.emptySpaceItem1.Location = new System.Drawing.Point(337, 192);
-            this.emptySpaceItem1.Name = "emptySpaceItem1";
-            this.emptySpaceItem1.Size = new System.Drawing.Size(260, 26);
-            this.emptySpaceItem1.TextSize = new System.Drawing.Size(0, 0);
+            // lciKbtt
+            //
+            this.lciKbtt.Control = this.chkKbtt;
+            this.lciKbtt.Location = new System.Drawing.Point(337, 192);
+            this.lciKbtt.Name = "lciKbtt";
+            this.lciKbtt.Size = new System.Drawing.Size(260, 26);
+            this.lciKbtt.TextSize = new System.Drawing.Size(0, 0);
+            this.lciKbtt.TextVisible = false;
             // 
             // layoutControlItem5
             // 
@@ -781,7 +795,8 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem10)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem4)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem8)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chkKbtt.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciKbtt)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlItem5)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dxErrorProvider1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dxValidationProvider1)).EndInit();
@@ -831,7 +846,8 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
         private DevExpress.XtraEditors.GridLookUpEdit cboBed;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView1;
         private DevExpress.XtraLayout.LayoutControlItem layoutControlItem4;
-        private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem1;
+        private DevExpress.XtraEditors.CheckEdit chkKbtt;
+        private DevExpress.XtraLayout.LayoutControlItem lciKbtt;
         private System.Windows.Forms.Panel panel1;
         private DevExpress.XtraEditors.GridLookUpEdit cboHospitalizeReason;
         private DevExpress.XtraGrid.Views.Grid.GridView gridView3;

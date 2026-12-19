@@ -104,6 +104,7 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
                 LoadDefautForm();
                 InitDataCboPatientType();
                 InitHospitalizeReason();
+                InitKbtt();
                 ValidateForm();
                 if (WorkPlace.GetWorkPlace(currentModule).DepartmentId != null)
                 {
@@ -332,6 +333,7 @@ namespace HIS.Desktop.Plugins.HisBedRoomIn
                 if (rs != null)
                 {
                     success = true;
+                    ProcessKbttAfterSave();
                     if (RefreshRef != null)
                     {
                         RefreshRef();
