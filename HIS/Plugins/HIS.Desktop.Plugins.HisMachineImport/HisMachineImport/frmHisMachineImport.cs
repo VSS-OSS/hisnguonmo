@@ -314,7 +314,7 @@ namespace HIS.Desktop.Plugins.HisMachineImport.HisMachineImport
                         }
                     }
                     // check tinh phu hop cua cac du lieu truyen vao
-                    if (!string.IsNullOrEmpty(item.MACHINE_CODE) || item.MACHINE_CODE != "")
+                    if (!string.IsNullOrEmpty(item.MACHINE_CODE))
                     {
                         if (item.MACHINE_CODE.Length > 100)
                         {
@@ -360,10 +360,10 @@ namespace HIS.Desktop.Plugins.HisMachineImport.HisMachineImport
                     
                     if (!string.IsNullOrEmpty(item.SERIAL_NUMBER))
                     {
-                        if (item.SERIAL_NUMBER.Length > 200)
+                        if (item.SERIAL_NUMBER.Length > 500)
                         {
                             if (error != "") error += " | ";
-                            error += string.Format(Message.MessageImport.Maxlength, "Số serial ", 200);
+                            error += string.Format(Message.MessageImport.Maxlength, "Số serial ", 500);
                         }
                     }
                     if (!string.IsNullOrEmpty(item.SOURCE_CODE))
@@ -392,10 +392,10 @@ namespace HIS.Desktop.Plugins.HisMachineImport.HisMachineImport
                     }
                     if (!string.IsNullOrEmpty(item.SYMBOL))
                     {
-                        if (Encoding.UTF8.GetByteCount(item.SYMBOL) > 500)
+                        if (item.SYMBOL.Length > 1024)
                         {
                             if (error != "") error += " | ";
-                            error += string.Format(Message.MessageImport.Maxlength, "Ký hiệu", 500);
+                            error += string.Format(Message.MessageImport.Maxlength, "Ký hiệu", 1024);
                         }
                     }
                     if (!string.IsNullOrEmpty(item.MANUFACTURER_NAME))
@@ -435,10 +435,10 @@ namespace HIS.Desktop.Plugins.HisMachineImport.HisMachineImport
                     }
                     if (!string.IsNullOrEmpty(item.CIRCULATION_NUMBER))
                     {
-                        if (item.CIRCULATION_NUMBER.Length > 22)
+                        if (item.CIRCULATION_NUMBER.Length > 20)
                         {
                             if (error != "") error += " | ";
-                            error += string.Format(Message.MessageImport.Maxlength, "Số lưu hành", 22);
+                            error += string.Format(Message.MessageImport.Maxlength, "Số lưu hành", 20);
                         }
                     }
                     if (!string.IsNullOrEmpty(item.ROOM_CODES))
