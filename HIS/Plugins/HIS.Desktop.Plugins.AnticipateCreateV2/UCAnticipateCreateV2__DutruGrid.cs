@@ -349,15 +349,18 @@ namespace HIS.Desktop.Plugins.AnticipateCreateV2
 
                 btnNewAntc = CreateActionButton("Mới (Ctrl N)", btnNewAntc_Click);
                 btnPrintAntc = CreateActionButton("In (Ctrl P)", btnPrintAntc_Click);
+                // TN-444 — xuất danh mục đang hiển thị trên cây (đúng điều kiện đã lọc) ra Excel
+                btnExportExcelAntc = CreateActionButton("Xuất Excel", btnXuatExcel_Click);
                 btnSaveAntc = CreateActionButton("Lưu (Ctrl S)", btnSaveAntc_Click);
                 btnImportAntc = CreateActionButton("Import", btnImportAntc_Click);
                 btnBoSungAntc = CreateActionButton("Bổ sung (Ctrl A)", btnBoSungAntc_Click);
 
                 // RightToLeft: phần tử thêm trước ở bên phải → Mới ngoài cùng phải.
-                // Hiển thị trái→phải: Bổ sung · Import · Lưu · In · Mới
+                // Hiển thị trái→phải: Bổ sung · Import · Xuất Excel · Lưu · In · Mới
                 pnlDutruAction.Controls.Add(btnNewAntc);
                 pnlDutruAction.Controls.Add(btnPrintAntc);
                 pnlDutruAction.Controls.Add(btnSaveAntc);
+                pnlDutruAction.Controls.Add(btnExportExcelAntc);
                 pnlDutruAction.Controls.Add(btnImportAntc);
                 pnlDutruAction.Controls.Add(btnBoSungAntc);
             }
