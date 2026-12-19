@@ -64,7 +64,7 @@
 |        | Cây tồn theo loại (TreeList, nhập SL dự trù / Ghi chú)                                      |
 |        +---------------------------------------------------------------------------------------------+
 |        | Lưới dự trù                                                                                  |
-|        | [Bổ sung] [Import] [Lưu] [In] [Mới]                                                         |
+|        | [Bổ sung] [Import] [Xuất Excel] [Lưu] [In] [Mới]                                            |
 +--------+---------------------------------------------------------------------------------------------+
 ```
 - Hàng lọc dựng bằng code lúc chạy (`layoutControl3.AddItem`), không nằm trong Designer.
@@ -74,7 +74,7 @@
 ### UC sử dụng
 | UC | Panel | Mục đích |
 |----|-------|----------|
-| DevExpress TreeList (`treeListPivot`, `treeListBlood`) | Panel trên | Cây tồn theo loại |
+| DevExpress TreeList (`treeListPivot`, `treeListBlood`) | Panel trên | Cây tồn theo loại. `treeListPivot` bật `OptionsSelection.MultiSelect` (RowSelect): Ctrl + bấm thêm/bỏ từng dòng, Shift + bấm chọn một dải dòng |
 | DevExpress GridControl (`gridViewAnticipate`) | Panel dưới | Lưới dự trù |
 
 ## 5. API Endpoints
@@ -117,8 +117,19 @@
 |------|-----------|-----------------|
 | 24/07/2026 | anhnh_guest | Tạo mới plugin (BV HAGL - Tạo dự trù 2) |
 | 13/10/2026 | phuongnm | Tài liệu 3511: thêm ô lọc Thông tin (Tất cả / Đầy đủ thông tin BHYT / Thiếu thông tin BHYT) cho Thuốc, Vật tư; MOS thêm IS_MISS_BHYT_INFO cho HisMaterialTypeViewFilter |
+| 18/12/2026 | huylnx | TN-444: mở phiếu đã lưu để sửa thì cây hiện lại SL dự trù, Ghi chú đã lưu (`KeepSavedLineOnTree`); cây thuốc/vật tư chọn được nhiều dòng (Ctrl, Shift) và dòng đã nhập SL vẫn bôi đen khi chọn; thêm nút "Xuất Excel" ở thanh nút dưới, nối vào `ExportActiveTreeToExcel()` đã có |
 
 ## 9. Test Cases
+
+### TN-444 — Sửa phiếu, chọn nhiều dòng, xuất Excel
+- [x] Tạo phiếu: nhập SL dự trù cho 2 thuốc (1 thuốc có ghi chú), Bổ sung, Lưu. Vào Danh sách dự trù → Sửa: cột SL dự trù và Ghi chú trên cây hiện đúng giá trị đã lưu, lưới dưới đủ 2 dòng
+- [x] Ở cửa sổ sửa, đổi SL 1 thuốc trên cây, Bổ sung, Lưu, mở lại: thuốc đó có số mới, thuốc kia giữ số và ghi chú cũ, lưới không có dòng trùng
+- [ ] Phiếu có cả thuốc và vật tư: đổi radio sang Vật tư thì cột SL dự trù hiện đúng số của vật tư
+- [x] Ctrl + bấm 3 dòng rời nhau: cả 3 cùng bôi đen. Shift + bấm dòng 1 đến dòng 5: 5 dòng liền nhau cùng bôi đen. Bấm thường: chỉ còn dòng đó
+- [x] Dòng đã nhập SL dự trù khi được chọn thì hiện bôi đen; bỏ chọn thì trở lại màu "đã nhập"
+- [x] Sau khi chọn nhiều dòng vẫn nhập được SL dự trù, Ghi chú trên cây; Bổ sung đúng các dòng có SL; đúp chuột vẫn mở lịch sử thuốc
+- [x] Lọc theo kho, ngày, gói thầu, từ khóa rồi bấm "Xuất Excel": file chỉ có các dòng đang hiển thị trên cây, đủ cột như màn hình kể cả các cột kho
+- [x] Bấm "Xuất Excel" khi chưa có dữ liệu: báo "Chưa có dữ liệu để xuất"
 
 ### Ô Thông tin (BHYT)
 - [ ] Mở màn: ô ở "Tất cả", danh sách như trước
