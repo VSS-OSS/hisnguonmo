@@ -191,7 +191,6 @@
     <Compile Include="ADO\SereServ7MergeADO.cs" />
     <Compile Include="ADO\ServiceReqMergeNodeADO.cs" />
     <Compile Include="ADO\TreatmentPeriodADO.cs" />
-    <Compile Include="ADO\TrackingADO.cs" />
     <Compile Include="Base\ResourceLangManager.cs" />
     <Compile Include="CallModule.cs" />
     <Compile Include="ComboADO.cs" />
