@@ -1007,7 +1007,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         {
             try
             {
-                LogColumnOrder("before order");
                 DevExpress.XtraGrid.Columns.GridColumn[] order = { colCall, colPatientName, colServiceName, colBeginTime };
                 // the check box column of the grid (DX$CheckboxSelectorColumn) is a visible column at index 0 once the grid
                 // is shown: the order starts after it, else the first column is pushed to the end
@@ -1020,7 +1019,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 {
                     order[i].VisibleIndex = start + i;
                 }
-                LogColumnOrder("after order");
             }
             catch (Exception ex)
             {
@@ -1107,37 +1105,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         /// <summary>The column order was set again once the grid got its first data.</summary>
         private bool isColumnOrderAppliedAfterBind = false;
 
-        /// <summary>Visible columns in their order, in the log (to find what moves a column when the order is wrong).</summary>
-        private void LogColumnOrder(string stage)
-        {
-            try
-            {
-                List<string> names = new List<string>();
-                foreach (DevExpress.XtraGrid.Columns.GridColumn column in gridViewSereServ.VisibleColumns) names.Add(column.Name + "=" + column.VisibleIndex);
-                Inventec.Common.Logging.LogSystem.Info("UCExecuteRoomV2 column order (" + stage + "): " + String.Join(", ", names));
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
-        /// <summary>A column moved: its place and the call stack in the log (a drag by the user shows the mouse events).</summary>
-        private void gridViewSereServ_ColumnPositionChanged(object sender, EventArgs e)
-        {
-            try
-            {
-                DevExpress.XtraGrid.Columns.GridColumn column = sender as DevExpress.XtraGrid.Columns.GridColumn;
-                string stack = Environment.StackTrace;
-                if (stack.Length > 1500) stack = stack.Substring(0, 1500);
-                Inventec.Common.Logging.LogSystem.Info("UCExecuteRoomV2 column moved: " + (column != null ? column.Name + "=" + column.VisibleIndex : "") + "\n" + stack);
-            }
-            catch (Exception ex)
-            {
-                Inventec.Common.Logging.LogSystem.Warn(ex);
-            }
-        }
-
         /// <summary>Images of the two button columns (DevExpress image gallery).</summary>
         private void InitGridButtonImages()
         {
@@ -1147,8 +1114,6 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 repositoryItemBtnPrint.Buttons[0].Image = DevExpress.Images.ImageResourceCache.Default.GetImage(PRINT_IMAGE);
                 gridViewSereServ.CustomRowCellEdit -= gridViewSereServ_CustomRowCellEdit;
                 gridViewSereServ.CustomRowCellEdit += gridViewSereServ_CustomRowCellEdit;
-                gridViewSereServ.ColumnPositionChanged -= gridViewSereServ_ColumnPositionChanged;
-                gridViewSereServ.ColumnPositionChanged += gridViewSereServ_ColumnPositionChanged;
             }
             catch (Exception ex)
             {

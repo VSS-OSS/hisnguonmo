@@ -764,4 +764,28 @@
   <data name="AdditionChip.ToolTip" xml:space="preserve">
     <value>Đã hoàn thành {0} phiếu</value>
   </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Collapse" xml:space="preserve">
+    <value>Thu gọn</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Collapse.ToolTip" xml:space="preserve">
+    <value>Ẩn bớt ô lọc, chỉ giữ thời gian, bệnh nhân, từ khóa</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Expand" xml:space="preserve">
+    <value>Mở rộng</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Expand.ToolTip" xml:space="preserve">
+    <value>Hiện đủ ô lọc. Số trong ngoặc: số ô đang ẩn mà vẫn có giá trị lọc</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Mode.Auto" xml:space="preserve">
+    <value>Tự động thu gọn khi màn hình thấp</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Mode.Collapsed" xml:space="preserve">
+    <value>Luôn thu gọn</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.Mode.Expanded" xml:space="preserve">
+    <value>Luôn mở rộng</value>
+  </data>
+  <data name="UCExecuteRoomV2.btnFilterToggle.ModeHint" xml:space="preserve">
+    <value>Chế độ: {0}. Chuột phải để đổi chế độ</value>
+  </data>
 </root>

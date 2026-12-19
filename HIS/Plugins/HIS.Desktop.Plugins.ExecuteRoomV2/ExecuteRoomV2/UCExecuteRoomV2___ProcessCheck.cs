@@ -336,13 +336,50 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>Execute room record of the working room, null when the room is not an execute room.</summary>
+        private const string HIS_EXECUTE_ROOM_GET = "api/HisExecuteRoom/Get";
+        private const string HIS_EXECUTE_ROOM_GET_VIEW = "api/HisExecuteRoom/GetView";
+        /// <summary>Execute room of the working room read once by GetWorkingExecuteRoom().</summary>
+        private V_HIS_EXECUTE_ROOM workingExecuteRoom = null;
+        private bool isWorkingExecuteRoomLoaded = false;
+
+        /// <summary>
+        /// Execute room record of the working room, null when the room is not an execute room.
+        /// From the V_HIS_EXECUTE_ROOM cache when it is already loaded, else asked by ROOM_ID
+        /// (api/HisExecuteRoom/Get, then api/HisExecuteRoom/GetView by ID) instead of the whole table. Read once per screen.
+        /// </summary>
         private V_HIS_EXECUTE_ROOM GetWorkingExecuteRoom()
         {
             try
             {
+                if (isWorkingExecuteRoomLoaded) return workingExecuteRoom;
                 long roomId = GetRoomId();
-                return BackendDataWorker.Get<V_HIS_EXECUTE_ROOM>().FirstOrDefault(o => o.ROOM_ID == roomId);
+                if (BackendDataWorker.IsExistsKey<V_HIS_EXECUTE_ROOM>())
+                {
+                    workingExecuteRoom = BackendDataWorker.Get<V_HIS_EXECUTE_ROOM>().FirstOrDefault(o => o.ROOM_ID == roomId);
+                    isWorkingExecuteRoomLoaded = true;
+                    return workingExecuteRoom;
+                }
+
+                HisExecuteRoomFilter filter = new HisExecuteRoomFilter();
+                filter.ROOM_ID = roomId;
+                List<HIS_EXECUTE_ROOM> executeRooms = new BackendAdapter(new CommonParam()).Get<List<HIS_EXECUTE_ROOM>>(HIS_EXECUTE_ROOM_GET, ApiConsumers.MosConsumer, filter, null);
+                // a failed call (null) is asked again next time
+                if (executeRooms == null) return null;
+                HIS_EXECUTE_ROOM executeRoom = executeRooms.FirstOrDefault(o => o.ROOM_ID == roomId);
+                if (executeRoom == null)
+                {
+                    workingExecuteRoom = null;
+                    isWorkingExecuteRoomLoaded = true;
+                    return null;
+                }
+
+                HisExecuteRoomViewFilter viewFilter = new HisExecuteRoomViewFilter();
+                viewFilter.ID = executeRoom.ID;
+                List<V_HIS_EXECUTE_ROOM> views = new BackendAdapter(new CommonParam()).Get<List<V_HIS_EXECUTE_ROOM>>(HIS_EXECUTE_ROOM_GET_VIEW, ApiConsumers.MosConsumer, viewFilter, null);
+                if (views == null) return null;
+                workingExecuteRoom = views.FirstOrDefault(o => o.ROOM_ID == roomId);
+                isWorkingExecuteRoomLoaded = true;
+                return workingExecuteRoom;
             }
             catch (Exception ex)
             {
@@ -360,11 +397,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             bool result = false;
             try
             {
-                string loginName = Inventec.UC.Login.Base.ClientTokenManagerStore.ClientTokenManager.GetLoginName();
-                List<HIS_EMPLOYEE> employees = BackendDataWorker.Get<HIS_EMPLOYEE>();
-                if (employees == null) return result;
-
-                this.employee = employees.FirstOrDefault(o => o.LOGINNAME == loginName);
+                this.employee = GetLoginEmployee();
                 if (this.employee == null || this.employee.ID <= 0 || serviceReq == null) return result;
 
                 V_HIS_EXECUTE_ROOM executeRoom = GetWorkingExecuteRoom();

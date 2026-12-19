@@ -24,6 +24,7 @@ using MOS.Filter;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 {
@@ -34,27 +35,53 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
     public partial class UCExecuteRoomV2
     {
         private const string EXAM_TAB_TAG = "EXAM";
-        private Dictionary<long, List<ExamDetailADO>> examCache = new Dictionary<long, List<ExamDetailADO>>();
+        /// <summary>Call of the examination detail of each request (running or finished), by request.</summary>
+        private Dictionary<long, Task<List<ExamDetailADO>>> examCache = new Dictionary<long, Task<List<ExamDetailADO>>>();
 
         private void ClearExamCache()
         {
-            examCache.Clear();
+            try
+            {
+                examCache.Clear();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
         }
 
-        private void FillExamDetail(SereServRowADO row)
+        /// <summary>Examination detail of the request of the row, loaded without blocking the screen, shown when the row is still the focused one.</summary>
+        private async void FillExamDetail(SereServRowADO row)
         {
             try
             {
+                int version = rowDetailVersion;
                 List<ExamDetailADO> data = null;
                 if (row != null && row.SERVICE_REQ_ID.HasValue)
                 {
                     long serviceReqId = row.SERVICE_REQ_ID.Value;
-                    if (!examCache.TryGetValue(serviceReqId, out data))
+                    Task<List<ExamDetailADO>> task;
+                    if (!examCache.TryGetValue(serviceReqId, out task) || task.IsFaulted || task.IsCanceled)
                     {
-                        data = LoadExamDetail(serviceReqId);
-                        examCache[serviceReqId] = data;
+                        task = LoadExamDetailAsync(serviceReqId);
+                        examCache[serviceReqId] = task;
                     }
+                    if (!task.IsCompleted) BindExamDetail(null);
+                    data = await task;
+                    if (!IsCurrentRowDetail(version) || !EXAM_TAB_TAG.Equals(additionSelectedKey)) return;
                 }
+                BindExamDetail(data);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void BindExamDetail(List<ExamDetailADO> data)
+        {
+            try
+            {
                 FitExamLabelColumn();
                 gridViewExam.BeginUpdate();
                 try
@@ -72,8 +99,11 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>api/HisServiceReq/Get by ID, then api/HisDhst/Get by DHST_ID, as the old screen.</summary>
-        private List<ExamDetailADO> LoadExamDetail(long serviceReqId)
+        /// <summary>
+        /// api/HisServiceReq/Get by ID, then api/HisDhst/Get by DHST_ID, as the old screen. The calls run on a worker thread;
+        /// the lines are built after them on the thread that started the load (the UI thread).
+        /// </summary>
+        private async Task<List<ExamDetailADO>> LoadExamDetailAsync(long serviceReqId)
         {
             List<ExamDetailADO> result = new List<ExamDetailADO>();
             try
@@ -81,9 +111,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 CommonParam param = new CommonParam();
                 HisServiceReqFilter filter = new HisServiceReqFilter();
                 filter.ID = serviceReqId;
-                List<HIS_SERVICE_REQ> reqs = new BackendAdapter(param).Get<List<HIS_SERVICE_REQ>>(
-                    ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET, ApiConsumers.MosConsumer, filter, param);
-                HIS_SERVICE_REQ req = reqs != null ? reqs.FirstOrDefault() : null;
+                List<HIS_SERVICE_REQ> reqs = await GetListAsync<HIS_SERVICE_REQ>(ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET, filter, param);
+                HIS_SERVICE_REQ req = reqs.FirstOrDefault();
                 if (req == null) return result;
 
                 HIS_DHST dhst = null;
@@ -91,9 +120,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 {
                     HisDhstFilter dhstFilter = new HisDhstFilter();
                     dhstFilter.ID = req.DHST_ID.Value;
-                    List<HIS_DHST> dhsts = new BackendAdapter(param).Get<List<HIS_DHST>>(
-                        ExecuteRoomV2UriStore.HIS_DHST_GET, ApiConsumers.MosConsumer, dhstFilter, param);
-                    dhst = dhsts != null ? dhsts.FirstOrDefault() : null;
+                    List<HIS_DHST> dhsts = await GetListAsync<HIS_DHST>(ExecuteRoomV2UriStore.HIS_DHST_GET, dhstFilter, param);
+                    dhst = dhsts.FirstOrDefault();
                 }
                 if (dhst == null) dhst = new HIS_DHST();
 

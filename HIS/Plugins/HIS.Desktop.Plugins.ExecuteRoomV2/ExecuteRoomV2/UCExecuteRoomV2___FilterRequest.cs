@@ -79,21 +79,74 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>Active health examination contracts, newest first (UCExecuteRoom.cs, InitComboSucKhoe).</summary>
+        /// <summary>True once the contracts of cboKskContract are loaded (first opening of the list).</summary>
+        private bool isKskContractLoaded = false;
+
+        /// <summary>
+        /// Columns of the health examination contract combo, without data: the contracts are loaded
+        /// when the list opens the first time (cboKskContract_QueryPopUp).
+        /// </summary>
         private void LoadComboKskContract()
         {
             try
             {
+                List<ColumnInfo> columnInfos = new List<ColumnInfo>();
+                columnInfos.Add(new ColumnInfo("KSK_CONTRACT_CODE", GetLang("Combo.Code"), 150, 1));
+                ControlEditorLoader.Load(cboKskContract, new List<HIS_KSK_CONTRACT>(), new ControlEditorADO("KSK_CONTRACT_CODE", "ID", columnInfos, true, 150));
+                isKskContractLoaded = false;
+                cboKskContract.QueryPopUp -= cboKskContract_QueryPopUp;
+                cboKskContract.QueryPopUp += cboKskContract_QueryPopUp;
+                cboKskContract.KeyPress -= cboKskContract_KeyPress;
+                cboKskContract.KeyPress += cboKskContract_KeyPress;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Active health examination contracts, newest first (UCExecuteRoom.cs, InitComboSucKhoe). Loaded once.</summary>
+        private void EnsureKskContractLoaded()
+        {
+            try
+            {
+                if (isKskContractLoaded) return;
                 CommonParam param = new CommonParam();
                 HisKskContractViewFilter filter = new HisKskContractViewFilter();
                 filter.IS_ACTIVE = IMSys.DbConfig.HIS_RS.COMMON.IS_ACTIVE__TRUE;
                 filter.ORDER_DIRECTION = "DESC";
                 filter.ORDER_FIELD = "CREATE_TIME";
                 List<HIS_KSK_CONTRACT> data = new BackendAdapter(param).Get<List<HIS_KSK_CONTRACT>>(
-                    ExecuteRoomV2UriStore.HIS_KSK_CONTRACT_GET_VIEW, ApiConsumers.MosConsumer, filter, param) ?? new List<HIS_KSK_CONTRACT>();
-                List<ColumnInfo> columnInfos = new List<ColumnInfo>();
-                columnInfos.Add(new ColumnInfo("KSK_CONTRACT_CODE", GetLang("Combo.Code"), 150, 1));
-                ControlEditorLoader.Load(cboKskContract, data, new ControlEditorADO("KSK_CONTRACT_CODE", "ID", columnInfos, true, 150));
+                    ExecuteRoomV2UriStore.HIS_KSK_CONTRACT_GET_VIEW, ApiConsumers.MosConsumer, filter, param);
+                // a failed call (null) is asked again at the next opening
+                if (data == null) return;
+                isKskContractLoaded = true;
+                cboKskContract.Properties.DataSource = data;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        private void cboKskContract_QueryPopUp(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            try
+            {
+                EnsureKskContractLoaded();
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>First character typed in the combo: load the contracts before the text is searched.</summary>
+        private void cboKskContract_KeyPress(object sender, System.Windows.Forms.KeyPressEventArgs e)
+        {
+            try
+            {
+                if (!Char.IsControl(e.KeyChar) || e.KeyChar == '\b') EnsureKskContractLoaded();
             }
             catch (Exception ex)
             {
@@ -168,9 +221,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         }
 
         /// <summary>
-        /// "Co KQ" is hidden on this screen (Visibility Never in the Designer, so it never shows while the screen loads);
-        /// the box is kept, enabled in a test room only (UCExecuteRoom.cs, ShowCheckBoxIsResult), unchecked: its filter
-        /// does not apply.
+        /// "Co KQ" is used in a test room only (UCExecuteRoom.cs, ShowCheckBoxIsResult): shown there, hidden in the other rooms.
+        /// While hidden it leaves the filter table (SyncConditionalFilterItems) and does not filter (the Data reads its visibility).
         /// </summary>
         private void ShowCheckBoxIsResult()
         {
@@ -179,6 +231,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 V_HIS_EXECUTE_ROOM executeRoom = GetWorkingExecuteRoom();
                 bool isTestRoom = executeRoom != null && executeRoom.IS_TEST == 1;
                 chkIsResult.Enabled = isTestRoom;
+                lciChkIsResult.Visibility = isTestRoom ? DevExpress.XtraLayout.Utils.LayoutVisibility.Always : DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+                filterTableSignature = null;
+                AlignFilterColumns();
             }
             catch (Exception ex)
             {
@@ -200,6 +255,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 if (gridCheck != null) gridCheck.ClearSelection(cboService.Properties.View);
                 cboService.EditValue = null;
                 cboService.Text = "";
+                // the hidden boxes of the collapsed filter are empty again: "Mo rong" without a number
+                UpdateFilterToggleText();
             }
             catch (Exception ex)
             {
@@ -214,7 +271,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 if (isLoadingControl) return;
-                FillDataToGridControl();
+                RequestServerFilterLoad();
             }
             catch (Exception ex)
             {
@@ -227,6 +284,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             try
             {
                 cboService.Text = GetSelectedServiceNames();
+                UpdateFilterToggleText();
                 if (isLoadingControl) return;
                 ApplyLocalFilter();
             }

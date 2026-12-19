@@ -26,6 +26,7 @@ using MOS.EFMODEL.DataModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 {
@@ -42,6 +43,8 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
         /// <summary>Request and tab whose documents are shown, to avoid loading the same documents again.</summary>
         private string emrDocumentKey = null;
+        /// <summary>Number of the last documents load: an older load that ends later is not shown.</summary>
+        private int emrDocumentVersion = 0;
 
         private void tabRightBottom_SelectedPageChanged(object sender, DevExpress.XtraLayout.LayoutTabPageChangedEventArgs e)
         {
@@ -57,11 +60,12 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
 
         /// <summary>
         /// Documents of the request of the row on the selected tab (api/EmrDocument/DownloadFile, merged),
-        /// by treatment code and HIS code "SERVICE_REQ_CODE:..." like the old screen.
+        /// by treatment code and HIS code "SERVICE_REQ_CODE:..." like the old screen. The file is downloaded without
+        /// blocking the screen; it is shown only when it is still the last load, the tab is still selected and the
+        /// focused row still has the request.
         /// </summary>
-        private void LoadEmrDocumentOfRow(SereServRowADO row)
+        private async void LoadEmrDocumentOfRow(SereServRowADO row)
         {
-            bool isWaiting = false;
             try
             {
                 bool isReq = tabRightBottom.SelectedTabPage == lcgDocumentReq;
@@ -70,12 +74,14 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 string key = row != null ? (row.SERVICE_REQ_CODE + "|" + (isReq ? "REQ" : "RESULT")) : null;
                 if (key != null && key == emrDocumentKey) return;
                 emrDocumentKey = key;
+                int version = ++emrDocumentVersion;
+                HIS.UC.ViewEmrDocument.UcEmrDocument.UcViewEmrDocument viewer = isReq ? ucViewEmrDocumentReq : ucViewEmrDocumentResult;
 
                 List<EmrDocumentFileSDO> documents = new List<EmrDocumentFileSDO>();
                 if (row != null && !String.IsNullOrWhiteSpace(row.SERVICE_REQ_CODE))
                 {
-                    WaitingManager.Show();
-                    isWaiting = true;
+                    // the documents of the row shown before are not left while the new ones are downloaded
+                    viewer.ReloadDocument(new List<EmrDocumentFileSDO>());
                     CommonParam param = new CommonParam();
                     EMR.Filter.EmrDocumentViewFilter emrFilter = new EMR.Filter.EmrDocumentViewFilter();
                     emrFilter.TREATMENT_CODE__EXACT = row.TDL_TREATMENT_CODE;
@@ -90,28 +96,32 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                     sdo.IsMerge = true;
                     sdo.IsShowPatientSign = false;
                     sdo.IsShowWatermark = false;
-                    V_HIS_ROOM workingRoom = BackendDataWorker.Get<V_HIS_ROOM>().FirstOrDefault(o => o.ID == GetRoomId());
-                    if (workingRoom != null)
+                    V_HIS_ROOM workingRoom;
+                    if (GetScreenLookups().Rooms.TryGetValue(GetRoomId(), out workingRoom) && workingRoom != null)
                     {
                         sdo.RoomCode = workingRoom.ROOM_CODE;
                         sdo.DepartmentCode = workingRoom.DEPARTMENT_CODE;
                     }
                     Inventec.Common.Logging.LogSystem.Debug(Inventec.Common.Logging.LogUtil.TraceData(Inventec.Common.Logging.LogUtil.GetMemberName(() => sdo), sdo));
-                    documents = new BackendAdapter(param).Post<List<EmrDocumentFileSDO>>(EMR_DOCUMENT_DOWNLOAD_FILE, ApiConsumers.EmrConsumer, sdo, param)
+                    documents = await Task.Run(() => new BackendAdapter(param).PostAsync<List<EmrDocumentFileSDO>>(EMR_DOCUMENT_DOWNLOAD_FILE, ApiConsumers.EmrConsumer, sdo, param))
                         ?? new List<EmrDocumentFileSDO>();
+                    if (version != emrDocumentVersion || this.IsDisposed) return;
+                    bool isStillSelected = tabRightBottom.SelectedTabPage == (isReq ? lcgDocumentReq : lcgDocumentResult);
+                    SereServRowADO focused = GetFocusedRow();
+                    if (!isStillSelected || focused == null || focused.SERVICE_REQ_CODE != row.SERVICE_REQ_CODE)
+                    {
+                        // dropped: the documents are asked again when the tab or the row comes back
+                        if (emrDocumentKey == key) emrDocumentKey = null;
+                        return;
+                    }
                 }
 
-                if (isReq) ucViewEmrDocumentReq.ReloadDocument(documents);
-                else ucViewEmrDocumentResult.ReloadDocument(documents);
+                viewer.ReloadDocument(documents);
             }
             catch (Exception ex)
             {
                 emrDocumentKey = null;
                 Inventec.Common.Logging.LogSystem.Error(ex);
-            }
-            finally
-            {
-                if (isWaiting) WaitingManager.Hide();
             }
         }
     }

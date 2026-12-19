@@ -30,6 +30,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using TreeSereServADO = HIS.UC.TreeSereServ7V2.SereServADO;
 
@@ -50,9 +51,12 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             internal List<L_HIS_SERVICE_REQ> ServiceReqs = new List<L_HIS_SERVICE_REQ>();
         }
 
-        private Dictionary<long, AdditionTreatmentData> additionTreatmentCache = new Dictionary<long, AdditionTreatmentData>();
+        /// <summary>Call of the services of each treatment (running or finished), by treatment.</summary>
+        private Dictionary<long, Task<AdditionTreatmentData>> additionTreatmentCache = new Dictionary<long, Task<AdditionTreatmentData>>();
         private List<TreeSereServADO> additionSereServs = new List<TreeSereServADO>();
         private SereServRowADO additionRow;
+        /// <summary>Data of the cards shown, to not rebuild them when the same row is shown again with the same data.</summary>
+        private AdditionTreatmentData additionShownData;
 
         private void ClearAdditionCache()
         {
@@ -67,18 +71,80 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        /// <summary>Load the services of the treatment of the row, reload the trees, then rebuild the tabs.</summary>
+        /// <summary>Automatic reload: the cache of the treatments and requests still in the list is kept.</summary>
+        private void KeepAdditionCacheOf(HashSet<long> treatmentIds, HashSet<long> serviceReqIds)
+        {
+            try
+            {
+                foreach (long id in additionTreatmentCache.Keys.Where(o => !treatmentIds.Contains(o)).ToList())
+                {
+                    additionTreatmentCache.Remove(id);
+                }
+                foreach (long id in examCache.Keys.Where(o => !serviceReqIds.Contains(o)).ToList())
+                {
+                    examCache.Remove(id);
+                }
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Warn(ex);
+            }
+        }
+
+        /// <summary>Load the services of the treatment of the row (again when reload), then rebuild the tabs.</summary>
         private void FillAddition(SereServRowADO row, bool reload)
         {
             try
             {
-                additionRow = row;
-                additionSereServs = new List<TreeSereServADO>();
-                if (row != null && row.SERVICE_REQ_ID.HasValue && row.TDL_TREATMENT_ID.HasValue)
+                ShowAdditionAsync(row, reload, rowDetailVersion);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        /// <summary>
+        /// Services of the treatment of the row from the cache or the server (without blocking the screen), shown when the
+        /// row is still the focused one. Without call (no row, data in the cache) the tabs are built at once.
+        /// </summary>
+        private async void ShowAdditionAsync(SereServRowADO row, bool reload, int version)
+        {
+            try
+            {
+                Task<AdditionTreatmentData> task = GetAdditionTreatmentDataAsync(row, reload);
+                AdditionTreatmentData data = null;
+                if (task != null)
                 {
-                    AdditionTreatmentData data = GetAdditionTreatmentData(row.TDL_TREATMENT_ID.Value, reload);
-                    additionSereServs = data.SereServs;
+                    // the cards of the row shown before are not left while the services of this row are loaded
+                    if (!task.IsCompleted && additionCardView != null && !ReferenceEquals(additionRow, row))
+                    {
+                        additionRow = row;
+                        additionSereServs = new List<TreeSereServADO>();
+                        additionShownData = null;
+                        additionCardView.SetGroups(new List<ReqCardGroup>());
+                    }
+                    data = await task;
+                    if (!IsCurrentRowDetail(version)) return;
                 }
+                BindAddition(row, data);
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+            }
+        }
+
+        private void BindAddition(SereServRowADO row, AdditionTreatmentData data)
+        {
+            try
+            {
+                bool isSame = data != null && ReferenceEquals(data, additionShownData) && additionCardView != null
+                    && GetRowKey(row) == GetRowKey(additionRow);
+                additionRow = row;
+                if (isSame) return;
+                additionShownData = data;
+                additionSereServs = data != null ? data.SereServs : new List<TreeSereServADO>();
                 EnsureAdditionViews();
                 BindAdditionTabs(row != null && row.SERVICE_REQ_TYPE_ID == IMSys.DbConfig.HIS_RS.HIS_SERVICE_REQ_TYPE.ID__KH);
             }
@@ -88,20 +154,34 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             }
         }
 
-        private AdditionTreatmentData GetAdditionTreatmentData(long treatmentId, bool reload)
+        /// <summary>Call of the services of the treatment of the row: from the cache, else started. Null for a row without request or treatment.</summary>
+        private Task<AdditionTreatmentData> GetAdditionTreatmentDataAsync(SereServRowADO row, bool reload)
         {
-            AdditionTreatmentData data;
-            if (!reload && additionTreatmentCache.TryGetValue(treatmentId, out data)) return data;
-            data = LoadAdditionTreatmentData(treatmentId);
-            additionTreatmentCache[treatmentId] = data;
-            return data;
+            try
+            {
+                if (row == null || !row.SERVICE_REQ_ID.HasValue || !row.TDL_TREATMENT_ID.HasValue) return null;
+                long treatmentId = row.TDL_TREATMENT_ID.Value;
+                Task<AdditionTreatmentData> task;
+                if (!reload && additionTreatmentCache.TryGetValue(treatmentId, out task) && !task.IsFaulted && !task.IsCanceled) return task;
+                V_HIS_EXECUTE_ROOM executeRoom = GetWorkingExecuteRoom();
+                bool isApprovedSurgeryOnly = executeRoom != null && executeRoom.MUST_BE_APPROVED_SURGERY == 1;
+                task = LoadAdditionTreatmentDataAsync(treatmentId, isApprovedSurgeryOnly, GetScreenLookups());
+                additionTreatmentCache[treatmentId] = task;
+                return task;
+            }
+            catch (Exception ex)
+            {
+                Inventec.Common.Logging.LogSystem.Error(ex);
+                return null;
+            }
         }
 
         /// <summary>
         /// Services and requests of the treatment, as LoadSereServByTreatment, LoadServiceReqByTreatment
-        /// and LoadTreeListSereServChild of the old screen.
+        /// and LoadTreeListSereServChild of the old screen. The services and the requests are asked at the same time,
+        /// the order numbers as soon as the services are known; worker thread, no control is read.
         /// </summary>
-        private AdditionTreatmentData LoadAdditionTreatmentData(long treatmentId)
+        private static async Task<AdditionTreatmentData> LoadAdditionTreatmentDataAsync(long treatmentId, bool isApprovedSurgeryOnly, ScreenLookups lookups)
         {
             AdditionTreatmentData result = new AdditionTreatmentData();
             try
@@ -109,36 +189,39 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 CommonParam param = new CommonParam();
                 HisSereServFilter ssFilter = new HisSereServFilter();
                 ssFilter.TREATMENT_ID = treatmentId;
-                List<HIS_SERE_SERV> sereServs = new BackendAdapter(param).Get<List<HIS_SERE_SERV>>(
-                    ExecuteRoomV2UriStore.HIS_SERE_SERV_GET, ApiConsumers.MosConsumer, ssFilter, param) ?? new List<HIS_SERE_SERV>();
+                Task<List<HIS_SERE_SERV>> sereServTask = GetListAsync<HIS_SERE_SERV>(ExecuteRoomV2UriStore.HIS_SERE_SERV_GET, ssFilter, param);
 
                 HisServiceReqLViewFilter reqFilter = new HisServiceReqLViewFilter();
                 reqFilter.TREATMENT_ID = treatmentId;
-                V_HIS_EXECUTE_ROOM executeRoom = GetWorkingExecuteRoom();
-                if (executeRoom != null && executeRoom.MUST_BE_APPROVED_SURGERY == 1)
+                if (isApprovedSurgeryOnly)
                 {
                     reqFilter.IS__APPROVED_SURGERY__OR__IS_EMERGENCY = true;
                 }
-                result.ServiceReqs = new BackendAdapter(param).Get<List<L_HIS_SERVICE_REQ>>(
-                    ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_LVIEW, ApiConsumers.MosConsumer, reqFilter, param) ?? new List<L_HIS_SERVICE_REQ>();
+                Task<List<L_HIS_SERVICE_REQ>> reqTask = GetListAsync<L_HIS_SERVICE_REQ>(ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_LVIEW, reqFilter, param);
 
+                List<HIS_SERE_SERV> sereServs = await sereServTask.ConfigureAwait(false);
                 // order number and sample times of the requests (not in the L view)
-                Dictionary<long, HIS_SERVICE_REQ> reqExtras = new Dictionary<long, HIS_SERVICE_REQ>();
+                Task<List<HIS_SERVICE_REQ>> extraTask = null;
                 List<long> reqIds = sereServs.Where(o => o.SERVICE_REQ_ID.HasValue).Select(o => o.SERVICE_REQ_ID.Value).Distinct().ToList();
                 if (reqIds.Any())
                 {
                     HisServiceReqFilter dynFilter = new HisServiceReqFilter();
                     dynFilter.IDs = reqIds;
                     dynFilter.ColumnParams = new List<string>() { "ID", "NUM_ORDER", "SAMPLE_TIME", "SERVICE_REQ_STT_ID", "RECEIVE_SAMPLE_TIME" };
-                    List<HIS_SERVICE_REQ> extras = new BackendAdapter(param).Get<List<HIS_SERVICE_REQ>>(
-                        ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_DYNAMIC, ApiConsumers.MosConsumer, dynFilter, param);
-                    if (extras != null) reqExtras = extras.GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
+                    extraTask = GetListAsync<HIS_SERVICE_REQ>(ExecuteRoomV2UriStore.HIS_SERVICE_REQ_GET_DYNAMIC, dynFilter, param);
+                }
+                result.ServiceReqs = await reqTask.ConfigureAwait(false);
+                Dictionary<long, HIS_SERVICE_REQ> reqExtras = new Dictionary<long, HIS_SERVICE_REQ>();
+                if (extraTask != null)
+                {
+                    List<HIS_SERVICE_REQ> extras = await extraTask.ConfigureAwait(false);
+                    reqExtras = extras.GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
                 }
 
                 Dictionary<long, L_HIS_SERVICE_REQ> reqById = result.ServiceReqs.GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
-                Dictionary<long, V_HIS_SERVICE> services = BackendDataWorker.Get<V_HIS_SERVICE>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
-                Dictionary<long, HIS_DEPARTMENT> departments = BackendDataWorker.Get<HIS_DEPARTMENT>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
-                Dictionary<long, V_HIS_ROOM> rooms = BackendDataWorker.Get<V_HIS_ROOM>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
+                Dictionary<long, V_HIS_SERVICE> services = lookups.Services;
+                Dictionary<long, HIS_DEPARTMENT> departments = lookups.Departments;
+                Dictionary<long, V_HIS_ROOM> rooms = lookups.Rooms;
                 bool filterByReq = result.ServiceReqs.Any();
                 foreach (HIS_SERE_SERV ss in sereServs)
                 {
@@ -434,8 +517,9 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
         private List<ReqCardGroup> BuildAdditionGroups(long? serviceTypeId)
         {
             List<ReqCardGroup> result = new List<ReqCardGroup>();
-            Dictionary<long, V_HIS_ROOM> rooms = BackendDataWorker.Get<V_HIS_ROOM>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
-            Dictionary<long, HIS_DEPARTMENT> departments = BackendDataWorker.Get<HIS_DEPARTMENT>().GroupBy(o => o.ID).ToDictionary(o => o.Key, o => o.First());
+            ScreenLookups lookups = GetScreenLookups();
+            Dictionary<long, V_HIS_ROOM> rooms = lookups.Rooms;
+            Dictionary<long, HIS_DEPARTMENT> departments = lookups.Departments;
             foreach (HIS_SERVICE_TYPE type in GetAdditionServiceTypes())
             {
                 if (serviceTypeId.HasValue && type.ID != serviceTypeId.Value) continue;

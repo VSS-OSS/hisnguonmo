@@ -157,6 +157,7 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
                 this.currentData = (limit > 0 ? source.Skip(startPage).Take(limit) : source.Skip(startPage)).ToList();
                 rowCount = currentData.Count;
                 dataTotal = source.Count;
+                RequestGridScrollRefit();
 
                 gridViewSereServ.BeginUpdate();
                 try

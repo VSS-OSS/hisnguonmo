@@ -111,6 +111,23 @@ namespace HIS.Desktop.Plugins.ExecuteRoomV2.ExecuteRoomV2
             this.ado = ado;
         }
 
+        /// <summary>The menu is open (the automatic reload waits).</summary>
+        internal bool IsMenuOpen
+        {
+            get
+            {
+                try
+                {
+                    return menu != null && menu.Visible;
+                }
+                catch (Exception ex)
+                {
+                    Inventec.Common.Logging.LogSystem.Warn(ex);
+                    return false;
+                }
+            }
+        }
+
         internal void InitMenu()
         {
             try

@@ -1977,7 +1977,7 @@
             this.lciCboDepartment.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboDepartment.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboDepartment.Text = "Khoa CĐ:";
-            this.lciCboDepartment.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboDepartment.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboDepartment.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboDepartment.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboDepartment.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -1995,7 +1995,7 @@
             this.lciCboRoom.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboRoom.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboRoom.Text = "Phòng CĐ:";
-            this.lciCboRoom.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboRoom.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboRoom.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboRoom.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboRoom.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2013,7 +2013,7 @@
             this.lciCboPatientType.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboPatientType.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboPatientType.Text = "Đối tượng:";
-            this.lciCboPatientType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboPatientType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboPatientType.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboPatientType.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboPatientType.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2078,7 +2078,7 @@
             this.lciCboServiceType.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboServiceType.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboServiceType.Text = "Loại dịch vụ:";
-            this.lciCboServiceType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboServiceType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboServiceType.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboServiceType.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboServiceType.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2096,7 +2096,7 @@
             this.lciCboMachine.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboMachine.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboMachine.Text = "Máy xử lý:";
-            this.lciCboMachine.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboMachine.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboMachine.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboMachine.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboMachine.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2114,7 +2114,7 @@
             this.lciCboGender.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboGender.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboGender.Text = "Giới tính:";
-            this.lciCboGender.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboGender.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboGender.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboGender.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboGender.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2146,7 +2146,7 @@
             this.lciCboService.MinSize = new System.Drawing.Size(310, 26);
             this.lciCboService.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboService.Text = "Dịch vụ:";
-            this.lciCboService.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboService.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboService.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboService.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboService.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2164,7 +2164,7 @@
             this.lciCboTreatmentType.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboTreatmentType.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboTreatmentType.Text = "Diện điều trị:";
-            this.lciCboTreatmentType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboTreatmentType.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboTreatmentType.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboTreatmentType.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboTreatmentType.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2182,7 +2182,7 @@
             this.lciCboKskContract.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboKskContract.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboKskContract.Text = "Hợp đồng KSK:";
-            this.lciCboKskContract.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboKskContract.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboKskContract.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboKskContract.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboKskContract.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2200,7 +2200,7 @@
             this.lciCboSubclinicalPres.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboSubclinicalPres.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboSubclinicalPres.Text = "Kê đơn CLS:";
-            this.lciCboSubclinicalPres.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboSubclinicalPres.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboSubclinicalPres.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboSubclinicalPres.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboSubclinicalPres.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2218,7 +2218,7 @@
             this.lciCboInDebt.MinSize = new System.Drawing.Size(152, 26);
             this.lciCboInDebt.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
             this.lciCboInDebt.Text = "Nợ viện phí:";
-            this.lciCboInDebt.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciCboInDebt.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciCboInDebt.AppearanceItemCaption.Options.UseTextOptions = true;
             this.lciCboInDebt.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Far;
             this.lciCboInDebt.TextAlignMode = DevExpress.XtraLayout.TextAlignModeItem.CustomSize;
@@ -2230,7 +2230,7 @@
             this.lciChkIsResult.Control = this.chkIsResult;
             this.lciChkIsResult.Location = new System.Drawing.Point(918, 52);
             this.lciChkIsResult.Name = "lciChkIsResult";
-            this.lciChkIsResult.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Never;
+            this.lciChkIsResult.Visibility = DevExpress.XtraLayout.Utils.LayoutVisibility.Always;
             this.lciChkIsResult.Size = new System.Drawing.Size(82, 26);
             this.lciChkIsResult.Padding = new DevExpress.XtraLayout.Utils.Padding(2, 2, 2, 2);
             this.lciChkIsResult.MaxSize = new System.Drawing.Size(82, 26);
